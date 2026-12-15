@@ -1126,6 +1126,30 @@ function atlas825(q,im,m,x,y,w,h){let i=maskIndex825[m];if(im?.complete&&im.natu
 const tideWater825=tide8.roles.map(row=>row.map(v=>['deep_water','shallow_water','shore','dock'].includes(v))),tideSand825=tide8.roles.map(row=>row.map(v=>v==='sand'));
 function tideWaterDraw825(q,i,j,x,y,f){tideDrawTile8(q,'deep_01',x,y);atlas825(q,tideImages8['d825_water'+f],255,x,y,TX8,TY8);}
 
+// Tidewake south entrance R1: rectify only the upper approach in the supplied staircase composite.
+// The gate is centred at map x=24.5 in the ground cache; the composite spans x=19..29.
+// Source control points follow the original stone path edges (640x512 artwork).
+function tideStraightStair8618(q){
+ const im=tideImages8.grand_stair804;if(!im?.complete||!im.naturalWidth)return;
+ const w=im.naturalWidth,h=im.naturalHeight,sc=w/640,sy=h/512;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const k=c.getContext('2d');k.imageSmoothingEnabled=false;k.drawImage(im,0,0);
+ const edges=[[30,224,345],[50,235,358],[70,248,375],[90,258,397],[110,269,420],[130,273,440],[145,273,447]];
+ const top=Math.round(30*sy),bottom=Math.round(145*sy);
+ k.clearRect(0,top,w,bottom-top);
+ for(let y=top;y<bottom;y++){
+  const yy=y/sy;let n=0;while(n<edges.length-2&&yy>edges[n+1][0])n++;
+  const a=edges[n],b=edges[n+1],f=Math.max(0,Math.min(1,(yy-a[0])/(b[0]-a[0]))),left=a[1]+(b[1]-a[1])*f,right=a[2]+(b[2]-a[2])*f;
+  // Match the three-tile gate landing (source x=256..448), easing back to the original first tread.
+  const blend=Math.max(0,Math.min(1,(yy-119)/26));
+  const dl=256+(left-256)*blend,dr=448+(right-448)*blend;
+  const src=[0,185,left,right,550,640].map(v=>Math.round(v*sc));
+  const dst=[0,185,dl,dr,550,640].map(v=>Math.round(v*sc));
+  for(let i=0;i<5;i++){const sw=src[i+1]-src[i],dw=dst[i+1]-dst[i];if(sw>0&&dw>0)k.drawImage(im,src[i],y,sw,1,dst[i],y,dw,1);}
+ }
+ // Existing cliff, stairs below the top tread and side scenery outside the upper strip remain unchanged.
+ q.drawImage(c,19*TX8,27*TY8,10*TX8,8*TY8);
+}
+
 function tideGroundBuild8(){let c=document.createElement('canvas');c.width=48*TX8;c.height=46*TY8;let q=c.getContext('2d');q.imageSmoothingEnabled=false;for(let j=0;j<46;j++)for(let i=0;i<48;i++){let r=tide8.roles[j][i],id=({deep_water:'deep_01',shallow_water:'shallow_01',shore:'shore_01',dock:'shallow_01',wall:'grass_light',cliff:'grass_dark',stairs:'grass_dark',plaza:'grass_light'})[r]||r;if(tideWater825[j][i])tideWaterDraw825(q,i,j,i*TX8,j*TY8,0);else if(r==='sand'){let beach=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>tideWater825[j+dy]?.[i+dx]);if(beach)tideWaterDraw825(q,i,j,i*TX8,j*TY8,0);else tideDrawTile8(q,'grass_light',i*TX8,j*TY8);atlas825(q,tideImages8.d825_sand,blob825(tideSand825,i,j),i*TX8,j*TY8,TX8,TY8);}else tideDrawTile8(q,id,i*TX8,j*TY8)}
 tidePlaza824(q);
 // Plaza uses one consistent cobblestone ground; the fountain already has a circular stone base.
@@ -1133,9 +1157,9 @@ tidePlaza824(q);
 for(let [a,b] of [[4,19],[29,44]])for(let x=a;x<b;x+=3){let w=Math.min(3,b-x);tideSprite8(q,'cliff_straight',(x+w/2)*TX8,35*TY8,w*TX8,5*TY8);}
 // Wooden dock drawn as a continuous deck over the sea; native dock modules anchor to the grid.
 // One continuous supplied staircase, using its native composite once.
-for(let j=26;j<=27;j++)for(let i=23;i<=25;i++)tideDrawTile8(q,'cobblestone',i*TX8,j*TY8);
+for(let j=24;j<=27;j++)for(let i=23;i<=25;i++)tideDrawTile8(q,'cobblestone',i*TX8,j*TY8);
 for(let i=21;i<=26;i++)tideDrawTile8(q,'sand',i*TX8,35*TY8);
-tideDrawTile8(q,'grand_stair804',19*TX8,27*TY8,10*TX8,8*TY8);
+tideStraightStair8618(q);
 return c}
 const tideDecor8=[];function addTide8(id,x,y,w,h){tideDecor8.push({asset:id,x,y,w,h,decor:true})}
 // All boundary segments share exact endpoints, including the gate jambs. Side runs use masonry cap and side texture, not rotated front faces or end caps.
@@ -6267,7 +6291,7 @@ const stormImages8609={};function stormImg8609(n){if(!stormImages8609[n]){let im
 const stormNight8609=new Set(["small_coastal_house", "harbourmasters_office", "creature_healing_centre", "medium_coastal_house"]);for(let n of ["coastal_trees_2", "terrain", "harbourmasters_office", "small_coastal_house_night", "windswept_trees_2", "medium_coastal_house", "storm_conductors", "market_stalls", "harbourmasters_office_night", "creature_healing_centre", "storm_conductors_powered", "coastal_trees_1", "windswept_trees_3", "floor_pressure_plates_active", "beacon_repair_terminals_inactive", "floor_pressure_plates_inactive", "small_coastal_house", "airship_landing_platforms", "windswept_trees_1", "creature_healing_centre_night", "medium_coastal_house_night", "beacon_repair_terminals_active"])stormImg8609(n);
 let stTerrain8608=null;
 function stTerrainBuild8608(){let supplied=stormImg8609("terrain");if(stormReady8609(supplied))return supplied;if(stTerrain8608)return stTerrain8608;let c=document.createElement('canvas');c.width=stW8608*48;c.height=stH8608*40;let q=c.getContext('2d');for(let y=0;y<stH8608;y++)for(let x=0;x<stW8608;x++){let k=stRows8608[y][x],a=x*48,b=y*40,r=rand(x+y*stW8608,8608);q.fillStyle=k==='w'?'#344f65':k==='r'?'#59646c':k==='p'?'#96968b':r>.5?'#657e68':'#6c826e';q.fillRect(a,b,48,40);for(let i=0;i<14;i++){let dx=rand(x*173+y*193+i,8609)*44,dy=rand(x*173+y*193+i,8610)*36;q.fillStyle=k==='w'?'#486578':k==='r'?(i%2?'#76828a':'#424e57'):k==='p'?(i%2?'#a4a599':'#777e77'):(i%2?'#81937a':'#4e6b55');q.fillRect(a+dx,b+dy,k==='w'?11:3,k==='w'?1:2);}if(k==='r'){q.fillStyle='#414d57';q.fillRect(a,b+28,48,12);q.fillStyle='#879098';q.fillRect(a+4,b+5,40,3);}if(k==='g'&&r>.90){q.fillStyle='#b6bda2';q.fillRect(a+20,b+20,5,3);q.fillRect(a+23,b+16,2,10);}}return stTerrain8608=c;}
-function stRender8608(t,moving){nameplates=[];g.fillStyle='#344f65';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-stX8608,cy=cam.y-caveO843-stY8608;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let im=stTerrainBuild8608();g.drawImage(im,-24,-20);let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+4&&Math.abs(y-cy)<H/Z/80+4;let actors=stProps8608.map(a=>({x:a[1],y:a[2],prop:a})).concat(stList8608());for(let o of stWild8608)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-stX8608,y:o.y-caveO843-stY8608,wild:true});actors.push({x:p.x-caveO843-stX8608,y:p.y-caveO843-stY8608,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-stX8608,y:pet.y-caveO843-stY8608,pet:true});for(let o of actors.filter(o=>o.object==='floorPlate'&&visible(o.x,o.y))){let x=o.x*48,y=o.y*40;if(!stormDraw8609(g,'floor_pressure_plates_'+(stState8608().earth?'active':'inactive'),x-21,y-15,42,30))floorControlDraw8601(o,!!stState8608().earth,x,y);}for(let o of actors.filter(o=>o.object!=='floorPlate'&&visible(o.x,o.y)).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.prop){let [n,,,w,h]=o.prop;let night=stormNight8609.has(n)&&solarLamp830()>.45;if(!stormDraw8609(g,night?n+'_night':n,x-w/2,y-h,w,h)&&night)stormDraw8609(g,n,x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.object==='exit')continue;if(o.object==='floorPlate'){floorControlDraw8601(o,!!stState8608().earth,x,y);continue;}if(o.object==='console'){stormDraw8609(g,'storm_conductors'+(stState8608().signal?'_powered':''),x-32,y-100,64,100);stormDraw8609(g,'beacon_repair_terminals_'+(stState8608().signal?'active':'inactive'),x-15,y-34,30,34);}else{shadow(g,x,y,15,5);casualDraw8603(g,o,x,y,caveO843+stX8608,caveO843+stY8608);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+stX8608)*48,(o.y+caveO843+stY8608)*40-72,o.name,'#d9e8f2',12);}g.restore();g.save();g.fillStyle='rgba(42,60,88,.15)';g.fillRect(0,0,W,H);if(!ashLowEffects8598()){g.strokeStyle='rgba(181,212,234,.26)';g.lineWidth=1;g.beginPath();for(let i=0;i<(tvPerf?18:36);i++){let x=(rand(i,8611)*W-t*85%W+W)%W,y=(rand(i,8612)*H+t*160)%H;g.moveTo(x,y);g.lineTo(x-7,y+17);}g.stroke();}g.restore();}
+function stRender8608(t,moving){nameplates=[];g.fillStyle='#344f65';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-stX8608,cy=cam.y-caveO843-stY8608;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let im=stTerrainBuild8608();g.drawImage(im,-24,-20);let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+4&&Math.abs(y-cy)<H/Z/80+4;let actors=stProps8608.map(a=>({x:a[1],y:a[2],prop:a})).concat(stList8608());for(let o of stWild8608)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-stX8608,y:o.y-caveO843-stY8608,wild:true});actors.push({x:p.x-caveO843-stX8608,y:p.y-caveO843-stY8608,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-stX8608,y:pet.y-caveO843-stY8608,pet:true});for(let o of actors.filter(o=>o.object==='floorPlate'&&visible(o.x,o.y))){let x=o.x*48,y=o.y*40;if(!stormDraw8609(g,'floor_pressure_plates_'+(stState8608().earth?'active':'inactive'),x-21,y-15,42,30))floorControlDraw8601(o,!!stState8608().earth,x,y);}for(let o of actors.filter(o=>o.object!=='floorPlate'&&visible(o.x,o.y)).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.prop){let [n,,,w,h]=o.prop;let night=stormNight8609.has(n)&&solarLamp830()>.45;if(!stormDraw8609(g,night?n+'_night':n,x-w/2,y-h,w,h)&&night)stormDraw8609(g,n,x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.object==='exit'){exitVisual8618(g,o,x,y);continue;}if(o.object==='floorPlate'){floorControlDraw8601(o,!!stState8608().earth,x,y);continue;}if(o.object==='console'){stormDraw8609(g,'storm_conductors'+(stState8608().signal?'_powered':''),x-32,y-100,64,100);stormDraw8609(g,'beacon_repair_terminals_'+(stState8608().signal?'active':'inactive'),x-15,y-34,30,34);}else{shadow(g,x,y,15,5);casualDraw8603(g,o,x,y,caveO843+stX8608,caveO843+stY8608);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+stX8608)*48,(o.y+caveO843+stY8608)*40-72,o.name,'#d9e8f2',12);}g.restore();g.save();g.fillStyle='rgba(42,60,88,.15)';g.fillRect(0,0,W,H);if(!ashLowEffects8598()){g.strokeStyle='rgba(181,212,234,.26)';g.lineWidth=1;g.beginPath();for(let i=0;i<(tvPerf?18:36);i++){let x=(rand(i,8611)*W-t*85%W+W)%W,y=(rand(i,8612)*H+t*160)%H;g.moveTo(x,y);g.lineTo(x-7,y+17);}g.stroke();}g.restore();}
 skyRender8536=(t,moving)=>stActive8608()?stRender8608(t,moving):stBase8608.render(t,moving);
 function stMap8608(q,w,h){q.fillStyle='#344f65';q.fillRect(0,0,w,h);let k=Math.min((w-12)/stW8608,(h-22)/stH8608),ox=(w-stW8608*k)/2,oy=17;q.drawImage(stTerrainBuild8608(),ox,oy,stW8608*k,stH8608*k);let a=stTarget8608();if(a)E(q,ox+(a.x+.5)*k,oy+(a.y+.5)*k,4,4,'#ffe185');E(q,ox+(p.x-caveO843-stX8608+.5)*k,oy+(p.y-caveO843-stY8608+.5)*k,4,4,'#ff9a66');q.fillStyle='#e4effb';q.font='bold 11px system-ui';q.textAlign='center';q.fillText('STORMWATCH COAST',w/2,12);}
 skyMap8536=(q,w,h)=>stActive8608()?stMap8608(q,w,h):stBase8608.map(q,w,h);
@@ -6348,7 +6372,7 @@ const moImages8613={};function moImg8613(n){if(!moImages8613[n]){let im=new Imag
 for(let n of ['terrain','dead_trees_1','heather_patches_1','highland_shrubs_1','ancient_rune_locks_inactive','lost_cargo'])moImg8613(n);
 function moDraw8613(q,n,x,y,w,h){let im=moImg8613(n);if(stormReady8609(im)){q.drawImage(im,x,y,w,h);return true;}return stormDraw8609(q,n,x,y,w,h);}
 function moTerrain8613(){let im=moImg8613('terrain');if(stormReady8609(im))return im;return null;}
-function moRender8613(t,moving){nameplates=[];g.fillStyle='#34484b';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-moX8613,cy=cam.y-caveO843-moY8613;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let im=moTerrain8613();if(im)g.drawImage(im,-24,-20);let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+4&&Math.abs(y-cy)<H/Z/80+4;let actors=moProps8613.map(a=>({x:a[1],y:a[2],prop:a})).concat(moList8613());for(let o of moWild8613)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-moX8613,y:o.y-caveO843-moY8613,wild:true});actors.push({x:p.x-caveO843-moX8613,y:p.y-caveO843-moY8613,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-moX8613,y:pet.y-caveO843-moY8613,pet:true});for(let o of actors.filter(o=>o.object==='floorPlate'&&visible(o.x,o.y))){let x=o.x*48,y=o.y*40;if(!stormDraw8609(g,'floor_pressure_plates_'+(moState8613()[o.step.id]?'active':'inactive'),x-21,y-15,42,30))floorControlDraw8601(o,!!moState8613()[o.step.id],x,y);}for(let o of actors.filter(o=>o.object!=='floorPlate'&&visible(o.x,o.y)).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.prop){let [n,,,w,h]=o.prop;if(stormNight8609.has(n)&&solarLamp830()>.45)n+='_night';if(['dead_trees_1','heather_patches_1','highland_shrubs_1'].includes(n))moDraw8613(g,n,x-w/2,y-h,w,h);else stormDraw8609(g,n,x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.object==='exit')continue;if(o.object==='stone'){moDraw8613(g,'ancient_rune_locks_inactive',x-27,y-58,54,58);}else if(o.object==='records'){moDraw8613(g,'lost_cargo',x-25,y-35,50,35);}else{shadow(g,x,y,15,5);casualDraw8603(g,o,x,y,caveO843+moX8613,caveO843+moY8613);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+moX8613)*48,(o.y+caveO843+moY8613)*40-72,o.name,'#d9e8f2',12);}g.restore();g.save();g.fillStyle='rgba(42,60,76,.12)';g.fillRect(0,0,W,H);if(!ashLowEffects8598()){g.strokeStyle='rgba(190,213,225,.26)';g.lineWidth=1;g.beginPath();for(let i=0;i<(tvPerf?18:36);i++){let x=(rand(i,8613)*W-t*115%W+W)%W,y=(rand(i,8614)*H+t*48)%H;g.moveTo(x,y);g.lineTo(x-26,y+7);}g.stroke();}g.restore();}
+function moRender8613(t,moving){nameplates=[];g.fillStyle='#34484b';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-moX8613,cy=cam.y-caveO843-moY8613;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let im=moTerrain8613();if(im)g.drawImage(im,-24,-20);let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+4&&Math.abs(y-cy)<H/Z/80+4;let actors=moProps8613.map(a=>({x:a[1],y:a[2],prop:a})).concat(moList8613());for(let o of moWild8613)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-moX8613,y:o.y-caveO843-moY8613,wild:true});actors.push({x:p.x-caveO843-moX8613,y:p.y-caveO843-moY8613,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-moX8613,y:pet.y-caveO843-moY8613,pet:true});for(let o of actors.filter(o=>o.object==='floorPlate'&&visible(o.x,o.y))){let x=o.x*48,y=o.y*40;if(!stormDraw8609(g,'floor_pressure_plates_'+(moState8613()[o.step.id]?'active':'inactive'),x-21,y-15,42,30))floorControlDraw8601(o,!!moState8613()[o.step.id],x,y);}for(let o of actors.filter(o=>o.object!=='floorPlate'&&visible(o.x,o.y)).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.prop){let [n,,,w,h]=o.prop;if(stormNight8609.has(n)&&solarLamp830()>.45)n+='_night';if(['dead_trees_1','heather_patches_1','highland_shrubs_1'].includes(n))moDraw8613(g,n,x-w/2,y-h,w,h);else stormDraw8609(g,n,x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.object==='exit'){exitVisual8618(g,o,x,y);continue;}if(o.object==='stone'){moDraw8613(g,'ancient_rune_locks_inactive',x-27,y-58,54,58);}else if(o.object==='records'){moDraw8613(g,'lost_cargo',x-25,y-35,50,35);}else{shadow(g,x,y,15,5);casualDraw8603(g,o,x,y,caveO843+moX8613,caveO843+moY8613);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+moX8613)*48,(o.y+caveO843+moY8613)*40-72,o.name,'#d9e8f2',12);}g.restore();g.save();g.fillStyle='rgba(42,60,76,.12)';g.fillRect(0,0,W,H);if(!ashLowEffects8598()){g.strokeStyle='rgba(190,213,225,.26)';g.lineWidth=1;g.beginPath();for(let i=0;i<(tvPerf?18:36);i++){let x=(rand(i,8613)*W-t*115%W+W)%W,y=(rand(i,8614)*H+t*48)%H;g.moveTo(x,y);g.lineTo(x-26,y+7);}g.stroke();}g.restore();}
 skyRender8536=(t,moving)=>moActive8613()?moRender8613(t,moving):moBase8613.render(t,moving);
 function moMap8613(q,w,h){q.fillStyle='#34484b';q.fillRect(0,0,w,h);let k=Math.min((w-12)/moW8613,(h-22)/moH8613),ox=(w-moW8613*k)/2,oy=17,im=moTerrain8613();if(im)q.drawImage(im,ox,oy,moW8613*k,moH8613*k);let a=moTarget8613();if(a)E(q,ox+(a.x+.5)*k,oy+(a.y+.5)*k,4,4,'#ffe185');E(q,ox+(p.x-caveO843-moX8613+.5)*k,oy+(p.y-caveO843-moY8613+.5)*k,4,4,'#ff9a66');q.fillStyle='#e4effb';q.font='bold 11px system-ui';q.textAlign='center';q.fillText('THUNDERSTEP MOOR',w/2,12);}
 skyMap8536=(q,w,h)=>moActive8613()?moMap8613(q,w,h):moBase8613.map(q,w,h);
@@ -6426,7 +6450,7 @@ for(let n of ['terrain','research_consoles','research_consoles_powered','power_r
 function lcRender8615(t,moving){nameplates=[];g.fillStyle='#171b28';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-lcX8615,cy=cam.y-caveO843-lcY8615,s=lcState8615();g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let im=lcImg8615('terrain');if(stormReady8609(im))g.drawImage(im,-24,-20);let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+4&&Math.abs(y-cy)<H/Z/80+4;
  let actors=lcDecor8615.map(a=>({x:a[1],y:a[2],prop:a})).concat(lcList8615());for(let y of [12,22])if(lcLocked8615(19,y))actors.push({x:19,y,barrier:true});actors.push({x:p.x-caveO843-lcX8615,y:p.y-caveO843-lcY8615,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-lcX8615,y:pet.y-caveO843-lcY8615,pet:true});
  for(let o of actors.filter(o=>o.object==='floorPlate'&&visible(o.x,o.y))){let x=o.x*48,y=o.y*40;if(!lcDraw8615(g,'floor_pressure_plates_'+(s[o.step.id]?'active':'inactive'),x-21,y-15,42,30))floorControlDraw8601(o,!!s[o.step.id],x,y);}
- for(let o of actors.filter(o=>o.object!=='floorPlate'&&visible(o.x,o.y)).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.prop){let [n,,,w,h]=o.prop;if(s.core&&n==='energy_extraction_machines_powered')n='energy_extraction_machines';lcDraw8615(g,n,x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.barrier){lcDraw8615(g,'electrified_security_barriers_powered',x-72,y-65,144,72);g.save();g.strokeStyle='rgba(177,126,250,'+(.55+.18*Math.sin(t*9))+')';g.lineWidth=2;g.beginPath();g.moveTo(x-65,y-25);g.lineTo(x-30,y-35);g.lineTo(x,y-20);g.lineTo(x+30,y-34);g.lineTo(x+65,y-25);g.stroke();g.restore();continue;}if(o.object==='exit')continue;
+ for(let o of actors.filter(o=>o.object!=='floorPlate'&&visible(o.x,o.y)).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.prop){let [n,,,w,h]=o.prop;if(s.core&&n==='energy_extraction_machines_powered')n='energy_extraction_machines';lcDraw8615(g,n,x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.barrier){lcDraw8615(g,'electrified_security_barriers_powered',x-72,y-65,144,72);g.save();g.strokeStyle='rgba(177,126,250,'+(.55+.18*Math.sin(t*9))+')';g.lineWidth=2;g.beginPath();g.moveTo(x-65,y-25);g.lineTo(x-30,y-35);g.lineTo(x,y-20);g.lineTo(x+30,y-34);g.lineTo(x+65,y-25);g.stroke();g.restore();continue;}if(o.object==='exit'){exitVisual8618(g,o,x,y);continue;}
  if(o.object==='cage'){let free=['freed','done'].includes(lcSide8615());lcDraw8615(g,free?'crystal_containment_cages':'crystal_containment_cages_powered',x-48,y-110,96,110);if(!free){let id=all.find(a=>a.name==='Volthog')?.id;if(id){g.save();g.globalAlpha=.85;monster(g,id,x,y-13,.44,1,t*2,false,false,0);g.restore();}}}
  else if(o.step?.art){let n=o.step.art;if(o.step.id==='notes'&&s.notes)n+='_powered';if(o.step.id==='relay'&&!s.relay)n+='_powered';if(o.step.id==='core'&&!s.core)n+='_powered';let w=o.step.id==='core'?144:96,h=o.step.id==='relay'?120:o.step.id==='core'?92:48;lcDraw8615(g,n,x-w/2,y-h,w,h);}
  else{shadow(g,x,y,15,5);casualDraw8603(g,o,x,y,caveO843+lcX8615,caveO843+lcY8615);}
@@ -6506,7 +6530,7 @@ for(let n of new Set(['terrain','supply_crates','floor_pressure_plates_active','
 function shRender8616(t,moving){nameplates=[];g.fillStyle='#273b3c';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-shX8616,cy=cam.y-caveO843-shY8616;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let im=shImg8616('terrain');if(stormReady8609(im))g.drawImage(im,-24,-20);let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+6&&Math.abs(y-cy)<H/Z/80+6;
  let actors=shProps8616.map(a=>({x:a[1],y:a[2],prop:a})).concat(shList8616());if(!shState8616().beacon)actors.push({x:27,y:11,barrier:true});actors.push({x:p.x-caveO843-shX8616,y:p.y-caveO843-shY8616,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-shX8616,y:pet.y-caveO843-shY8616,pet:true});
  for(let o of actors.filter(o=>o.object==='floorPlate'&&visible(o.x,o.y)))shDraw8616(g,'floor_pressure_plates_'+(shState8616().beacon?'active':'inactive'),o.x*48-21,o.y*40-15,42,30);
- for(let o of actors.filter(o=>o.object!=='floorPlate'&&visible(o.x,o.y)).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.prop){let [n,,,w,h]=o.prop;shDraw8616(g,n,x-w/2,y-h,w,h);if(timeOfDay==='Night'&&shImages8616[n+'_night'])shDraw8616(g,n+'_night',x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.barrier){shDraw8616(g,'fortified_entrance_gates',x-168,y-110,336,110);continue;}if(o.object==='exit'){if(Math.hypot(o.x-cx,o.y-cy)<5)nameplate((o.x+caveO843+shX8616)*48,(o.y+caveO843+shY8616)*40-20,o.name,'#e5dafa',12);continue;}if(o.object==='crate')shDraw8616(g,'supply_crates',x-24,y-48,48,48);else{shadow(g,x,y,15,5);casualDraw8603(g,o,x,y,caveO843+shX8616,caveO843+shY8616);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+shX8616)*48,(o.y+caveO843+shY8616)*40-72,o.name,'#e5dafa',12);}
+ for(let o of actors.filter(o=>o.object!=='floorPlate'&&visible(o.x,o.y)).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.prop){let [n,,,w,h]=o.prop;shDraw8616(g,n,x-w/2,y-h,w,h);if(timeOfDay==='Night'&&shImages8616[n+'_night'])shDraw8616(g,n+'_night',x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.barrier){shDraw8616(g,'fortified_entrance_gates',x-168,y-110,336,110);continue;}if(o.object==='exit'){exitVisual8618(g,o,x,y);continue;}if(o.object==='crate')shDraw8616(g,'supply_crates',x-24,y-48,48,48);else{shadow(g,x,y,15,5);casualDraw8603(g,o,x,y,caveO843+shX8616,caveO843+shY8616);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+shX8616)*48,(o.y+caveO843+shY8616)*40-72,o.name,'#e5dafa',12);}
  g.restore();}
 skyRender8536=(t,moving)=>shActive8616()?shRender8616(t,moving):shBase8616.render(t,moving);
 function shMap8616(q,w,h){q.fillStyle='#233739';q.fillRect(0,0,w,h);let k=Math.min((w-12)/shW8616,(h-22)/shH8616),ox=(w-shW8616*k)/2,oy=17,im=shImg8616('terrain');if(stormReady8609(im))q.drawImage(im,ox,oy,shW8616*k,shH8616*k);q.fillStyle='#414d58';for(let a of shProps8616)q.fillRect(ox+(a[1]-a[5])*k,oy+(a[2]-a[6])*k,a[5]*2*k,a[6]*k);let a=shTarget8616();if(a)E(q,ox+(a.x+.5)*k,oy+(a.y+.5)*k,4,4,'#ffe185');E(q,ox+(p.x-caveO843-shX8616+.5)*k,oy+(p.y-caveO843-shY8616+.5)*k,4,4,'#ff9a66');q.fillStyle='#e5dafa';q.font='bold 10px system-ui';q.textAlign='center';q.fillText('STORMHOLD',w/2,12);}
@@ -6582,7 +6606,7 @@ for(let n of new Set(['terrain','storm_inscriptions','floor_pressure_plates_acti
 function csRender8617(t,moving){nameplates=[];g.fillStyle='#273b3c';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-csX8617,cy=cam.y-caveO843-csY8617;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let im=csImg8617('terrain');if(stormReady8609(im))g.drawImage(im,-24,-20);let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+6&&Math.abs(y-cy)<H/Z/80+6;
  let actors=csProps8617.map(a=>({x:a[1],y:a[2],prop:a})).concat(csList8617());for(let o of csWild8617)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-csX8617,y:o.y-caveO843-csY8617,wild:true});if(!csState8617().bridge)actors.push({x:24,y:24,barrier:true});if(!csState8617().gate)actors.push({x:24,y:10,barrier:true});actors.push({x:p.x-caveO843-csX8617,y:p.y-caveO843-csY8617,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-csX8617,y:pet.y-caveO843-csY8617,pet:true});
  for(let o of actors.filter(o=>o.object==='floorPlate'&&visible(o.x,o.y)))csDraw8617(g,'floor_pressure_plates_'+(csState8617()[o.step.id]?'active':'inactive'),o.x*48-21,o.y*40-15,42,30);
- for(let o of actors.filter(o=>o.object!=='floorPlate'&&visible(o.x,o.y)).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.prop){let [n,,,w,h]=o.prop;csDraw8617(g,n,x-w/2,y-h,w,h);if(timeOfDay==='Night'&&csImages8617[n+'_night'])csDraw8617(g,n+'_night',x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.barrier){csDraw8617(g,'guardian_seal_doors',x-144,y-110,288,110);continue;}if(o.object==='exit'){if(Math.hypot(o.x-cx,o.y-cy)<5)nameplate((o.x+caveO843+csX8617)*48,(o.y+caveO843+csY8617)*40-20,o.name,'#e5dafa',12);continue;}if(o.object==='crate')csDraw8617(g,'storm_inscriptions',x-24,y-48,48,48);else{shadow(g,x,y,15,5);casualDraw8603(g,o,x,y,caveO843+csX8617,caveO843+csY8617);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+csX8617)*48,(o.y+caveO843+csY8617)*40-72,o.name,'#e5dafa',12);}
+ for(let o of actors.filter(o=>o.object!=='floorPlate'&&visible(o.x,o.y)).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.prop){let [n,,,w,h]=o.prop;csDraw8617(g,n,x-w/2,y-h,w,h);if(timeOfDay==='Night'&&csImages8617[n+'_night'])csDraw8617(g,n+'_night',x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.barrier){csDraw8617(g,'guardian_seal_doors',x-144,y-110,288,110);continue;}if(o.object==='exit'){exitVisual8618(g,o,x,y);continue;}if(o.object==='crate')csDraw8617(g,'storm_inscriptions',x-24,y-48,48,48);else{shadow(g,x,y,15,5);casualDraw8603(g,o,x,y,caveO843+csX8617,caveO843+csY8617);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+csX8617)*48,(o.y+caveO843+csY8617)*40-72,o.name,'#e5dafa',12);}
  g.restore();}
 skyRender8536=(t,moving)=>csActive8617()?csRender8617(t,moving):csBase8617.render(t,moving);
 function csMap8617(q,w,h){q.fillStyle='#233739';q.fillRect(0,0,w,h);let k=Math.min((w-12)/csW8617,(h-22)/csH8617),ox=(w-csW8617*k)/2,oy=17,im=csImg8617('terrain');if(stormReady8609(im))q.drawImage(im,ox,oy,csW8617*k,csH8617*k);q.fillStyle='#414d58';for(let a of csProps8617)q.fillRect(ox+(a[1]-a[5])*k,oy+(a[2]-a[6])*k,a[5]*2*k,a[6]*k);let a=trackedQuestId===csSideId8617?(csSide8617()==='active'?csCrate8617:csSide8617()==='done'?null:csQuarter8617):csTarget8617();if(a)E(q,ox+(a.x+.5)*k,oy+(a.y+.5)*k,4,4,'#ffe185');E(q,ox+(p.x-caveO843-csX8617+.5)*k,oy+(p.y-caveO843-csY8617+.5)*k,4,4,'#ff9a66');q.fillStyle='#e5dafa';q.font='bold 10px system-ui';q.textAlign='center';q.fillText('CELESTIAL PILGRIM ROAD',w/2,12);}
@@ -6659,7 +6683,7 @@ for(let n of new Set(['terrain','storm_inscriptions','floor_pressure_plates_acti
 function trRender8618(t,moving){nameplates=[];g.fillStyle='#273b3c';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-trX8618,cy=cam.y-caveO843-trY8618;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let im=trImg8618('terrain');if(stormReady8609(im))g.drawImage(im,-24,-20);let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+6&&Math.abs(y-cy)<H/Z/80+6;
  let actors=trProps8618.map(a=>({x:a[1],y:a[2],prop:a})).concat(trList8618());for(let o of trWild8618)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-trX8618,y:o.y-caveO843-trY8618,wild:true});if(!trState8618().bridge)actors.push({x:24,y:24,barrier:true});if(!trState8618().gate)actors.push({x:24,y:10,barrier:true});actors.push({x:p.x-caveO843-trX8618,y:p.y-caveO843-trY8618,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-trX8618,y:pet.y-caveO843-trY8618,pet:true});
  for(let o of actors.filter(o=>o.object==='floorPlate'&&visible(o.x,o.y)))trDraw8618(g,'floor_pressure_plates_'+(trState8618()[o.step.id]?'active':'inactive'),o.x*48-21,o.y*40-15,42,30);
- for(let o of actors.filter(o=>o.object!=='floorPlate'&&visible(o.x,o.y)).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.prop){let [n,,,w,h]=o.prop;trDraw8618(g,n,x-w/2,y-h,w,h);if(timeOfDay==='Night'&&trImages8618[n+'_night'])trDraw8618(g,n+'_night',x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.barrier){trDraw8618(g,'guardian_seal_doors',x-144,y-110,288,110);continue;}if(o.object==='exit'){if(Math.hypot(o.x-cx,o.y-cy)<5)nameplate((o.x+caveO843+trX8618)*48,(o.y+caveO843+trY8618)*40-20,o.name,'#e5dafa',12);continue;}if(o.object==='crate')trDraw8618(g,'storm_inscriptions',x-24,y-48,48,48);else{shadow(g,x,y,15,5);casualDraw8603(g,o,x,y,caveO843+trX8618,caveO843+trY8618);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+trX8618)*48,(o.y+caveO843+trY8618)*40-72,o.name,'#e5dafa',12);}
+ for(let o of actors.filter(o=>o.object!=='floorPlate'&&visible(o.x,o.y)).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.prop){let [n,,,w,h]=o.prop;trDraw8618(g,n,x-w/2,y-h,w,h);if(timeOfDay==='Night'&&trImages8618[n+'_night'])trDraw8618(g,n+'_night',x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.barrier){trDraw8618(g,'guardian_seal_doors',x-144,y-110,288,110);continue;}if(o.object==='exit'){exitVisual8618(g,o,x,y);continue;}if(o.object==='crate')trDraw8618(g,'storm_inscriptions',x-24,y-48,48,48);else{shadow(g,x,y,15,5);casualDraw8603(g,o,x,y,caveO843+trX8618,caveO843+trY8618);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+trX8618)*48,(o.y+caveO843+trY8618)*40-72,o.name,'#e5dafa',12);}
  g.restore();}
 skyRender8536=(t,moving)=>trActive8618()?trRender8618(t,moving):trBase8618.render(t,moving);
 function trMap8618(q,w,h){q.fillStyle='#233739';q.fillRect(0,0,w,h);let k=Math.min((w-12)/trW8618,(h-22)/trH8618),ox=(w-trW8618*k)/2,oy=17,im=trImg8618('terrain');if(stormReady8609(im))q.drawImage(im,ox,oy,trW8618*k,trH8618*k);q.fillStyle='#414d58';for(let a of trProps8618)q.fillRect(ox+(a[1]-a[5])*k,oy+(a[2]-a[6])*k,a[5]*2*k,a[6]*k);let a=trackedQuestId===trSideId8618?(trSide8618()==='active'?trCrate8618:trSide8618()==='done'?null:trQuarter8618):trTarget8618();if(a)E(q,ox+(a.x+.5)*k,oy+(a.y+.5)*k,4,4,'#ffe185');E(q,ox+(p.x-caveO843-trX8618+.5)*k,oy+(p.y-caveO843-trY8618+.5)*k,4,4,'#ff9a66');q.fillStyle='#e5dafa';q.font='bold 10px system-ui';q.textAlign='center';q.fillText('CELESTIAL SANCTUM',w/2,12);}
@@ -6823,6 +6847,142 @@ pausePanel811=function(page,title,sub,entries){let mobile=!tvNative&&matchMedia(
 const touchLayoutR2=()=>!tvNative&&document.documentElement.classList.contains('rbTouch8618')&&matchMedia('(orientation:landscape) and (max-height:600px)').matches;
 const touchQuestBaseR2=questPanel;questPanel=function(...a){if(touchLayoutR2())$('overlay').classList.remove('pauseOverlay811');let el=touchQuestBaseR2(...a);if(touchLayoutR2()){$('overlay').scrollTop=0;el.scrollTop=0;}return el;};
 const touchFocusBaseR2=tvFocus;tvFocus=function(el,scroll=true){if(touchLayoutR2()&&!tvMode){if(tvSelected)tvSelected.classList.remove('tvSelected');tvSelected=el;if(el&&el.closest('.bag8564'))return;return;}return touchFocusBaseR2(el,scroll);};
+// V8.6.18 Exit R1: physical entrances, destination signs, and walk-through roads.
+// The original transition handlers remain responsible for story gates, saving and arrivals.
+function exitVisual8618(ctx,o,x,y){
+ if(o===stDock8608)return; // The existing airship platform is the entrance.
+ ctx.save();ctx.imageSmoothingEnabled=false;
+ const rect=(c,a,b,w,h)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x+a),Math.round(y+b),w,h);};
+ // Open, stepped stone portal; never paint the walkable centre solid.
+ rect('#17262a88',-34,-4,68,9);
+ for(let side of [-1,1]){
+  const a=side<0?-34:22;
+  rect('#293b40',a-3,-7,18,8);rect('#54656a',a,-61,12,56);
+  rect('#78898a',a,-61,4,52);rect('#34494d',a+9,-58,3,52);
+  for(let b=-48;b<-8;b+=12)rect('#394d50',a,b,12,2);
+  rect('#9aabaa',a-2,-63,16,5);rect('#b7c4b8',a-2,-65,16,2);
+  rect('#bda76e',a+3,-32,5,7);rect('#e3d29c',a+4,-32,3,3);
+ }
+ rect('#34474c',-28,-71,56,10);rect('#697d80',-25,-77,50,8);
+ rect('#a1b2af',-21,-80,42,4);rect('#bda76e',-5,-76,10,9);
+ rect('#405257',-29,-64,58,3);
+ // Short threshold with a centre seam joins the existing road.
+ rect('#556967',-21,-3,42,4);rect('#80928b',-18,1,36,3);
+ ctx.restore();
+}
+function exitRoutes8618(){
+ const a=[];
+ const add=(name,x,y,go=null,dir=null,open=true,kind='road')=>{
+  if(Number.isFinite(x)&&Number.isFinite(y))a.push({name,x,y,go,dir,open,kind});
+ };
+ const obj=(o,name,go,dir,open=true,kind='road',ox=0,oy=ox)=>{if(o)add(name,o.x+ox,o.y+oy,go,dir,open,kind);};
+ const loc=(o,name,go,dir,ox,oy,open=true,kind='road')=>obj(o,name,go,dir,open,kind,caveO843+ox,caveO843+oy);
+ const N=[0,-1],S=[0,1],E=[1,0],W0=[-1,0],C=caveO843;
+ if(homeActive8567()){add('Tidewake Village',homeO8567+10.5,homeO8567+12,homeLeave8567,S,true,'door');return a;}
+ if(trActive8618()){loc(trExit8618,'Celestial Pilgrim Road',trLeave8618,S,trX8618,trY8618);return a;}
+ if(csActive8617()){loc(csExit8617,'Stormhold',csLeave8617,S,csX8617,csY8617);if(trStage8618()>=0)loc(trGate8618,'Celestial Sanctum',trEnter8618,N,csX8617,csY8617);return a;}
+ if(shActive8616()){loc(shExit8616,'Thunderstep Moor',shLeave8616,S,shX8616,shY8616);if(csStage8617()>=0)loc(csGate8617,'Celestial Pilgrim Road',csEnter8617,N,shX8616,shY8616);return a;}
+ if(lcActive8615()){loc(lcExit8615,'Thunderstep Moor',lcLeave8615,S,lcX8615,lcY8615,true,'door');return a;}
+ if(moActive8613()){loc(moExit8613,'Stormwatch Coast',moLeave8613,S,moX8613,moY8613);if(lcStage8615()>=0)loc(lcGate8615,'Lightning Conductor',lcEnter8615,N,moX8613,moY8613,true,'door');if(shStage8616()>=0)loc(shGate8616,'Stormhold',shEnter8616,N,moX8613,moY8613);return a;}
+ if(stActive8608()){loc(stDock8608,'Airship to Ashfall',null,null,stX8608,stY8608,true,'transport');if(moStage8613()>=0)loc(moGate8613,'Thunderstep Moor',moEnter8613,N,stX8608,stY8608);return a;}
+ if(eaActive8601()){loc(eaExit8601,'Crimson Depths',eaLeave8601,S,eaX8601,eaY8601);return a;}
+ if(cdActive8596()){loc(cdExit8596,'Ashen Wastes',cdLeave8596,S,cdX8596,cdY8596);if(eaStage8601()>=1)loc(eaPortal8601,'Ember Ascendant',eaEnter8601,null,cdX8596,cdY8596,true,'door');return a;}
+ if(awActive8592()){loc(awExit8592,'Ashfall',awLeave8592,S,awX8592,awY8592);if(cdStage8596()>=1)loc(cdPortal8596,'Crimson Depths',cdEnter8596,N,awX8592,awY8592,true,'door');return a;}
+ if(hvActive8590()){loc(hvExit8590,'Ashfall',hvLeave8590,S,hvX8590,hvY8590);return a;}
+ if(caActive8588()){loc(caExit8588,'Ashfall',caLeave8588,S,caX8588,caY8588);return a;}
+ if(edActive8587()){loc(edExit8587,'Ashfall',edLeave8587,S,edX8587,edY8587);return a;}
+ if(ashActive8586()){
+  loc(ashExit8586,'Return airship',null,null,ashX8586,ashY8586,true,'transport');
+  if(edStage8587()>=1)loc(ashStoryActors8586.find(o=>o.step?.id==='entrance'),'Emberdeep Mines',null,null,ashX8586,ashY8586,true,'guide');
+  if(caStage8588()>=1)loc(caPortal8588,'Forgotten Forge',null,null,ashX8586,ashY8586,true,'guide');
+  if(hvStage8590()>=1)loc(hvPortal8590,'Flame Sanctuary',null,null,ashX8586,ashY8586,true,'guide');
+  if(awStage8592()>=1)loc(awPortal8592,'Ashen Wastes',null,null,ashX8586,ashY8586,true,'guide');return a;
+ }
+ if(tpActive8574()){obj(tpExit8574,'Return balloon',null,null,true,'transport',C);return a;}
+ if(wsActive8572()){obj(wsExit8572,'Return balloon',null,null,true,'transport',C);return a;}
+ if(fiActive8566()){obj(fiExit8566,'Return balloon',null,null,true,'transport',C);return a;}
+ if(hcActive8560()){obj(hcExit8560,'Lift to Blackwind Laboratory',null,null,true,'transport',C);return a;}
+ if(labActive8556()){obj(labExit8556,'Lift to Skyreach Landing',null,null,true,'transport',C);if(hcStage8560()>=1)obj(hcPortal8560,'Lift to Hollow Circuit',null,null,true,'transport',C);return a;}
+ if(skyActive8536()){obj(skyEvents8536.find(o=>o.id==='dock'),'Return transport',null,null,true,'transport',C);if(labStage8556()>=1)obj(eclipseDoor8555,'Blackwind Laboratory',null,null,true,'door',C);return a;}
+ if(rbFloor813){
+  const rs=rbState813();
+  for(let o of rbEvents813()){
+   let go=null,name='',open=true,dir=null;
+   if(o.id==='arrival'){name='Verdant Fields';go=()=>rbUse813(o);dir=S;}
+   else if(o.id==='stairs_up'){name='Previous floor';go=()=>rbUse813(o);}
+   else if(o.id==='stairs_down'){name='Next floor';go=()=>rbUse813(o);open=rbFloor813===1?!!rs.guardian:rbOpenGate813();}
+   else if(o.id==='return'){name='Return to surface';open=!!rs.seal;}
+   if(name)obj(o,name,go,dir,open,'stairs',rbOffset813);
+  }return a;
+ }
+ if(emberActive8527()){add('Cairnstone Ascent',C+27,C+77,null,null,true,'portal');return a;}
+ if(crystalActive8535()){obj(crystalEvents8535[0],'Hollow Ridge',()=>crystalWarp8535(false),S,true,'door',C);return a;}
+ if(ridgeActive8523()){obj(ridgeEvents8523[0],'Cairnstone Ascent',ridgeLeave8523,S,true,'door',C);if(stoneStory8535().opened&&stoneStage8535()>=5)add('Crystalheart Caverns',C+25,C+5,()=>crystalWarp8535(true),N,true,'stairs');return a;}
+ if(ascentActive8525()){obj(ascentEvents8525[0],'Cascading Heights',ascentLeave8525,S,true,'road',C);add('Hollow Ridge',C+20,C+3,()=>areaRun840('dungeon',ridgeEnterNow8523),N,ascentPassed8525()&&ridgeAvailable8523()&&!!ridgeState8523().brief,'door');return a;}
+ if(sanctuaryActive854()){add('Submerged Archive',C+14,C+27,()=>sanctuaryWarp854(2),S,true,'stairs');return a;}
+ if(deepActive851()){add('Tideway Hall',C+14,C+27,()=>deepWarp851(1),S,true,'stairs');add('Tidal Sanctuary',C+14,C+4,()=>sanctuaryWarp854(3),N,deepState851().complete&&sanctuaryState854().brief,'stairs');return a;}
+ if(templeActive844()){add('Temple Basin',C+14,C+27,caveLeave843,S,true,'door');if(tideState844().opened&&deepState851().isla)add('Submerged Archive',C+14,C+4,()=>deepWarp851(2),N,true,'stairs');return a;}
+ if(caveActive843()){add('Temple Basin',C+12,C+26,caveLeave843,S,true,'door');return a;}
+ if(dungeonActive91){let d=dungeonActive91;if(dungeonBy91[d.def?.id]){
+  add('Return to surface',dungeonO91+6,dungeonO91+14,dungeonLeave91,S,true,'door');
+  add(d.floor===d.def.floors?'Return to surface':'Next floor',dungeonO91+6,dungeonO91+2,dungeonStairs91,N,d.floor===d.def.floors?dungeonComplete91(d.def):!d.layout.enemies.some(available),'stairs');
+ }return a;}
+ if(rlActive820()){obj(rlServices820.find(o=>o.id==='exit'),'Crossroads Rest',rlLeave820,W0);if(ridgeAvailable8523()&&ridgeState8523().brief)obj(ridgeEntry8523,'Cairnstone Ascent',ascentEnter8525,N);obj(temple843,'Temple Basin',null,null,true,'portal');return a;}
+ if(crActive816()){obj(crServices816.find(o=>o.id==='east'),'Riverlands Road',rlAllowed820()?rlRequest820:null,E,rlAllowed820());add('Verdant Fields',crOffset816+20.5,crOffset816+34.7,null,S);return a;}
+ if(vfActive806()){add('Crossroads Rest',15,1,null,N,crUnlocked816());add('Tidewake Village',8,42.85,null,S);if(mainStory811()?.step==='riftready')add('Rootbound Ruins',31,5,null,null,true,'portal');return a;}
+ if(homeTown8567()){obj(homeOutside8567,'Your house',homeEnter8567,N,!storyLocked810(),'door');add('Verdant Fields',24,1,null,N,!storyLocked810()&&!guard811());}
+ return a;
+}
+function exitIntent8618(r,x,y,dx,dy,nx,ny){
+ if(!r.go||!r.open||Math.hypot(dx,dy)<.00001)return false;
+ const len=Math.hypot(dx,dy),d=Math.hypot(r.x-x,r.y-y),after=Math.hypot(r.x-nx,r.y-ny);
+ if(r.dir&&(dx*r.dir[0]+dy*r.dir[1])/len<.45)return false;
+ // Approach the actual opening, not an adjacent wall or merely passing sideways.
+ const towards=(r.x-x)*dx+(r.y-y)*dy;
+ if(d>.32&&towards<=0)return false;
+ if(after>1.08||Math.min(d,after)>1.08)return false;
+ if(r.dir&&Math.abs((nx-r.x)*r.dir[1]-(ny-r.y)*r.dir[0])>.72)return false;
+ return true;
+}
+let exitArrival8618=null,exitWait8618=0;
+function exitWorld8618(){return mode==='world'&&!modal&&!area840&&!transport84&&!worldHandoff8519&&!storyWalking811()&&!trainerApproach8533&&!mount838&&!flight8537;}
+const exitBaseMove8618=move;
+move=function(o,dx,dy){
+ if(o!==p||!exitWorld8618())return exitBaseMove8618(o,dx,dy);
+ const x=p.x,y=p.y,oldMap=dungeonActive91?.def,oldFloor=dungeonActive91?.floor,oldRb=rbFloor813,oldRegion=vfRegion806;
+ const moved=exitBaseMove8618(o,dx,dy);
+ if(!exitWorld8618()||oldMap!==dungeonActive91?.def||oldFloor!==dungeonActive91?.floor||oldRb!==rbFloor813||oldRegion!==vfRegion806||Math.hypot(p.x-x,p.y-y)>3){
+  exitArrival8618={x:p.x,y:p.y};exitWait8618=performance.now()+800;return moved;
+ }
+ // Hold off the arrival doorway until the player has walked away from it.
+ if(exitArrival8618){if(Math.hypot(p.x-exitArrival8618.x,p.y-exitArrival8618.y)>1.7)exitArrival8618=null;else return moved;}
+ if(performance.now()<exitWait8618)return moved;
+ const r=exitRoutes8618().filter(v=>exitIntent8618(v,x,y,dx,dy,p.x,p.y)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+ if(r){exitWait8618=performance.now()+800;let result=r.go();if(result!==false&&(area840||modal||Math.hypot(p.x-x,p.y-y)>2||dungeonActive91?.def!==oldMap||dungeonActive91?.floor!==oldFloor||oldRb!==rbFloor813||oldRegion!==vfRegion806)){exitArrival8618={x:p.x,y:p.y};return true;}}
+ return moved;
+};
+const exitBaseInteract8618=interact;
+interact=function(){
+ if(exitWorld8618()){
+  let r=exitRoutes8618().filter(v=>v.go&&v.open&&Math.hypot(v.x-p.x,v.y-p.y)<1.15).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+  if(r){let x=p.x,y=p.y,oldFloor=dungeonActive91?.floor,b=rbFloor813,m=dungeonActive91?.def,reg=vfRegion806;let result=r.go();if(result!==false&&(result===true||modal||area840||Math.hypot(p.x-x,p.y-y)>1||oldFloor!==dungeonActive91?.floor||b!==rbFloor813||m!==dungeonActive91?.def||reg!==vfRegion806)){exitWait8618=performance.now()+800;exitArrival8618={x:p.x,y:p.y};return;}}
+ }
+ return exitBaseInteract8618();
+};
+$('interact').onclick=interact;$('mobileInteract').onclick=interact;
+const exitBaseLabels8618=renderLabels;
+renderLabels=function(world){
+ if(world&&mode==='world'&&!modal&&!area840&&!flight8537){
+  const signs=[];
+  for(const r of exitRoutes8618()){
+   if(Math.hypot(r.x-cam.x,r.y-cam.y)>12)continue;
+   const [x,y]=project(r.x,r.y),text=r.name+(!r.open?' · Locked':r.kind==='transport'?' · Action':r.kind==='guide'?' · Guide':r.go?' · Walk through':r.kind==='portal'||r.kind==='door'?' · Action':'');
+   signs.push({x,y:y-(r.kind==='transport'?78:r.kind==='guide'?65:85),text,accent:r.open?'#e7e5b7':'#ffc5a4',size:12});
+  }nameplates.unshift(...signs);
+ }
+ return exitBaseLabels8618(world);
+};
+
 // V8.5.14: refresh the HUD only after every region and quest hook is initialized.
 update();
 boot826.engineVersion='8.6.18';boot826.coreReady=true;boot826.step();
