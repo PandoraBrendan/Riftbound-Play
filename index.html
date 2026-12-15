@@ -525,7 +525,7 @@ let engineError8516='';
 function recordEngineError8516(e){if(b.stage!=='loading')return;const msg=e.message||String(e.reason||'Unknown startup error');const loc=e.lineno?' (line '+e.lineno+(e.colno?':'+e.colno:'')+')':'';engineError8516=msg+loc;}
 window.addEventListener('error',recordEngineError8516);
 window.addEventListener('unhandledrejection',recordEngineError8516);
-function run(){if(b.stage!=='loading')return;const script=document.createElement('script');script.src=location.protocol==='file:'?'startup826/game.js':'startup826/game.js?v=8.6.17';script.onerror=()=>b.fail('V8.6.17: Game engine file could not be read. Check startup826/game.js.');script.onload=()=>{if(!b.coreReady||b.engineVersion!=='8.6.17'){b.fail('V8.6.17: '+(engineError8516||(!b.coreReady?'Engine stopped before initialization.':'Engine version mismatch. Replace startup826/game.js.')));}};document.body.appendChild(script);}
+function run(){if(b.stage!=='loading')return;const script=document.createElement('script');script.src=location.protocol==='file:'?'startup826/game.js':'startup826/game.js?v=8.6.17-webfix1';script.onerror=()=>b.fail('V8.6.17: Game engine file could not be read. Check startup826/game.js.');script.onload=()=>{if(!b.coreReady||b.engineVersion!=='8.6.17'){b.fail('V8.6.17: '+(engineError8516||(!b.coreReady?'Engine stopped before initialization.':'Engine version mismatch. Replace startup826/game.js.')));}};document.body.appendChild(script);}
 // Yield two frames and a task so the artwork can paint before parsing the engine.
 requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(run,0)));
 b.timer=setTimeout(()=>b.fail('V8.6.17: '+(engineError8516||'Startup timed out. Please retry.')),90000);
