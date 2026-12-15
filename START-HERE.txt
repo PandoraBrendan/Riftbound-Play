@@ -1,3 +1,2 @@
-Riftbound 8.6.18 - Trials of the Ancient Storm
-Extract into Riftbound-Play (repository root), replace files, commit and push. Wait for GitHub Pages deployment. No server changes.
-After completing Road to the Celestial Sanctum, interact with the new entrance near Keeper Eira. Save compatibility is intended; back up existing game before applying. Online trading remains disabled.
+Riftbound V8.6.18 Mobile R2
+Extract all files directly into Riftbound-Play, replace matching files, commit and push. This is cumulative over the V8.6.17 online web edition and contains the V8.6.18 story assets. Use https://pandorabrendan.github.io/Riftbound-Play/?mobile=8618r2 after Pages deployment succeeds. No server update. Keep existing Home Screen app and saves. Do not clear website data.

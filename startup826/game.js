@@ -6791,7 +6791,7 @@ const desktopStyle8617=document.createElement('style');desktopStyle8617.textCont
 .rbDesktop8617 #overlay:not(.mpCinema8616):not(.pauseOverlay811):not(.storyOverlay811):not(.dialogue8588)>header:after{content:'↑ ↓ ← →  ·  Enter select  ·  Esc back  ·  PgUp/PgDn';font-size:clamp(9px,1.25vh,13px);color:#d6c7ef;align-self:center;white-space:normal;margin:0 8px}
 @media(max-height:600px){.rbDesktop8617 #overlay:not(.mpCinema8616) button{margin-block:2px}.rbDesktop8617 .pauseHeading811{padding:4px 7px}.rbDesktop8617 .pauseFoot811{padding:3px 5px}}
 `;document.head.append(desktopStyle8617);
-function desktopActive8617(){return !tvNative&&window.matchMedia('(pointer: fine)').matches;}
+function desktopActive8617(){return !tvNative&&!document.documentElement.classList.contains('rbTouch8618')&&window.matchMedia('(pointer: fine)').matches;}
 function desktopClass8617(){document.documentElement.classList.toggle('rbDesktop8617',desktopActive8617());}
 desktopClass8617();const nativeBase8617=window.RiftTV.native;window.RiftTV.native=(...a)=>{let r=nativeBase8617(...a);desktopClass8617();return r;};
 const desktopFocusBase8617=tvFocus;
@@ -6819,6 +6819,10 @@ window.__riftDesktop8617={desktopActive8617,desktopPage8617,desktopReveal8617,de
 // V8.6.18: touch-first pause panel; retain controller and desktop focus behaviour.
 const mobilePauseBase8618=pausePanel811;
 pausePanel811=function(page,title,sub,entries){let mobile=!tvNative&&matchMedia('(pointer:coarse) and (orientation:landscape)').matches;let el=mobilePauseBase8618(page,title,mobile?(page==='main'?'Tap an option · Resume to return':page==='exit'?'Tap an option · Back returns to pause':'Tap a setting · Back returns to More'):sub,entries);if(el&&mobile){$('overlay').scrollTop=0;}return el;};
+// Mobile R2: avoid controller-style auto-scroll during touch selection and stale pause shell on submenus.
+const touchLayoutR2=()=>!tvNative&&document.documentElement.classList.contains('rbTouch8618')&&matchMedia('(orientation:landscape) and (max-height:600px)').matches;
+const touchQuestBaseR2=questPanel;questPanel=function(...a){if(touchLayoutR2())$('overlay').classList.remove('pauseOverlay811');let el=touchQuestBaseR2(...a);if(touchLayoutR2()){$('overlay').scrollTop=0;el.scrollTop=0;}return el;};
+const touchFocusBaseR2=tvFocus;tvFocus=function(el,scroll=true){if(touchLayoutR2()&&!tvMode){if(tvSelected)tvSelected.classList.remove('tvSelected');tvSelected=el;if(el&&el.closest('.bag8564'))return;return;}return touchFocusBaseR2(el,scroll);};
 // V8.5.14: refresh the HUD only after every region and quest hook is initialized.
 update();
 boot826.engineVersion='8.6.18';boot826.coreReady=true;boot826.step();
