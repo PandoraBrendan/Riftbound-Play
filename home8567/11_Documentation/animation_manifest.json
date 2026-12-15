@@ -1,0 +1,108 @@
+{
+  "front_door_opening": {
+    "frames": [
+      "08_Animated_Assets/front_door_opening_00.png",
+      "08_Animated_Assets/front_door_opening_01.png",
+      "08_Animated_Assets/front_door_opening_02.png",
+      "08_Animated_Assets/front_door_opening_03.png",
+      "08_Animated_Assets/front_door_opening_04.png"
+    ],
+    "sheet": "08_Animated_Assets/front_door_opening_sheet.png",
+    "frame_ms": 90,
+    "loop": false,
+    "frame_width": 48,
+    "frame_height": 96
+  },
+  "room_door_opening": {
+    "frames": [
+      "08_Animated_Assets/room_door_opening_00.png",
+      "08_Animated_Assets/room_door_opening_01.png",
+      "08_Animated_Assets/room_door_opening_02.png",
+      "08_Animated_Assets/room_door_opening_03.png",
+      "08_Animated_Assets/room_door_opening_04.png"
+    ],
+    "sheet": "08_Animated_Assets/room_door_opening_sheet.png",
+    "frame_ms": 90,
+    "loop": false,
+    "frame_width": 48,
+    "frame_height": 96
+  },
+  "window_shimmer": {
+    "frames": [
+      "08_Animated_Assets/window_shimmer_00.png",
+      "08_Animated_Assets/window_shimmer_01.png",
+      "08_Animated_Assets/window_shimmer_02.png",
+      "08_Animated_Assets/window_shimmer_03.png"
+    ],
+    "sheet": "08_Animated_Assets/window_shimmer_sheet.png",
+    "frame_ms": 220,
+    "loop": true,
+    "frame_width": 48,
+    "frame_height": 48
+  },
+  "curtain_sway": {
+    "frames": [
+      "08_Animated_Assets/curtain_sway_00.png",
+      "08_Animated_Assets/curtain_sway_01.png",
+      "08_Animated_Assets/curtain_sway_02.png",
+      "08_Animated_Assets/curtain_sway_03.png"
+    ],
+    "sheet": "08_Animated_Assets/curtain_sway_sheet.png",
+    "frame_ms": 240,
+    "loop": true,
+    "frame_width": 48,
+    "frame_height": 48
+  },
+  "fireplace_flicker": {
+    "frames": [
+      "08_Animated_Assets/fireplace_flicker_00.png",
+      "08_Animated_Assets/fireplace_flicker_01.png",
+      "08_Animated_Assets/fireplace_flicker_02.png",
+      "08_Animated_Assets/fireplace_flicker_03.png"
+    ],
+    "sheet": "08_Animated_Assets/fireplace_flicker_sheet.png",
+    "frame_ms": 130,
+    "loop": true,
+    "frame_width": 96,
+    "frame_height": 96
+  },
+  "lantern_flicker": {
+    "frames": [
+      "08_Animated_Assets/lantern_flicker_00.png",
+      "08_Animated_Assets/lantern_flicker_01.png",
+      "08_Animated_Assets/lantern_flicker_02.png",
+      "08_Animated_Assets/lantern_flicker_03.png"
+    ],
+    "sheet": "08_Animated_Assets/lantern_flicker_sheet.png",
+    "frame_ms": 180,
+    "loop": true,
+    "frame_width": 48,
+    "frame_height": 48
+  },
+  "candle_flicker": {
+    "frames": [
+      "08_Animated_Assets/candle_flicker_00.png",
+      "08_Animated_Assets/candle_flicker_01.png",
+      "08_Animated_Assets/candle_flicker_02.png",
+      "08_Animated_Assets/candle_flicker_03.png"
+    ],
+    "sheet": "08_Animated_Assets/candle_flicker_sheet.png",
+    "frame_ms": 160,
+    "loop": true,
+    "frame_width": 48,
+    "frame_height": 48
+  },
+  "home_sparkle": {
+    "frames": [
+      "08_Animated_Assets/home_sparkle_00.png",
+      "08_Animated_Assets/home_sparkle_01.png",
+      "08_Animated_Assets/home_sparkle_02.png",
+      "08_Animated_Assets/home_sparkle_03.png"
+    ],
+    "sheet": "08_Animated_Assets/home_sparkle_sheet.png",
+    "frame_ms": 180,
+    "loop": true,
+    "frame_width": 48,
+    "frame_height": 48
+  }
+}

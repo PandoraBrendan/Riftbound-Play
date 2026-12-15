@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Riftbound",
+  "short_name": "Riftbound",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#080610",
+  "theme_color": "#17112a",
+  "icons": [
+    {
+      "src": "./riftbound-mobile-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

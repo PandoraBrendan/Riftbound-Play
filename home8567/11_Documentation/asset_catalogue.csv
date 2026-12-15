@@ -1,0 +1,239 @@
+asset_id,path,width_px,height_px,tiles_w,tiles_h,layer,collision_tiles,interaction_tiles,animation,frame,notes
+floor_oak,01_Flooring/floor_oak.png,48,48,1,1,floor,none,,,,Opaque seamless surface; repeat on floor layer.
+floor_polished,01_Flooring/floor_polished.png,48,48,1,1,floor,none,,,,Opaque seamless surface; repeat on floor layer.
+floor_cottage,01_Flooring/floor_cottage.png,48,48,1,1,floor,none,,,,Opaque seamless surface; repeat on floor layer.
+floor_light,01_Flooring/floor_light.png,48,48,1,1,floor,none,,,,Opaque seamless surface; repeat on floor layer.
+floor_dark,01_Flooring/floor_dark.png,48,48,1,1,floor,none,,,,Opaque seamless surface; repeat on floor layer.
+floor_worn,01_Flooring/floor_worn.png,48,48,1,1,floor,none,,,,Opaque seamless surface; repeat on floor layer.
+floor_rug_friendly,01_Flooring/floor_rug_friendly.png,48,48,1,1,floor,none,,,,Opaque seamless surface; repeat on floor layer.
+floor_creature_cork,01_Flooring/floor_creature_cork.png,48,48,1,1,floor,none,,,,Opaque seamless surface; repeat on floor layer.
+floor_kitchen_stone,01_Flooring/floor_kitchen_stone.png,48,48,1,1,floor,none,,,,Opaque seamless surface; repeat on floor layer.
+floor_patterned,01_Flooring/floor_patterned.png,48,48,1,1,floor,none,,,,Opaque seamless surface; repeat on floor layer.
+floor_woven_mat,01_Flooring/floor_woven_mat.png,48,48,1,1,floor,none,,,,Opaque seamless surface; repeat on floor layer.
+oak_border_none,01_Flooring/oak_border_none.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_N,01_Flooring/oak_border_N.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_E,01_Flooring/oak_border_E.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_NE,01_Flooring/oak_border_NE.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_S,01_Flooring/oak_border_S.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_NS,01_Flooring/oak_border_NS.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_ES,01_Flooring/oak_border_ES.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_NES,01_Flooring/oak_border_NES.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_W,01_Flooring/oak_border_W.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_NW,01_Flooring/oak_border_NW.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_EW,01_Flooring/oak_border_EW.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_NEW,01_Flooring/oak_border_NEW.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_SW,01_Flooring/oak_border_SW.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_NSW,01_Flooring/oak_border_NSW.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_ESW,01_Flooring/oak_border_ESW.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+oak_border_NESW,01_Flooring/oak_border_NESW.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_none,01_Flooring/cork_transition_none.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_N,01_Flooring/cork_transition_N.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_E,01_Flooring/cork_transition_E.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_NE,01_Flooring/cork_transition_NE.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_S,01_Flooring/cork_transition_S.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_NS,01_Flooring/cork_transition_NS.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_ES,01_Flooring/cork_transition_ES.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_NES,01_Flooring/cork_transition_NES.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_W,01_Flooring/cork_transition_W.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_NW,01_Flooring/cork_transition_NW.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_EW,01_Flooring/cork_transition_EW.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_NEW,01_Flooring/cork_transition_NEW.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_SW,01_Flooring/cork_transition_SW.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_NSW,01_Flooring/cork_transition_NSW.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_ESW,01_Flooring/cork_transition_ESW.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+cork_transition_NESW,01_Flooring/cork_transition_NESW.png,48,48,1,1,floor,none,,,,Mask bits N=1 E=2 S=4 W=8; border on named edges.
+wall_timber_center,02_Walls_and_Structures/wall_timber_center.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_timber_left_end,02_Walls_and_Structures/wall_timber_left_end.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_timber_right_end,02_Walls_and_Structures/wall_timber_right_end.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_timber_inner_left,02_Walls_and_Structures/wall_timber_inner_left.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_timber_inner_right,02_Walls_and_Structures/wall_timber_inner_right.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_timber_outer_left,02_Walls_and_Structures/wall_timber_outer_left.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_timber_outer_right,02_Walls_and_Structures/wall_timber_outer_right.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_timber_window_section,02_Walls_and_Structures/wall_timber_window_section.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_timber_doorway_section,02_Walls_and_Structures/wall_timber_doorway_section.png,48,96,1,2,wall,"0,0",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_timber_arch_section,02_Walls_and_Structures/wall_timber_arch_section.png,48,96,1,2,wall,"0,0",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_plaster_center,02_Walls_and_Structures/wall_plaster_center.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_plaster_left_end,02_Walls_and_Structures/wall_plaster_left_end.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_plaster_right_end,02_Walls_and_Structures/wall_plaster_right_end.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_plaster_inner_left,02_Walls_and_Structures/wall_plaster_inner_left.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_plaster_inner_right,02_Walls_and_Structures/wall_plaster_inner_right.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_plaster_outer_left,02_Walls_and_Structures/wall_plaster_outer_left.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_plaster_outer_right,02_Walls_and_Structures/wall_plaster_outer_right.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_plaster_window_section,02_Walls_and_Structures/wall_plaster_window_section.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_plaster_doorway_section,02_Walls_and_Structures/wall_plaster_doorway_section.png,48,96,1,2,wall,"0,0",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_plaster_arch_section,02_Walls_and_Structures/wall_plaster_arch_section.png,48,96,1,2,wall,"0,0",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_wallpaper_center,02_Walls_and_Structures/wall_wallpaper_center.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_wallpaper_left_end,02_Walls_and_Structures/wall_wallpaper_left_end.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_wallpaper_right_end,02_Walls_and_Structures/wall_wallpaper_right_end.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_wallpaper_inner_left,02_Walls_and_Structures/wall_wallpaper_inner_left.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_wallpaper_inner_right,02_Walls_and_Structures/wall_wallpaper_inner_right.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_wallpaper_outer_left,02_Walls_and_Structures/wall_wallpaper_outer_left.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_wallpaper_outer_right,02_Walls_and_Structures/wall_wallpaper_outer_right.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_wallpaper_window_section,02_Walls_and_Structures/wall_wallpaper_window_section.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_wallpaper_doorway_section,02_Walls_and_Structures/wall_wallpaper_doorway_section.png,48,96,1,2,wall,"0,0",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_wallpaper_arch_section,02_Walls_and_Structures/wall_wallpaper_arch_section.png,48,96,1,2,wall,"0,0",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_cottage_center,02_Walls_and_Structures/wall_cottage_center.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_cottage_left_end,02_Walls_and_Structures/wall_cottage_left_end.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_cottage_right_end,02_Walls_and_Structures/wall_cottage_right_end.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_cottage_inner_left,02_Walls_and_Structures/wall_cottage_inner_left.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_cottage_inner_right,02_Walls_and_Structures/wall_cottage_inner_right.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_cottage_outer_left,02_Walls_and_Structures/wall_cottage_outer_left.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_cottage_outer_right,02_Walls_and_Structures/wall_cottage_outer_right.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_cottage_window_section,02_Walls_and_Structures/wall_cottage_window_section.png,48,96,1,2,wall,"0,0;0,1",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_cottage_doorway_section,02_Walls_and_Structures/wall_cottage_doorway_section.png,48,96,1,2,wall,"0,0",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+wall_cottage_arch_section,02_Walls_and_Structures/wall_cottage_arch_section.png,48,96,1,2,wall,"0,0",,,,Wall facade; base at bottom of sprite. Overlay doors/windows on same origin.
+structure_lower_trim,02_Walls_and_Structures/structure_lower_trim.png,48,48,1,1,wall,none,,,,
+structure_upper_trim,02_Walls_and_Structures/structure_upper_trim.png,48,48,1,1,wall,none,,,,
+structure_partition_horizontal,02_Walls_and_Structures/structure_partition_horizontal.png,48,48,1,1,wall,"0,0",,,,
+structure_partition_vertical,02_Walls_and_Structures/structure_partition_vertical.png,48,48,1,1,wall,"0,0",,,,
+structure_half_wall_horizontal,02_Walls_and_Structures/structure_half_wall_horizontal.png,48,48,1,1,wall,"0,0",,,,
+structure_half_wall_vertical,02_Walls_and_Structures/structure_half_wall_vertical.png,48,48,1,1,wall,"0,0",,,,
+structure_stair_connection,02_Walls_and_Structures/structure_stair_connection.png,48,48,1,1,wall,none,,,,
+structure_side_wall_left,02_Walls_and_Structures/structure_side_wall_left.png,48,48,1,1,wall,"0,0",,,,
+structure_side_wall_right,02_Walls_and_Structures/structure_side_wall_right.png,48,48,1,1,wall,"0,0",,,,
+front_door_closed,03_Doors_and_Windows/front_door_closed.png,48,96,1,2,object,"0,0;0,1","0,2",,,Door state; interaction tile relative to top-left.
+front_door_open,03_Doors_and_Windows/front_door_open.png,48,96,1,2,object,none,"0,2",,,Door state; interaction tile relative to top-left.
+room_door_closed,03_Doors_and_Windows/room_door_closed.png,48,96,1,2,object,"0,0;0,1","0,2",,,Door state; interaction tile relative to top-left.
+room_door_open,03_Doors_and_Windows/room_door_open.png,48,96,1,2,object,none,"0,2",,,Door state; interaction tile relative to top-left.
+guest_door_closed,03_Doors_and_Windows/guest_door_closed.png,48,96,1,2,object,"0,0;0,1","0,2",,,Door state; interaction tile relative to top-left.
+guest_door_open,03_Doors_and_Windows/guest_door_open.png,48,96,1,2,object,none,"0,2",,,Door state; interaction tile relative to top-left.
+sliding_door_closed,03_Doors_and_Windows/sliding_door_closed.png,48,96,1,2,object,"0,0;0,1","0,2",,,Door state; interaction tile relative to top-left.
+sliding_door_open,03_Doors_and_Windows/sliding_door_open.png,48,96,1,2,object,none,"0,2",,,Door state; interaction tile relative to top-left.
+front_door_opening_00,08_Animated_Assets/front_door_opening_00.png,48,96,1,2,object,"0,0;0,1","0,2",front_door_opening,0,Door state; interaction tile relative to top-left.
+front_door_opening_01,08_Animated_Assets/front_door_opening_01.png,48,96,1,2,object,none,"0,2",front_door_opening,1,Door state; interaction tile relative to top-left.
+front_door_opening_02,08_Animated_Assets/front_door_opening_02.png,48,96,1,2,object,none,"0,2",front_door_opening,2,Door state; interaction tile relative to top-left.
+front_door_opening_03,08_Animated_Assets/front_door_opening_03.png,48,96,1,2,object,none,"0,2",front_door_opening,3,Door state; interaction tile relative to top-left.
+front_door_opening_04,08_Animated_Assets/front_door_opening_04.png,48,96,1,2,object,none,"0,2",front_door_opening,4,Door state; interaction tile relative to top-left.
+room_door_opening_00,08_Animated_Assets/room_door_opening_00.png,48,96,1,2,object,"0,0;0,1","0,2",room_door_opening,0,Door state; interaction tile relative to top-left.
+room_door_opening_01,08_Animated_Assets/room_door_opening_01.png,48,96,1,2,object,none,"0,2",room_door_opening,1,Door state; interaction tile relative to top-left.
+room_door_opening_02,08_Animated_Assets/room_door_opening_02.png,48,96,1,2,object,none,"0,2",room_door_opening,2,Door state; interaction tile relative to top-left.
+room_door_opening_03,08_Animated_Assets/room_door_opening_03.png,48,96,1,2,object,none,"0,2",room_door_opening,3,Door state; interaction tile relative to top-left.
+room_door_opening_04,08_Animated_Assets/room_door_opening_04.png,48,96,1,2,object,none,"0,2",room_door_opening,4,Door state; interaction tile relative to top-left.
+cottage_window,03_Doors_and_Windows/cottage_window.png,48,48,1,1,wall_overlay,none,,,,Mount on facade; no collision added.
+rounded_window,03_Doors_and_Windows/rounded_window.png,48,48,1,1,wall_overlay,none,,,,Mount on facade; no collision added.
+curtained_window,03_Doors_and_Windows/curtained_window.png,48,48,1,1,wall_overlay,none,,,,Mount on facade; no collision added.
+curtained_window_evening,03_Doors_and_Windows/curtained_window_evening.png,48,48,1,1,wall_overlay,none,,,,Mount on facade; no collision added.
+rounded_window_evening,03_Doors_and_Windows/rounded_window_evening.png,48,48,1,1,wall_overlay,none,,,,Mount on facade; no collision added.
+window_daylight_glow,03_Doors_and_Windows/window_daylight_glow.png,48,48,1,1,wall_overlay,none,,,,Mount on facade; no collision added.
+window_shimmer_00,08_Animated_Assets/window_shimmer_00.png,48,48,1,1,wall_overlay,none,,window_shimmer,0,Mount on facade; no collision added.
+curtain_sway_00,08_Animated_Assets/curtain_sway_00.png,48,48,1,1,wall_overlay,none,,curtain_sway,0,Mount on facade; no collision added.
+window_shimmer_01,08_Animated_Assets/window_shimmer_01.png,48,48,1,1,wall_overlay,none,,window_shimmer,1,Mount on facade; no collision added.
+curtain_sway_01,08_Animated_Assets/curtain_sway_01.png,48,48,1,1,wall_overlay,none,,curtain_sway,1,Mount on facade; no collision added.
+window_shimmer_02,08_Animated_Assets/window_shimmer_02.png,48,48,1,1,wall_overlay,none,,window_shimmer,2,Mount on facade; no collision added.
+curtain_sway_02,08_Animated_Assets/curtain_sway_02.png,48,48,1,1,wall_overlay,none,,curtain_sway,2,Mount on facade; no collision added.
+window_shimmer_03,08_Animated_Assets/window_shimmer_03.png,48,48,1,1,wall_overlay,none,,window_shimmer,3,Mount on facade; no collision added.
+curtain_sway_03,08_Animated_Assets/curtain_sway_03.png,48,48,1,1,wall_overlay,none,,curtain_sway,3,Mount on facade; no collision added.
+wooden_doorframe,03_Doors_and_Windows/wooden_doorframe.png,48,96,1,2,wall_overlay,none,,,,Open passage; collision belongs to adjacent wall.
+interior_archway,03_Doors_and_Windows/interior_archway.png,48,96,1,2,wall_overlay,none,,,,Open passage; collision belongs to adjacent wall.
+sliding_partition_frame,03_Doors_and_Windows/sliding_partition_frame.png,48,96,1,2,wall_overlay,none,,,,Open passage; collision belongs to adjacent wall.
+single_bed,04_Furniture/single_bed.png,48,96,1,2,object,"0,0;0,1","0,2",,,
+double_bed,04_Furniture/double_bed.png,96,96,2,2,object,"0,0;1,0;0,1;1,1","0,2;1,2",,,
+neatly_made_bed,04_Furniture/neatly_made_bed.png,48,96,1,2,object,"0,0;0,1","0,2",,,
+sleep_ready_bed,04_Furniture/sleep_ready_bed.png,48,96,1,2,object,"0,0;0,1","0,2",,,
+guest_bed,04_Furniture/guest_bed.png,48,96,1,2,object,"0,0;0,1","0,2",,,
+player_bed,05_Player_House_Specific/player_bed.png,96,96,2,2,object,"0,0;1,0;0,1;1,1","0,2;1,2",,,Sleep interaction from foot; keep tile below clear.
+player_bed_sleep_highlight,05_Player_House_Specific/player_bed_sleep_highlight.png,96,96,2,2,object,"0,0;1,0;0,1;1,1","0,2;1,2",,,Sleep interaction from foot; keep tile below clear.
+bedside_table,04_Furniture/bedside_table.png,48,48,1,1,object,"0,0",,,,Upper tile is visual overhang; block base row.
+dresser,04_Furniture/dresser.png,96,48,2,1,object,"0,0;1,0",,,,Upper tile is visual overhang; block base row.
+wardrobe,04_Furniture/wardrobe.png,96,96,2,2,object,"0,1;1,1",,,,Upper tile is visual overhang; block base row.
+chest_of_drawers,04_Furniture/chest_of_drawers.png,48,96,1,2,object,"0,1",,,,Upper tile is visual overhang; block base row.
+bookshelf,04_Furniture/bookshelf.png,96,96,2,2,object,"0,1;1,1",,,,Upper tile is visual overhang; block base row.
+small_bookshelf,04_Furniture/small_bookshelf.png,48,96,1,2,object,"0,1",,,,Upper tile is visual overhang; block base row.
+cupboard,04_Furniture/cupboard.png,48,96,1,2,object,"0,1",,,,Upper tile is visual overhang; block base row.
+pantry_shelving,04_Furniture/pantry_shelving.png,96,96,2,2,object,"0,1;1,1",,,,Upper tile is visual overhang; block base row.
+wall_shelf,04_Furniture/wall_shelf.png,48,48,1,1,object,"0,0",,,,Upper tile is visual overhang; block base row.
+personal_storage_cabinet,05_Player_House_Specific/personal_storage_cabinet.png,96,96,2,2,object,"0,1;1,1","0,2",,,Upper tile is visual overhang; block base row.
+starter_keepsake_shelf,05_Player_House_Specific/starter_keepsake_shelf.png,96,96,2,2,object,"0,1;1,1","0,2",,,Upper tile is visual overhang; block base row.
+wooden_table,04_Furniture/wooden_table.png,96,48,2,1,object,"0,0;1,0",,,,
+round_table,04_Furniture/round_table.png,96,96,2,2,object,"0,0;1,0;0,1;1,1",,,,
+kitchen_table,04_Furniture/kitchen_table.png,96,96,2,2,object,"0,0;1,0;0,1;1,1",,,,
+small_side_table,04_Furniture/small_side_table.png,48,48,1,1,object,"0,0",,,,
+player_writing_desk,05_Player_House_Specific/player_writing_desk.png,96,48,2,1,object,"0,0;1,0","0,1",,,
+wooden_chair,04_Furniture/wooden_chair.png,48,48,1,1,object,"0,0",,,,
+wooden_stool,04_Furniture/wooden_stool.png,48,48,1,1,object,"0,0",,,,
+wooden_bench,04_Furniture/wooden_bench.png,96,48,2,1,object,"0,0;1,0",,,,
+sofa_burgundy,04_Furniture/sofa_burgundy.png,96,48,2,1,object,"0,0;1,0",,,,
+sofa_blue,04_Furniture/sofa_blue.png,96,48,2,1,object,"0,0;1,0",,,,
+armchair,04_Furniture/armchair.png,48,48,1,1,object,"0,0",,,,
+player_cozy_settee,05_Player_House_Specific/player_cozy_settee.png,96,48,2,1,object,"0,0;1,0",,,,
+floor_rug,04_Furniture/floor_rug.png,96,96,2,2,floor_overlay,none,,,,"Walkable; place above base flooring, below actors."
+large_rug,04_Furniture/large_rug.png,144,96,3,2,floor_overlay,none,,,,"Walkable; place above base flooring, below actors."
+hearth_rug,04_Furniture/hearth_rug.png,96,48,2,1,floor_overlay,none,,,,"Walkable; place above base flooring, below actors."
+woven_runner,04_Furniture/woven_runner.png,48,144,1,3,floor_overlay,none,,,,"Walkable; place above base flooring, below actors."
+house_entrance_mat,05_Player_House_Specific/house_entrance_mat.png,96,48,2,1,floor_overlay,none,,,,"Walkable; place above base flooring, below actors."
+creature_soft_mat,06_Creature_Roam_Room/creature_soft_mat.png,144,96,3,2,floor_overlay,none,,,,"Walkable; place above base flooring, below actors."
+creature_wash_mat,06_Creature_Roam_Room/creature_wash_mat.png,48,48,1,1,floor_overlay,none,,,,"Walkable; place above base flooring, below actors."
+stone_fireplace,04_Furniture/stone_fireplace.png,96,96,2,2,object,"0,1;1,1",,,,Loop frame on same anchor; front row collision.
+player_hearth,05_Player_House_Specific/player_hearth.png,96,96,2,2,object,"0,1;1,1",,,,Loop frame on same anchor; front row collision.
+fireplace_flicker_00,08_Animated_Assets/fireplace_flicker_00.png,96,96,2,2,object,"0,1;1,1",,fireplace_flicker,0,Loop frame on same anchor; front row collision.
+fireplace_flicker_01,08_Animated_Assets/fireplace_flicker_01.png,96,96,2,2,object,"0,1;1,1",,fireplace_flicker,1,Loop frame on same anchor; front row collision.
+fireplace_flicker_02,08_Animated_Assets/fireplace_flicker_02.png,96,96,2,2,object,"0,1;1,1",,fireplace_flicker,2,Loop frame on same anchor; front row collision.
+fireplace_flicker_03,08_Animated_Assets/fireplace_flicker_03.png,96,96,2,2,object,"0,1;1,1",,fireplace_flicker,3,Loop frame on same anchor; front row collision.
+interior_lantern,04_Furniture/interior_lantern.png,48,48,1,1,decor_overlay,none,,,,"Visual only; place on wall, table, or standalone surface."
+wall_lantern,04_Furniture/wall_lantern.png,48,48,1,1,wall_overlay,none,,,,"Visual only; place on wall, table, or standalone surface."
+table_lamp,04_Furniture/table_lamp.png,48,48,1,1,decor_overlay,none,,,,"Visual only; place on wall, table, or standalone surface."
+bedside_lantern,05_Player_House_Specific/bedside_lantern.png,48,48,1,1,decor_overlay,none,,,,"Visual only; place on wall, table, or standalone surface."
+bedside_lantern_night,05_Player_House_Specific/bedside_lantern_night.png,48,48,1,1,decor_overlay,none,,,,"Visual only; place on wall, table, or standalone surface."
+candle_holder,07_Decorations/candle_holder.png,48,48,1,1,decor_overlay,none,,,,"Visual only; place on wall, table, or standalone surface."
+lantern_flicker_00,08_Animated_Assets/lantern_flicker_00.png,48,48,1,1,decor_overlay,none,,lantern_flicker,0,"Visual only; place on wall, table, or standalone surface."
+candle_flicker_00,08_Animated_Assets/candle_flicker_00.png,48,48,1,1,decor_overlay,none,,candle_flicker,0,"Visual only; place on wall, table, or standalone surface."
+lantern_flicker_01,08_Animated_Assets/lantern_flicker_01.png,48,48,1,1,decor_overlay,none,,lantern_flicker,1,"Visual only; place on wall, table, or standalone surface."
+candle_flicker_01,08_Animated_Assets/candle_flicker_01.png,48,48,1,1,decor_overlay,none,,candle_flicker,1,"Visual only; place on wall, table, or standalone surface."
+lantern_flicker_02,08_Animated_Assets/lantern_flicker_02.png,48,48,1,1,decor_overlay,none,,lantern_flicker,2,"Visual only; place on wall, table, or standalone surface."
+candle_flicker_02,08_Animated_Assets/candle_flicker_02.png,48,48,1,1,decor_overlay,none,,candle_flicker,2,"Visual only; place on wall, table, or standalone surface."
+lantern_flicker_03,08_Animated_Assets/lantern_flicker_03.png,48,48,1,1,decor_overlay,none,,lantern_flicker,3,"Visual only; place on wall, table, or standalone surface."
+candle_flicker_03,08_Animated_Assets/candle_flicker_03.png,48,48,1,1,decor_overlay,none,,candle_flicker,3,"Visual only; place on wall, table, or standalone surface."
+kitchen_counter,04_Furniture/kitchen_counter.png,48,48,1,1,object,"0,0",,,,
+kitchen_counter_left,04_Furniture/kitchen_counter_left.png,48,48,1,1,object,"0,0",,,,
+kitchen_counter_right,04_Furniture/kitchen_counter_right.png,48,48,1,1,object,"0,0",,,,
+sink_wash_basin,04_Furniture/sink_wash_basin.png,48,48,1,1,object,"0,0",,,,
+oven_stove,04_Furniture/oven_stove.png,48,48,1,1,object,"0,0",,,,
+dining_sideboard,04_Furniture/dining_sideboard.png,48,48,1,1,object,"0,0",,,,
+potted_plant,04_Furniture/potted_plant.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+potted_flowers,04_Furniture/potted_flowers.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+flower_vase,04_Furniture/flower_vase.png,48,48,1,1,decor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+decorative_wall_frame,04_Furniture/decorative_wall_frame.png,48,48,1,1,wall_overlay,none,,,,Place on surface or wall overlay as appropriate.
+wall_clock,04_Furniture/wall_clock.png,48,48,1,1,wall_overlay,none,,,,Place on surface or wall overlay as appropriate.
+storage_chest,04_Furniture/storage_chest.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+player_adventure_gear,05_Player_House_Specific/player_adventure_gear.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+player_wall_map,05_Player_House_Specific/player_wall_map.png,48,48,1,1,wall_overlay,none,,,,Place on surface or wall overlay as appropriate.
+player_house_nameplate,05_Player_House_Specific/player_house_nameplate.png,48,48,1,1,wall_overlay,none,,,,Place on surface or wall overlay as appropriate.
+player_creature_figurine,05_Player_House_Specific/player_creature_figurine.png,48,48,1,1,decor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+creature_cushion,06_Creature_Roam_Room/creature_cushion.png,48,48,1,1,floor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+creature_hay_nest,06_Creature_Roam_Room/creature_hay_nest.png,48,48,1,1,floor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+creature_food_bowl,06_Creature_Roam_Room/creature_food_bowl.png,48,48,1,1,floor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+creature_water_bowl,06_Creature_Roam_Room/creature_water_bowl.png,48,48,1,1,floor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+creature_toy_box,06_Creature_Roam_Room/creature_toy_box.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+creature_scratching_post,06_Creature_Roam_Room/creature_scratching_post.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+creature_fence_horizontal,06_Creature_Roam_Room/creature_fence_horizontal.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+creature_fence_vertical,06_Creature_Roam_Room/creature_fence_vertical.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+creature_fence_corner,06_Creature_Roam_Room/creature_fence_corner.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+creature_pen_gate_closed,06_Creature_Roam_Room/creature_pen_gate_closed.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+creature_pen_gate_open,06_Creature_Roam_Room/creature_pen_gate_open.png,48,48,1,1,floor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+creature_safe_plant,06_Creature_Roam_Room/creature_safe_plant.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+creature_storage_basket,06_Creature_Roam_Room/creature_storage_basket.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+creature_washing_basin,06_Creature_Roam_Room/creature_washing_basin.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+creature_climbing_perch,06_Creature_Roam_Room/creature_climbing_perch.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+creature_low_platform,06_Creature_Roam_Room/creature_low_platform.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+tea_set,07_Decorations/tea_set.png,48,48,1,1,decor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+bread_basket,07_Decorations/bread_basket.png,48,48,1,1,decor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+fruit_bowl,07_Decorations/fruit_bowl.png,48,48,1,1,decor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+open_book,07_Decorations/open_book.png,48,48,1,1,decor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+closed_book_stack,07_Decorations/closed_book_stack.png,48,48,1,1,decor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+letters,07_Decorations/letters.png,48,48,1,1,decor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+framed_art,07_Decorations/framed_art.png,48,48,1,1,wall_overlay,none,,,,Place on surface or wall overlay as appropriate.
+towel_rack,07_Decorations/towel_rack.png,48,48,1,1,wall_overlay,none,,,,Place on surface or wall overlay as appropriate.
+fireplace_tools,07_Decorations/fireplace_tools.png,48,48,1,1,decor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+wall_hooks,07_Decorations/wall_hooks.png,48,48,1,1,wall_overlay,none,,,,Place on surface or wall overlay as appropriate.
+hanging_cloak,07_Decorations/hanging_cloak.png,48,48,1,1,wall_overlay,none,,,,Place on surface or wall overlay as appropriate.
+kitchen_utensils,07_Decorations/kitchen_utensils.png,48,48,1,1,wall_overlay,none,,,,Place on surface or wall overlay as appropriate.
+home_storage_box,07_Decorations/home_storage_box.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+woven_basket,07_Decorations/woven_basket.png,48,48,1,1,object,"0,0",,,,Block occupied base tile.
+creature_figurine,07_Decorations/creature_figurine.png,48,48,1,1,decor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+village_ornament,07_Decorations/village_ornament.png,48,48,1,1,decor_overlay,none,,,,Place on surface or wall overlay as appropriate.
+home_sparkle_00,08_Animated_Assets/home_sparkle_00.png,48,48,1,1,decor_overlay,none,,home_sparkle,0,
+home_sparkle_01,08_Animated_Assets/home_sparkle_01.png,48,48,1,1,decor_overlay,none,,home_sparkle,1,
+home_sparkle_02,08_Animated_Assets/home_sparkle_02.png,48,48,1,1,decor_overlay,none,,home_sparkle,2,
+home_sparkle_03,08_Animated_Assets/home_sparkle_03.png,48,48,1,1,decor_overlay,none,,home_sparkle,3,
+chair_facing_left,04_Furniture/chair_facing_left.png,48,48,1,1,object,"0,0",,,,
+chair_facing_right,04_Furniture/chair_facing_right.png,48,48,1,1,object,"0,0",,,,

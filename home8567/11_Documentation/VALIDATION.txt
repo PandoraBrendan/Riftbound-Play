@@ -1,0 +1,19 @@
+Asset validation: PASS
+Individual catalogued PNGs: 238
+Animation sequences: 8
+Room previews: 7
+{
+  "01_Flooring": 43,
+  "02_Walls_and_Structures": 49,
+  "03_Doors_and_Windows": 17,
+  "04_Furniture": 46,
+  "05_Player_House_Specific": 14,
+  "06_Creature_Roam_Room": 18,
+  "07_Decorations": 17,
+  "08_Animated_Assets": 42,
+  "09_Reference_Atlases": 11,
+  "10_Environment_Previews": 7
+}
+Checks: RGBA, dimensions multiples of 48, nonempty alpha, transparent non-floor assets, catalogue references, animation frame size/order.
+Errors: []
+Game integration/playtest: not performed.

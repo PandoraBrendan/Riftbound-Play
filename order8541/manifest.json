@@ -1,0 +1,188 @@
+{
+  "source": "Hero-style Veiled Order redraws, using original Riftbound heroes as visual references",
+  "cellWidth": 80,
+  "cellHeight": 96,
+  "directionOrder": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "framesPerRow": 4,
+  "characters": {
+    "scout_m": {
+      "sheet": "scout_m_sheet.png",
+      "portrait": "scout_m_portrait.png",
+      "battle": "scout_m_battle.png",
+      "sourceRows": [
+        0,
+        2,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "idleRow": 0,
+      "note": "Four original cardinal poses, diagonal rows reuse cardinal art; neutral frame first."
+    },
+    "scout_f": {
+      "sheet": "scout_f_sheet.png",
+      "portrait": "scout_f_portrait.png",
+      "battle": "scout_f_battle.png",
+      "sourceRows": [
+        0,
+        2,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "idleRow": 0,
+      "note": "Four original cardinal poses, diagonal rows reuse cardinal art; neutral frame first."
+    },
+    "grunt_m": {
+      "sheet": "grunt_m_sheet.png",
+      "portrait": "grunt_m_portrait.png",
+      "battle": "grunt_m_battle.png",
+      "sourceRows": [
+        0,
+        2,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "idleRow": 0,
+      "note": "Four original cardinal poses, diagonal rows reuse cardinal art; neutral frame first."
+    },
+    "grunt_f": {
+      "sheet": "grunt_f_sheet.png",
+      "portrait": "grunt_f_portrait.png",
+      "battle": "grunt_f_battle.png",
+      "sourceRows": [
+        0,
+        2,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "idleRow": 0,
+      "note": "Four original cardinal poses, diagonal rows reuse cardinal art; neutral frame first."
+    },
+    "handler_m": {
+      "sheet": "handler_m_sheet.png",
+      "portrait": "handler_m_portrait.png",
+      "battle": "handler_m_battle.png",
+      "sourceRows": [
+        0,
+        2,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "idleRow": 0,
+      "note": "Four original cardinal poses, diagonal rows reuse cardinal art; neutral frame first."
+    },
+    "handler_f": {
+      "sheet": "handler_f_sheet.png",
+      "portrait": "handler_f_portrait.png",
+      "battle": "handler_f_battle.png",
+      "sourceRows": [
+        0,
+        2,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "idleRow": 0,
+      "note": "Four original cardinal poses, diagonal rows reuse cardinal art; neutral frame first."
+    },
+    "commander_m": {
+      "sheet": "commander_m_sheet.png",
+      "portrait": "commander_m_portrait.png",
+      "battle": "commander_m_battle.png",
+      "sourceRows": [
+        0,
+        2,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "idleRow": 0,
+      "note": "Four original cardinal poses, diagonal rows reuse cardinal art; neutral frame first."
+    },
+    "commander_f": {
+      "sheet": "commander_f_sheet.png",
+      "portrait": "commander_f_portrait.png",
+      "battle": "commander_f_battle.png",
+      "sourceRows": [
+        0,
+        2,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "idleRow": 0,
+      "note": "Four original cardinal poses, diagonal rows reuse cardinal art; neutral frame first."
+    },
+    "scientist": {
+      "sheet": "scientist_sheet.png",
+      "portrait": "scientist_portrait.png",
+      "battle": "scientist_battle.png",
+      "sourceRows": [
+        0,
+        2,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "idleRow": 0,
+      "note": "Four original cardinal poses, diagonal rows reuse cardinal art; neutral frame first."
+    },
+    "leader": {
+      "sheet": "leader_sheet.png",
+      "portrait": "leader_portrait.png",
+      "battle": "leader_battle.png",
+      "sourceRows": [
+        0,
+        2,
+        2,
+        2,
+        3,
+        1,
+        1,
+        1
+      ],
+      "idleRow": 0,
+      "note": "Four original cardinal poses, diagonal rows reuse cardinal art; neutral frame first."
+    }
+  }
+}

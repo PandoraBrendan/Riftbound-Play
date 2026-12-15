@@ -1,0 +1,485 @@
+{
+  "source": "Riftbound_Wildlife_Evolution_Pack.zip",
+  "species": [
+    {
+      "id": "220-0",
+      "name": "Joltjoey",
+      "names": [
+        "Joltjoey",
+        "Voltaro",
+        "Tempestroo"
+      ],
+      "type": "Storm",
+      "kind": "hare",
+      "light": "#ffe4a0",
+      "dark": "#7952ac",
+      "move": "Thunderbound",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 220,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A storm-type kangaroo creature, stage 1 of the Joltjoey family."
+    },
+    {
+      "id": "220-1",
+      "name": "Voltaro",
+      "names": [
+        "Joltjoey",
+        "Voltaro",
+        "Tempestroo"
+      ],
+      "type": "Storm",
+      "kind": "hare",
+      "light": "#ffe4a0",
+      "dark": "#7952ac",
+      "move": "Thunderbound",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 220,
+      "s": 1,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A storm-type kangaroo creature, stage 2 of the Joltjoey family."
+    },
+    {
+      "id": "220-2",
+      "name": "Tempestroo",
+      "names": [
+        "Joltjoey",
+        "Voltaro",
+        "Tempestroo"
+      ],
+      "type": "Storm",
+      "kind": "hare",
+      "light": "#ffe4a0",
+      "dark": "#7952ac",
+      "move": "Thunderbound",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 220,
+      "s": 2,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A storm-type kangaroo creature, stage 3 of the Joltjoey family."
+    },
+    {
+      "id": "221-0",
+      "name": "Mirkit",
+      "names": [
+        "Mirkit",
+        "Duskburrow",
+        "Noctmaw"
+      ],
+      "type": "Shadow",
+      "kind": "cat",
+      "light": "#c8acf3",
+      "dark": "#49305e",
+      "move": "Night Rend",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 221,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A shadow-type badger creature, stage 1 of the Mirkit family."
+    },
+    {
+      "id": "221-1",
+      "name": "Duskburrow",
+      "names": [
+        "Mirkit",
+        "Duskburrow",
+        "Noctmaw"
+      ],
+      "type": "Shadow",
+      "kind": "cat",
+      "light": "#c8acf3",
+      "dark": "#49305e",
+      "move": "Night Rend",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 221,
+      "s": 1,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A shadow-type badger creature, stage 2 of the Mirkit family."
+    },
+    {
+      "id": "221-2",
+      "name": "Noctmaw",
+      "names": [
+        "Mirkit",
+        "Duskburrow",
+        "Noctmaw"
+      ],
+      "type": "Shadow",
+      "kind": "cat",
+      "light": "#c8acf3",
+      "dark": "#49305e",
+      "move": "Night Rend",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 221,
+      "s": 2,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A shadow-type badger creature, stage 3 of the Mirkit family."
+    },
+    {
+      "id": "222-0",
+      "name": "Pebdillo",
+      "names": [
+        "Pebdillo",
+        "Terradillo"
+      ],
+      "type": "Stone",
+      "kind": "turtle",
+      "light": "#d9c8ad",
+      "dark": "#716457",
+      "move": "Boulder Roll",
+      "lv": [
+        22
+      ],
+      "f": 222,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A stone-type armadillo creature, stage 1 of the Pebdillo family."
+    },
+    {
+      "id": "222-1",
+      "name": "Terradillo",
+      "names": [
+        "Pebdillo",
+        "Terradillo"
+      ],
+      "type": "Stone",
+      "kind": "turtle",
+      "light": "#d9c8ad",
+      "dark": "#716457",
+      "move": "Boulder Roll",
+      "lv": [
+        22
+      ],
+      "f": 222,
+      "s": 1,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A stone-type armadillo creature, stage 2 of the Pebdillo family."
+    },
+    {
+      "id": "223-0",
+      "name": "Sproutcalf",
+      "names": [
+        "Sproutcalf",
+        "Mossmoo"
+      ],
+      "type": "Nature",
+      "kind": "deer",
+      "light": "#dce9a0",
+      "dark": "#47784a",
+      "move": "Meadow Charge",
+      "lv": [
+        22
+      ],
+      "f": 223,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A nature-type highland cow creature, stage 1 of the Sproutcalf family."
+    },
+    {
+      "id": "223-1",
+      "name": "Mossmoo",
+      "names": [
+        "Sproutcalf",
+        "Mossmoo"
+      ],
+      "type": "Nature",
+      "kind": "deer",
+      "light": "#dce9a0",
+      "dark": "#47784a",
+      "move": "Meadow Charge",
+      "lv": [
+        22
+      ],
+      "f": 223,
+      "s": 1,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A nature-type highland cow creature, stage 2 of the Sproutcalf family."
+    },
+    {
+      "id": "224-0",
+      "name": "Emberlet",
+      "names": [
+        "Emberlet",
+        "Cinderhog",
+        "Inferboar"
+      ],
+      "type": "Flame",
+      "kind": "hog",
+      "light": "#ffc781",
+      "dark": "#aa4433",
+      "move": "Ember Rush",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 224,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A flame-type pig creature, stage 1 of the Emberlet family."
+    },
+    {
+      "id": "224-1",
+      "name": "Cinderhog",
+      "names": [
+        "Emberlet",
+        "Cinderhog",
+        "Inferboar"
+      ],
+      "type": "Flame",
+      "kind": "hog",
+      "light": "#ffc781",
+      "dark": "#aa4433",
+      "move": "Ember Rush",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 224,
+      "s": 1,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A flame-type pig creature, stage 2 of the Emberlet family."
+    },
+    {
+      "id": "224-2",
+      "name": "Inferboar",
+      "names": [
+        "Emberlet",
+        "Cinderhog",
+        "Inferboar"
+      ],
+      "type": "Flame",
+      "kind": "hog",
+      "light": "#ffc781",
+      "dark": "#aa4433",
+      "move": "Ember Rush",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 224,
+      "s": 2,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A flame-type pig creature, stage 3 of the Emberlet family."
+    },
+    {
+      "id": "225-0",
+      "name": "Ripplekit",
+      "names": [
+        "Ripplekit",
+        "Rivermask",
+        "Tiderogue"
+      ],
+      "type": "Water",
+      "kind": "otter",
+      "light": "#a9e1f0",
+      "dark": "#326d99",
+      "move": "River Ambush",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 225,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A water-type raccoon creature, stage 1 of the Ripplekit family."
+    },
+    {
+      "id": "225-1",
+      "name": "Rivermask",
+      "names": [
+        "Ripplekit",
+        "Rivermask",
+        "Tiderogue"
+      ],
+      "type": "Water",
+      "kind": "otter",
+      "light": "#a9e1f0",
+      "dark": "#326d99",
+      "move": "River Ambush",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 225,
+      "s": 1,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A water-type raccoon creature, stage 2 of the Ripplekit family."
+    },
+    {
+      "id": "225-2",
+      "name": "Tiderogue",
+      "names": [
+        "Ripplekit",
+        "Rivermask",
+        "Tiderogue"
+      ],
+      "type": "Water",
+      "kind": "otter",
+      "light": "#a9e1f0",
+      "dark": "#326d99",
+      "move": "River Ambush",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 225,
+      "s": 2,
+      "myth": false,
+      "wildlife846": true,
+      "lore": "A water-type raccoon creature, stage 3 of the Ripplekit family."
+    }
+  ],
+  "art": {
+    "joltjoey": {
+      "front": "wildlife846/joltjoey/front.png",
+      "back": "wildlife846/joltjoey/back.png",
+      "walk": "wildlife846/joltjoey/walk.png"
+    },
+    "voltaro": {
+      "front": "wildlife846/voltaro/front.png",
+      "back": "wildlife846/voltaro/back.png",
+      "walk": "wildlife846/voltaro/walk.png"
+    },
+    "tempestroo": {
+      "front": "wildlife846/tempestroo/front.png",
+      "back": "wildlife846/tempestroo/back.png",
+      "walk": "wildlife846/tempestroo/walk.png"
+    },
+    "mirkit": {
+      "front": "wildlife846/mirkit/front.png",
+      "back": "wildlife846/mirkit/back.png",
+      "walk": "wildlife846/mirkit/walk.png"
+    },
+    "duskburrow": {
+      "front": "wildlife846/duskburrow/front.png",
+      "back": "wildlife846/duskburrow/back.png",
+      "walk": "wildlife846/duskburrow/walk.png"
+    },
+    "noctmaw": {
+      "front": "wildlife846/noctmaw/front.png",
+      "back": "wildlife846/noctmaw/back.png",
+      "walk": "wildlife846/noctmaw/walk.png"
+    },
+    "pebdillo": {
+      "front": "wildlife846/pebdillo/front.png",
+      "back": "wildlife846/pebdillo/back.png",
+      "walk": "wildlife846/pebdillo/walk.png"
+    },
+    "terradillo": {
+      "front": "wildlife846/terradillo/front.png",
+      "back": "wildlife846/terradillo/back.png",
+      "walk": "wildlife846/terradillo/walk.png"
+    },
+    "sproutcalf": {
+      "front": "wildlife846/sproutcalf/front.png",
+      "back": "wildlife846/sproutcalf/back.png",
+      "walk": "wildlife846/sproutcalf/walk.png"
+    },
+    "mossmoo": {
+      "front": "wildlife846/mossmoo/front.png",
+      "back": "wildlife846/mossmoo/back.png",
+      "walk": "wildlife846/mossmoo/walk.png"
+    },
+    "emberlet": {
+      "front": "wildlife846/emberlet/front.png",
+      "back": "wildlife846/emberlet/back.png",
+      "walk": "wildlife846/emberlet/walk.png"
+    },
+    "cinderhog": {
+      "front": "wildlife846/cinderhog/front.png",
+      "back": "wildlife846/cinderhog/back.png",
+      "walk": "wildlife846/cinderhog/walk.png"
+    },
+    "inferboar": {
+      "front": "wildlife846/inferboar/front.png",
+      "back": "wildlife846/inferboar/back.png",
+      "walk": "wildlife846/inferboar/walk.png"
+    },
+    "ripplekit": {
+      "front": "wildlife846/ripplekit/front.png",
+      "back": "wildlife846/ripplekit/back.png",
+      "walk": "wildlife846/ripplekit/walk.png"
+    },
+    "rivermask": {
+      "front": "wildlife846/rivermask/front.png",
+      "back": "wildlife846/rivermask/back.png",
+      "walk": "wildlife846/rivermask/walk.png"
+    },
+    "tiderogue": {
+      "front": "wildlife846/tiderogue/front.png",
+      "back": "wildlife846/tiderogue/back.png",
+      "walk": "wildlife846/tiderogue/walk.png"
+    }
+  },
+  "growth": {
+    "220": [
+      0.97,
+      1.04,
+      0.91,
+      1.16
+    ],
+    "221": [
+      1.04,
+      1.08,
+      1.02,
+      0.91
+    ],
+    "222": [
+      1.12,
+      0.92,
+      1.21,
+      0.78
+    ],
+    "223": [
+      1.15,
+      0.95,
+      1.08,
+      0.86
+    ],
+    "224": [
+      1.03,
+      1.13,
+      0.95,
+      0.95
+    ],
+    "225": [
+      0.96,
+      1.04,
+      0.95,
+      1.12
+    ]
+  }
+}

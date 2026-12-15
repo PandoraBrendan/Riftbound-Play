@@ -1,0 +1,526 @@
+{
+  "pack": "Riftbound standalone creatures",
+  "status": "integrated",
+  "creatures": [
+    {
+      "name": "Pearlash",
+      "id": "pearlash",
+      "element": "Water",
+      "description": "Coral-decorated blue clam",
+      "evolution": null,
+      "battle_front": "pearlash/battle_front.png",
+      "battle_back": "pearlash/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "pearlash/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Solstar",
+      "id": "solstar",
+      "element": "Water",
+      "description": "Orange starfish with turquoise spirals",
+      "evolution": null,
+      "battle_front": "solstar/battle_front.png",
+      "battle_back": "solstar/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "solstar/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Tiderend",
+      "id": "tiderend",
+      "element": "Water",
+      "description": "Turquoise crocodile with amber spikes",
+      "evolution": null,
+      "battle_front": "tiderend/battle_front.png",
+      "battle_back": "tiderend/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "tiderend/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Brinespire",
+      "id": "brinespire",
+      "element": "Water",
+      "description": "Blue sea snail with spiked shell",
+      "evolution": null,
+      "battle_front": "brinespire/battle_front.png",
+      "battle_back": "brinespire/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "brinespire/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Reefclaw",
+      "id": "reefclaw",
+      "element": "Water",
+      "description": "Coral-armoured hermit crab",
+      "evolution": null,
+      "battle_front": "reefclaw/battle_front.png",
+      "battle_back": "reefclaw/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "reefclaw/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Cairndillo",
+      "id": "cairndillo",
+      "element": "Stone",
+      "description": "Mossy stone armadillo",
+      "evolution": null,
+      "battle_front": "cairndillo/battle_front.png",
+      "battle_back": "cairndillo/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "cairndillo/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Mosswhorl",
+      "id": "mosswhorl",
+      "element": "Stone",
+      "description": "Rock snail with mushrooms",
+      "evolution": null,
+      "battle_front": "mosswhorl/battle_front.png",
+      "battle_back": "mosswhorl/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "mosswhorl/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Geodegg",
+      "id": "geodegg",
+      "element": "Stone",
+      "description": "Cracked crystal egg",
+      "evolution": null,
+      "battle_front": "geodegg/battle_front.png",
+      "battle_back": "geodegg/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "geodegg/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Cragjaw",
+      "id": "cragjaw",
+      "element": "Stone",
+      "description": "Rock crocodile with amber crystals",
+      "evolution": null,
+      "battle_front": "cragjaw/battle_front.png",
+      "battle_back": "cragjaw/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "cragjaw/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Cragjaw left/right repeat the middle frame from three source poses."
+      }
+    },
+    {
+      "name": "Ammonyx",
+      "id": "ammonyx",
+      "element": "Stone",
+      "description": "Ancient ammonite fossil creature",
+      "evolution": null,
+      "battle_front": "ammonyx/battle_front.png",
+      "battle_back": "ammonyx/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "ammonyx/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Wraithveil",
+      "id": "wraithveil",
+      "element": "Shadow",
+      "description": "Pale ghost with violet wisps",
+      "evolution": null,
+      "battle_front": "wraithveil/battle_front.png",
+      "battle_back": "wraithveil/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "wraithveil/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Duskovum",
+      "id": "duskovum",
+      "element": "Shadow",
+      "description": "Haunted cracked egg",
+      "evolution": null,
+      "battle_front": "duskovum/battle_front.png",
+      "battle_back": "duskovum/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "duskovum/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Gloamshell",
+      "id": "gloamshell",
+      "element": "Shadow",
+      "description": "Spectral violet clam",
+      "evolution": null,
+      "battle_front": "gloamshell/battle_front.png",
+      "battle_back": "gloamshell/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "gloamshell/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Nullstar",
+      "id": "nullstar",
+      "element": "Shadow",
+      "description": "Dark starfish with violet runes",
+      "evolution": null,
+      "battle_front": "nullstar/battle_front.png",
+      "battle_back": "nullstar/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "nullstar/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Umbroll",
+      "id": "umbroll",
+      "element": "Shadow",
+      "description": "Phantom crystal armadillo",
+      "evolution": null,
+      "battle_front": "umbroll/battle_front.png",
+      "battle_back": "umbroll/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "umbroll/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Pebbipeep",
+      "id": "pebbipeep",
+      "element": "Neutral",
+      "description": "Speckled egg with leaves",
+      "evolution": null,
+      "battle_front": "pebbipeep/battle_front.png",
+      "battle_back": "pebbipeep/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "pebbipeep/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Brambledillo",
+      "id": "brambledillo",
+      "element": "Neutral",
+      "description": "Leafy copper armadillo",
+      "evolution": null,
+      "battle_front": "brambledillo/battle_front.png",
+      "battle_back": "brambledillo/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "brambledillo/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Bloomwhorl",
+      "id": "bloomwhorl",
+      "element": "Neutral",
+      "description": "Flower-crowned garden snail",
+      "evolution": null,
+      "battle_front": "bloomwhorl/battle_front.png",
+      "battle_back": "bloomwhorl/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "bloomwhorl/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Fenjaw",
+      "id": "fenjaw",
+      "element": "Neutral",
+      "description": "Green river crocodile with flowers",
+      "evolution": null,
+      "battle_front": "fenjaw/battle_front.png",
+      "battle_back": "fenjaw/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "fenjaw/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    },
+    {
+      "name": "Puffgeist",
+      "id": "puffgeist",
+      "element": "Neutral",
+      "description": "Cream-coloured fluffy spirit",
+      "evolution": null,
+      "battle_front": "puffgeist/battle_front.png",
+      "battle_back": "puffgeist/battle_back.png",
+      "overworld": {
+        "status": "integrated",
+        "frame_size": [
+          128,
+          128
+        ],
+        "frame_ms": 140,
+        "walk": "puffgeist/walk.png",
+        "direction_order": [
+          "down",
+          "left",
+          "right",
+          "up"
+        ],
+        "frames_per_direction": 4,
+        "note": "Supplied four-direction artwork."
+      }
+    }
+  ]
+}

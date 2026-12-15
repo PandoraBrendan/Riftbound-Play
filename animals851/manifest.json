@@ -1,0 +1,894 @@
+{
+  "species": [
+    {
+      "id": "226-0",
+      "name": "Acornip",
+      "names": [
+        "Acornip"
+      ],
+      "type": "Nature",
+      "kind": "cat",
+      "light": "#dce9a0",
+      "dark": "#47784a",
+      "move": "Leaf Ambush",
+      "lv": [],
+      "f": 226,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A nature-type wildlife companion from the Acornip family."
+    },
+    {
+      "id": "227-0",
+      "name": "Fledgeant",
+      "names": [
+        "Fledgeant",
+        "Galeasant",
+        "Crownfezant"
+      ],
+      "type": "Air",
+      "kind": "cat",
+      "light": "#e2eee9",
+      "dark": "#6796a5",
+      "move": "Gale Sweep",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 227,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A air-type wildlife companion from the Fledgeant family."
+    },
+    {
+      "id": "227-1",
+      "name": "Galeasant",
+      "names": [
+        "Fledgeant",
+        "Galeasant",
+        "Crownfezant"
+      ],
+      "type": "Air",
+      "kind": "cat",
+      "light": "#e2eee9",
+      "dark": "#6796a5",
+      "move": "Gale Sweep",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 227,
+      "s": 1,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A air-type wildlife companion from the Fledgeant family."
+    },
+    {
+      "id": "227-2",
+      "name": "Crownfezant",
+      "names": [
+        "Fledgeant",
+        "Galeasant",
+        "Crownfezant"
+      ],
+      "type": "Air",
+      "kind": "cat",
+      "light": "#e2eee9",
+      "dark": "#6796a5",
+      "move": "Gale Sweep",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 227,
+      "s": 2,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A air-type wildlife companion from the Fledgeant family."
+    },
+    {
+      "id": "228-0",
+      "name": "Wisplet",
+      "names": [
+        "Wisplet",
+        "Shadret",
+        "Gloomerret"
+      ],
+      "type": "Shadow",
+      "kind": "cat",
+      "light": "#c8acf3",
+      "dark": "#49305e",
+      "move": "Night Rend",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 228,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A shadow-type wildlife companion from the Wisplet family."
+    },
+    {
+      "id": "228-1",
+      "name": "Shadret",
+      "names": [
+        "Wisplet",
+        "Shadret",
+        "Gloomerret"
+      ],
+      "type": "Shadow",
+      "kind": "cat",
+      "light": "#c8acf3",
+      "dark": "#49305e",
+      "move": "Night Rend",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 228,
+      "s": 1,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A shadow-type wildlife companion from the Wisplet family."
+    },
+    {
+      "id": "228-2",
+      "name": "Gloomerret",
+      "names": [
+        "Wisplet",
+        "Shadret",
+        "Gloomerret"
+      ],
+      "type": "Shadow",
+      "kind": "cat",
+      "light": "#c8acf3",
+      "dark": "#49305e",
+      "move": "Night Rend",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 228,
+      "s": 2,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A shadow-type wildlife companion from the Wisplet family."
+    },
+    {
+      "id": "229-0",
+      "name": "Duneep",
+      "names": [
+        "Duneep",
+        "Scoutkat",
+        "Sentrikat"
+      ],
+      "type": "Stone",
+      "kind": "cat",
+      "light": "#d9c8ad",
+      "dark": "#716457",
+      "move": "Crag Charge",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 229,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A stone-type wildlife companion from the Duneep family."
+    },
+    {
+      "id": "229-1",
+      "name": "Scoutkat",
+      "names": [
+        "Duneep",
+        "Scoutkat",
+        "Sentrikat"
+      ],
+      "type": "Stone",
+      "kind": "cat",
+      "light": "#d9c8ad",
+      "dark": "#716457",
+      "move": "Crag Charge",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 229,
+      "s": 1,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A stone-type wildlife companion from the Duneep family."
+    },
+    {
+      "id": "229-2",
+      "name": "Sentrikat",
+      "names": [
+        "Duneep",
+        "Scoutkat",
+        "Sentrikat"
+      ],
+      "type": "Stone",
+      "kind": "cat",
+      "light": "#d9c8ad",
+      "dark": "#716457",
+      "move": "Crag Charge",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 229,
+      "s": 2,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A stone-type wildlife companion from the Duneep family."
+    },
+    {
+      "id": "230-0",
+      "name": "Bambindle",
+      "names": [
+        "Bambindle",
+        "Grovepanda"
+      ],
+      "type": "Nature",
+      "kind": "cat",
+      "light": "#dce9a0",
+      "dark": "#47784a",
+      "move": "Leaf Ambush",
+      "lv": [
+        22
+      ],
+      "f": 230,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A nature-type wildlife companion from the Bambindle family."
+    },
+    {
+      "id": "230-1",
+      "name": "Grovepanda",
+      "names": [
+        "Bambindle",
+        "Grovepanda"
+      ],
+      "type": "Nature",
+      "kind": "cat",
+      "light": "#dce9a0",
+      "dark": "#47784a",
+      "move": "Leaf Ambush",
+      "lv": [
+        22
+      ],
+      "f": 230,
+      "s": 1,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A nature-type wildlife companion from the Bambindle family."
+    },
+    {
+      "id": "231-0",
+      "name": "Cubble",
+      "names": [
+        "Cubble",
+        "Grizzlode"
+      ],
+      "type": "Stone",
+      "kind": "cat",
+      "light": "#d9c8ad",
+      "dark": "#716457",
+      "move": "Crag Charge",
+      "lv": [
+        22
+      ],
+      "f": 231,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A stone-type wildlife companion from the Cubble family."
+    },
+    {
+      "id": "231-1",
+      "name": "Grizzlode",
+      "names": [
+        "Cubble",
+        "Grizzlode"
+      ],
+      "type": "Stone",
+      "kind": "cat",
+      "light": "#d9c8ad",
+      "dark": "#716457",
+      "move": "Crag Charge",
+      "lv": [
+        22
+      ],
+      "f": 231,
+      "s": 1,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A stone-type wildlife companion from the Cubble family."
+    },
+    {
+      "id": "232-0",
+      "name": "Tadlily",
+      "names": [
+        "Tadlily",
+        "Puddcroak",
+        "Mirecroak"
+      ],
+      "type": "Water",
+      "kind": "cat",
+      "light": "#a9e1f0",
+      "dark": "#326d99",
+      "move": "Tidal Leap",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 232,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A water-type wildlife companion from the Tadlily family."
+    },
+    {
+      "id": "232-1",
+      "name": "Puddcroak",
+      "names": [
+        "Tadlily",
+        "Puddcroak",
+        "Mirecroak"
+      ],
+      "type": "Water",
+      "kind": "cat",
+      "light": "#a9e1f0",
+      "dark": "#326d99",
+      "move": "Tidal Leap",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 232,
+      "s": 1,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A water-type wildlife companion from the Tadlily family."
+    },
+    {
+      "id": "232-2",
+      "name": "Mirecroak",
+      "names": [
+        "Tadlily",
+        "Puddcroak",
+        "Mirecroak"
+      ],
+      "type": "Nature",
+      "kind": "cat",
+      "light": "#dce9a0",
+      "dark": "#47784a",
+      "move": "Leaf Ambush",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 232,
+      "s": 2,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A nature-type wildlife companion from the Tadlily family."
+    },
+    {
+      "id": "233-0",
+      "name": "Zaptad",
+      "names": [
+        "Zaptad",
+        "Voltad"
+      ],
+      "type": "Storm",
+      "kind": "cat",
+      "light": "#ffe4a0",
+      "dark": "#7952ac",
+      "move": "Arc Leap",
+      "lv": [
+        22
+      ],
+      "f": 233,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A storm-type wildlife companion from the Zaptad family."
+    },
+    {
+      "id": "233-1",
+      "name": "Voltad",
+      "names": [
+        "Zaptad",
+        "Voltad"
+      ],
+      "type": "Storm",
+      "kind": "cat",
+      "light": "#ffe4a0",
+      "dark": "#7952ac",
+      "move": "Arc Leap",
+      "lv": [
+        22
+      ],
+      "f": 233,
+      "s": 1,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A storm-type wildlife companion from the Zaptad family."
+    },
+    {
+      "id": "234-0",
+      "name": "Buzzlet",
+      "names": [
+        "Buzzlet",
+        "Vamprite",
+        "Malawing"
+      ],
+      "type": "Shadow",
+      "kind": "cat",
+      "light": "#c8acf3",
+      "dark": "#49305e",
+      "move": "Night Rend",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 234,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A shadow-type wildlife companion from the Buzzlet family."
+    },
+    {
+      "id": "234-1",
+      "name": "Vamprite",
+      "names": [
+        "Buzzlet",
+        "Vamprite",
+        "Malawing"
+      ],
+      "type": "Shadow",
+      "kind": "cat",
+      "light": "#c8acf3",
+      "dark": "#49305e",
+      "move": "Night Rend",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 234,
+      "s": 1,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A shadow-type wildlife companion from the Buzzlet family."
+    },
+    {
+      "id": "234-2",
+      "name": "Malawing",
+      "names": [
+        "Buzzlet",
+        "Vamprite",
+        "Malawing"
+      ],
+      "type": "Shadow",
+      "kind": "cat",
+      "light": "#c8acf3",
+      "dark": "#49305e",
+      "move": "Night Rend",
+      "lv": [
+        16,
+        36
+      ],
+      "f": 234,
+      "s": 2,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A shadow-type wildlife companion from the Buzzlet family."
+    },
+    {
+      "id": "235-0",
+      "name": "Skewerra",
+      "names": [
+        "Skewerra"
+      ],
+      "type": "Storm",
+      "kind": "cat",
+      "light": "#ffe4a0",
+      "dark": "#7952ac",
+      "move": "Arc Leap",
+      "lv": [],
+      "f": 235,
+      "s": 0,
+      "myth": false,
+      "wildlife846": true,
+      "animals851": true,
+      "lore": "A storm-type wildlife companion from the Skewerra family."
+    }
+  ],
+  "art": {
+    "acornip": {
+      "front": "animals851/acornip/front.png",
+      "back": "animals851/acornip/back.png",
+      "walk": "animals851/acornip/walk.png"
+    },
+    "fledgeant": {
+      "front": "animals851/fledgeant/front.png",
+      "back": "animals851/fledgeant/back.png",
+      "walk": "animals851/fledgeant/walk.png"
+    },
+    "galeasant": {
+      "front": "animals851/galeasant/front.png",
+      "back": "animals851/galeasant/back.png",
+      "walk": "animals851/galeasant/walk.png"
+    },
+    "crownfezant": {
+      "front": "animals851/crownfezant/front.png",
+      "back": "animals851/crownfezant/back.png",
+      "walk": "animals851/crownfezant/walk.png"
+    },
+    "wisplet": {
+      "front": "animals851/wisplet/front.png",
+      "back": "animals851/wisplet/back.png",
+      "walk": "animals851/wisplet/walk.png"
+    },
+    "shadret": {
+      "front": "animals851/shadret/front.png",
+      "back": "animals851/shadret/back.png",
+      "walk": "animals851/shadret/walk.png"
+    },
+    "gloomerret": {
+      "front": "animals851/gloomerret/front.png",
+      "back": "animals851/gloomerret/back.png",
+      "walk": "animals851/gloomerret/walk.png"
+    },
+    "duneep": {
+      "front": "animals851/duneep/front.png",
+      "back": "animals851/duneep/back.png",
+      "walk": "animals851/duneep/walk.png"
+    },
+    "scoutkat": {
+      "front": "animals851/scoutkat/front.png",
+      "back": "animals851/scoutkat/back.png",
+      "walk": "animals851/scoutkat/walk.png"
+    },
+    "sentrikat": {
+      "front": "animals851/sentrikat/front.png",
+      "back": "animals851/sentrikat/back.png",
+      "walk": "animals851/sentrikat/walk.png"
+    },
+    "bambindle": {
+      "front": "animals851/bambindle/front.png",
+      "back": "animals851/bambindle/back.png",
+      "walk": "animals851/bambindle/walk.png"
+    },
+    "grovepanda": {
+      "front": "animals851/grovepanda/front.png",
+      "back": "animals851/grovepanda/back.png",
+      "walk": "animals851/grovepanda/walk.png"
+    },
+    "cubble": {
+      "front": "animals851/cubble/front.png",
+      "back": "animals851/cubble/back.png",
+      "walk": "animals851/cubble/walk.png"
+    },
+    "grizzlode": {
+      "front": "animals851/grizzlode/front.png",
+      "back": "animals851/grizzlode/back.png",
+      "walk": "animals851/grizzlode/walk.png"
+    },
+    "tadlily": {
+      "front": "animals851/tadlily/front.png",
+      "back": "animals851/tadlily/back.png",
+      "walk": "animals851/tadlily/walk.png"
+    },
+    "puddcroak": {
+      "front": "animals851/puddcroak/front.png",
+      "back": "animals851/puddcroak/back.png",
+      "walk": "animals851/puddcroak/walk.png"
+    },
+    "mirecroak": {
+      "front": "animals851/mirecroak/front.png",
+      "back": "animals851/mirecroak/back.png",
+      "walk": "animals851/mirecroak/walk.png"
+    },
+    "zaptad": {
+      "front": "animals851/zaptad/front.png",
+      "back": "animals851/zaptad/back.png",
+      "walk": "animals851/zaptad/walk.png"
+    },
+    "voltad": {
+      "front": "animals851/voltad/front.png",
+      "back": "animals851/voltad/back.png",
+      "walk": "animals851/voltad/walk.png"
+    },
+    "buzzlet": {
+      "front": "animals851/buzzlet/front.png",
+      "back": "animals851/buzzlet/back.png",
+      "walk": "animals851/buzzlet/walk.png"
+    },
+    "vamprite": {
+      "front": "animals851/vamprite/front.png",
+      "back": "animals851/vamprite/back.png",
+      "walk": "animals851/vamprite/walk.png"
+    },
+    "malawing": {
+      "front": "animals851/malawing/front.png",
+      "back": "animals851/malawing/back.png",
+      "walk": "animals851/malawing/walk.png"
+    },
+    "skewerra": {
+      "front": "animals851/skewerra/front.png",
+      "back": "animals851/skewerra/back.png",
+      "walk": "animals851/skewerra/walk.png"
+    }
+  },
+  "corrected_source_mapping": [
+    {
+      "name": "Acornip",
+      "id": "226-0",
+      "source_sheet": 1,
+      "row": 1,
+      "type": "Nature",
+      "evolution_levels": []
+    },
+    {
+      "name": "Fledgeant",
+      "id": "227-0",
+      "source_sheet": 3,
+      "row": 1,
+      "type": "Air",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Galeasant",
+      "id": "227-1",
+      "source_sheet": 3,
+      "row": 2,
+      "type": "Air",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Crownfezant",
+      "id": "227-2",
+      "source_sheet": 3,
+      "row": 3,
+      "type": "Air",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Wisplet",
+      "id": "228-0",
+      "source_sheet": 6,
+      "row": 1,
+      "type": "Shadow",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Shadret",
+      "id": "228-1",
+      "source_sheet": 6,
+      "row": 2,
+      "type": "Shadow",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Gloomerret",
+      "id": "228-2",
+      "source_sheet": 6,
+      "row": 3,
+      "type": "Shadow",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Duneep",
+      "id": "229-0",
+      "source_sheet": 2,
+      "row": 1,
+      "type": "Stone",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Scoutkat",
+      "id": "229-1",
+      "source_sheet": 2,
+      "row": 2,
+      "type": "Stone",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Sentrikat",
+      "id": "229-2",
+      "source_sheet": 2,
+      "row": 3,
+      "type": "Stone",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Bambindle",
+      "id": "230-0",
+      "source_sheet": 4,
+      "row": 1,
+      "type": "Nature",
+      "evolution_levels": [
+        22
+      ]
+    },
+    {
+      "name": "Grovepanda",
+      "id": "230-1",
+      "source_sheet": 4,
+      "row": 2,
+      "type": "Nature",
+      "evolution_levels": [
+        22
+      ]
+    },
+    {
+      "name": "Cubble",
+      "id": "231-0",
+      "source_sheet": 5,
+      "row": 1,
+      "type": "Stone",
+      "evolution_levels": [
+        22
+      ]
+    },
+    {
+      "name": "Grizzlode",
+      "id": "231-1",
+      "source_sheet": 5,
+      "row": 2,
+      "type": "Stone",
+      "evolution_levels": [
+        22
+      ]
+    },
+    {
+      "name": "Tadlily",
+      "id": "232-0",
+      "source_sheet": 8,
+      "row": 1,
+      "type": "Water",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Puddcroak",
+      "id": "232-1",
+      "source_sheet": 8,
+      "row": 2,
+      "type": "Water",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Mirecroak",
+      "id": "232-2",
+      "source_sheet": 8,
+      "row": 3,
+      "type": "Nature",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Zaptad",
+      "id": "233-0",
+      "source_sheet": 8,
+      "row": 4,
+      "type": "Storm",
+      "evolution_levels": [
+        22
+      ]
+    },
+    {
+      "name": "Voltad",
+      "id": "233-1",
+      "source_sheet": 8,
+      "row": 5,
+      "type": "Storm",
+      "evolution_levels": [
+        22
+      ]
+    },
+    {
+      "name": "Buzzlet",
+      "id": "234-0",
+      "source_sheet": 7,
+      "row": 1,
+      "type": "Shadow",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Vamprite",
+      "id": "234-1",
+      "source_sheet": 7,
+      "row": 2,
+      "type": "Shadow",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Malawing",
+      "id": "234-2",
+      "source_sheet": 7,
+      "row": 3,
+      "type": "Shadow",
+      "evolution_levels": [
+        16,
+        36
+      ]
+    },
+    {
+      "name": "Skewerra",
+      "id": "235-0",
+      "source_sheet": 7,
+      "row": 4,
+      "type": "Storm",
+      "evolution_levels": []
+    }
+  ]
+}

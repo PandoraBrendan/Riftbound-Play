@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "frame_size": [
+    640,
+    640
+  ],
+  "atlas_columns": 6,
+  "atlas_rows": 1,
+  "anchor_px": [
+    320,
+    552
+  ],
+  "source_original_canvas_offset": [
+    64,
+    64
+  ],
+  "durations_ms": [
+    100,
+    160,
+    130,
+    90,
+    130,
+    160
+  ],
+  "frame_names": [
+    "ready",
+    "windup",
+    "charge",
+    "strike",
+    "follow_through",
+    "recover"
+  ],
+  "impact_frame_zero_based": 3,
+  "loop": false,
+  "default": "source_matched",
+  "animations": [
+    {
+      "form": "normal",
+      "view": "front",
+      "direction": "left",
+      "source_matched_atlas": "Attack_Animations/Sylvarion/front/source_matched/atlas.png",
+      "drawn_poses_atlas": "Attack_Animations/Sylvarion/front/drawn_poses/atlas.png",
+      "fx_atlas": "Attack_Animations/Sylvarion/front/fx/atlas.png",
+      "frame_count": 6
+    },
+    {
+      "form": "normal",
+      "view": "back",
+      "direction": "right",
+      "source_matched_atlas": "Attack_Animations/Sylvarion/back/source_matched/atlas.png",
+      "drawn_poses_atlas": "Attack_Animations/Sylvarion/back/drawn_poses/atlas.png",
+      "fx_atlas": "Attack_Animations/Sylvarion/back/fx/atlas.png",
+      "frame_count": 6
+    },
+    {
+      "form": "riftbound",
+      "view": "front",
+      "direction": "left",
+      "source_matched_atlas": "Attack_Animations/Sylvarion_Riftbound/front/source_matched/atlas.png",
+      "drawn_poses_atlas": "Attack_Animations/Sylvarion_Riftbound/front/drawn_poses/atlas.png",
+      "fx_atlas": "Attack_Animations/Sylvarion_Riftbound/front/fx/atlas.png",
+      "frame_count": 6
+    },
+    {
+      "form": "riftbound",
+      "view": "back",
+      "direction": "right",
+      "source_matched_atlas": "Attack_Animations/Sylvarion_Riftbound/back/source_matched/atlas.png",
+      "drawn_poses_atlas": "Attack_Animations/Sylvarion_Riftbound/back/drawn_poses/atlas.png",
+      "fx_atlas": "Attack_Animations/Sylvarion_Riftbound/back/fx/atlas.png",
+      "frame_count": 6
+    }
+  ],
+  "notes": [
+    "source_matched uses procedural pose deformation of existing artwork; drawn_poses uses new articulated drawings, with slight design differences",
+    "FX are independent overlays and optional; no gameplay logic included."
+  ]
+}

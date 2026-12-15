@@ -1,0 +1,1 @@
+20 approved standalone species. Existing fronts, supplied battle backs (512x512 RGBA), and four-direction walk sheets (512x512 RGBA; 128x128 cells, down/left/right/up). Cragjaw side rows have three distinct supplied poses; middle pose repeated. Previous left/right strips retained for archive compatibility.
