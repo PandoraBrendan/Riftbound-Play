@@ -6,6 +6,6 @@ The GitHub Actions workflow uploads an unsigned IPA and build information. Downl
 
 Initial beta restrictions: single-player offline only; existing Safari shortcut saves live in a different storage origin and are not copied. Do **not** delete the Safari shortcut or its data.
 
-To request another build, open Actions → Riftbound iOS offline beta → Run workflow. Normal game engine or index updates on main also trigger an automatic build. Artifacts expire after two days; a new run regenerates one. The web and Fire TV builds are unchanged by this workflow.
+To request another build, open Actions → Riftbound iOS offline beta → Run workflow. iPhone builds are manual for now while development focuses on the browser game; normal web releases do not trigger an iOS build. Artifacts expire after two days; a new run regenerates one. The web and Fire TV builds are unchanged by this workflow.
 
 Official Windows setup: https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows

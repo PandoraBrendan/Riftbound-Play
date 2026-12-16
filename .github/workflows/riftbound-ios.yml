@@ -2,13 +2,6 @@ name: Riftbound iOS offline beta
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'index.html'
-      - 'startup826/**'
-      - 'ios-build/**'
-      - '.github/workflows/riftbound-ios.yml'
 
 permissions:
   contents: read
