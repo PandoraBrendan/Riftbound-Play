@@ -1,0 +1,88 @@
+name: Riftbound iOS offline beta
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'startup826/**'
+      - 'ios-build/**'
+      - '.github/workflows/riftbound-ios.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: riftbound-ios-beta
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Stage exact revision and generate iOS workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 ios-build/prepare.py "$RUNNER_TEMP/riftbound-ios"
+          cd "$RUNNER_TEMP/riftbound-ios"
+          npm install --no-audit --no-fund
+          npx cap add ios --packagemanager SPM
+          npx cap sync ios
+          python3 "$GITHUB_WORKSPACE/ios-build/configure.py" "$PWD" "$GITHUB_RUN_NUMBER"
+          xcodebuild -version
+      - name: Compile device app without a signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/riftbound-ios"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/riftbound-derived" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" MARKETING_VERSION="$(cat version.txt)" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" build
+      - name: Verify and package unsigned IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/riftbound-ios"
+          app="$RUNNER_TEMP/riftbound-derived/Build/Products/Release-iphoneos/App.app"
+          test -d "$app"
+          test -f "$app/public/index.html"
+          test -f "$app/public/startup826/game.js"
+          cmp "$app/public/startup826/game.js" www/startup826/game.js
+          test -f "$app/public/riftbound-mobile-icon.png"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist" | grep -Fx 'com.riftbound.ios'
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist" | grep -Fx "$(cat version.txt)"
+          exe=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
+          lipo -archs "$app/$exe" | grep -w arm64
+          xcrun vtool -show-build "$app/$exe"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload" "$RUNNER_TEMP/ios-artifact"
+          ditto "$app" "$RUNNER_TEMP/ipa/Payload/Riftbound.app"
+          version=$(cat version.txt)
+          output="$RUNNER_TEMP/ios-artifact/Riftbound_V${version//./}_iPhone_Unsigned.ipa"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$output" Payload)
+          unzip -tq "$output"
+          (
+            cd "$RUNNER_TEMP/ios-artifact"
+            printf 'Riftbound %s\nSource: %s\nBuild: %s\nUnsigned — sign with your own Apple ID using AltStore Classic.\nOffline play only. Safari saves do not transfer.\n' "$version" "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
+            shasum -a 256 "$(basename "$output")"
+          ) > "$RUNNER_TEMP/ios-artifact/BUILD-INFO.txt"
+          ls -lh "$RUNNER_TEMP/ios-artifact"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Riftbound-iPhone-Unsigned
+          path: ${{ runner.temp }}/ios-artifact/*
+          compression-level: 0
+          retention-days: 2
+          if-no-files-found: error
