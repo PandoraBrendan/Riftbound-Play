@@ -1,0 +1,238 @@
+{
+  "cell": [
+    128,
+    192
+  ],
+  "anchor": [
+    64,
+    176
+  ],
+  "engine_rows": [
+    4,
+    3,
+    2,
+    1,
+    0,
+    7,
+    6,
+    5
+  ],
+  "characters": {
+    "pgchamp_0": {
+      "name": "Elder Briar",
+      "role": "Nature Champion",
+      "gender": "male",
+      "engine_id": "pgchamp_0",
+      "accent": "#83b85a",
+      "files": {
+        "full_body": "characters/elder_briar/full_body_artwork.png",
+        "full_body_rear": "characters/elder_briar/full_body_rear.png",
+        "portrait": "characters/elder_briar/dialogue_portrait.png",
+        "battle_front": "characters/elder_briar/battle_front.png",
+        "battle_rear": "characters/elder_briar/battle_rear.png",
+        "atlas8": "characters/elder_briar/walking_atlas_8dir.png",
+        "atlas4": "characters/elder_briar/walking_atlas_4dir.png",
+        "idle8": "characters/elder_briar/idle_atlas_8dir.png",
+        "idle4": "characters/elder_briar/idle_atlas_4dir.png"
+      }
+    },
+    "pgchamp_1": {
+      "name": "Iona Vale",
+      "role": "Bug Champion",
+      "gender": "female",
+      "engine_id": "pgchamp_1",
+      "accent": "#e2b14d",
+      "files": {
+        "full_body": "characters/iona_vale/full_body_artwork.png",
+        "full_body_rear": "characters/iona_vale/full_body_rear.png",
+        "portrait": "characters/iona_vale/dialogue_portrait.png",
+        "battle_front": "characters/iona_vale/battle_front.png",
+        "battle_rear": "characters/iona_vale/battle_rear.png",
+        "atlas8": "characters/iona_vale/walking_atlas_8dir.png",
+        "atlas4": "characters/iona_vale/walking_atlas_4dir.png",
+        "idle8": "characters/iona_vale/idle_atlas_8dir.png",
+        "idle4": "characters/iona_vale/idle_atlas_4dir.png"
+      }
+    },
+    "pgchamp_2": {
+      "name": "Captain Maren",
+      "role": "Water Champion",
+      "gender": "female",
+      "engine_id": "pgchamp_2",
+      "accent": "#49b9bb",
+      "files": {
+        "full_body": "characters/captain_maren/full_body_artwork.png",
+        "full_body_rear": "characters/captain_maren/full_body_rear.png",
+        "portrait": "characters/captain_maren/dialogue_portrait.png",
+        "battle_front": "characters/captain_maren/battle_front.png",
+        "battle_rear": "characters/captain_maren/battle_rear.png",
+        "atlas8": "characters/captain_maren/walking_atlas_8dir.png",
+        "atlas4": "characters/captain_maren/walking_atlas_4dir.png",
+        "idle8": "characters/captain_maren/idle_atlas_8dir.png",
+        "idle4": "characters/captain_maren/idle_atlas_4dir.png"
+      }
+    },
+    "pgchamp_3": {
+      "name": "Torvik",
+      "role": "Stone Champion",
+      "gender": "male",
+      "engine_id": "pgchamp_3",
+      "accent": "#bda48c",
+      "files": {
+        "full_body": "characters/torvik/full_body_artwork.png",
+        "full_body_rear": "characters/torvik/full_body_rear.png",
+        "portrait": "characters/torvik/dialogue_portrait.png",
+        "battle_front": "characters/torvik/battle_front.png",
+        "battle_rear": "characters/torvik/battle_rear.png",
+        "atlas8": "characters/torvik/walking_atlas_8dir.png",
+        "atlas4": "characters/torvik/walking_atlas_4dir.png",
+        "idle8": "characters/torvik/idle_atlas_8dir.png",
+        "idle4": "characters/torvik/idle_atlas_4dir.png"
+      }
+    },
+    "pgchamp_4": {
+      "name": "Aeryn",
+      "role": "Air Champion",
+      "gender": "female",
+      "engine_id": "pgchamp_4",
+      "accent": "#9ed6ed",
+      "files": {
+        "full_body": "characters/aeryn/full_body_artwork.png",
+        "full_body_rear": "characters/aeryn/full_body_rear.png",
+        "portrait": "characters/aeryn/dialogue_portrait.png",
+        "battle_front": "characters/aeryn/battle_front.png",
+        "battle_rear": "characters/aeryn/battle_rear.png",
+        "atlas8": "characters/aeryn/walking_atlas_8dir.png",
+        "atlas4": "characters/aeryn/walking_atlas_4dir.png",
+        "idle8": "characters/aeryn/idle_atlas_8dir.png",
+        "idle4": "characters/aeryn/idle_atlas_4dir.png"
+      }
+    },
+    "pgchamp_5": {
+      "name": "Forgekeeper Rhuan",
+      "role": "Flame Champion",
+      "gender": "male",
+      "engine_id": "pgchamp_5",
+      "accent": "#ef8a46",
+      "files": {
+        "full_body": "characters/forgekeeper_rhuan/full_body_artwork.png",
+        "full_body_rear": "characters/forgekeeper_rhuan/full_body_rear.png",
+        "portrait": "characters/forgekeeper_rhuan/dialogue_portrait.png",
+        "battle_front": "characters/forgekeeper_rhuan/battle_front.png",
+        "battle_rear": "characters/forgekeeper_rhuan/battle_rear.png",
+        "atlas8": "characters/forgekeeper_rhuan/walking_atlas_8dir.png",
+        "atlas4": "characters/forgekeeper_rhuan/walking_atlas_4dir.png",
+        "idle8": "characters/forgekeeper_rhuan/idle_atlas_8dir.png",
+        "idle4": "characters/forgekeeper_rhuan/idle_atlas_4dir.png"
+      }
+    },
+    "pgchamp_6": {
+      "name": "Thalia",
+      "role": "Storm Champion",
+      "gender": "female",
+      "engine_id": "pgchamp_6",
+      "accent": "#ecc85e",
+      "files": {
+        "full_body": "characters/thalia/full_body_artwork.png",
+        "full_body_rear": "characters/thalia/full_body_rear.png",
+        "portrait": "characters/thalia/dialogue_portrait.png",
+        "battle_front": "characters/thalia/battle_front.png",
+        "battle_rear": "characters/thalia/battle_rear.png",
+        "atlas8": "characters/thalia/walking_atlas_8dir.png",
+        "atlas4": "characters/thalia/walking_atlas_4dir.png",
+        "idle8": "characters/thalia/idle_atlas_8dir.png",
+        "idle4": "characters/thalia/idle_atlas_4dir.png"
+      }
+    },
+    "pgchamp_7": {
+      "name": "The Lantern Keeper",
+      "role": "Shadow Champion",
+      "gender": "male",
+      "engine_id": "pgchamp_7",
+      "accent": "#aa82dd",
+      "files": {
+        "full_body": "characters/lantern_keeper/full_body_artwork.png",
+        "full_body_rear": "characters/lantern_keeper/full_body_rear.png",
+        "portrait": "characters/lantern_keeper/dialogue_portrait.png",
+        "battle_front": "characters/lantern_keeper/battle_front.png",
+        "battle_rear": "characters/lantern_keeper/battle_rear.png",
+        "atlas8": "characters/lantern_keeper/walking_atlas_8dir.png",
+        "atlas4": "characters/lantern_keeper/walking_atlas_4dir.png",
+        "idle8": "characters/lantern_keeper/idle_atlas_8dir.png",
+        "idle4": "characters/lantern_keeper/idle_atlas_4dir.png"
+      }
+    },
+    "pghigh": {
+      "name": "High Champion Aedran",
+      "role": "High Champion",
+      "gender": "male",
+      "engine_id": "pghigh",
+      "accent": "#d8ba6b",
+      "files": {
+        "full_body": "characters/high_champion_aedran/full_body_artwork.png",
+        "full_body_rear": "characters/high_champion_aedran/full_body_rear.png",
+        "portrait": "characters/high_champion_aedran/dialogue_portrait.png",
+        "battle_front": "characters/high_champion_aedran/battle_front.png",
+        "battle_rear": "characters/high_champion_aedran/battle_rear.png",
+        "atlas8": "characters/high_champion_aedran/walking_atlas_8dir.png",
+        "atlas4": "characters/high_champion_aedran/walking_atlas_4dir.png",
+        "idle8": "characters/high_champion_aedran/idle_atlas_8dir.png",
+        "idle4": "characters/high_champion_aedran/idle_atlas_4dir.png"
+      }
+    },
+    "rift_tower_master": {
+      "name": "Rift Tower Master",
+      "role": "Battle Strategist",
+      "gender": "male",
+      "engine_id": "rift_tower_master",
+      "accent": "#57b5ab",
+      "files": {
+        "full_body": "characters/rift_tower_master/full_body_artwork.png",
+        "full_body_rear": "characters/rift_tower_master/full_body_rear.png",
+        "portrait": "characters/rift_tower_master/dialogue_portrait.png",
+        "battle_front": "characters/rift_tower_master/battle_front.png",
+        "battle_rear": "characters/rift_tower_master/battle_rear.png",
+        "atlas8": "characters/rift_tower_master/walking_atlas_8dir.png",
+        "atlas4": "characters/rift_tower_master/walking_atlas_4dir.png",
+        "idle8": "characters/rift_tower_master/idle_atlas_8dir.png",
+        "idle4": "characters/rift_tower_master/idle_atlas_4dir.png"
+      }
+    },
+    "rare_creature_researcher": {
+      "name": "Rare Creature Researcher",
+      "role": "Expedition Scientist",
+      "gender": "female",
+      "engine_id": "rare_creature_researcher",
+      "accent": "#b1c67a",
+      "files": {
+        "full_body": "characters/rare_creature_researcher/full_body_artwork.png",
+        "full_body_rear": "characters/rare_creature_researcher/full_body_rear.png",
+        "portrait": "characters/rare_creature_researcher/dialogue_portrait.png",
+        "battle_front": "characters/rare_creature_researcher/battle_front.png",
+        "battle_rear": "characters/rare_creature_researcher/battle_rear.png",
+        "atlas8": "characters/rare_creature_researcher/walking_atlas_8dir.png",
+        "atlas4": "characters/rare_creature_researcher/walking_atlas_4dir.png",
+        "idle8": "characters/rare_creature_researcher/idle_atlas_8dir.png",
+        "idle4": "characters/rare_creature_researcher/idle_atlas_4dir.png"
+      }
+    },
+    "hall_of_legends_keeper": {
+      "name": "Hall of Legends Keeper",
+      "role": "Historian",
+      "gender": "female",
+      "engine_id": "hall_of_legends_keeper",
+      "accent": "#e6d5a4",
+      "files": {
+        "full_body": "characters/hall_of_legends_keeper/full_body_artwork.png",
+        "full_body_rear": "characters/hall_of_legends_keeper/full_body_rear.png",
+        "portrait": "characters/hall_of_legends_keeper/dialogue_portrait.png",
+        "battle_front": "characters/hall_of_legends_keeper/battle_front.png",
+        "battle_rear": "characters/hall_of_legends_keeper/battle_rear.png",
+        "atlas8": "characters/hall_of_legends_keeper/walking_atlas_8dir.png",
+        "atlas4": "characters/hall_of_legends_keeper/walking_atlas_4dir.png",
+        "idle8": "characters/hall_of_legends_keeper/idle_atlas_8dir.png",
+        "idle4": "characters/hall_of_legends_keeper/idle_atlas_4dir.png"
+      }
+    }
+  }
+}
