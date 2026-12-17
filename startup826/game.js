@@ -8025,7 +8025,7 @@ function finWildBattle(o){
 function finCredits(){
  let el=questPanel('RIFTBOUND','The Last Light · Main story complete'),box=document.createElement('div');box.style.cssText='text-align:center;max-width:680px;margin:auto;padding:24px 16px;color:#eee9ff;background:linear-gradient(160deg,#151629,#34274b);border:1px solid #8d79bb;border-radius:10px';
  let h=document.createElement('h2');h.textContent='New Taured remembers.';box.append(h);
- for(let line of ['Seven elemental seals restored. Project Eclipse ended.','Nessa and Duskshore will not be forgotten.','Your journey continues: explore, train, capture creatures, complete side quests and uncover the remaining mysteries.','Thanks for playing Riftbound.','Created by Brendan McAleer']){let p=document.createElement('p');p.textContent=line;box.append(p)}
+ for(let line of ['Seven elemental seals restored. Project Eclipse ended.','Nessa and Duskshore will not be forgotten.','Your journey continues: explore, train, capture creatures, complete side quests and uncover the remaining mysteries.','Thanks for playing Riftbound.','Developed by Brendan McAleer\nOriginal Designs by Brendan McAleer\nMusic created by Pandora Brendan & Luthais']){let p=document.createElement('p');p.textContent=line;p.style.whiteSpace='pre-line';box.append(p)}
  el.append(box);qButton(el,'Continue exploring · Postgame',()=>{close();say('Welcome home. Your adventure is yours now.');update();save(true)});tvEnsure();
 }
 function finTalk(s){
@@ -8873,6 +8873,6 @@ for(const name of Object.values(remaster8569))testArtData[name]={front:'remaster
 testArtCache.clear();
 // V8.5.14: refresh the HUD only after every region and quest hook is initialized.
 update();
-boot826.engineVersion='8.6.34';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.6.35';boot826.coreReady=true;boot826.step();
 
 })();
