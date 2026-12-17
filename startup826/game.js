@@ -1477,7 +1477,7 @@ function pauseExit811(){let entries=[];if(tiActive809())entries.push(['Return to
  ['Save expedition',()=>pauseRoute811(()=>save()),'save'],
  ['Multiplayer',mpPanel8614,'more'],['Settings',pauseSettings811,'settings'],['Back',pauseMain811,'back']);pausePanel811('exit','More options','Save, settings and return to title · Back to menu',entries);}
 function pauseMain811(){pausePanel811('main','Paused',tiActive809()?'Testing island · D-pad / confirm':'D-pad / confirm · Back to resume',[
- ['Resume',close,'play'],['Creature Journal',()=>pauseRoute811(()=>open('journal')),'journal'],['Quest Journal',()=>pauseRoute811(openQuests),'journal'],['Critterdex',()=>pauseRoute811(()=>openPedia84()),'dex'],['Map',()=>pauseRoute811(()=>open('map')),'map'],['Bag',()=>pauseRoute811(()=>open('supplies')),'bag'],['Egg Nursery',()=>pauseRoute811(eggPanel8558),'journal'],...(skyRescueAvailable8554()?[['Emergency return to Elara',skyRescuePanel8554,'home']]:[]),['More ›',pauseExit811,'more']
+ ['Resume',close,'play'],['Creature Journal',()=>pauseRoute811(()=>open('journal')),'journal'],['Quest Journal',()=>pauseRoute811(openQuests),'journal'],['Critterdex',()=>pauseRoute811(()=>openPedia84()),'dex'],['Map',()=>pauseRoute811(()=>open('map')),'map'],['Bag',()=>pauseRoute811(()=>open('supplies')),'bag'],['ID Card',()=>idCardOpen8631('pause'),'idcard'],['Egg Nursery',()=>pauseRoute811(eggPanel8558),'journal'],...(skyRescueAvailable8554()?[['Emergency return to Elara',skyRescuePanel8554,'home']]:[]),['More ›',pauseExit811,'more']
  ]);}
 tvMenu=function(){if(mode!=='world'||modal)return;pauseMain811();};
 // Use the existing gamepad navigation; back steps up only within these new panels.
@@ -7806,8 +7806,853 @@ journalData8593=function(){
  return rows;
 };
 
+// V8.6.29 • The last seal / Project Eclipse / homecoming.
+// The existing Duskshore chapter is not modified; old saves acquire these chapters when its ninth objective completes.
+const finDef={id:'finale8629',name:'Beyond the Mirror',island:0,floors:3},finO=7400;
+const finAreas=[
+ {name:'The Hollowwood',title:'Where the Shadows Go',w:35,h:39,entry:[17,35],exit:[17,37],heal:[12,33],color:'#9ba8bf',tone:'#272d3c'},
+ {name:'Eclipse Catacombs · Heart of Shadow',title:'The Seventh Seal',w:39,h:41,entry:[19,37],exit:[19,39],heal:[12,35],color:'#c4a4eb',tone:'#30263e'},
+ {name:'Project Eclipse · The Rift Nexus',title:'The Last Light',w:41,h:43,entry:[20,39],exit:[20,41],heal:[13,37],color:'#a9dfdf',tone:'#1b303d'}
+];
+const finSteps=[
+ {a:0,x:17,y:33,name:'Nessa',kind:'child',goal:'Find Nessa beyond the north gate',body:'Nessa: I waited by the bell for years. The eighth boat brought a man who said he could bring back anyone the sea had taken. They opened a door beneath the woods. When the village disappeared, I hid inside the glass. Alison never stopped searching for us.',label:'Promise to bring the village home'},
+ {a:0,x:7,y:27,name:'The drowned memorial',kind:'rune',goal:'Investigate the memorial in the western grove',body:'Seven names were carved here. An eighth space is blank. A message in Alison’s handwriting: “A reflection is not a resurrection. Remember the living, name the lost.” The stone holds part of the path to the bell.',label:'Read the memorial'},
+ {a:0,x:28,y:27,name:'Veiled Order Handler',kind:'order',role:'handler',goal:'Defeat the Handler guarding the eastern trail',body:'Handler: You are looking for a way to rescue the girl? The Architect considers those echoes expendable. I have orders to keep this trail closed.',team:[['Gloomerret',77],['Malawing',78],['Noctmaw',79]]},
+ {a:0,x:8,y:15,name:'West remembrance stone',kind:'rune',goal:'Awaken the western remembrance stone',body:'The inscription says: “The past is carried, not chained. What opens the way?”',choices:['Power over the lost','Remembering without possession','A stronger Rift'],answer:1},
+ {a:0,x:27,y:15,name:'East remembrance stone',kind:'rune',goal:'Awaken the eastern remembrance stone',body:'Nessa: I remember the bell ringing when the boats came home. Put the little broken clapper here. It remembers what the bell used to sound like.',label:'Place the clapper against the stone'},
+ {a:0,x:17,y:6,name:'Rowan',kind:'rowan',goal:'Meet Rowan at the buried chapel',body:'Rowan: I followed Alison’s signal through the gate. The Order built this tunnel long before our expedition. Vesperion guards the boundary between memory and reality. Sable is heading straight for the extraction chamber. We have to reach the guardian first.',label:'Enter the catacombs',next:1},
+ {a:1,x:19,y:33,name:'Alison’s field journal',kind:'rune',goal:'Read the old field journal in the antechamber',body:'“Project Eclipse began as an attempt to reverse a tragedy. The seventh seal is not a lock against darkness; it prevents reflections from replacing reality. Remove it and the world becomes a mirror of what a single person desires.”',label:'Keep the research notes'},
+ {a:1,x:7,y:29,name:'Memory relay',kind:'relay',goal:'Cut the western extraction relay',body:'The glass conduit holds silhouettes of Duskshore villagers. The circuit is pulling energy towards the north. Redirect it to the old seal instead.',label:'Reverse the memory relay'},
+ {a:1,x:31,y:27,name:'Veiled Order Scientist',kind:'order',role:'scientist',goal:'Defeat the Scientist at the eastern relay',body:'Scientist: The echoes are stable for the first time in twenty years! You cannot shut down our experiment. We are so close to recovering the original town.',team:[['Spectrospore',80],['Sabletail',81],['Magmora',82]]},
+ {a:1,x:31,y:18,name:'Shadow relay',kind:'relay',goal:'Disable the eastern extraction relay',body:'Rowan: These readings show the echoes are losing their names. Redirect the relay now. We can preserve their memories without forcing Vesperion to sustain them.',label:'Reverse the shadow relay'},
+ {a:1,x:7,y:18,name:'Commander Sable',kind:'order',role:'commanderF',goal:'Confront Commander Sable for the final time',body:'Sable: The Architect promised the people of Duskshore their lives back. I saw the figures in the glass myself. But they have started forgetting who they are. If you can defeat my team, I will stop the extraction and help you undo what I started.',team:[['Queenspike',83],['Lunaveil',84],['Auroraven',85],['Thundrusk',86],['Noctmaw',87]]},
+ {a:1,x:19,y:17,name:'The Eclipse Door',kind:'relay',goal:'Open the Eclipse Door using the two restored relays',body:'An ancient oath is etched in the door: “The Shadow Seal preserves the things we remember, and protects the things still to come.” The three locks fall silent.',label:'Speak the oath'},
+ {a:1,x:19,y:8,name:'Riftbound Vesperion',kind:'guardian',goal:'Free Vesperion, Guardian of Shadow',body:'Vesperion is bound to the glass by two separate Rift chains. Each chain must be broken. Nessa whispers, “Don’t try to take him away. He belongs here.”',label:'Challenge Riftbound Vesperion'},
+ {a:1,x:19,y:6,name:'Ancient Shadow Seal',kind:'seal',goal:'Restore the seventh elemental seal',body:'Vesperion bows. Seven lost names glow in the stone and Nessa’s own name appears beside them. The guardian’s shadow separates from the glass. The seal is whole again, but the Architect’s machine has stored enough energy to open a permanent Rift.',label:'Restore the Shadow Seal',seal:true},
+ {a:1,x:29,y:8,name:'Commander Sable',kind:'order',role:'commanderF',goal:'Speak with Sable about the Rift Nexus',body:'Sable: My real name is Mara. I was born in Tidewake. My brother was on that eighth boat. I kept believing the silhouette in the glass would become him. I will testify to everything the Order did. Take this access code. The Architect is already at the Nexus.',label:'Take the Nexus access code',next:2},
+ {a:2,x:20,y:35,name:'Rowan',kind:'rowan',goal:'Rendezvous with Rowan inside the Nexus',body:'Rowan: The seven seals are stable, but the Nexus is feeding on stored Rift energy. One person is trying to overwrite every village with their own perfect version. You take the western and eastern controls; I will get the technicians out.',label:'Begin the shutdown'},
+ {a:2,x:8,y:29,name:'Captive creature containment',kind:'relay',goal:'Release the creatures in the west containment wing',body:'The glass cages open one by one. The creatures stay close together until Nessa’s soft light points them towards the exit. No creature should ever have been used as a battery.',label:'Release all containment locks'},
+ {a:2,x:32,y:29,name:'Security Commander',kind:'order',role:'commanderM',goal:'Defeat the final security commander',body:'Commander: The Architect will not allow the project to end. The Nexus is under emergency lockdown. Stand aside.',team:[['Vulcaris',87],['Voltitan',88],['Canopace',89],['Noctmaw',90]]},
+ {a:2,x:32,y:19,name:'Failsafe console',kind:'relay',goal:'Reroute the eastern energy reserve',body:'The red indicator warns that destroying the reactor outright would tear open New Taured. Choose the safe shutdown sequence.',choices:['Overload the reactor','Drain to the restored seals in parallel','Disconnect all stabilisers'],answer:1},
+ {a:2,x:8,y:19,name:'Nessa',kind:'child',goal:'Help Nessa turn the bell signal against the Nexus',body:'Nessa: I know the sound now. The bell never called the boats back. It told everyone when they were already home. Can you ring it once for the people who are gone?',label:'Sound the restored bell'},
+ {a:2,x:20,y:17,name:'The Architect · Veiled Order Leader',kind:'order',role:'leader',goal:'Defeat the Architect of Project Eclipse',body:'Architect: I built this to save Duskshore. I was the passenger on that boat. When the first Rift took the village, I decided loss itself was a mistake to correct. I have sacrificed every seal for this moment. Do you really expect me to let them go?',team:[['Sabletail',91],['Magmora',92],['Auroraven',92],['Lunaveil',93],['Voltitan',94],['Noctmaw',95]]},
+ {a:2,x:20,y:12,name:'The Architect',kind:'order',role:'leader',goal:'Speak with the defeated Architect',body:'Architect: I finally understand. The voices in the glass repeat what I want to hear. They cannot choose. The village I tried to save was destroyed by the door I opened. I will give Rowan the master key and face what I have done. Please close the Nexus.',label:'Accept the master key'},
+ {a:2,x:20,y:6,name:'The Sevenfold Rift Nexus',kind:'seal',goal:'Unite the seven seals and close Project Eclipse',body:'Nature, Water, Stone, Air, Flame, Storm and Shadow answer in turn. The seven currents meet around Nessa’s light. She is no longer trapped in the glass. The Rift can be shut without destroying the memories it holds.',label:'Return the energy to the seven seals',final:true},
+ {a:2,x:20,y:5,name:'Nessa',kind:'child',goal:'Say goodbye to Nessa and return home',body:'Nessa: Tell Alison I remembered the boats. Tell everyone we were here. You found us, and that means we won’t be forgotten. The light in her hand becomes a familiar yellow window. On the far side, Tidewake is waking up.',label:'Return to Tidewake',home:true},
+ {a:3,x:24,y:12.6,name:'Alison',kind:'alison',goal:'Return to Alison at Tidewake Village Hall',body:'Alison: You made it. Rowan brought the evidence to the Guild; Mara has agreed to help rescue the remaining captive creatures, and the Architect will answer for the harm he caused. I remember Nessa. She always counted the boats. We will put her name on the harbour memorial. Thank you for bringing their story home.',label:'Tell Alison everything'},
+ {a:3,x:24,y:19.6,name:'Rowan and Alison',kind:'rowan',goal:'Attend the homecoming at the village square',body:'Rowan: The ancient guardians are free, the seven seals restored, and New Taured can heal. A new Guild expedition begins tomorrow, if you want one. But tonight is yours. Alison: You don’t have to be a hero every day. Welcome home.',label:'Finish the main story',ending:true}
+];
+for(let [key,name] of Object.entries({FinForest:'Dead_Forest',FinCatacombs:'Catacombs',FinGuardian:'Sanctuary',FinNexus:'Shadow_Caverns'}))suppliedBattleArt[key]={src:'finale8629/'+name+'.webp',img:null};
+const finArena=()=>finArea()===0?'FinForest':finArea()===1?'FinCatacombs':'FinNexus';
+const finTitle='The Last Light',finGate=[24,5.3],finImages={},finMaps=[],finProps=[],finWild=[];
+const finStage=()=>dsN()===dsSteps.length?Math.max(0,Math.min(finSteps.length,questState.__finale8629|0)):-1;
+const finOn=()=>dungeonActive91?.def===finDef;
+const finArea=()=>finOn()?dungeonActive91.floor-1:-1;
+const finOffset=a=>finO+a*100;
+const finNow=()=>finSteps[finStage()]||null;
+const finUnlocked=a=>finStage()>=finSteps.findIndex(s=>s.a===a);
+const finCompleted=()=>finStage()===finSteps.length;
+function finImg(path){if(!finImages[path]){let im=finImages[path]=new Image();im.onload=()=>{lastPaint=-Infinity};im.src=path}return finImages[path]}
+function finTile(key){return finImg('duskshore8628/terrain/'+key+'.png')}
+function finProp(key){return finImg('duskshore8628/props/'+key+'.png')}
+function finArt(key){return finImg('finale8629/'+key+'.png')}
+function finLab(key){return finImg('conductor8615/'+key+'.png')}
+function finInit(){
+ if(finMaps.length)return;
+ for(let a=0;a<3;a++){
+  let m=finAreas[a],rows=Array.from({length:m.h},()=>Array(m.w).fill('#')),props=[],mid=Math.floor(m.w/2);
+  const fill=(x1,y1,x2,y2,k)=>{for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)rows[y][x]=k};
+  const prop=(key,x,y,w,lab=false,solid=0)=>{props.push({key,x,y,w,lab,solid});(lab===2?finArt:lab?finLab:finProp)(key)};
+  if(a===0){
+   fill(4,4,30,36,'g');fill(15,33,19,38,'p');fill(15,6,19,35,'p');
+   fill(6,25,29,29,'p');fill(6,13,29,17,'p');fill(6,14,10,28,'p');fill(25,14,29,28,'p');
+   fill(13,4,21,10,'p');fill(10,19,13,23,'#');fill(21,19,24,23,'#');
+   for(let y=4;y<37;y+=2){prop('black_conifer',3,y,115);prop('crooked_dead_tree',31,y,115)}
+   for(let x=4;x<31;x+=2)if(x<13||x>21)prop('black_conifer',x,3,118);
+   for(let x of [11,13,21,23])for(let y of [12,24,31])if(rows[y][x]==='g')prop('mossy_dead_tree',x,y,94,false,.48);
+   for(let x of [10,24])for(let y of [9,19,30])prop('violet_crystal_growth',x,y,63,false,.28);
+   prop('gothic_chapel',17,4,250);prop('arch',17,9,140,2);
+   for(let [x,y,n,w] of [[8,34,'ancient',230],[26,35,'willow_colossal',260],[6,22,'hollow',200],[29,22,'trapped',170],[12,23,'ancient',195],[23,23,'willow_colossal',205],[9,10,'memorial_tree',210],[27,11,'hollow',200],[12,6,'ancient',220],[23,6,'trapped',200]])prop(n,x,y,w,2,.48);
+   for(let x of [8,11,23,27])for(let y of [32,23,10])prop('roots',x,y,75,2);
+   prop('monument',7,26,94,2);prop('ancient_bell',17,5,112,2);
+   for(let [x,y] of [[14,35],[20,35],[12,27],[22,27],[14,13],[20,13],[6,16],[29,16]])prop('spirit_lamp',x,y,48,2,.2);
+  }else if(a===1){
+   fill(4,32,34,38,'p');fill(17,32,21,40,'p');fill(17,8,21,34,'p');
+   fill(4,23,12,31,'d');fill(26,23,34,31,'d');fill(4,14,12,21,'d');fill(26,14,34,21,'d');
+   fill(6,20,8,25,'p');fill(30,20,32,25,'p');fill(7,27,31,30,'p');fill(7,15,31,19,'p');
+   fill(10,4,28,12,'r');fill(15,9,23,15,'p');
+   for(let x of [4,12,26,34])for(let y of [15,23,32])prop('fallen_stone_pillar',x,y,84,false,.43);
+   for(let x of [8,14,24,30])for(let y of [12,22,32])prop('violet_crystal_growth',x,y,58,false,.3);
+   for(let x of [11,15,23,27])prop('pillar',x,5,84,2);
+   for(let [x,y] of [[5,24],[11,24],[27,24],[33,24],[5,15],[11,15],[27,15],[33,15],[11,35],[27,35]])prop('crypt',x,y,105,2,.42);
+   for(let x of [12,26]){prop('guardian_statue',x,9,116,2,.4);prop('crystals',x,12,90,2,.36)}
+   prop('ceremonial',19,5,170,2);
+   for(let y of [32,23,14])prop('arch',19,y,125,2);
+   for(let y of [14,22,31])for(let x of [15,23])prop('violet_lantern',x,y,36);
+  }else{
+   fill(4,34,36,40,'p');fill(18,34,22,42,'p');fill(18,8,22,39,'p');
+   fill(4,24,13,32,'m');fill(27,24,36,32,'m');fill(4,15,13,22,'m');fill(27,15,36,22,'m');
+   fill(8,19,32,21,'p');fill(8,28,32,30,'p');fill(6,21,9,27,'p');fill(31,21,34,27,'p');
+   fill(10,4,30,13,'r');fill(16,12,24,17,'p');
+   for(let y of [25,27,31]){prop('crystal_containment_cages',5,y,73,true,.42);prop('crystal_containment_cages',11,y,73,true,.42)}
+   for(let y of [18,23,32])for(let x of [15,25])prop('power_relay_towers_powered',x,y,75,true,.38);
+   for(let x of [12,16,24,28])prop('energy_extraction_machines_powered',x,6,100,true,.45);
+   for(let x of [13,27])prop('electrical_generators_powered',x,12,90,true,.45);
+   for(let y of [25,28,31]){prop('prison',5,y,88,2,.45);prop('prison',12,y,88,2,.45)}
+   for(let x of [12,16,24,28])prop('extractor',x,7,108,2,.42);
+   prop('giant_crystal',20,4,158,2);
+   for(let [x,y] of [[6,16],[12,16],[29,16],[35,16],[6,33],[35,33],[14,39],[26,39]])prop('giant_crystal',x,y,78,2,.25);
+   for(let y of [16,23,32]){prop('chains',14,y,72,2);prop('chains',26,y,72,2)}
+   for(let x of [14,17,23,26])prop('pillar',x,5,72,2);
+  }
+  prop('cyan_flame_brazier',m.heal[0],m.heal[1],44,false,.22);
+  finMaps.push(rows);finProps.push(props);
+  const wild=[],pool=rosterTeam844(['Lunaveil','Noctmaw','Spectrospore','Gloomerret','Malawing','Duskburrow'].map(n=>[n,78])).map(v=>v[0]);
+  if(a<2&&pool.length)for(let [x,y] of a===0?[[10,30],[22,29],[9,22],[27,22],[13,11],[22,10]]:[[8,24],[30,24],[11,16],[27,16]]){
+    let o={x:finOffset(a)+x,y:finOffset(a)+y,slot:wild.length,index:wild.length,pool,lo:76+a*4,hi:80+a*4,riverMax8521:80+a*4,respawn:0,myth:false};
+    ridgeRoll8524(o);roamInfo8528(o);wild.push(o);
+  }
+  finWild.push(wild);
+ }
+ for(let k of ['forest_litter','dead_grass','old_cobblestone','dark_pavers','graveyard_soil','rift_veined_stone','cliff_stone'])finTile(k);
+ for(let k of ['black_conifer','rune_standing_stone','violet_lantern','violet_crystal_growth','cyan_flame_brazier','ruined_archway'])finProp(k);
+ for(let k of ['black_grass','ancient_floor','broken_paving'])for(let j=0;j<4;j++)finArt(k+(j?'_'+j:''));
+ for(let k of ['seal','restored_seal','altar','ancient_bell','tablet','panel','magic_barrier','glyph_air','glyph_flame','glyph_nature','glyph_shadow','glyph_stone','glyph_storm','glyph_water'])finArt(k);
+ guardianImage815('m4','normal');guardianImage815('m4','rift');
+}
+function finWalk(a,x,y){
+ if(!Number.isFinite(x)||!Number.isFinite(y))return false;
+ let i=Math.round(x),j=Math.round(y),k=finMaps[a]?.[j]?.[i];
+ if(!k||k==='#')return false;
+ // The central thresholds only open once the corresponding puzzle is solved.
+ if(a===0&&j===11&&finStage()<5&&i>=14&&i<=20)return false;
+ if(a===1&&j===14&&finStage()<12&&i>=15&&i<=23)return false;
+ if(a===2&&j===14&&finStage()<21&&i>=16&&i<=24)return false;
+ return !finProps[a].some(o=>!(a===2&&finStage()>=17&&['prison','crystal_containment_cages'].includes(o.key))&&o.solid&&Math.abs(x-o.x)<o.solid&&Math.abs(y-o.y)<.36);
+}
+function finWarp(a,x,y){
+ if(a<0||a>=3||!finUnlocked(a))return false;
+ finInit();let m=finAreas[a],o=finOffset(a),pt=safePosition8558(x??m.entry[0],y??m.entry[1],(u,v)=>finWalk(a,u,v))||{x:m.entry[0],y:m.entry[1]};
+ dungeonActive91=null;rbFloor813=0;vfSwitch806('tidewake',undefined,undefined,false);waterReset8534();flightClear8537();
+ dungeonActive91={def:finDef,floor:a+1,returnPoint:{x:18,y:40},layout:{cells:new Set(),enemies:[],treasure:{x:-999,y:-999}}};
+ dungeonWarp91(o+pt.x,o+pt.y);trail827=[];encounterGrace=5;lastPaint=-Infinity;setMusicScene('world');return true;
+}
+function finTarget(){
+ let s=finNow(),a=finArea();
+ if(finOn()){
+  if(s?.a===a)return s;
+  if((s&&s.a>a&&s.a<3||finCompleted()&&a<2))return {x:Math.floor(finAreas[a].w/2),y:a===0?6:8,name:'Forward passage',kind:'forward',next:a+1};
+  return {x:finAreas[a].exit[0],y:finAreas[a].exit[1],name:'Return passage',kind:'exit'};
+ }
+ if(dsOn()&&(s&&s.a<3||finCompleted()))return {x:finGate[0],y:finGate[1],name:'North gate',kind:'entry'};
+ if(homeTown8567()&&s?.a===3)return s;
+ return null;
+}
+function finNear(){
+ if(finStage()<0)return null;
+ let a=finArea(),o=a>=0?finOffset(a):dsOn()?dsO:0;
+ let candidates=[finTarget()];
+ if(a>=0){let m=finAreas[a];candidates.push({x:m.heal[0],y:m.heal[1],name:'Recovery station',kind:'heal'},{x:m.exit[0],y:m.exit[1],name:'Return passage',kind:'exit'});}
+ return candidates.filter(s=>s&&Math.hypot(p.x-o-s.x,p.y-o-s.y)<(s.kind==='guardian'?2.15:1.65)).sort((s,t)=>Math.hypot(p.x-o-s.x,p.y-o-s.y)-Math.hypot(p.x-o-t.x,p.y-o-t.y))[0]||null;
+}
+function finGoal(){
+ let s=finNow();if(finCompleted())return 'Main story complete · Explore New Taured';
+ if(!s)return '';
+ if(finOn()&&s.a!==finArea())return s.a>finArea()&&s.a<3?'Follow the forward passage':'Return through the passage';
+ if(dsOn()&&s.a<3)return 'Open Duskshore’s north gate';
+ if(!finOn()&&!dsOn()&&s.a<3)return 'Return to Duskshore through Tidewake’s east pier';
+ return s.goal;
+}
+function finMoveTo(a,x,y,msg){
+ let old=position8558(),ok;
+ if(a===-1){dsWarp(x??24,y??6.6);ok=true}
+ else if(a===3){dungeonActive91=null;vfSwitch806('tidewake',24,21,false);dungeonWarp91(24,21);trail827=[];encounterGrace=5;setMusicScene('world');ok=true}
+ else ok=finWarp(a,x,y);
+ if(!ok)return false;
+ if(!save(true)){restorePosition8558(old);say('Unable to save arrival. Please try again.');return false;}
+ update();drawMap(mg,180,145);say(msg||finGoal());return true;
+}
+function finSealVerify(){let r=riftState812();return r&&['Nature','Water','Stone','Air','Flame','Storm','Shadow'].every(k=>r.seals?.[k]);}
+function finCommit(s,choice){
+ if(s!==finNow()||finNear()!==s||mode!=='world'||area840)return false;
+ if(s.choices&&s.answer!==choice){say('The mechanism rejects that choice. Read the inscription again.');return false}
+ if(s.final&&!finSealVerify()){say('All seven elemental seals must be restored before shutting down the Nexus.');return false}
+ let n=finStage(),r=riftState812(),oldSeal=r?{...r.seals}:null,oldFragments=r?[...(r.fragments||[])]:null,oldRecord=dexRecords831().m4,known=discoveredAncients.has('m4'),oldCoins=coins,oldBag={...bag},oldPos=position8558();
+ if(s.seal&&!r){say('The seal archive is unavailable.');return false}
+ questState.__finale8629=n+1;
+ if(s.seal){r.seals??={};r.fragments??=[];r.seals.Shadow=true;if(!r.fragments.includes('Shadow'))r.fragments.push('Shadow');dexRecords831().m4={level:90,area:'Eclipse Catacombs',method:'Guardian encounter'};discoveredAncients.add('m4');coins+=7000;bag.ancient=(bag.ancient||0)+8;bag.revive=(bag.revive||0)+8}
+ if(s.ending){questState.__mainStoryComplete8629=true;coins+=15000;bag.ancient=(bag.ancient||0)+12;bag.great=(bag.great||0)+20;}
+ if(s.next!==undefined)finWarp(s.next);
+ if(s.home){dungeonActive91=null;vfSwitch806('tidewake',24,21,false);dungeonWarp91(24,21);trail827=[];encounterGrace=5;setMusicScene('world')}
+ if(!save(true)){
+  questState.__finale8629=n;delete questState.__mainStoryComplete8629;coins=oldCoins;Object.assign(bag,oldBag);
+  if(s.seal){r.seals=oldSeal;r.fragments=oldFragments;if(oldRecord)dexRecords831().m4=oldRecord;else delete dexRecords831().m4;if(!known)discoveredAncients.delete('m4')}
+  if(s.next!==undefined||s.home)restorePosition8558(oldPos);
+  say('Save failed. Please free storage and try again.');return false
+ }
+ close();if(s.seal)questSealStart859('Shadow');lastPaint=-Infinity;sfx('success');update();drawMap(mg,180,145);
+ if(s.ending)finCredits();
+ else if(s.final)finCinema('closure',()=>{say('Project Eclipse shut down · All seven seals remain restored.');setMusicScene('world');update()});
+ else say(s.seal?'Shadow Seal restored · All seven seals restored':finGoal());
+ return true;
+}
+function finTrainer(s){
+ if(s!==finNow()||finNear()!==s||mode!=='world'||area840)return false;
+ fixParty86();if(!party[lead]?.hp){say('Rest your companions at the recovery station first.');return false}
+ let team=rosterTeam844(s.team);if(team.length!==s.team.length){say('Unable to load the opposing team.');return false}
+ close();unlock();keys.clear();touch=[0,0];let [id,lv]=team[0],e=create(id,lv);
+ battle={w:{trainer:{id:'finale8629_'+finStage(),name:s.name,gender:s.role?.endsWith('F')?'female':'male',orderRole:'commander',order8540:true},team,id,lv,x:p.x,y:p.y,myth:false,order8540:true,cloudRole8546:s.role,orderGender:s.role?.endsWith('F')?'female':'male',finTrainer8629:finStage()},enemy:e,max:e.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false,_arenaArt:finArena()};
+ testArt(id,'front');testArt(party[lead].id,'back');suppliedArenaImage();mode='enter';transition=0;setMusicScene(s.role==='leader'?'boss':'battle');sfx('glitch');say(s.name+' challenges you!');return true;
+}
+function finCinema(kind,done){
+ if(guScene814)return false;let captions={intro:['The glass chamber falls silent.','Two Rift chains bind the guardian.','VESPERION · SHADOW SEAL GUARDIAN'],phase:['The first chain shatters.','The shadows surge towards the last chain.','PHASE II · THE LAST REFLECTION'],purification:['The last chain dissolves.','Vesperion’s own shadow returns.','VESPERION IS FREE'],closure:['Seven seals · Seven currents · One world','The Rift draws shut. The trapped echoes are at peace.','PROJECT ECLIPSE HAS ENDED']}[kind],duration=kind==='closure'?8500:kind==='purification'?7500:kind==='intro'?6000:4300,normal=guardianImage815('m4','normal'),rift=guardianImage815('m4','rift');
+ let s=guScene814={kind,resume:mode,done:()=>{guOverlay814.classList.remove('flameCinema8605','stormCinema8620');guImg814.style.removeProperty('filter');done()},started:performance.now(),timer:0};
+ mode='guardianIntro';keys.clear();touch=[0,0];stopOtherTracks(null);guOverlay814.classList.add('flameCinema8605','stormCinema8620');guOverlay814.hidden=false;guVid814.hidden=true;guImg814.hidden=false;guImg814.src=(kind==='closure'?normal:rift).src;guText814.textContent=captions[0];sfx(kind==='purification'||kind==='closure'?'success':'glitch');
+ s.timer=setInterval(()=>{if(guScene814!==s)return;let t=performance.now()-s.started,i=Math.min(2,Math.floor(t/duration*3)),clean=kind==='closure'||kind==='purification'&&i>=1;guText814.textContent=captions[i];if(clean&&guImg814.src!==normal.src)guImg814.src=normal.src;guImg814.style.filter=clean?'drop-shadow(0 0 26px #d8f0ff)':'drop-shadow(0 0 30px #ad65ff)';if(t>=duration)guFinish814()},90);return true;
+}
+function finGuardian(s){
+ if(s!==finNow()||finNear()!==s||mode!=='world'||area840||guScene814||!byId.m4)return false;
+ fixParty86();if(!party[lead]?.hp){say('Rest your companions before facing Vesperion.');return false}
+ close();unlock();keys.clear();touch=[0,0];discoveredAncients.add('m4');save(true);testArt(party[lead].id,'back');
+ return finCinema('intro',()=>{let e=create('m4',90);e.hp=Math.max(1,Math.round(e.hp*.9));battle={w:{trainer:{id:'shadow_guardian8629',name:'Riftbound Vesperion'},team:[['m4',90]],id:'m4',lv:90,x:p.x,y:p.y,myth:false,guardianBattle:true,corrupt832:true,finGuardian8629:true},enemy:e,max:e.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false,_arenaArt:'FinGuardian',finTurns:0,finCharge:false,finGuard:false};suppliedArenaImage();mode='enter';transition=0;setMusicScene('boss');say('Vesperion is chained to the Rift. Break the chains!')});
+}
+function finWildBattle(o){
+ if(!finOn()||!o.id||mode!=='world'||area840||modal)return false;fixParty86();if(!party[lead]?.hp){say('Rest at the recovery station.');return false}
+ close();unlock();keys.clear();touch=[0,0];let e=create(o.id,o.lv);battle={w:o,enemy:e,max:e.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false,_arenaArt:finArena()};testArt(o.id,'front');testArt(party[lead].id,'back');suppliedArenaImage();mode='enter';transition=0;setMusicScene('battle');sfx('glitch');say('A wild '+species(e).name+' appeared!');return true;
+}
+function finCredits(){
+ let el=questPanel('RIFTBOUND','The Last Light · Main story complete'),box=document.createElement('div');box.style.cssText='text-align:center;max-width:680px;margin:auto;padding:24px 16px;color:#eee9ff;background:linear-gradient(160deg,#151629,#34274b);border:1px solid #8d79bb;border-radius:10px';
+ let h=document.createElement('h2');h.textContent='New Taured remembers.';box.append(h);
+ for(let line of ['Seven elemental seals restored. Project Eclipse ended.','Nessa and Duskshore will not be forgotten.','Your journey continues: explore, train, capture creatures, complete side quests and uncover the remaining mysteries.','Thanks for playing Riftbound.','Created by Brendan McAleer']){let p=document.createElement('p');p.textContent=line;box.append(p)}
+ el.append(box);qButton(el,'Continue exploring · Postgame',()=>{close();say('Welcome home. Your adventure is yours now.');update();save(true)});tvEnsure();
+}
+function finTalk(s){
+ if(!s)return false;
+ if(s.kind==='entry'){let el=questPanel('The Hollowwood','Beyond Duskshore');let p=document.createElement('p');p.textContent='The clapper answers the silent bell. Nessa appears beyond the iron gate, pointing towards a path into the dark woods.';el.append(p);qButton(el,'Open the north gate',()=>{if(finNear()?.kind==='entry'){close();finMoveTo(0)}});qButton(el,'Leave',close);tvEnsure();return true}
+ if(['exit','forward'].includes(s.kind)){let a=finArea(),el=questPanel(s.name,finAreas[a].name);let p=document.createElement('p');p.textContent='You can return through this passage without losing your story progress.';el.append(p);qButton(el,s.kind==='forward'?'Continue forward':'Return',()=>{let n=finNear();if(n?.kind!==s.kind)return;close();if(s.kind==='forward')finMoveTo(s.next);else if(a===0)finMoveTo(-1,24,6.6);else{let k=a-1;finMoveTo(k,Math.floor(finAreas[k].w/2),k===0?7:9)}});qButton(el,'Stay here',close);tvEnsure();return true}
+ if(s.kind==='heal'){let el=questPanel(s.name,'Restore the health and move charges of your companions.');qButton(el,'Rest party · free',()=>{if(finNear()?.kind!=='heal')return;healParty();questState.__healer8547=finHealer(finArea());close();roadSave843('Your party is fully rested.')});qButton(el,'Leave',close);tvEnsure();return true}
+ let el=questPanel(s.name,finAreas[s.a]?.title||'Homecoming'),p=document.createElement('p');p.style.cssText='max-width:680px;margin:12px auto;padding:18px;color:#e9e3ff;line-height:1.6;background:linear-gradient(120deg,#17172b,#332942);border-left:3px solid #91c2d0;border-radius:6px';p.textContent=s.body;el.append(p);
+ if(s.kind==='order')orderPortrait8541(el,{name:s.name,orderRole:s.role});
+ if(s.kind==='rowan'||s.kind==='alison')npcDialoguePortrait(el,s.kind==='alison'?alison811:{id:'rowan',name:'Rowan',gender:'male'});
+ if(s.kind==='guardian'){let im=document.createElement('img');im.src=guardianImage815('m4','rift').src;im.style.cssText='display:block;max-height:180px;max-width:85%;object-fit:contain;margin:auto';el.prepend(im)}
+ if(s.team)qButton(el,'Challenge',()=>finTrainer(s));
+ else if(s.kind==='guardian')qButton(el,s.label,()=>finGuardian(s));
+ else if(s.choices)s.choices.forEach((v,i)=>qButton(el,v,()=>finCommit(s,i)));
+ else qButton(el,s.label||'Continue',()=>finCommit(s));
+ qButton(el,'Leave for now',close);tvEnsure();return true;
+}
+function finActor(q,s,t){
+ let x=s.x*48,y=s.y*40,kind=s.kind,active=s===finNow();
+ if(kind==='child'){dsShade(q,x,y,t,.93);dsGlow(q,x,y-22,68,'#bad9ff',.23+.08*Math.sin(t*2));return}
+ if(kind==='guardian'){let im=guardianImage815('m4','rift');q.save();q.shadowColor='#aa66ff';q.shadowBlur=15;guardianPaint8580(q,im,x,y,205,205,Math.sin(t*2)*2);q.restore();return}
+ if(kind==='rowan'||kind==='order'||kind==='alison'){
+  let o=kind==='rowan'?{id:'rowan',name:'Rowan',gender:'male'}:kind==='alison'?alison811:{id:'fin_order',name:s.name,orderRole:s.role,gender:s.role?.endsWith('F')?'female':'male'};
+  shadow(q,x,y,15,5);if(kind==='rowan')casualDraw8603(q,{...o,x:s.x,y:s.y},x,y,finOffset(finArea()),finOffset(finArea()));else drawNPCArt(q,o,x-27,y-68,54,66,0,0);return;
+ }
+ if(kind==='exit'||kind==='forward'){let im=finProp('ruined_archway');if(im.naturalWidth)q.drawImage(im,x-62,y-72,124,72);dsGlow(q,x,y-24,82,'#a799db',.31);return}
+ if(kind==='heal')return;
+ if(kind==='relay'||kind==='rune'){
+  let im=kind==='relay'&&finArea()===2?finArt('panel'):kind==='rune'?finArt(s.name.includes('memorial')?'monument':'tablet'):finProp('rune_standing_stone');
+  if(im.naturalWidth){let w=58,h=w*im.naturalHeight/im.naturalWidth;q.drawImage(im,x-w/2,y-h,w,h)}dsGlow(q,x,y-23,75,active?'#c695ff':'#6cdac8',.32);return;
+ }
+ if(kind==='seal'){let restored=finSteps.indexOf(s)<finStage(),im=finArt(restored?'restored_seal':'seal');if(im.naturalWidth){q.drawImage(im,x-74,y-43,148,86);dsGlow(q,x,y,115,restored?'#9de7d4':'#b991ff',.48);if(finArea()===2){let gs=['nature','water','stone','air','flame','storm','shadow'];for(let i=0;i<7;i++){let gl=finArt('glyph_'+gs[i]),ang=i*Math.PI*2/7;if(gl.naturalWidth)q.drawImage(gl,x+Math.cos(ang)*80-13,y+Math.sin(ang)*48-13,26,26)}}return}q.save();q.strokeStyle='#d3c3ff';q.lineWidth=3;for(let r of [22,31,46]){q.beginPath();q.ellipse(x,y,r,r*.57,0,0,Math.PI*2);q.stroke()}q.fillStyle='#bdb3ee';for(let i=0;i<7;i++){let a=i*Math.PI*2/7;q.fillRect(x+Math.cos(a)*47-3,y+Math.sin(a)*27-3,6,6)}q.restore();dsGlow(q,x,y,115,'#b991ff',.48+.08*Math.sin(t*2))}
+}
+function finRender(t,moving){
+ let a=finArea(),m=finAreas[a],o=finOffset(a),cx=cam.x-o,cy=cam.y-o,q=g,rx=W/(96*Z)+4,ry=H/(65*Z)+6,n=finStage(),current=finNow();
+ nameplates=[];q.save();q.fillStyle=a===0?'#0c111d':a===1?'#100c1b':'#08141d';q.fillRect(0,0,W,H);q.translate(Math.round(W/2-cx*48*Z),Math.round(H*.55-cy*40*Z));q.scale(Z,Z);q.imageSmoothingEnabled=false;
+ let rows=finMaps[a],tileKeys={g:'forest_litter',p:'old_cobblestone',d:'graveyard_soil',r:'rift_veined_stone',m:'dark_pavers'};
+ for(let j=Math.floor(cy-ry);j<=cy+ry;j++)for(let i=Math.floor(cx-rx);i<=cx+rx;i++){
+  let k=rows[j]?.[i]||'#',x=i*48-24,y=j*40-20;
+  if(k==='#'){
+   if(i>=0&&j>=0&&i<m.w&&j<m.h&&[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>rows[j+dy]?.[i+dx]&&rows[j+dy][i+dx]!=='#')){
+    let im=finTile(a===0?'dead_grass':'cliff_stone');if(im.naturalWidth)q.drawImage(im,x,y,48,40);q.fillStyle=a===0?'#101925b0':'#110f21aa';q.fillRect(x,y,48,40);
+    if(a!==0){q.fillStyle='#2d2943';q.fillRect(x,y+34,48,6)}
+   }continue;
+  }
+  let variant=((i*17+j*31+i*j*3)%4+4)%4,base=a===0?(k==='g'?'black_grass':'broken_paving'):a===1?'ancient_floor':null;
+  let im=base?finArt(base+(variant?'_'+variant:'')):finTile(tileKeys[k]);if(im.naturalWidth)q.drawImage(im,x,y,48,40);else{q.fillStyle=m.tone;q.fillRect(x,y,48,40)}
+  if(a===2){q.fillStyle='#143c5058';q.fillRect(x,y,48,40);if(k==='p'&&i%3===0){q.fillStyle='#70c4cc77';q.fillRect(x+4,y+5,3,30)}}
+  if(k==='r'){q.fillStyle=a===2?'#17243855':'#451b7150';q.fillRect(x,y,48,40);if((i+j)%5===0){q.fillStyle='#b496e366';q.fillRect(x+16,y+12,4,2)}}
+ }
+ let actors=finProps[a].filter(v=>Math.abs(v.x-cx)<rx&&Math.abs(v.y-cy)<ry).map(prop=>({x:prop.x,y:prop.y,prop}));
+ // Persistent interactive stations and the current NPC/guardian are rendered with depth sorting.
+ for(let s of finSteps)if(s.a===a&&(s===current||['rune','relay','seal'].includes(s.kind)&&finSteps.indexOf(s)<n))actors.push({x:s.x,y:s.y,actor:s});
+ let target=finTarget();if(target&&target!==current)actors.push({x:target.x,y:target.y,actor:target});
+ if(!target||target.kind!=='exit')actors.push({x:m.exit[0],y:m.exit[1],actor:{kind:'exit',x:m.exit[0],y:m.exit[1]}});
+ actors.push({x:p.x-o,y:p.y-o,hero:true});
+ if((companionOn||companionFx)&&party[lead])actors.push({x:pet.x-o,y:pet.y-o,pet:true});
+ for(let w of finWild[a])if(w.respawn<=0)actors.push({x:w.x-o,y:w.y-o,wild:w});
+ if(a===0&&n<5)actors.push({x:17,y:11,gate:true});
+ if(a===1&&n<12)actors.push({x:19,y:14,gate:true});
+ if(a===2&&n<21)actors.push({x:20,y:14,gate:true});
+ for(let v of actors.filter(v=>v.actor?.kind==='seal')){finActor(q,v.actor,t)}
+ for(let v of actors.sort((u,v)=>u.y-v.y)){
+  if(Math.abs(v.x-cx)>rx+2||Math.abs(v.y-cy)>ry+2)continue;
+  let x=Math.round(v.x*48),y=Math.round(v.y*40);
+  if(v.hero){hero(q,x,y,moving);continue}if(v.pet){paintCompanion84(q,pet,x,y);continue}
+  if(v.wild){let f=v.wild;monster(q,f.id,x,y,.78,1,f.roamPhase8528||t*2,!!f.roamMoving8528,false,f.roamDir8528||0);continue}
+  if(v.gate){q.save();q.fillStyle='#7d50bc6c';q.fillRect(x-118,y-45,236,45);q.strokeStyle='#ca9df4';q.lineWidth=3;for(let j=-110;j<114;j+=16){q.beginPath();q.moveTo(x+j,y-42);q.lineTo(x+j,y);q.stroke()}q.restore();continue}
+  if(v.actor){if(v.actor.kind!=='seal')finActor(q,v.actor,t);continue}
+  let prop=v.prop,img=prop.lab===2?finArt(prop.key):prop.lab?finLab(prop.key):finProp(prop.key);if(!img.naturalWidth||a===2&&n>=17&&['prison','crystal_containment_cages'].includes(prop.key))continue;
+  let w=prop.w,h=w*img.naturalHeight/img.naturalWidth;q.save();if(p.y-o<v.y&&p.y-o>v.y-h/40&&Math.abs(p.x-o-v.x)<w/95)q.globalAlpha=.44;
+  q.drawImage(img,x-w/2,y-h,w,h);q.restore();
+  if(/lantern|brazier|crystal|powered|extractor|spirit_lamp/.test(prop.key)&&!(a===2&&n>=23&&/powered|extractor|crystal/.test(prop.key)))dsGlow(q,x,y-h*.65,a===2?88:72,prop.key.includes('brazier')?'#6bdeef':a===2?'#6ac9d6':'#a075df',.24+.06*Math.sin(t*3+x));
+ }
+ q.restore();if(a<2){
+ q.save();let gr=q.createRadialGradient(W/2,H*.55,0,W/2,H*.55,Math.max(W,H)*.68);gr.addColorStop(0,'#090e1b05');gr.addColorStop(.5,'#13152c30');gr.addColorStop(1,'#050611e0');q.fillStyle=gr;q.fillRect(0,0,W,H);
+ let fog=dsFogTex(),drift=weatherReduced829.matches?0:t;for(let i=0;i<3;i++){let w=W*.76,h=H*(.32+i*.06),dx=((drift*(i%2?-11:9)-cx*9+i*154)%(w*.72)+w*.72)%(w*.72);for(let j=-2;j<3;j++)for(let row=0;row<2;row++){q.globalAlpha=.18+i*.05;q.drawImage(fog,dx+j*w*.72,(row*.63+i*.11)*H-cy*.35,w,h)}}q.restore();
+ }else{
+  q.save();let gr=q.createRadialGradient(W/2,H*.55,0,W/2,H*.55,Math.max(W,H)*.7);gr.addColorStop(0,'#11292f08');gr.addColorStop(1,'#071016c9');q.fillStyle=gr;q.fillRect(0,0,W,H);
+  if(!weatherReduced829.matches)for(let i=0;i<22;i++){q.fillStyle=i%2?'#a9eced80':'#b3a1f899';q.fillRect((i*109+t*7)%W,H-(i*87+t*(7+i%4))%H,2,2)}q.restore();
+ }
+ if(target){let x=clamp(W/2+(target.x-cx)*48*Z,30,W-30),y=clamp(H*.55+(target.y-cy)*40*Z-67*Z,54,H-40);q.save();q.translate(x,y+3*Math.sin(t*3));q.fillStyle='#ffe5a0';q.strokeStyle='#252039';q.lineWidth=2;q.beginPath();q.moveTo(0,-11);q.lineTo(8,0);q.lineTo(0,11);q.lineTo(-8,0);q.closePath();q.fill();q.stroke();q.restore()}
+}
+function finMap(q,w,h){
+ let a=finArea(),m=finAreas[a],rows=finMaps[a],k=Math.min((w-14)/m.w,(h-24)/m.h),ox=(w-m.w*k)/2,oy=17,o=finOffset(a);
+ q.fillStyle='#111726';q.fillRect(0,0,w,h);q.fillStyle='#d9dbf0';q.font='bold 10px system-ui';q.textAlign='center';q.fillText(m.name,w/2,11);
+ for(let j=0;j<m.h;j++)for(let i=0;i<m.w;i++)if(rows[j][i]!=='#'){q.fillStyle=finWalk(a,i,j)?rows[j][i]==='p'?'#6b687d':'#4e4b61':'#302d42';q.fillRect(ox+i*k,oy+j*k,k+.3,k+.3)}
+ let mark=(x,y,col,r)=>E(q,ox+(x+.5)*k,oy+(y+.5)*k,r,r,col);mark(...m.exit,'#b28fff',4);mark(...m.heal,'#74e7df',4);let s=finTarget();if(s)mark(s.x,s.y,'#ffdc79',5);mark(p.x-o,p.y-o,'#ffffff',3)
+}
+function finHealer(a){let m=finAreas[a];if(!m)return null;let o=finOffset(a);return {region:'finale8629_'+a,x:o+m.heal[0],y:o+m.heal[1]+.7,name:m.name+' · Recovery station'}}
+const finBase={blocked,move,project,land,climbOK,biome,safe,village,haven,habitat,worldMusicKey,drawWorld,drawMap,open,nearest,interact,update,touchEncounter,restorePosition8558,handoffReady8552,questNavTarget,rbQuest813,journalData8593,exitRoutes8618,flyHere8607,recordCreature84,win,enemyTurn,bars,drawBattleCreature,drawArena,updateBattleInfo,guardBattle8621,hasGuard8621,rememberHealer8547,healerValid8547,healerWarp8547,healerRegion8547,healerSite8547,weatherOutdoor829,mpRegion8614};
+blocked=(x,y)=>finOn()?!finWalk(finArea(),x-finOffset(finArea()),y-finOffset(finArea())):finBase.blocked(x,y);
+land=(x,y)=>finOn()?!blocked(x,y):finBase.land(x,y);
+project=(x,y)=>finOn()?[x*48,y*40]:finBase.project(x,y);
+climbOK=(x,y,u,v)=>finOn()?!blocked(u,v)&&!blocked(x,v)&&!blocked(u,y):finBase.climbOK(x,y,u,v);
+move=function(o,dx,dy){if(!finOn())return finBase.move(o,dx,dy);if(o!==p||modal||area840)return false;let x=p.x,y=p.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.12));for(let i=0;i<n;i++){if(!blocked(p.x+dx/n,p.y))p.x+=dx/n;if(!blocked(p.x,p.y+dy/n))p.y+=dy/n}return Math.hypot(p.x-x,p.y-y)>.0001};
+safe=(x,y)=>{if(!finOn())return finBase.safe(x,y);let a=finArea(),m=finAreas[a],o=finOffset(a),s=finTarget();return [m.exit,m.heal,s?[s.x,s.y]:null].some(v=>v&&Math.hypot(x-o-v[0],y-o-v[1])<2.4)};
+village=(x,y)=>finOn()?null:finBase.village(x,y);haven=(x,y)=>finOn()?null:finBase.haven(x,y);habitat=(x,y)=>finOn()?null:finBase.habitat(x,y);
+biome=(x,y)=>finOn()?finAreas[finArea()].name:finBase.biome(x,y);
+weatherOutdoor829=()=>finOn()?false:finBase.weatherOutdoor829();
+worldMusicKey=()=>finOn()?'rb813':finBase.worldMusicKey();
+flyHere8607=()=>finOn()?null:finBase.flyHere8607();exitRoutes8618=()=>finOn()?[]:finBase.exitRoutes8618();mpRegion8614=()=>finOn()||dsOn()?null:finBase.mpRegion8614();
+drawWorld=(t,moving)=>finOn()?finRender(t,moving):finBase.drawWorld(t,moving);
+drawMap=(q,w,h,full=false)=>finOn()?finMap(q,w,h):finBase.drawMap(q,w,h,full);
+open=function(k){if(k!=='map'||!finOn())return finBase.open(k);let el=questPanel(finAreas[finArea()].name,'White · You     Gold · Story     Cyan · Recovery     Violet · Return'),c=document.createElement('canvas');c.width=620;c.height=460;c.style.cssText='max-height:54vh;max-width:100%;display:block;margin:auto';finMap(c.getContext('2d'),620,460);el.append(c);qButton(el,'Close',close);tvEnsure()};
+nearest=function(){let s=finNear(),o=finOn()?finOffset(finArea()):dsOn()?dsO:0;return s?{k:'finale29',x:s.x+o,y:s.y+o,name:s.name,service:true}:finOn()?null:finBase.nearest()};
+interact=function(){if(exitWorld8618()&&finNear()&&!locked25())return finTalk(finNear());if(!finOn())return finBase.interact()};$('mobileInteract').onclick=$('interact').onclick=interact;
+touchEncounter=dt=>finOn()?roamTick8528(finWild[finArea()],dt,o=>o.respawn<=0,finWildBattle,true):finBase.touchEncounter(dt);
+recordCreature84=function(id,lv,method){if(finOn()){if(!creatureNotes[id])creatureNotes[id]={level:lv,method,region:'Shadow Realm',area:finAreas[finArea()].name};return}return finBase.recordCreature84(id,lv,method)};
+restorePosition8558=function(v){if(v?.def!==finDef.id)return finBase.restorePosition8558(v);let a=v.floor-1;if(!validPosition8558(v)||v.region!=='tidewake'||a<0||a>=3||!finUnlocked(a))return false;let o=finOffset(a);if(!finWarp(a,v.x-o,v.y-o))return false;update();drawMap(mg,180,145);return true};
+handoffReady8552=()=>finOn()?Object.values(finImages).every(im=>im.complete):finBase.handoffReady8552();
+questNavTarget=function(){if(finStage()<0)return finBase.questNavTarget();let s=finTarget(),a=finArea(),o=a>=0?finOffset(a):dsOn()?dsO:0;if(finCompleted()&&!finOn()&&!dsOn())return trackedQuestId?finBase.questNavTarget():null;if(s)return {x:s.x+o,y:s.y+o,quest:{title:finTitle,name:finGoal()},transfer:['entry','exit','forward'].includes(s.kind)};return finBase.questNavTarget()};
+rbQuest813=function(){if(finStage()<0)return finBase.rbQuest813();if(finOn()||dsOn()||hud27())return [finTitle,finGoal(),finStage(),finSteps.length];return finBase.rbQuest813()};
+update=function(){if(finStage()<0)return finBase.update();if(!finOn())finBase.update();else{let c=party[lead],m=finAreas[finArea()];$('playerTag').textContent=profile.name+' · '+m.name;$('stats').textContent=c?coins+' gold · '+species(c).name+' Lv. '+c.lv+' · HP '+c.hp+'/'+statsFor(c).hp:'';$('zone').textContent=m.name.toUpperCase();$('weather').textContent=finArea()===0?'Mirror fog':finArea()===1?'Rift echoes':'Stored Rift energy';$('target').textContent=finTarget()?.name||m.name;$('prompt').hidden=true}if(finOn()||dsOn()||homeTown8567()){$('quest').textContent=finGoal();let s=finNear();if(s){$('prompt').hidden=false;$('prompt').textContent='Interact · '+s.name}}};
+journalData8593=function(){let rows=finBase.journalData8593(),n=finStage();if(n<0)return rows;for(let [a,title] of [[0,'Where the Shadows Go'],[1,'The Seventh Seal'],[2,'The Last Light'],[3,'Welcome Home']]){let steps=finSteps.filter(s=>s.a===a),start=finSteps.indexOf(steps[0]),done=Math.max(0,Math.min(steps.length,n-start));if(n<start)continue;rows.push({id:'fin8629_'+a,title,category:'Main story',status:done===steps.length?'completed':'active',from:a===3?'Alison':'Nessa',location:finAreas[a]?.name||'Tidewake Village',description:steps[done]?.goal||'Chapter completed.',objectives:steps.map((s,i)=>({text:i<=done?s.goal:'Undiscovered objective',done:i<done})),n:done,total:steps.length,rewards:a===1?['Shadow Seal fragment','7,000 G','8 Ancient Capture Crystals','8 Dawnroot']:a===3?['Main story complete','15,000 G','12 Ancient Capture Crystals','20 Greater Capture Crystals']:['Main story progression'],track:'main'})}return rows};
+healerRegion8547=()=>finOn()?'finale8629_'+finArea():finBase.healerRegion8547();
+healerSite8547=region=>region?.startsWith('finale8629_')?finHealer(Number(region.slice(-1))):finBase.healerSite8547(region);
+healerValid8547=function(c){if(!c?.region?.startsWith('finale8629_'))return finBase.healerValid8547(c);let a=Number(c.region.slice(-1)),site=finHealer(a);return !!site&&finUnlocked(a)&&Number.isFinite(c.x)&&Number.isFinite(c.y)&&Math.hypot(c.x-site.x,c.y-site.y)<=3};
+healerWarp8547=function(c){if(!c?.region?.startsWith('finale8629_'))return finBase.healerWarp8547(c);if(!healerValid8547(c))return false;let a=Number(c.region.slice(-1)),o=finOffset(a);return finWarp(a,c.x-o,c.y-o)};
+rememberHealer8547=function(){if(!finOn())return finBase.rememberHealer8547();let a=finArea(),s=finHealer(a);if(mode==='world'&&!area840&&Math.hypot(p.x-s.x,p.y-s.y)<2.4)questState.__healer8547=s};
+hasGuard8621=w=>(w||battle?.w)?.finGuardian8629||finBase.hasGuard8621(w);
+guardBattle8621=function(){if(!battle?.w?.finGuardian8629)return finBase.guardBattle8621();if(battle.anim||battle.next8548||guScene814)return false;battle.finGuard=true;enemyTurn();return true};
+enemyTurn=function(){let b=battle;if(!b?.w?.finGuardian8629)return finBase.enemyTurn();if(guScene814||b.anim||b.enemy.hp<=0)return;let c=party[lead];if(!c?.hp)return guAfterEnemy814(b,c);b.finTurns++;
+ if(!b.finCharge&&b.finTurns%(b.phase===2?3:4)===0){b.finCharge=true;b.finGuard=false;say('Vesperion is gathering Void Eclipse. Guard before the next attack!');sfx('glitch');b.turn=(b.turn||1)+1;menu();bars();return}
+ let heavy=b.finCharge,guard=b.finGuard;b.finCharge=false;b.finGuard=false;let type=heavy||b.phase===1?'Shadow':b.finTurns%2===0?'Storm':'Shadow',name=heavy?'Void Eclipse':type==='Storm'?'Rift Discharge':'Midnight Claw',power=heavy?1.2:b.phase===2?.92:.78,max=statsFor(c).hp,n=Math.max(1,Math.min(Math.round(max*(heavy?.55:.34)),Math.round(dmg(b.enemy,c,power,type,.78))));if(guard)n=Math.max(1,Math.round(n*.3));b.action852={m:{name,type,power,accuracy:100,effect:'damage',chance:0,target:'enemy'},actor:b.enemy,target:c};say('Vesperion used '+name+'!'+(guard?' Your companion braces for impact.':''));animate('enemy',heavy?1.4:.9,type,n,()=>guAfterEnemy814(b,c),heavy)
+};
+win=function(captured){
+ let b=battle;if(b?.w?.finGuardian8629){if(captured||b.enemy.hp>0||finNow()?.kind!=='guardian'||guScene814)return;
+  if(b.phase===1){b.phase=2;b.enemy=create('m4',92);b.enemy.hp=Math.max(1,Math.round(b.enemy.hp*.78));b.max=b.enemy.hp;b.w.lv=92;b.finTurns=0;b.finCharge=false;b.finGuard=false;b.speedPre834=null;b.speedSpent834=false;return finCinema('phase',()=>{setMusicScene('boss');bars();say('The final Rift chain is exposed.');menu()})}
+  return finCinema('purification',()=>{if(battle!==b||finNow()?.kind!=='guardian')return;questState.__finale8629=finStage()+1;teamAward848(b.enemy,b.w,false,1250);say('Vesperion is free! Restore the Shadow Seal.');setMusicScene('boss');sfx('success');victoryFinish()})
+ }
+ if(Number.isInteger(b?.w?.finTrainer8629)&&!captured&&b.enemy.hp<=0&&b.teamIndex+1===b.w.team.length&&finStage()===b.w.finTrainer8629){questState.__finale8629=finStage()+1}
+ return finBase.win(captured)
+};
+bars=function(){finBase.bars();if(battle?.w?.finGuardian8629){$('phase').textContent=battle.phase===1?'PHASE I · SHATTERED CHAINS':'PHASE II · THE LAST REFLECTION';$('battleLabel').textContent='◆ SHADOW SEAL GUARDIAN';$('enemyName').textContent=finNow()?.kind==='guardian'?'Riftbound Vesperion':'Vesperion'}};
+updateBattleInfo=function(){finBase.updateBattleInfo();if(battle?.w?.finGuardian8629){$('enemyStatus').textContent=battle.finCharge?'Void Eclipse charging · Guard recommended':'Shadow Seal guardian · Cannot capture';if(battle.finCharge){$('battleNotice').hidden=false;$('battleNotice').textContent='VOID ECLIPSE INCOMING — GUARD'}}};
+drawBattleCreature=function(q,id,x,y,s,face,phase,ally){if(!ally&&id==='m4'&&battle?.w?.finGuardian8629){let clean=finNow()?.kind!=='guardian',im=guardianImage815(id,clean?'normal':'rift');q.save();if(!clean){q.shadowColor='#a786fa';q.shadowBlur=battle.phase===2?22:11}let ok=guardianPaint8580(q,im,x,y,W*(W<H?.31:.36),H*(W<H?.34:.46),Math.sin(phase||0)*2);q.restore();if(ok)return}return finBase.drawBattleCreature(q,id,x,y,s,face,phase,ally)};
+drawArena=function(t){finBase.drawArena(t);if(!battle?.w?.finGuardian8629||reducedBattleFX())return;g.save();g.fillStyle=battle.phase===2?'#4a176e30':'#33204a20';g.fillRect(0,0,W,H);g.fillStyle='#dbb8ff';for(let i=0;i<18;i++)g.fillRect((i*197+t*(12+i%4*5))%W,H-(i*79+t*(17+i%5*4))%H,2,2);g.restore()};
+
+
+// V8.6.30 — Beyond the Seven Seals. Entirely additive postgame; never unlock before the homecoming.
+const pgDef={id:'postgame8630',name:'Ancient Trials',island:0,floors:8},pgO=8000;
+const pgTitle='Beyond the Seven Seals',pgPalette={Nature:'#80d39a',Bug:'#d5c761',Water:'#71c8ed',Stone:'#d6ad79',Air:'#c3e5ee',Flame:'#ff9672',Storm:'#eddb72',Shadow:'#c6a0f5'};
+const pgZones={tide:'Tidewake Village',verdant:'Verdant Fields',cross:'Crossroads Rest',river:'Riverlands Road',ascent:'Cairnstone Ascent',sky:'Skyreach Landing',ash:'Ashfall Village',storm:'Stormhold',dusk:'Duskshore'};
+const pgChampions=[
+ {type:'Nature',name:'Elder Briar · Nature Champion',gender:'male',loc:'verdant',x:9,y:7,hint:'The secluded western glade, north of the forest path.',lv:96,preferred:['Canopace','Mossmoo','Bambindle','Floralune','Grovepanda','Cindervine']},
+ {type:'Bug',name:'Iona Vale · Bug Champion',gender:'female',loc:'cross',x:10,y:6,hint:'The training grounds at the northwest corner.',lv:97,preferred:['Queenspike','Webloom','Widowisp','Thornettle','Silkcrawl','Fluttermoth']},
+ {type:'Water',name:'Captain Maren · Water Champion',gender:'female',loc:'river',x:60,y:43,hint:'The eastern banks near Temple Basin.',lv:98,preferred:['Tiderogue','Tiderend','Rivermask','Solstar','Brinespire','Reefclaw']},
+ {type:'Stone',name:'Torvik · Stone Champion',gender:'male',loc:'ascent',x:29,y:25,hint:'The middle mountain terrace, towards the upper stairs.',lv:99,preferred:['Terradillo','Cragfang','Grizzlode','Ammonyx','Sentrikat','Cragjaw']},
+ {type:'Air',name:'Aeryn · Air Champion',gender:'female',loc:'sky',x:39,y:16,hint:'The far eastern floating island, beyond the wind bridge.',lv:100,preferred:['Seraphlora','Auroraven','Skyplume','Crownfezant','Galeasant','Tawngaze']},
+ {type:'Flame',name:'Forgekeeper Rhuan · Flame Champion',gender:'male',loc:'ash',x:33,y:25,hint:'The southeastern Cinder Flats, away from the market.',lv:101,preferred:['Vulcaris','Magmora','Inferboar','Pyrolynx','Solvyr','Pyrocoil']},
+ {type:'Storm',name:'Thalia · Storm Champion',gender:'female',loc:'storm',x:34,y:20,hint:'The eastern side of Stormhold’s central square.',lv:102,preferred:['Voltitan','Tempestroo','Skewerra','Voltaro','Thundrusk','Auroraven']},
+ {type:'Shadow',name:'The Lantern Keeper · Shadow Champion',gender:'male',loc:'dusk',x:37,y:21,hint:'The forgotten graveyard east of the well.',lv:103,preferred:['Noctmaw','Lunaveil','Gloomerret','Umbraze','Spectrospore','Wraithveil']}
+].map((o,i)=>({...o,id:'pgchamp_'+i,kind:'champion',i}));
+const pgGuardians=[
+ {id:'m2',type:'Nature',name:'Sylvarion',sanctuary:'The Rootheart Labyrinth',clue:['tide',10,22,'A green leaf has grown through an old piece of driftwood near the western edge of Tidewake.'],gate:['verdant',48,32,'The southern end of the eastern forest clearing, beyond the long grass corridors.'],question:'Which bond sustains the wild?',answers:['Possession','Patience and care','A chain of crystal'],answer:1,theme:'forest'},
+ {id:'m1',type:'Water',name:'Nerathys',sanctuary:'The Silent Undertow',clue:['cross',34,15,'A water-stained chart rests east of the Crossroads fountain.'],gate:['river',56,46,'Temple Basin: search the bank below the eastern river crossing, west of the old temple entrance.'],question:'What returns without being captured?',answers:['The tide','A locked cage','A broken seal'],answer:0,theme:'water'},
+ {id:'m8',type:'Stone',name:'Granithor',sanctuary:'The Buried Crown',clue:['river',22,7,'An ancient survey rubbing is hidden near Cascading Heights.'],gate:['ascent',7,13,'The western end of the highest long terrace, above the middle switchback.'],question:'What holds the mountain together?',answers:['A violent tremor','A hollow crown','A foundation'],answer:2,theme:'stone'},
+ {id:'m9',type:'Air',name:'Aerovarn',sanctuary:'The Windless Vault',clue:['ascent',31,8,'A wind-carved feather lies on the upper mountain terrace.'],gate:['sky',38,7,'The northeastern edge of the high island, above the old wind shrine.'],question:'What gives the sky its freedom?',answers:['An open path','A sealed chamber','An anchor forever'],answer:0,theme:'air'},
+ {id:'m0',type:'Flame',name:'Ignivar',sanctuary:'The Cinderheart Crucible',clue:['sky',7,8,'A warm ember is preserved on the western island of Skyreach.'],gate:['ash',35,7,'The northeast edge of the Cinder Flats, beneath the far volcanic cliff.'],question:'Which flame should be preserved?',answers:['The flame that devours all','The flame that brings warmth','The flame that burns the innocent'],answer:1,theme:'flame'},
+ {id:'m3',type:'Storm',name:'Raikoryn',sanctuary:'The Thunderless Spire',clue:['ash',7,16,'A charged shard is lodged towards the western side of Ashfall Village.'],gate:['storm',47,8,'Stormhold’s far northeastern court, beyond the central gate.'],question:'What grounds the lightning safely?',answers:['More lightning','A broken circuit','A stable earth'],answer:2,theme:'storm'},
+ {id:'m4',type:'Shadow',name:'Vesperion',sanctuary:'The Last Reflection',clue:['storm',12,13,'A fragment of mirror has appeared near the western Stormhold shelter.'],gate:['dusk',36,12,'The northeast cottages of Duskshore, away from the reflection house.'],question:'What allows a memory to live?',answers:['Holding it captive','Remembering without possession','Replacing reality'],answer:1,theme:'shadow'}
+];
+const pgRowan=[
+ {id:'pgrowan0',loc:'tide',x:26,y:17,need:0,lv:95,name:'Rowan · A New Rivalry',hint:'Speak to Rowan at his Guild Expedition post near the Tidewake square.',preferred:['Canopace','Magmora','Tiderogue','Skyplume','Voltitan','Noctmaw']},
+ {id:'pgrowan1',loc:'cross',x:20,y:25,need:3,lv:99,name:'Rowan · The Challenger',hint:'Crossroads Rest, south of the fountain.',preferred:['Vulcaris','Crownfezant','Cragfang','Tiderend','Lunaveil','Canopace']},
+ {id:'pgrowan2',loc:'sky',x:13,y:17,need:6,lv:104,name:'Rowan · Beyond the Summit',hint:'Skyreach Landing, by the western island paths.',preferred:['Seraphlora','Magmora','Brinespire','Terradillo','Umbraze','Voltitan']},
+ {id:'pgrowan3',loc:'hall',x:17,y:30,need:8,lv:108,name:'Rowan · One Last Battle',hint:'Hall of Ascendants, arrival court.',preferred:['Noctmaw','Magmora','Canopace','Tiderogue','Voltitan','Skyplume']}
+].map((o,i)=>({...o,kind:'rowan',i,gender:'male'}));
+const pgHub={id:'pghub',loc:'tide',x:27.5,y:15.5,kind:'hub',name:'Rowan · Guild Expedition',gender:'male'};
+const pgHigh={id:'pghigh',loc:'hall',x:17,y:7,kind:'high',name:'High Champion Aedran',gender:'male',lv:112,preferred:['Canopace','Vulcaris','Tiderogue','Cragfang','Voltitan','Noctmaw']};
+const pgState=()=>questState.__postgame8630??={started:false,clues:{},runes:{},origin:null};
+const pgEligible=()=>!!questState.__mainStoryComplete8629&&finCompleted();
+const pgStarted=()=>pgEligible()&&!!questState.__postgame8630?.started;
+const pgWon=id=>trainerWins.has(id);
+const pgCount=()=>pgChampions.filter(o=>pgWon(o.id)).length;
+const pgOwn=id=>caught.has(id)||party.some(c=>c.id===id)||storage.some(c=>c.id===id);
+const pgCaptured=()=>pgGuardians.filter(o=>pgOwn(o.id)).length;
+const pgPatch=type=>pgChampions.some(o=>o.type===type&&pgWon(o.id));
+const pgRowNext=()=>pgRowan.find(o=>!pgWon(o.id));
+const pgOn=()=>dungeonActive91?.def===pgDef;
+const pgIndex=()=>pgOn()?dungeonActive91.floor-1:-1;
+const pgOffset=i=>pgO+100*i;
+const pgRune=i=>pgState().runes[i]??=[];
+const pgUnlocked=i=>pgStarted()&&(i===7?pgCount()===8:i>=0&&i<7&&pgState().clues[pgGuardians[i].id]&&pgPatch(pgGuardians[i].type));
+const pgTrialWon=i=>pgWon('pgwarden_'+i);
+const pgImages={},pgAnchors=new Map(),pgMaps=[];let pgOutdoorCache=null;
+function pgImg(path){if(!pgImages[path]){let im=pgImages[path]=new Image();im.onload=()=>{lastPaint=-Infinity};im.src=path}return pgImages[path]}
+const pgIcon=type=>pgImg('postgame8630/'+type.toLowerCase()+'_patch.png');
+const pgGlyph=type=>pgImg('finale8629/glyph_'+type.toLowerCase()+'.png');
+function pgLocation(){
+ if(pgOn())return pgIndex()===7?'hall':'sanctuary';
+ if(dsOn())return 'dusk';
+ if(ashActive8586())return 'ash';
+ if(shActive8616())return 'storm';
+ if(skyActive8536()&&p.x>=caveO843&&p.x<caveO843+47&&p.y>=caveO843&&p.y<caveO843+35)return 'sky';
+ if(ascentActive8525())return 'ascent';
+ if(rlActive820())return 'river';
+ if(crActive816())return 'cross';
+ if(vfActive806())return 'verdant';
+ if(homeTown8567()&&!homeActive8567())return 'tide';
+ return '';
+}
+function pgZoneOffset(loc){switch(loc){case 'cross':return [crOffset816,crOffset816];case 'river':return [rlO820,rlO820];case 'ascent':case 'sky':return [caveO843,caveO843];case 'ash':return [caveO843+ashX8586,caveO843+ashY8586];case 'storm':return [caveO843+shX8616,caveO843+shY8616];case 'dusk':return [dsO,dsO];case 'hall':return [pgOffset(7),pgOffset(7)];default:return [0,0]}}
+function pgAnchor(o){
+ let key=o.id;if(pgAnchors.has(key))return pgAnchors.get(key);
+ let [ox,oy]=pgZoneOffset(o.loc),x=ox+o.x,y=oy+o.y;
+ let pt=safePosition8558(x,y,(u,v)=>!pgBase.blocked(u,v));
+ if(!pt)return null;let a={...o,x:pt.x,y:pt.y,localX:o.x,localY:o.y};pgAnchors.set(key,a);return a;
+}
+function pgOutdoor(){
+ if(!pgEligible()||pgOn()||flight8537||mount838)return [];
+ let zone=pgLocation();if(!zone)return [];let stamp=[zone,pgStarted(),trainerWins.size,caught.size,Object.keys(questState.__postgame8630?.clues||{}).length].join('|');if(pgOutdoorCache?.state===questState&&pgOutdoorCache.stamp===stamp)return pgOutdoorCache.list;let raw=[];
+ if(zone===pgHub.loc)raw.push(pgHub);
+ if(pgStarted()){
+  raw.push(...pgChampions.filter(o=>o.loc===zone));
+  let row=pgRowNext();if(row&&row.need<=pgCount()&&row.loc===zone&&row.id!==pgRowan[0].id)raw.push(row);
+  for(let [i,v] of pgGuardians.entries()){
+   if(v.clue[0]===zone&&!pgOwn(v.id)&&!pgState().clues[v.id])raw.push({id:'pgclue_'+i,loc:zone,x:v.clue[1],y:v.clue[2],kind:'clue',name:'Ancient trace',i,type:v.type});
+   if(v.gate[0]===zone&&pgUnlocked(i))raw.push({id:'pggate_'+i,loc:zone,x:v.gate[1],y:v.gate[2],kind:'gate',name:'Ancient resonant passage',i,type:v.type});
+  }
+ }
+ let list=raw.map(pgAnchor).filter(Boolean);pgOutdoorCache={state:questState,stamp,list};return list;
+}
+const pgGateReturn={x:17,y:37,kind:'exit',name:'Return passage',id:'pgexit'},pgRest={x:14,y:35,kind:'heal',name:'Recovery altar',id:'pgheal'};
+function pgLayout(i){
+ if(pgMaps[i])return pgMaps[i];let Wd=35,Hd=39,r=Array.from({length:Hd},()=>Array(Wd).fill('#')),props=[],flip=i%2===1;
+ let rect=(x1,y1,x2,y2,k='f')=>{for(let y=y1;y<=y2;y++)for(let x=x1;x<=x2;x++)r[y][x]=k};
+ if(i===7){rect(10,31,24,38);rect(14,11,20,35,'p');rect(5,24,29,30,'p');rect(5,13,29,21);rect(8,4,26,12,'p');rect(15,19,19,26,'p')}
+ else{
+  rect(13,33,21,38);rect(16,29,18,34,'p');rect(5,29,29,31,'p');
+  // West and east echo alcoves have winding approaches: neither connects to the upper shrine.
+  let left=flip?5:7,right=flip?29:27;
+  rect(3,21,10,25);rect(24,21,31,25);rect(left-1,25,left+1,30,'p');rect(right-1,25,right+1,30,'p');
+  rect(16,20,18,30,'p');rect(12,17,22,22);rect(16,13,18,18,'p');rect(8,4,26,13);
+  rect(11,8,23,11,'p');rect(15,5,19,13,'p');
+  // Branch obstacles and a choice of approach around the inner dais.
+  rect(9,6,10,7,'#');rect(24,6,25,7,'#');rect(12,12,13,13,'#');rect(21,12,22,13,'#');
+ }
+ const prop=(key,x,y,w,solid=.35)=>props.push({key,x,y,w,solid});
+ if(i===7){for(let x of [7,12,22,27])for(let y of [12,20,28])prop('finale8629/pillar.png',x,y,75,.45);for(let j=0;j<8;j++){let x=8+j%4*6,y=j<4?5:11;prop('finale8629/guardian_statue.png',x,y,100,.35)}}
+ else{
+  let type=pgGuardians[i].type.toLowerCase(),asset={
+   nature:'finale8629/ancient.png',water:'finale8629/crystals.png',stone:'finale8629/pillar.png',air:'finale8629/arch.png',flame:'finale8629/giant_crystal.png',storm:'finale8629/extractor.png',shadow:'finale8629/trapped.png'
+  }[type];
+  for(let y of [35,30,23,19,10])for(let x of [3,11,23,31])if(r[y]?.[x]!=='#')prop(asset,x,y,i===0||i===6?135:86,.38);
+  for(let x of [8,12,22,26])prop('finale8629/guardian_statue.png',x,5,112,.42);
+  for(let x of [11,23])prop('finale8629/giant_crystal.png',x,11,85,.38);
+  for(let x of [14,20])for(let y of [20,33])prop('finale8629/spirit_lamp.png',x,y,54,.25);
+  for(let x of [4,30])prop('finale8629/monument.png',x,21,90,.32);
+ }
+ prop('duskshore8628/props/cyan_flame_brazier.png',14,35,44,.25);
+ pgMaps[i]={r,props,w:Wd,h:Hd,entry:[17,35]};
+ return pgMaps[i];
+}
+function pgWalk(i,x,y){
+ let m=pgLayout(i),k=m.r[Math.round(y)]?.[Math.round(x)];if(!k||k==='#')return false;
+ if(i<7){let j=Math.round(y);if(j===24&&Math.round(x)>=16&&Math.round(x)<=18&&pgRune(i).length<2)return false;if(j===15&&pgRune(i).length<3)return false}
+ return !m.props.some(o=>o.solid&&Math.abs(x-o.x)<o.solid&&Math.abs(y-o.y)<.35);
+}
+function pgLocalActors(){
+ let i=pgIndex();if(i<0)return [];let a=[pgGateReturn,pgRest];
+ if(i===7){a.push(pgHigh);let r=pgRowNext();if(r?.loc==='hall'&&r.need<=pgCount())a.push(r);return a}
+ let v=pgGuardians[i],r=pgRune(i);
+ a.push({x:6,y:23,name:'Western echo',kind:'rune',id:'pgrune0',j:0,i},{x:28,y:23,name:'Eastern echo',kind:'rune',id:'pgrune1',j:1,i},{x:17,y:19,name:'Heart echo',kind:'rune',id:'pgrune2',j:2,i});
+ if(r.length===3&&!pgTrialWon(i))a.push({x:17,y:11,name:v.name+' · Trial Echo',kind:'warden',id:'pgwarden_'+i,i});
+ if(r.length===3&&pgTrialWon(i))a.push({x:17,y:6,name:pgOwn(v.id)?'Restored '+v.name:v.name,kind:pgOwn(v.id)?'guardianRest':'guardian',id:'pgguardian_'+i,i});
+ return a;
+}
+function pgNearest(){
+ if(!pgEligible())return null;let o=pgOn()?pgOffset(pgIndex()):0;
+ let a=pgOn()?pgLocalActors().map(v=>({...v,x:v.x+o,y:v.y+o})):pgOutdoor();
+ return a.filter(v=>Math.hypot(p.x-v.x,p.y-v.y)<(v.kind==='guardian'?2.1:1.55)).sort((u,v)=>Math.hypot(p.x-u.x,p.y-u.y)-Math.hypot(p.x-v.x,p.y-v.y))[0]||null;
+}
+function pgSame(o){return pgNearest()?.id===o.id}
+function pgWarp(i,x,y){
+ if(!pgUnlocked(i))return false;
+ let m=pgLayout(i),o=pgOffset(i),pt=safePosition8558(x??m.entry[0],y??m.entry[1],(u,v)=>pgWalk(i,u,v))||{x:m.entry[0],y:m.entry[1]};
+ dungeonActive91=null;rbFloor813=0;vfSwitch806('tidewake',undefined,undefined,false);waterReset8534();flightClear8537();
+ dungeonActive91={def:pgDef,floor:i+1,returnPoint:{x:24,y:21},layout:{cells:new Set(),enemies:[],treasure:{x:-999,y:-999}}};
+ dungeonWarp91(o+pt.x,o+pt.y);trail827=[];encounterGrace=5;lastPaint=-Infinity;setMusicScene('world');return true;
+}
+function pgEnter(i){
+ if(pgOn()||!pgUnlocked(i)||mode!=='world'||area840)return false;
+ let pos=position8558(),old=pgState().origin,oldHeal=pgState().originHealer;pgState().origin=pos;pgState().originHealer=questState.__healer8547||null;close();
+ if(!pgWarp(i)){pgState().origin=old;pgState().originHealer=oldHeal;return false}
+ if(!save(true)){pgState().origin=old;pgState().originHealer=oldHeal;restorePosition8558(pos);say('Could not save your entry. Please try again.');return false}
+ update();drawMap(mg,180,145);say(i===7?'Hall of Ascendants · The eight patches resonate.':pgGuardians[i].sanctuary+' · Find the three echoes.');return true;
+}
+function pgLeave(){
+ if(!pgOn()||mode!=='world')return false;let pos=position8558(),origin=pgState().origin,originHealer=pgState().originHealer,innerHealer=questState.__healer8547;close();
+ let ok=origin&&origin.def!==pgDef.id&&restorePosition8558(origin);
+ if(!ok){dungeonActive91=null;vfSwitch806('tidewake',24,21,false);dungeonWarp91(24,21);trail827=[];setMusicScene('world')}
+ pgState().origin=null;pgState().originHealer=null;if(originHealer)questState.__healer8547=originHealer;else if(questState.__healer8547?.region?.startsWith('postgame8630_'))delete questState.__healer8547;if(!save(true)){pgState().origin=origin;pgState().originHealer=originHealer;questState.__healer8547=innerHealer;restorePosition8558(pos);say('Could not save your departure. Please try again.');return false}
+ update();drawMap(mg,180,145);say('Returned to the surface.');return true;
+}
+function pgText(el,body){let p=document.createElement('p');p.style.cssText='line-height:1.55;color:#e8e7ff;max-width:720px;margin:10px auto;padding:12px 16px;background:#1a2132;border-left:3px solid #a6b8ec;border-radius:5px';p.textContent=body;el.append(p)}
+function pgStart(o){
+ if(!pgSame(o)||!pgEligible()||pgStarted())return;
+ let s=pgState(),old=bag.ancient;s.started=true;bag.ancient=(bag.ancient||0)+10;
+ if(!save(true)){s.started=false;bag.ancient=old;say('Unable to save the expedition. Please try again.');return}
+ close();update();say('Rift Resonator obtained · 10 Ancient Capture Crystals');pgLedger();
+}
+function pgLedger(){
+ let el=questPanel('Ascendant Expedition',pgCount()+' / 8 Elemental Crystal Patches · '+pgCaptured()+' / 7 Guardians');
+ if(!pgStarted()){pgText(el,'Meet Rowan in Tidewake after the main story to begin this expedition.');qButton(el,'Close',close);tvEnsure();return}
+ pgText(el,'The elemental champions guard the eight patches. A Guardian’s own patch and an ancient trace reveal its concealed sanctuary. Seek the traces without a compass marker; then solve all three echoes and challenge the guardian.');
+ qButton(el,'View ID Card',()=>idCardOpen8631('ledger'));
+ let list=document.createElement('ul');list.style.cssText='max-width:720px;margin:12px auto;padding:8px 12px 8px 33px;color:#e8e7ff;line-height:1.45';
+ for(let c of pgChampions){let li=document.createElement('li');li.style.margin='6px 0';li.textContent=(pgWon(c.id)?'✓ ':'')+c.name+' · '+pgZones[c.loc]+'. '+c.hint;list.append(li)}el.append(list);
+ for(let [i,v] of pgGuardians.entries())pgText(el,v.name+' · '+(pgOwn(v.id)?'Captured':pgUnlocked(i)?'Sanctuary revealed. '+v.gate[2]:pgState().clues[v.id]?'Trace found · Earn the '+v.type+' Crystal Patch.':'Trace: '+v.clue[3]));
+ let r=pgRowNext();pgText(el,r?(r.need<=pgCount()?r.name+' awaits. '+r.hint:'Rowan’s next challenge unlocks at '+r.need+' patches.'):'All four Rowan rival battles completed.');
+ pgText(el,pgWon(pgHigh.id)?'You are the Ascendant Champion of New Taured.':pgCount()===8?'All eight patches acquired. Return to Rowan in Tidewake to enter the Hall of Ascendants.':'The High Champion is locked until all eight Crystal Patches are earned.');
+ qButton(el,'Close',close);tvEnsure();
+}
+function pgTeam(type,lv,preferred=[],count=6){
+ let eligible=all.filter(a=>!a.myth&&a.s>=1&&byId[a.id]),list=[],used=new Set();
+ const add=a=>{if(a&&!used.has(a.id)&&list.length<count){used.add(a.id);list.push(a.id)}};
+ for(let n of preferred)add(eligible.find(a=>a.name===n&&(!type||a.type===type||a.secondary===type)));
+ let sorted=eligible.slice().sort((a,b)=>b.s-a.s||a.name.localeCompare(b.name));
+ for(let a of sorted.filter(a=>!type||a.type===type||a.secondary===type))add(a);
+ for(let a of sorted)add(a);
+ return list.map((id,j)=>[id,lv+Math.min(4,Math.floor(j*5/count))]);
+}
+function pgTrainer(o){
+ if(!pgStarted()||!(pgSame(o)||o.id===pgRowan[0].id&&pgSame(pgHub))||mode!=='world'||area840||pgWon(o.id))return false;
+ if(o.kind==='high'&&pgCount()!==8)return false;
+ if(o.kind==='rowan'&&(pgRowNext()?.id!==o.id||pgCount()<o.need))return false;
+ if(o.kind==='warden'&&(pgRune(o.i).length!==3||pgTrialWon(o.i)))return false;
+ fixParty86();if(!party[lead]?.hp){say('Rest your companions first.');return false}
+ let type=o.kind==='warden'?pgGuardians[o.i].type:o.type,team=pgTeam(type,o.lv??98,o.preferred||[],o.kind==='warden'?3:6);
+ if(team.length!==(o.kind==='warden'?3:6)){say('Unable to assemble the challenge team.');return false}
+ close();unlock();keys.clear();touch=[0,0];let [id,lv]=team[0],e=create(id,lv);
+ battle={w:{trainer:{id:o.id,name:o.name,gender:o.gender||'male',rowan:o.kind==='rowan'},team,id,lv,x:p.x,y:p.y,myth:false,pgTrainer8630:o.kind,pgType:o.type||type},enemy:e,max:e.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false,_arenaArt:pgArena(type)};
+ testArt(id,'front');testArt(party[lead].id,'back');suppliedArenaImage();mode='enter';transition=0;setMusicScene(o.kind==='high'||o.kind==='rowan'?'boss':'battle');sfx('glitch');say(o.name+' challenges you!');return true;
+}
+function pgArena(type){return type==='Nature'||type==='Bug'?'Neutral':type==='Storm'?'Air':suppliedBattleArt[type]?type:'Neutral'}
+function pgGuardian(o){
+ let v=pgGuardians[o.i];if(!pgStarted()||!pgSame(o)||pgOwn(v.id)||!pgTrialWon(o.i)||pgRune(o.i).length!==3||mode!=='world'||area840||!byId[v.id])return false;
+ fixParty86();if(!party[lead]?.hp){say('Rest at the recovery altar first.');return false}
+ if(!(bag.ancient>0)){say('Bring Ancient Capture Crystals before challenging the guardian.');return false}
+ close();unlock();keys.clear();touch=[0,0];let e=create(v.id,100+o.i%3);battle={w:{id:v.id,lv:e.lv,x:p.x,y:p.y,myth:true,pgGuardian8630:o.i,pgEncounter:true},enemy:e,max:e.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false,_arenaArt:pgArena(v.type),pgTurns:0,pgCharge:false,pgGuard:false};
+ guardianImage815(v.id,'normal');guardianImage815(v.id,'rift');testArt(party[lead].id,'back');suppliedArenaImage();mode='enter';transition=0;setMusicScene('boss');sfx('glitch');say(v.name+' will test your bond through three phases. Weaken it before casting an Ancient Crystal.');return true;
+}
+function pgRiddle(i,j){let v=pgGuardians[i],first=i%2?1:0,r=pgRune(i);if(r.includes(j))return {done:true};
+ if(j!==2&&r.length===0&&j!==first)return {blocked:true,body:'The other echo must awaken first. The entry altar holds the order of the trial.'};
+ if(j===2&&r.length<2)return {blocked:true,body:'Both outer echoes must resonate before the heart echo awakens.'};
+ return j===0?{body:v.question,answers:v.answers,answer:v.answer}:j===1?{body:'An inscription asks what creates a lasting bond between a creature and its trainer.',answers:['Force','Trust','Fear'],answer:1}:{body:'The heart echo asks why the ancient Guardians should join your party.',answers:['To threaten villages','To harvest their power permanently','To journey together by choice'],answer:2};
+}
+function pgRuneCommit(o,choice){
+ if(!pgOn()||!pgSame(o)||pgIndex()!==o.i)return false;let q=pgRiddle(o.i,o.j);if(q.done||q.blocked)return false;
+ if(choice!==q.answer){say('The echo remains dormant. Read the inscription again.');sfx('fail');return false}
+ let r=pgRune(o.i);r.push(o.j);if(!save(true)){r.pop();say('Save failed. Please try again.');return false}
+ close();lastPaint=-Infinity;sfx('success');update();drawMap(mg,180,145);say(r.length===3?'All three echoes resonate. Challenge the guardian’s trial.':'An echo awakens · '+r.length+'/3');return true;
+}
+function pgHealer(i){if(i<0||i>7)return null;let o=pgOffset(i);return {region:'postgame8630_'+i,x:o+15,y:o+35.5,name:(i===7?'Hall of Ascendants':pgGuardians[i].sanctuary)+' · Recovery altar'}}
+function pgTalk(o){
+ if(!o||!pgSame(o))return false;
+ let el=questPanel(o.name,pgTitle),closeBtn=()=>{qButton(el,'Leave',close);tvEnsure();return true};
+ if(o.kind==='hub'){
+  if(!pgStarted()){pgText(el,'Rowan: We’ve restored the seals, but I’ve learned that seven ancient sanctuaries are hidden across New Taured. The Guardians have withdrawn to test those who would bond with them. Eight elemental champions have also agreed to challenge us. I’m not going to let you become the strongest without a fight!');pgText(el,'Alison’s prototype Rift Resonator can safely bring a bonded Guardian into its Rift form for three actions in a single battle. It never forces a permanent transformation.');qButton(el,'Begin the Ascendant Expedition',()=>pgStart(o));}
+  else{pgText(el,'Rowan: The champions are waiting all across the region. The patches are also resonance keys. The Guardians won’t answer until you can prove you are worthy.');let row=pgRowNext();if(row?.id===pgRowan[0].id&&pgCount()>=row.need){pgText(el,'Rowan: It’s been a while since our first battle. Show me how much we’ve both grown!');qButton(el,'Battle Rowan',()=>pgTrainer(row));}qButton(el,'Open expedition ledger',pgLedger);if(pgCount()===8)qButton(el,'Enter the Hall of Ascendants',()=>{if(pgSame(o))pgEnter(7)});else pgText(el,'Hall of Ascendants: '+pgCount()+'/8 patches.');}
+  return closeBtn()
+ }
+ if(o.kind==='champion'){pgText(el,pgWon(o.id)?'You have earned the '+o.type+' Crystal Patch. Wear it proudly.':'I am the '+o.type+' Champion. You have saved New Taured, but I want to see how far your bond with your creatures can take you. Six companions. No shortcuts.');
+  if(!pgWon(o.id))qButton(el,'Challenge '+o.type+' Champion',()=>pgTrainer(o));else qButton(el,'View ID Card',()=>idCardOpen8631('pause'));return closeBtn()}
+ if(o.kind==='rowan'){pgText(el,['Rowan: It’s been a while since our first battle. Show me how much we’ve both grown!','Rowan: Three patches already? I’ve revised my team. I’m not falling behind.','Rowan: Six patches. We’ve come further than either of us imagined. Let’s battle above the clouds.','Rowan: Eight patches. This is our last test before the High Champion. No holding back!'][o.i]);qButton(el,'Battle Rowan',()=>pgTrainer(o));return closeBtn()}
+ if(o.kind==='clue'){let v=pgGuardians[o.i];pgText(el,'The trace resonates with the '+v.type+' Seal. It leaves a vision of '+v.sanctuary+'. '+v.gate[2]+' To reveal the door, earn the '+v.type+' Crystal Patch.');qButton(el,'Record the trace',()=>{if(!pgSame(o)||pgState().clues[v.id])return;pgState().clues[v.id]=true;if(!save(true)){delete pgState().clues[v.id];say('Save failed. Please try again.');return}close();update();say(v.name+' · Ancient trace recorded.')});return closeBtn()}
+ if(o.kind==='gate'){let v=pgGuardians[o.i];pgText(el,'The '+v.type+' Crystal Patch answers the concealed passage. Your trace reveals the way to '+v.sanctuary+'. Once inside, the three echoes must be awakened in order.');qButton(el,'Descend into the sanctuary',()=>{if(pgSame(o))pgEnter(o.i)});return closeBtn()}
+ if(o.kind==='exit'){pgText(el,'Return to where you entered. All echoes, trials and earned patches remain recorded.');qButton(el,'Return to the surface',pgLeave);return closeBtn()}
+ if(o.kind==='heal'){let i=pgIndex();pgText(el,i===7?'Rest before the High Champion.':'Rest your party. The ancient inscription reads: “'+(i%2?'East, then west, then heart.':'West, then east, then heart.')+'”');qButton(el,'Restore party · free',()=>{if(!pgSame(o))return;healParty();questState.__healer8547=pgHealer(i);close();roadSave843('The recovery altar restored your companions.')});return closeBtn()}
+ if(o.kind==='rune'){let r=pgRiddle(o.i,o.j);pgText(el,r.done?'This echo already resonates with your patch.':r.body);if(!r.done&&!r.blocked)r.answers.forEach((a,i)=>qButton(el,a,()=>pgRuneCommit(o,i)));return closeBtn()}
+ if(o.kind==='warden'){pgText(el,'The sanctuary tests your mastery of the '+pgGuardians[o.i].type+' element. Defeat this three-creature trial before the Guardian will face you.');qButton(el,'Challenge the trial',()=>pgTrainer(o));return closeBtn()}
+ if(o.kind==='guardian'||o.kind==='guardianRest'){let v=pgGuardians[o.i];pgText(el,o.kind==='guardianRest'?'The sanctuary is at peace. Your bond with '+v.name+' has already been recorded.':'The Guardian shall test your bond in three phases. Only Ancient Capture Crystals can resonate in this sanctuary. Weaken the final phase to 20% HP or lower; even then, success is rare. The Guardian may still fight back when a crystal breaks.');let im=document.createElement('img');im.src=guardianImage815(v.id,'normal').src;im.style.cssText='display:block;height:180px;max-width:100%;object-fit:contain;margin:auto';el.prepend(im);if(o.kind==='guardian')qButton(el,'Challenge '+v.name,()=>pgGuardian(o));return closeBtn()}
+ if(o.kind==='high'){pgText(el,pgWon(o.id)?'You have surpassed every champion in New Taured. Your title is earned.':'Aedran: The eight patches resonate. None of their champions gave you an easy path. Now show me everything you have learned. Six companions, and my full strength.');if(!pgWon(o.id))qButton(el,'Challenge the High Champion',()=>pgTrainer(o));return closeBtn()}
+ return closeBtn()
+}
+function pgDrawIcon(q,img,x,y,w,h=w,alpha=1){if(!img?.complete||!img.naturalWidth)return false;q.save();q.globalAlpha=alpha;q.imageSmoothingEnabled=false;q.drawImage(img,x-w/2,y-h,w,h);q.restore();return true}
+function pgDrawActor(q,o,x,y,t,inside=false){
+ let type=o.type||pgGuardians[o.i]?.type||'Storm',col=pgPalette[type]||'#dfd1ff';
+ if(['champion','hub','rowan','high','warden'].includes(o.kind)){
+  shadow(q,x,y,15,5);
+  if(o.kind==='hub'||o.kind==='rowan'){let im=storyRowanSprite810;if(im.complete&&im.naturalWidth){let sw=im.naturalWidth/4,sh=im.naturalHeight/4;q.drawImage(im,0,0,sw,sh,x-26,y-75,52,75)}else drawNPCArt(q,{id:'rowan',name:'Rowan',gender:'male'},x-25,y-65,50,65,0,0)}
+  else if(o.kind==='warden'){dsShade(q,x,y,t,1.15);dsGlow(q,x,y-20,90,col,.35)}
+  else {drawNPCArt(q,{id:o.id,name:o.name,gender:o.gender||'male',design:o.i%6},x-29,y-70,58,70,0,0);pgDrawIcon(q,o.kind==='high'?pgImg('postgame8630/high_patch.png'):pgIcon(o.type),x,y-77,23,23,pgWon(o.id)?.45:1)}
+ }else if(o.kind==='clue'){pgDrawIcon(q,pgImg('finale8629/tablet.png'),x,y,48);pgDrawIcon(q,pgGlyph(type),x,y-38+Math.sin(t*2)*3,28);dsGlow(q,x,y-20,55,col,.22)}
+ else if(o.kind==='gate'){let im=pgImg('finale8629/arch.png');pgDrawIcon(q,im,x,y,106,106);dsGlow(q,x,y-24,87,col,.46+.1*Math.sin(t*2));pgDrawIcon(q,pgGlyph(type),x,y-45,34)}
+ else if(o.kind==='rune'){let lit=pgRune(o.i).includes(o.j);pgDrawIcon(q,pgImg('finale8629/monument.png'),x,y,59);pgDrawIcon(q,pgGlyph(type),x,y-46+Math.sin(t*2)*2,30,30,lit?1:.4);if(lit)dsGlow(q,x,y-25,74,col,.35)}
+ else if(o.kind==='guardian'||o.kind==='guardianRest'){let v=pgGuardians[o.i];guardianPaint8580(q,guardianImage815(v.id,'normal'),x,y,220,220,Math.sin(t*2)*2);dsGlow(q,x,y-70,112,col,.21)}
+ else if(o.kind==='exit'){pgDrawIcon(q,pgImg('finale8629/arch.png'),x,y,112);dsGlow(q,x,y-35,64,'#b9a3ff',.25)}
+ // Physical recovery brazier is painted by the terrain props.
+ if(!inside&&['champion','rowan','hub','high'].includes(o.kind)&&Math.hypot(p.x-o.x,p.y-o.y)<5){
+  q.save();q.fillStyle='#080f20db';q.font='bold 12px system-ui';q.textAlign='center';let w=Math.min(250,q.measureText(o.name).width+16);q.fillRect(x-w/2,y-96,w,18);q.fillStyle='#f0eaff';q.fillText(o.name,x,y-83,w-5);q.restore()
+ }
+}
+function pgOutdoorDraw(t,moving){
+ let list=pgOutdoor();if(!list.length)return;g.save();g.translate(W/2,H*.55);g.scale(Z,Z);
+ for(let o of list){let x=(o.x-cam.x)*48,y=(o.y-cam.y)*40;if(Math.abs(x)>W/Z/2+110||Math.abs(y)>H/Z*.65+130)continue;
+  // Keep sprites behind a hero standing just south of them without changing base map renderers.
+  pgDrawActor(g,o,x,y,t);if(Math.hypot(p.x-o.x,p.y-o.y)<1.25&&p.y>o.y&&['champion','rowan','hub','high','gate'].includes(o.kind)){let hx=(p.x-cam.x)*48,hy=(p.y-cam.y)*40;hero(g,hx,hy,moving)}
+ }
+ g.restore();
+}
+function pgSanctuaryRender(t,moving){
+ let i=pgIndex(),m=pgLayout(i),o=pgOffset(i),cx=cam.x-o,cy=cam.y-o,q=g,type=i===7?'Storm':pgGuardians[i].type,col=pgPalette[type],r=m.r;
+ nameplates=[];q.save();q.fillStyle='#09101b';q.fillRect(0,0,W,H);q.translate(W/2-cx*48*Z,H*.55-cy*40*Z);q.scale(Z,Z);q.imageSmoothingEnabled=false;
+ let rx=W/(96*Z)+4,ry=H/(65*Z)+6;
+ for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){
+  let k=r[y]?.[x]||'#',px=x*48-24,py=y*40-20;if(k==='#'){
+   if(x>=0&&y>=0&&x<m.w&&y<m.h&&[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>r[y+dy]?.[x+dx]&&r[y+dy][x+dx]!=='#')){
+    let im=pgImg('duskshore8628/terrain/cliff_stone.png');if(im.complete&&im.naturalWidth)q.drawImage(im,px,py,48,40);q.fillStyle='#0c12239c';q.fillRect(px,py,48,40);q.fillStyle=col+'39';q.fillRect(px,py+36,48,4);
+   }continue
+  }
+  let base=i===0?'black_grass':k==='p'?'broken_paving':'ancient_floor',v=((x*13+y*17+x*y)%4+4)%4,im=pgImg('finale8629/'+base+(v?'_'+v:'')+'.png');
+  if(im.complete&&im.naturalWidth)q.drawImage(im,px,py,48,40);else{q.fillStyle='#303d4d';q.fillRect(px,py,48,40)}
+  q.fillStyle=col+(k==='p'?'22':'13');q.fillRect(px,py,48,40); 
+  if(k==='p'&&(x+y)%4===0){q.fillStyle=col+'45';q.fillRect(px+22,py+17,4,4)}
+ }
+ // Elemental sigils are drawn before actors, not above the player's sprite.
+ if(i<7){let sig=pgImg('finale8629/restored_seal.png');if(sig.complete&&sig.naturalWidth)q.drawImage(sig,17*48-76,7*40-42,152,84);let glyph=pgGlyph(type);pgDrawIcon(q,glyph,17*48,7*40+16,40,40)}
+ else{let sig=pgImg('finale8629/restored_seal.png');if(sig.complete&&sig.naturalWidth)q.drawImage(sig,17*48-110,9*40-63,220,126);for(let [j,v] of pgChampions.entries())pgDrawIcon(q,pgIcon(v.type),17*48+Math.cos(j*Math.PI/4)*118,9*40+Math.sin(j*Math.PI/4)*74,48)}
+ let a=m.props.map(prop=>({x:prop.x,y:prop.y,prop})).concat(pgLocalActors().map(actor=>({x:actor.x,y:actor.y,actor})));
+ a.push({x:p.x-o,y:p.y-o,hero:true});if((companionOn||companionFx)&&party[lead])a.push({x:pet.x-o,y:pet.y-o,pet:true});
+ if(i<7&&pgRune(i).length<2)a.push({x:17,y:24,barrier:true});
+ if(i<7&&pgRune(i).length<3)a.push({x:17,y:15,barrier:true});
+ for(let v of a.sort((u,v)=>u.y-v.y)){
+  if(Math.abs(v.x-cx)>rx+2||Math.abs(v.y-cy)>ry+3)continue;let x=v.x*48,y=v.y*40;
+  if(v.hero){hero(q,x,y,moving);continue}if(v.pet){paintCompanion84(q,pet,x,y);continue}
+  if(v.barrier){q.save();q.fillStyle=col+'55';q.fillRect(x-72,y-55,144,55);q.strokeStyle=col;q.lineWidth=2;for(let j=-70;j<70;j+=15){q.beginPath();q.moveTo(x+j,y-55);q.lineTo(x+j,y);q.stroke()}q.restore();continue}
+  if(v.actor){pgDrawActor(q,v.actor,x,y,t,true);continue}
+  let im=pgImg(v.prop.key),w=v.prop.w;if(im.complete&&im.naturalWidth){let h=w*im.naturalHeight/im.naturalWidth;q.save();if(p.y-o<v.y&&p.y-o>v.y-h/40&&Math.abs(p.x-o-v.x)<w/96)q.globalAlpha=.45;q.drawImage(im,x-w/2,y-h,w,h);q.restore();if(/crystal|lamp|brazier|extractor/.test(v.prop.key))dsGlow(q,x,y-h*.6,80,col,.22+.06*Math.sin(t*2+x))}
+ }
+ q.restore();q.save();let gr=q.createRadialGradient(W/2,H*.55,20,W/2,H*.55,Math.max(W,H)*.7);gr.addColorStop(0,'#00000000');gr.addColorStop(.6,'#08101e30');gr.addColorStop(1,'#02040bd8');q.fillStyle=gr;q.fillRect(0,0,W,H);
+ if(!weatherReduced829.matches)for(let j=0;j<26;j++){q.fillStyle=col+'78';q.fillRect((j*199+t*(7+j%6))%W,H-(j*91+t*5)%H,2,2)}q.restore();
+}
+function pgMap(q,w,h){
+ let i=pgIndex(),m=pgLayout(i),k=Math.min((w-14)/m.w,(h-22)/m.h),ox=(w-m.w*k)/2,oy=16,o=pgOffset(i);
+ q.fillStyle='#111a29';q.fillRect(0,0,w,h);q.fillStyle='#eef0f6';q.font='bold 10px system-ui';q.textAlign='center';q.fillText(i===7?'Hall of Ascendants':pgGuardians[i].sanctuary,w/2,10);
+ for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)if(m.r[y][x]!=='#'){q.fillStyle=pgWalk(i,x,y)?m.r[y][x]==='p'?'#738097':'#4a546e':'#242e43';q.fillRect(ox+x*k,oy+y*k,k+.25,k+.25)}
+ let mark=(x,y,c,r)=>E(q,ox+(x+.5)*k,oy+(y+.5)*k,r,r,c);mark(pgGateReturn.x,pgGateReturn.y,'#c0a4ff',4);mark(pgRest.x,pgRest.y,'#73e9df',4);mark(p.x-o,p.y-o,'#fff',3)
+}
+function pgGoal(){
+ if(!pgStarted())return 'Meet Rowan at Tidewake Village to begin the Ascendant Expedition';
+ if(pgOn()){let i=pgIndex();if(i===7)return pgWon(pgHigh.id)?'Ascendant Champion · Continue exploring':pgRowNext()?.loc==='hall'&&pgRowNext().need<=pgCount()?'Challenge Rowan or continue to the High Champion':'Challenge the High Champion';let v=pgGuardians[i];return pgOwn(v.id)?'Guardian caught · Return passage':pgRune(i).length<3?'Awaken the echoes · '+pgRune(i).length+'/3':!pgTrialWon(i)?'Defeat the trial echo':'Challenge '+v.name+' · Ancient Capture Crystals only'}
+ return pgWon(pgHigh.id)?'Ascendant Champion · Guardians '+pgCaptured()+'/7':pgCount()===8?'All eight patches · Return to Rowan in Tidewake':'Elemental Crystal Patches '+pgCount()+'/8 · Guardians '+pgCaptured()+'/7';
+}
+function pgRiftActive(b=battle){return !!(b?.pgRift8630?.left>0&&party[lead]===b.pgRift8630.actor&&party[lead]?.hp>0)}
+function pgRiftAvailable(){return pgStarted()&&mode==='battle'&&!!battle&&!battle.anim&&!battle.next8548&&!db833()&&!battle.pgRiftUsed8630&&party[lead]?.hp>0&&guardianSeal815(party[lead].id)}
+function pgActivateRift(){
+ if(!pgRiftAvailable())return false;let b=battle,c=party[lead];b.pgRiftUsed8630=true;b.pgRift8630={actor:c,left:3,skip:true};guardianSprite8580(c.id,'rift','back');sfx('signature');say(species(c).name+' resonated with the Rift Resonator! Rift form lasts three turns.');bars();enemyTurn();return true;
+}
+function pgRiftTick(b){
+ if(!b?.pgRift8630)return;if(b.pgRift8630.actor!==party[lead]||party[lead]?.hp<=0){b.pgRift8630=null;return}
+ if(--b.pgRift8630.left<=0){b.pgRift8630=null;say(species(party[lead]).name+' returned to its normal form.');sfx('glitch')}
+}
+function pgCaptureRate(b){let finalMax=Math.max(1,Math.round(b.max*.62)),ratio=b.enemy.hp/finalMax;return b.phase===3&&b.enemy.hp<=Math.ceil(finalMax*.2)?Math.max(.08,Math.min(.18,.18-.5*ratio)):0}
+const pgBase={blocked,land,climbOK,move,project,safe,village,haven,habitat,biome,drawWorld,drawMap,open,nearest,interact,update,touchEncounter,restorePosition8558,handoffReady8552,questNavTarget,rbQuest813,journalData8593,exitRoutes8618,flyHere8607,recordCreature84,healerRegion8547,healerSite8547,healerValid8547,healerWarp8547,rememberHealer8547,weatherOutdoor829,worldMusicKey,mpRegion8614,win,enemyTurn,capture,dmg,animate,renderBattleMenu,updateBattleInfo,bars,drawBattleCreature,hasGuard8621,guardBattle8621,bagRefresh8522,bagReason8522,bagUse8522};
+blocked=function(x,y){
+ if(pgOn()){let i=pgIndex(),o=pgOffset(i);return !pgWalk(i,x-o,y-o)||pgLocalActors().some(v=>['high','rowan','warden','guardian','guardianRest'].includes(v.kind)&&Math.hypot(x-o-v.x,y-o-v.y)<.48)}
+ if(pgBase.blocked(x,y))return true;
+ return pgOutdoor().some(v=>['champion','hub','rowan','gate'].includes(v.kind)&&Math.hypot(x-v.x,y-v.y)<.46)
+};
+land=(x,y)=>pgOn()?!blocked(x,y):pgBase.land(x,y);
+project=(x,y)=>pgOn()?[x*48,y*40]:pgBase.project(x,y);
+climbOK=(x,y,u,v)=>pgOn()?!blocked(u,v)&&!blocked(x,v)&&!blocked(u,y):pgBase.climbOK(x,y,u,v);
+move=function(o,dx,dy){if(!pgOn())return pgBase.move(o,dx,dy);if(o!==p||modal||area840)return false;let x=p.x,y=p.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.12));for(let i=0;i<n;i++){if(!blocked(p.x+dx/n,p.y))p.x+=dx/n;if(!blocked(p.x,p.y+dy/n))p.y+=dy/n}return Math.hypot(p.x-x,p.y-y)>.0001};
+safe=(x,y)=>pgOn()?true:pgBase.safe(x,y);
+village=(x,y)=>pgOn()?null:pgBase.village(x,y);haven=(x,y)=>pgOn()?null:pgBase.haven(x,y);habitat=(x,y)=>pgOn()?null:pgBase.habitat(x,y);
+biome=(x,y)=>pgOn()?(pgIndex()===7?'Hall of Ascendants':pgGuardians[pgIndex()].sanctuary):pgBase.biome(x,y);
+weatherOutdoor829=()=>pgOn()?false:pgBase.weatherOutdoor829();worldMusicKey=()=>pgOn()?'rb813':pgBase.worldMusicKey();
+flyHere8607=()=>pgOn()?null:pgBase.flyHere8607();exitRoutes8618=()=>pgOn()?[]:pgBase.exitRoutes8618();mpRegion8614=()=>pgOn()?null:pgBase.mpRegion8614();
+drawWorld=function(t,moving){if(pgOn())return pgSanctuaryRender(t,moving);pgBase.drawWorld(t,moving);if(pgEligible())pgOutdoorDraw(t,moving)};
+drawMap=(q,w,h,full=false)=>pgOn()?pgMap(q,w,h):pgBase.drawMap(q,w,h,full);
+open=function(k){if(k==='map'&&pgOn()){let el=questPanel(biome(p.x,p.y),'White · You     Cyan · Recovery     Violet · Return'),c=document.createElement('canvas');c.width=620;c.height=460;c.style.cssText='max-height:54vh;max-width:100%;display:block;margin:auto';pgMap(c.getContext('2d'),620,460);el.append(c);qButton(el,'Close',close);tvEnsure();return}return pgBase.open(k)};
+nearest=function(){let s=pgNearest();return s?{k:'postgame8630',x:s.x,y:s.y,name:s.name,service:true}:pgOn()?null:pgBase.nearest()};
+interact=function(){if(exitWorld8618()&&pgNearest()&&!locked25())return pgTalk(pgNearest());if(!pgOn())return pgBase.interact()};$('mobileInteract').onclick=$('interact').onclick=interact;
+touchEncounter=dt=>pgOn()?undefined:pgBase.touchEncounter(dt);
+recordCreature84=function(id,lv,method){if(pgOn()){if(!creatureNotes[id])creatureNotes[id]={level:lv,method,region:'Ancient sanctuaries',area:biome(p.x,p.y)};return}return pgBase.recordCreature84(id,lv,method)};
+restorePosition8558=function(v){if(v?.def!==pgDef.id)return pgBase.restorePosition8558(v);let i=v.floor-1;if(!validPosition8558(v)||v.region!=='tidewake'||!pgUnlocked(i))return false;let o=pgOffset(i);if(!pgWarp(i,v.x-o,v.y-o))return false;update();drawMap(mg,180,145);return true};
+handoffReady8552=()=>pgOn()?Object.values(pgImages).every(im=>im.complete):pgBase.handoffReady8552();
+healerRegion8547=()=>pgOn()?'postgame8630_'+pgIndex():pgBase.healerRegion8547();
+healerSite8547=region=>region?.startsWith('postgame8630_')?pgHealer(Number(region.slice(-1))):pgBase.healerSite8547(region);
+healerValid8547=function(c){if(!c?.region?.startsWith('postgame8630_'))return pgBase.healerValid8547(c);let i=Number(c.region.slice(-1)),s=pgHealer(i);return !!s&&pgUnlocked(i)&&Number.isFinite(c.x)&&Number.isFinite(c.y)&&Math.hypot(c.x-s.x,c.y-s.y)<=3};
+healerWarp8547=function(c){if(!c?.region?.startsWith('postgame8630_'))return pgBase.healerWarp8547(c);if(!healerValid8547(c))return false;let i=Number(c.region.slice(-1)),o=pgOffset(i);return pgWarp(i,c.x-o,c.y-o)};
+rememberHealer8547=function(){if(!pgOn())return pgBase.rememberHealer8547();let s=pgHealer(pgIndex());if(mode==='world'&&!area840&&Math.hypot(p.x-s.x,p.y-s.y)<2.1)questState.__healer8547=s};
+questNavTarget=function(){if(!pgEligible()||trackedQuestId&&!pgOn())return pgBase.questNavTarget();if(pgOn())return null;if(!pgStarted()||pgCount()===8&&!pgWon(pgHigh.id)&&pgLocation()==='tide'){let o=pgOutdoor().find(v=>v.kind==='hub');return o?{x:o.x,y:o.y,quest:{title:pgTitle,name:pgGoal()}}:null}return null};
+rbQuest813=function(){if(pgEligible()&&(pgOn()||!trackedQuestId))return [pgTitle,pgGoal(),pgCount(),8];return pgBase.rbQuest813()};
+update=function(){
+ if(!pgOn())pgBase.update();else{let c=party[lead];$('playerTag').textContent=profile.name+' · '+biome(p.x,p.y);$('stats').textContent=c?coins+' gold · '+species(c).name+' Lv. '+c.lv+' · HP '+c.hp+'/'+statsFor(c).hp:'';$('zone').textContent=biome(p.x,p.y).toUpperCase();$('weather').textContent=pgIndex()===7?'Ascendant Hall':'Elemental resonance';$('target').textContent=pgGoal();$('prompt').hidden=true}
+ if(pgEligible()){if(!trackedQuestId||pgOn())$('quest').textContent=pgGoal();let s=pgNearest();if(s){$('prompt').hidden=false;$('prompt').textContent='Interact · '+s.name}}
+};
+journalData8593=function(){
+ let rows=pgBase.journalData8593();if(!pgEligible())return rows;
+ rows.push({id:'pgcampaign8630',title:pgTitle,category:'Main story',status:pgWon(pgHigh.id)?'completed':pgStarted()?'active':'available',from:'Rowan',location:'New Taured',description:pgGoal(),objectives:[{text:'Begin the Ascendant Expedition in Tidewake',done:pgStarted()},...pgChampions.map(o=>({text:'Earn the '+o.type+' Crystal Patch · '+pgZones[o.loc],done:pgWon(o.id)})),{text:'Defeat the High Champion',done:pgWon(pgHigh.id)}],n:+pgStarted()+pgCount()+Number(pgWon(pgHigh.id)),total:10,rewards:['Rift Resonator','Eight Crystal Patches','Ascendant Champion'],track:'main'});
+ if(pgStarted()){rows.push({id:'pghunts8630',title:'The Seven Hidden Sanctuaries',category:'Postgame',status:pgCaptured()===7?'completed':'active',from:'Rowan and Alison',location:'New Taured',description:'Find traces and elemental patches, solve the sanctuaries, then catch the Guardians.',objectives:pgGuardians.map(v=>({text:v.name+' · '+(pgOwn(v.id)?'Captured':pgUnlocked(pgGuardians.indexOf(v))?v.gate[2]:v.clue[3]),done:pgOwn(v.id)})),n:pgCaptured(),total:7,rewards:['Seven bondable Guardians'],track:'main'});
+ rows.push({id:'pgrowan8630',title:'Rowan · Beyond the Summit',category:'Postgame',status:pgRowNext()?'active':'completed',from:'Rowan',location:'Across New Taured',description:pgRowNext()?.hint||'All rival battles completed.',objectives:pgRowan.map(r=>({text:r.name+' · '+r.need+' patches',done:pgWon(r.id)})),n:pgRowan.filter(r=>pgWon(r.id)).length,total:4,rewards:['Rival training rewards'],track:'main'})}return rows
+};
+// Inventory uses existing virtual key items rather than extra physical consumables.
+bagInfo8522.pgResonator8630=['Rift Resonator','Key items','Temporarily empowers a bonded Guardian for three turns in a single battle. Once per battle, from Items; activation uses a turn.','◆'];
+bagVirtual8564.pgResonator8630=()=>pgStarted();
+bagInfo8522.pgLedger8630=['Ascendant Expedition Ledger','Key items','View the eight elemental champions, seven Guardian clues and Rowan’s rival battles.','▤'];
+bagVirtual8564.pgLedger8630=()=>pgStarted();
+for(let c of pgChampions){let k='pgPatch8630_'+c.type;bagInfo8522[k]=[c.type+' Crystal Patch','Key items','Earned by defeating '+c.name+'. '+(c.type==='Bug'?'One of the eight keys to the High Champion.':'Resonates with its Guardian’s sanctuary and the Hall of Ascendants.'),'◈'];bagVirtual8564[k]=()=>pgStarted()&&pgWon(c.id)}
+bagInfo8522.pgChampion8630=['Ascendant Champion Crest','Key items','Awarded for defeating the strongest trainer in New Taured.','✦'];bagVirtual8564.pgChampion8630=()=>pgStarted()&&pgWon(pgHigh.id);
+bagReason8522=function(k,c=null){if(k==='pgLedger8630'&&pgStarted())return '';return pgBase.bagReason8522(k,c)};
+bagUse8522=function(){if(bagKey8522==='pgLedger8630'&&pgStarted()&&mode==='world'&&modal==='supplies'){close();pgLedger();return}return pgBase.bagUse8522()};
+bagRefresh8522=function(notice=''){pgBase.bagRefresh8522(notice);let m=bagPanel8522,k=bagKey8522;if(!m)return;
+ let path=k==='pgResonator8630'?'postgame8630/rift_resonator.png':k==='pgChampion8630'?'postgame8630/high_patch.png':k?.startsWith('pgPatch8630_')?'postgame8630/'+k.slice(12).toLowerCase()+'_patch.png':null;
+ m.icon.style.backgroundImage=path?'url('+path+')':'';m.icon.style.backgroundSize=path?'contain':'';m.icon.style.backgroundRepeat=path?'no-repeat':'';m.icon.style.backgroundPosition=path?'center':'';if(path)m.icon.textContent='';if(k==='pgLedger8630')m.use.textContent='Open ledger'
+};
+hasGuard8621=w=>Number.isInteger((w||battle?.w)?.pgGuardian8630)||pgBase.hasGuard8621(w);
+guardBattle8621=function(){let b=battle;if(!Number.isInteger(b?.w?.pgGuardian8630))return pgBase.guardBattle8621();if(b.anim||b.next8548||guScene814)return false;b.pgGuard=true;enemyTurn();return true};
+dmg=function(a,e,power,type,boost=1){let n=pgBase.dmg(a,e,power,type,boost),b=battle;if(pgRiftActive(b)){if(a===b.pgRift8630.actor)n=Math.round(n*1.28);if(e===b.pgRift8630.actor)n=Math.round(n*.8)}return Math.max(1,n)};
+function pgGuardianEnemy(){
+ let b=battle,c=party[lead];if(!b||b.anim||guScene814)return;let v=pgGuardians[b.w.pgGuardian8630];if(!c?.hp)return guAfterEnemy814(b,c);
+ if(b.pgPhase!==b.phase){b.pgPhase=b.phase;b.pgTurns=0;b.pgCharge=false}
+ b.pgTurns++;
+ if(!b.pgCharge&&!b.exhausted&&b.pgTurns%3===0){b.pgCharge=true;b.pgGuard=false;say(v.name+' is charging '+species(b.enemy).move+'. Guard before the next strike!');sfx('signature');b.turn=(b.turn||1)+1;menu();bars();return}
+ let heavy=b.pgCharge,guard=b.pgGuard;b.pgCharge=false;b.pgGuard=false;
+ let type=v.type,name=heavy?species(b.enemy).move:b.exhausted?'Last Resistance':b.phase===1?'Ancient Pulse':'Rift Pulse',power=heavy?1.45:b.exhausted?.76:b.phase===1?.86:b.phase===2?1:1.12,max=statsFor(c).hp,n=Math.min(Math.round(max*(heavy?.60:b.exhausted?.23:.40)),dmg(b.enemy,c,power,type,.91));if(guard)n=Math.max(1,Math.round(n*.3));b.action852={m:{name,type,power,accuracy:100,effect:'damage',chance:0,target:'enemy'},actor:b.enemy,target:c};say(v.name+' used '+name+'!'+(guard?' Your companion braces for impact.':''));animate('enemy',heavy?1.4:.9,type,Math.max(1,n),()=>guAfterEnemy814(b,c),heavy);
+}
+enemyTurn=function(){
+ let b=battle,active=pgRiftActive(b),speed=!!b?.speedPre834,skip=active&&b.pgRift8630.skip;
+ if(b?.pgRift8630&&!active)b.pgRift8630=null;
+ if(skip)b.pgRift8630.skip=false;
+ let result=Number.isInteger(b?.w?.pgGuardian8630)?pgGuardianEnemy():pgBase.enemyTurn();
+ if(active&&!skip&&!speed&&battle===b){if(b.anim?.kind==='enemy'){let done=b.anim.done;b.anim.done=()=>{if(battle===b)pgRiftTick(b);done()}}else pgRiftTick(b)}
+ return result
+};
+animate=function(kind,duration,type,damage,done,signature=false){
+ let b=battle;if((kind==='attack'||kind==='focus')&&b?.speedSpent834&&pgRiftActive(b)){let fn=done;done=()=>{if(battle===b)pgRiftTick(b);fn()}}
+ return pgBase.animate(kind,duration,type,damage,done,signature)
+};
+capture=function(k){
+ let b=battle;if(!Number.isInteger(b?.w?.pgGuardian8630))return pgBase.capture(k);
+ if(mode!=='battle'||b.anim||b.next8548||guScene814||!bag[k])return false;
+ if(k!=='ancient'){say('Only Ancient Capture Crystals can resonate with this Guardian.');return false}
+ let chance=pgCaptureRate(b);if(!chance){say('Reach phase three and weaken the Guardian below 20% HP first.');return false}
+ if(pgOwn(b.w.id)){say('This Guardian is already registered.');return false}
+ bag.ancient--;if(!save(true)){bag.ancient++;say('Unable to save crystal use. Try again.');return false}
+ let roll=Math.random();b.captureSuccess=roll<chance;say('Ancient Capture Crystal cast · '+Math.round(chance*100)+'% bond chance.');animate('capture',5.0,species(b.enemy).type,0,()=>{if(b.captureSuccess)win(true);else{say('The ancient crystal shattered! The Guardian resists.');enemyTurn()}});b.anim.crystal=k;capAttach8520(b.anim,k,roll,chance);return true
+};
+win=function(captured){
+ let b=battle;if(Number.isInteger(b?.w?.pgGuardian8630)){
+  if(captured){if(!b.captureSuccess||pgOwn(b.w.id)||!pgCaptureRate(b))return;return pgBase.win(true)}
+  // A defeated trial Guardian is not killed or marked caught; the sanctuary can be challenged again.
+  say('The Guardian retreats into its sanctuary. You may try again when ready.');victoryFinish();return
+ }
+ if(b?.w?.pgTrainer8630&&!captured&&b.enemy.hp<=0&&b.teamIndex+1===b.w.team.length&&!pgWon(b.w.trainer.id)&&!b.pgRewarded8630){
+  b.pgRewarded8630=true;let k=b.w.pgTrainer8630;
+  let prize=k==='champion'?{g:6000,a:6}:k==='rowan'?{g:4500,a:3}:k==='high'?{g:40000,a:20}:{g:800,a:1};coins+=prize.g;bag.ancient=(bag.ancient||0)+prize.a;
+  let ret=pgBase.win(false);if(k==='champion')say(b.w.pgType+' Crystal Patch earned! · '+pgCount()+'/8 · '+prize.g+' G · '+prize.a+' Ancient Capture Crystals');else if(k==='high')say('NEW TAURED’S ASCENDANT CHAMPION! · Crest earned · 40,000 G · 20 Ancient Capture Crystals');else if(k==='rowan')say('Rowan: Brilliant battle! I’ll keep training. · '+prize.g+' G · '+prize.a+' Ancient Capture Crystals');return ret
+ }
+ return pgBase.win(captured)
+};
+renderBattleMenu=function(which='main'){
+ pgBase.renderBattleMenu(which);if(!battle||battle.anim)return;
+ if(which==='items'&&pgStarted()&&guardianSeal815(party[lead]?.id)&&!db833()){
+  let el=$('battleMenu'),back=el.lastElementChild,b=btn(pgRiftActive()?'Rift form · '+battle.pgRift8630.left+' turns':battle.pgRiftUsed8630?'Rift Resonator · Used':'◆ Rift Resonator',pgActivateRift,!pgRiftAvailable());if(back&&back!==b)el.insertBefore(b,back)
+ }
+ if(which==='catch'&&Number.isInteger(battle.w.pgGuardian8630)){
+  let buttons=$('battleMenu').querySelectorAll('button');if(buttons[0])buttons[0].disabled=true;if(buttons[1])buttons[1].disabled=true;if(buttons[2]){let chance=pgCaptureRate(battle);buttons[2].disabled=!bag.ancient||!chance;buttons[2].textContent='◈ Ancient Capture Crystal · '+(bag.ancient||0)+(chance?' · '+Math.round(chance*100)+'%':' · Weaken phase III')}
+ }
+};
+updateBattleInfo=function(){pgBase.updateBattleInfo();let b=battle;if(!b)return;
+ if(pgRiftActive(b))$('allyStatus').textContent='◆ RIFT FORM · '+b.pgRift8630.left+' turns';
+ if(Number.isInteger(b.w.pgGuardian8630)){$('enemyStatus').textContent=b.pgCharge?'Signature strike charging · Guard recommended':pgCaptureRate(b)?'Ancient Crystal bond chance '+Math.round(pgCaptureRate(b)*100)+'%':'Phase '+b.phase+'/3 · Capture only at phase III ≤20% HP';if(b.pgCharge){$('battleNotice').hidden=false;$('battleNotice').textContent='GUARDIAN SIGNATURE STRIKE INCOMING — GUARD'}}
+};
+bars=function(){pgBase.bars();let b=battle;if(!b)return;if(Number.isInteger(b.w.pgGuardian8630)){$('battleLabel').textContent='◆ ANCIENT GUARDIAN TRIAL';$('phase').textContent='GUARDIAN · PHASE '+b.phase+'/3'}if(pgRiftActive(b))$('allyName').textContent='Riftbound '+species(party[lead]).name};
+drawBattleCreature=function(q,id,x,y,s,face,phase,ally){
+ let b=battle;if(ally&&pgRiftActive(b)&&party[lead]?.id===id){let im=guardianSprite8580(id,'rift','back');q.save();q.shadowColor='#bc87ff';q.shadowBlur=14;let ok=guardianPaint8580(q,im,x,y,W*.34,H*.42,Math.sin(phase||0)*2);q.restore();if(ok)return}
+ if(!ally&&Number.isInteger(b?.w?.pgGuardian8630)&&b.enemy.id===id){let form=b.phase>=2&&!b.captureSuccess?'rift':'normal',im=guardianImage815(id,form);q.save();if(form==='rift'){q.shadowColor='#aa72ef';q.shadowBlur=14}let ok=guardianPaint8580(q,im,x,y,W*.35,H*.46,Math.sin(phase||0)*2);q.restore();if(ok)return}
+ return pgBase.drawBattleCreature(q,id,x,y,s,face,phase,ally)
+};
+
+// V8.6.31 — Expedition identity card, available from the beginning.
+function idCardNumber8631(){
+ if(!/^NT-[1-3]-\d{5}$/.test(questState.__idCard8631||'')){
+  let h=2166136261;for(const c of [activeSlot,profile.gender,profile.name].join('|')){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
+  questState.__idCard8631='NT-'+activeSlot+'-'+String((h>>>0)%100000).padStart(5,'0');
+ }
+ return questState.__idCard8631;
+}
+const idCardSaveBase8631=save;
+save=function(...args){idCardNumber8631();return idCardSaveBase8631(...args)};
+let idCardFrom8631='pause';
+function idCardBack8631(){const from=idCardFrom8631;close();if(from==='ledger'&&pgStarted())pgLedger();else pauseMain811()}
+function idCardOpen8631(from='pause'){
+ if(mode!=='world')return;
+ close();idCardFrom8631=from;
+ let el=questPanel('ID Card','New Taured · Explorer’s Guild');modal='idCard8631';
+ let overlay=$('overlay');overlay.classList.add('idCardOverlay8631');
+ const make=(tag,cls='',txt='')=>{let e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
+ let shell=make('section','idCard8631'),header=make('div','idHeader8631');
+ header.append(make('div','idSeal8631','✦'),make('div','idIssuer8631','RIFTBOUND  /  EXPLORER’S GUILD'));
+ shell.append(header);
+ let identity=make('div','idIdentity8631'),data=make('div','idData8631');
+ let name=make('div','idName8631',profile.name);name.setAttribute('aria-label','Explorer name: '+profile.name);data.append(make('span','idLabel8631','EXPLORER'),name);
+ let fields=make('div','idFields8631');
+ for(const [label,value] of [['GUILD ID',idCardNumber8631()],['GOLD',Number(coins||0).toLocaleString('en-GB')+' G']]){let field=make('div','idField8631');field.append(make('span','idLabel8631',label),make('strong','idValue8631',value));fields.append(field)}
+ data.append(fields);identity.append(data);
+ let portrait=make('div','idPortrait8631'),im=make('img');
+ im.alt=profile.name+' — current appearance';im.src=portrait24();portrait.append(im);identity.append(portrait);shell.append(identity);
+ if(pgEligible()){
+  let patchPanel=make('section','idPatches8631'),patchHead=make('div','idPatchHead8631');
+  patchHead.append(make('h3','','Elemental Crystal Patches'),make('strong','idCount8631',pgCount()+' / 8'));patchPanel.append(patchHead);
+  let grid=make('div','idPatchGrid8631');grid.setAttribute('role','list');
+  for(let c of pgChampions){
+   let earned=pgWon(c.id),slot=make('div','idPatch8631'+(earned?' earned8631':' locked8631'));slot.style.setProperty('--patch',pgPalette[c.type]);slot.setAttribute('role','listitem');slot.setAttribute('aria-label',c.type+' Crystal Patch — '+(earned?'Earned':'Not yet earned'));
+   let icon=make('img','idPatchIcon8631');icon.alt='';icon.src='postgame8630/'+c.type.toLowerCase()+'_patch.png';
+   slot.append(icon,make('span','idPatchName8631',c.type));grid.append(slot);
+  }
+  patchPanel.append(grid);shell.append(patchPanel);
+ }
+ el.append(shell);
+ let bar=make('div','idActions8631');let back=qButton(bar,from==='ledger'?'Back to Expedition Ledger':'Back to pause menu',idCardBack8631);el.append(bar);
+ overlay.scrollTop=0;el.scrollTop=0;tvFocus(back,false);
+ const source=portraits24[profile.gender]||portraits24.male;if(!source.complete)source.addEventListener('load',()=>{if(im.isConnected)im.src=portrait24()},{once:true});
+}
+pauseIcons8550.idcard='<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8" cy="10" r="2"/><path d="M5.5 15c.3-2.6 4.7-2.6 5 0M13 9h5m-5 4h5m-5 3h3"/>';
+const idCardCloseBase8631=close;
+close=function(...args){$('overlay').classList.remove('idCardOverlay8631');return idCardCloseBase8631(...args)};
+$('close').onclick=()=>modal==='idCard8631'?idCardBack8631():close();
+const idCardActionBase8631=tvAction;
+tvAction=function(a){if(mode==='world'&&modal==='idCard8631'&&!tvPaused&&['back','menu','options'].includes(a)){idCardBack8631();return}return idCardActionBase8631(a)};
+
+
 // V8.5.14: refresh the HUD only after every region and quest hook is initialized.
 update();
-boot826.engineVersion='8.6.28';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.6.31';boot826.coreReady=true;boot826.step();
 
 })();
