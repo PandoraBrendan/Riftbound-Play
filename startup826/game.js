@@ -498,7 +498,7 @@ function drawHerb(q,x,y,t){if(questCollectDraw8510(q,'Golden_Herb_Bundle',x,y,t)
 function collectHerb(o){if(!vfActive806()||!normalField811()||rbFloor813||picked.has(o.id))return;picked.add(o.id);sfx('success');say('Golden herb collected · '+herbs.filter(o=>picked.has(o.id)).length+'/3. Bring them to Ryan.');save(true);update()}
 let healUntil=-1;function healParty(){rememberHealer8547();healUntil=clock+1.25;party.forEach(c=>{c.hp=statsFor(c).hp;c.pp=moveDefs(c).map(m=>m.max)});if(!sfxSample828('heal'))sfx('success');save(true);update()}
 function serviceNear(){return services.filter(o=>doorReach8658(o,o.k==='healer'?2.0:1.9)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]}
-function nearest(){syncLewis8529();let ferry=travelPoints.concat(flights,subPoints).find(o=>Math.hypot(o.x-p.x,o.y-p.y)<1.55);if(ferry)return {...ferry,service:true};let nearService=serviceNear();let healer=services.filter(o=>o.k==='healer'&&doorReach8658(o,2.0)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(healer)return {...healer,service:true};let a=quests.map(o=>({...o,npc:true,name:o.name+' · '+o.role})).concat(herbs.filter(o=>vfActive806()&&!picked.has(o.id)).map(o=>({...o,herb:true,name:'Gather golden herb'})),services.map(o=>({...o,service:true})),safe(p.x,p.y)||haven(p.x,p.y)?[]:wild.filter(o=>Math.hypot(o.x-p.x,o.y-p.y)<1.8&&available(o)&&(o.reef||o.myth||habitat(p.x,p.y)===o.habitat)));return a.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).find(o=>o.service?doorReach8658(o,o.k==='healer'?2.0:1.9):Math.hypot(o.x-p.x,o.y-p.y)<1.8)|| (nearService?{...nearService,service:true}:null)}
+function nearest(){syncLewis8529();let ferry=travelPoints.concat(flights,subPoints).find(o=>Math.hypot(o.x-p.x,o.y-p.y)<1.55);if(ferry)return {...ferry,service:true};let nearService=serviceNear();let healer=services.filter(o=>o.k==='healer'&&doorReach8658(o,2.0)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(healer)return {...healer,service:true};let a=quests.map(o=>({...o,npc:true,name:o.name+' · '+o.role})).concat(herbs.filter(o=>vfActive806()&&questState.herbalist?.state==='active'&&!picked.has(o.id)).map(o=>({...o,herb:true,name:'Gather golden herb'})),services.map(o=>({...o,service:true})),safe(p.x,p.y)||haven(p.x,p.y)?[]:wild.filter(o=>Math.hypot(o.x-p.x,o.y-p.y)<1.8&&available(o)&&(o.reef||o.myth||habitat(p.x,p.y)===o.habitat)));return a.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).find(o=>o.service?doorReach8658(o,o.k==='healer'?2.0:1.9):Math.hypot(o.x-p.x,o.y-p.y)<1.8)|| (nearService?{...nearService,service:true}:null)}
 function wander(o,dt){if(o.reef){o.phase+=dt*2;if(o.respawn>0)o.respawn=Math.max(0,o.respawn-dt);return}if(o.removed)return;if(o.respawn>0){o.respawn-=dt;if(o.respawn<=0&&!o.myth){o.index=(o.index+o.slots)%o.pool.length;assignEncounter(o)}return}if(!available(o))return;if(o.myth){o.phase+=dt*2;return}o.rotate=(o.rotate||0)+dt;if(o.rotate>50&&Math.hypot(o.x-p.x,o.y-p.y)>5){o.rotate=0;o.index=(o.index+1)%o.pool.length;assignEncounter(o)}o.wait-=dt;let l=Math.hypot(o.tx-o.x,o.ty-o.y),d=Math.hypot(p.x-o.x,p.y-o.y);if(o.wait<=0&&l<.2){let a=Math.random()*6.283,r=.35+Math.random()*.85;o.tx=o.hx+Math.cos(a)*r;o.ty=o.hy+Math.sin(a)*r;if(safe(o.tx,o.ty)||habitat(o.tx,o.ty)!==o.habitat||blocked(o.tx,o.ty)||wild.some(v=>v!==o&&Math.abs(v.x-o.tx)<3&&Math.abs(v.y-o.ty)<3&&Math.hypot(v.x-o.tx,v.y-o.ty)<3.0&&available(v))){o.tx=o.x;o.ty=o.y;o.wait=.6}}let dx=o.tx-o.x,dy=o.ty-o.y;l=Math.hypot(dx,dy);o.moving=false;if(l>.16){let f=Math.min(l,dt*(o.f===3?.32:o.f===4?.83:.62))/l;let nx=o.x+dx*f,ny=o.y+dy*f;if(!safe(nx,ny)&&habitat(nx,ny)===o.habitat&&!wild.some(v=>v!==o&&Math.abs(v.x-nx)<3&&Math.abs(v.y-ny)<3&&Math.hypot(v.x-nx,v.y-ny)<3.0&&available(v)))o.moving=move(o,dx*f,dy*f);if(!o.moving||l<.23){o.tx=o.x;o.ty=o.y;o.wait=1.0+Math.random()*2.5}}o.phase+=dt*(o.moving?10:3)}
 let W=900,H=600,D=1,Z=1,clock=0,lightning=0,tvPerf=false,lastPaint=-Infinity,lastMusicCheck=-Infinity,lastLabelPaint=-Infinity;const labelCanvas=$('sharpLabels'),lg=labelCanvas.getContext('2d');let LD=1,nameplates=[];
 // HD overworld: preserve low-resolution terrain chunks and depth sorting, change output resolution only.
@@ -2364,8 +2364,21 @@ fishingPanel838=function(){
 };
 
 // 8.4.2 recovery — full-screen transition cover independent of stage size.
-const battleCover842=document.createElement('canvas');battleCover842.width=418;battleCover842.height=234;battleCover842.setAttribute('aria-hidden','true');battleCover842.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483645;display:none;pointer-events:auto;image-rendering:pixelated;touch-action:none';document.body.append(battleCover842);
+const battleCover842=document.createElement('canvas');battleCover842.width=418;battleCover842.height=234;battleCover842.id='battleTransition8659';battleCover842.setAttribute('aria-hidden','true');battleCover842.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483645;display:none;pointer-events:auto;image-rendering:pixelated;touch-action:none';document.body.append(battleCover842);
 const coverQ842=battleCover842.getContext('2d');
+// Fill only the outer viewport with a matching fade; canvas pixels always scale uniformly.
+function splashLayout8659(landW,landH,portraitH){
+ const vw=Math.max(1,window.innerWidth),vh=Math.max(1,window.innerHeight),portrait=vw<vh&&!!portraitH;
+ return portrait?{w:Math.max(160,Math.round(portraitH*vw/vh)),h:portraitH,portrait}:{w:landW,h:landH,portrait:false};
+}
+function splashSize8659(canvas,q,w,h,d=1){
+ if(canvas.width!==w*d||canvas.height!==h*d){canvas.width=w*d;canvas.height=h*d;}
+ q.setTransform(d,0,0,d,0,0);q.clearRect(0,0,w,h);
+}
+function splashBackdrop8659(canvas,rgb,alpha){
+ canvas.style.backgroundColor='rgba('+rgb+','+Math.max(0,Math.min(1,alpha))+')';
+}
+
 function hideBattleCover842(){if(battleCover842.style.display!=='none')battleCover842.style.display='none';}
 function paintBattleCover842(f,entering){let q=coverQ842,w=418,h=234;f=clamp(f,0,1);battleCover842.style.display='block';q.clearRect(0,0,w,h);let a=clamp(Math.min(f,1-f)/.43,0,1);a=a*a*(3-2*a);q.fillStyle='rgba(10,8,26,'+a+')';q.fillRect(0,0,w,h);if(entering&&battleFxPref!=='low'&&crystalArt839.complete&&crystalArt839.naturalWidth){let n=Math.min(15,Math.floor(f*16));q.imageSmoothingEnabled=false;q.drawImage(crystalArt839,n%4*418,Math.floor(n/4)*234,418,234,0,0,w,h);}else if(!reducedBattleFX()){q.save();q.globalAlpha=a*.65;q.fillStyle='#48216b';q.beginPath();q.moveTo(0,0);q.lineTo(w,0);q.lineTo(w,h*.21*a);q.lineTo(0,h*.09*a);q.fill();q.beginPath();q.moveTo(0,h);q.lineTo(w,h);q.lineTo(w,h-h*.21*a);q.lineTo(0,h-h*.09*a);q.fill();q.restore();} }
 // Input remains locked by the actual enter/exit mode; prevent activation of a previously focused button.
@@ -2374,10 +2387,10 @@ for(const name of ['click','pointerdown','touchstart'])window.addEventListener(n
 const areaArt840={};
 for(const k of ['woodland','dungeon','coastal','rift']){let im=new Image();im.src='area840/'+k+'.webp';areaArt840[k]=im;}
 let area840=null,areaInternal840=false;
-const areaCanvas840=document.createElement('canvas');areaCanvas840.width=480;areaCanvas840.height=270;areaCanvas840.setAttribute('aria-hidden','true');areaCanvas840.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483646;pointer-events:auto;image-rendering:pixelated;display:none;';document.body.append(areaCanvas840);
+const areaCanvas840=document.createElement('canvas');areaCanvas840.width=480;areaCanvas840.height=270;areaCanvas840.id='areaTransition8659';areaCanvas840.setAttribute('aria-hidden','true');areaCanvas840.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483646;pointer-events:auto;image-rendering:pixelated;display:none;';document.body.append(areaCanvas840);
 const areaQ840=areaCanvas840.getContext('2d');
 // V8.5.68: unknown or unavailable transition artwork must never lock the game.
-function areaPaint840(k,n){areaQ840.clearRect(0,0,480,270);let im=areaArt840[k];if(im?.complete&&im.naturalWidth){try{areaQ840.imageSmoothingEnabled=false;areaQ840.drawImage(im,(n%4)*480,Math.floor(n/4)*270,480,270,0,0,480,270);return;}catch(e){console.warn('Area artwork:',k,e);}}areaQ840.fillStyle='rgba(0,0,0,'+Math.max(0,Math.min(1,n/16))+')';areaQ840.fillRect(0,0,480,270);}
+function areaPaint840(k,n){areaCanvas840.style.objectFit='cover';splashBackdrop8659(areaCanvas840,'40,70,100',0);splashSize8659(areaCanvas840,areaQ840,480,270);let im=areaArt840[k];if(im?.complete&&im.naturalWidth){try{areaQ840.imageSmoothingEnabled=false;areaQ840.drawImage(im,(n%4)*480,Math.floor(n/4)*270,480,270,0,0,480,270);return;}catch(e){console.warn('Area artwork:',k,e);}}areaQ840.fillStyle='rgba(0,0,0,'+Math.max(0,Math.min(1,n/16))+')';areaQ840.fillRect(0,0,480,270);}
 function areaClearInput840(){keys.clear();touch=[0,0];tvClear();resetJoystick();mobileSprint=false;}
 function areaRun840(kind,commit){if(areaInternal840){let v=commit();if(kind==='dungeon'||kind==='home')markArrival25();return v}if(area840)return false;if(mode!=='world'||transport84||storyWalking811())return commit();
  close();areaClearInput840();modal='area840';areaCanvas840.style.display='block';areaPaint840(kind,0);lastPaint=-Infinity;
@@ -3655,7 +3668,12 @@ exitBattle=function(){if(flight8537){if(!skyActive8536()||p.x<caveO843||p.y<cave
 skyEnter8536=function(){flightClear8537();let ok=flightBase8537.skyEnter8536();if(ok)flightPositionRowan8537();return ok;};skyLeave8536=function(){flightClear8537();return flightBase8537.skyLeave8536();};resetGame=function(){flightClear8537();return flightBase8537.resetGame();};load=function(){flightClear8537();return flightBase8537.load();};
 function flightIslandsDraw8537(q,t){for(let a of flightPads8537.slice(1).filter(a=>a.id!=='cloudPad8546'&&a.id!=='outpostPad8551'))flightArt8537(q,'island.png',a.x*48-192,a.y*40-136,384,336);}
 function flightGroundDraw8537(q,t){let ready=flightReady8537();for(let a of flightPads8537){let x=a.x*48,y=a.y*40;flightArt8537(q,ready?'pad.png':'pad_off.png',x-48,y-40,96,80);if(a.id!=='pad'&&a.id!=='cloudPad8546'&&a.id!=='outpostPad8551'){let isWest=a.id==='isleWest',done=isWest?flightState8537().west:flightState8537().east;let n=isWest?'wind_crystal8539.png':'zephyr_shrine8539.png';flightArt8537(q,n,x-48,y-92,96,64);if(done){q.save();q.globalAlpha=.5+.15*Math.sin(t*3);E(q,x,y-63,9,9,'#b6f9ff');q.restore();}}}if(ready)flightStrip8537(q,'current.png',Math.floor(t*7)%6,35*48-60,25*40-40,120,80);}
-function flightCreatureDraw8537(q,t,moving){let f=flight8537;if(!f)return;let x=(p.x-caveO843)*48,y=(p.y-caveO843)*40;let lift=f.state==='takeoff'?clamp(f.age/.8,0,1):f.state==='landing'?1-clamp(f.age/.8,0,1):1;let kind=f.state==='fly'?(moving?(f.fast?'fast':'normal'):'hover'):f.state;let fallback='creatures/'+f.kind+'/'+f.dir+'/'+kind+'.png',candidate='creatures/species/'+f.c.id+'/'+f.dir+'/'+kind+'.png',si=f.c.id!=='m9'&&flightManifest8537[candidate]?flightImage8537(candidate):null,useSpecies=!!(si&&si.complete&&si.naturalWidth),n=useSpecies?candidate:fallback,a=flightManifest8537[n];let fr=f.state==='fly'?Math.floor(f.phase*(f.fast?12:8))%(a?.[2]||4):Math.min(7,Math.floor(f.age*10));let h=useSpecies?(flightSpeciesDisplay8537[f.c.id]||108):(f.kind==='small_bird'?76:108),yy=y-35*lift+Math.sin(t*5)*2*lift;let onLand=skyCells8536.has(Math.round(p.x-caveO843)+','+Math.round(p.y-caveO843));if(onLand){q.save();q.globalAlpha=.38;E(q,x,y+2,12-4*lift,4-1.5*lift,'#233a57');q.restore();}if(f.state!=='fly')flightStrip8537(q,f.state==='takeoff'?'takeoff.png':'landing.png',fr,x-64,y-50,128,100);if(['21-0','21-1','21-2'].includes(f.c.id)){let im=testArt(f.c.id,'walk'),d=['S','SW','W','NW','N','NE','E','SE'].indexOf(f.dir);if(im?.complete&&im.naturalWidth){let j=f.state==='fly'?Math.floor(f.phase*(f.fast?12:8))%4:Math.min(3,Math.floor(f.age*5));q.drawImage(im,j*48,remasterRow8569(8+Math.max(0,d))*48,48,48,x-h/2,yy-h*.60,h,h);return}}if(!flightStrip8537(q,n,fr,x-h/2,yy-h*.60,h,h))monster(q,f.c.id,x,yy,.8,1,t*2,true,false,0);}
+function flightMountSize8659(id,kind){
+ const nominal=flightSpeciesDisplay8537[id]||(kind==='small_bird'?76:kind==='mythical_air'?150:108);
+ return Math.round(nominal*.56);
+}
+function flightCreatureDraw8537(q,t,moving){let f=flight8537;if(!f)return;let x=(p.x-caveO843)*48,y=(p.y-caveO843)*40;let lift=f.state==='takeoff'?clamp(f.age/.8,0,1):f.state==='landing'?1-clamp(f.age/.8,0,1):1;let kind=f.state==='fly'?(moving?(f.fast?'fast':'normal'):'hover'):f.state;let fallback='creatures/'+f.kind+'/'+f.dir+'/'+kind+'.png',candidate='creatures/species/'+f.c.id+'/'+f.dir+'/'+kind+'.png',si=f.c.id!=='m9'&&flightManifest8537[candidate]?flightImage8537(candidate):null,useSpecies=!!(si&&si.complete&&si.naturalWidth),n=useSpecies?candidate:fallback,a=flightManifest8537[n];let fr=f.state==='fly'?Math.floor(f.phase*(f.fast?12:8))%(a?.[2]||4):Math.min(7,Math.floor(f.age*10));let h=flightMountSize8659(f.c.id,f.kind),yy=y-35*lift+Math.sin(t*5)*2*lift;let onLand=skyCells8536.has(Math.round(p.x-caveO843)+','+Math.round(p.y-caveO843));if(onLand){q.save();q.globalAlpha=.38;E(q,x,y+2,12-4*lift,4-1.5*lift,'#233a57');q.restore();}if(f.state!=='fly')flightStrip8537(q,f.state==='takeoff'?'takeoff.png':'landing.png',fr,x-64,y-50,128,100);if(['21-0','21-1','21-2'].includes(f.c.id)){let im=testArt(f.c.id,'walk'),d=['S','SW','W','NW','N','NE','E','SE'].indexOf(f.dir);if(im?.complete&&im.naturalWidth){let j=f.state==='fly'?Math.floor(f.phase*(f.fast?12:8))%4:Math.min(3,Math.floor(f.age*5));q.drawImage(im,j*48,remasterRow8569(8+Math.max(0,d))*48,48,48,x-h/2,yy-h*.60,h,h);return}}let aspect=a&&a[1]?a[0]/a[1]:1,ww=h*Math.min(1,aspect),hh=h*Math.min(1,1/aspect);
+if(!flightStrip8537(q,n,fr,x-ww/2,yy-hh*.60,ww,hh))monster(q,f.c.id,x,yy,.8*.56,1,t*2,true,false,0);}
 function flightCloudDraw8537(q,t){q.save();q.globalAlpha=.22;let n=tvPerf?2:3;for(let i=0;i<n;i++){let x=((t*.036+i*.43)%1.4)*W-W*.24;flightStrip8537(q,'cloud.png',Math.floor(t*5+i)%6,x,H*(.58+i*.12),W*.35,H*.28);}q.restore();}
 for(let [k,n] of [['FlightDay','battle_day.png'],['FlightNight','battle_night.png'],['FlightEvening','battle_evening.png']])suppliedBattleArt[k]={src:'flight8537/'+n,img:null};
 suppliedArenaKey=function(){if(battle?.w?.air8537)return battle._arenaArt??=(timeOfDay==='Night'?'FlightNight':timeOfDay==='Evening'?'FlightEvening':'FlightDay');return flightBase8537.suppliedArenaKey();};
@@ -3914,26 +3932,29 @@ function drawOrderIntro8545(q,f,w,h,art,trainer,teamSize,low){
  for(let i=0;i<(low?3:8);i++){
   let y=(i/(low?3:8)*h+f*h*.45)%(h+80)-40;let band=q.createLinearGradient(0,y-18,0,y+18);band.addColorStop(0,'#a846ff00');band.addColorStop(.5,i%2?'#bd6bff50':'#7131bd55');band.addColorStop(1,'#a846ff00');q.fillStyle=band;q.beginPath();q.moveTo(0,y-19);q.lineTo(w,y+56);q.lineTo(w,y+90);q.lineTo(0,y+15);q.closePath();q.fill();
  }
- let reveal=orderIntroEase8545((f-.09)/.19),cx=w*.62+(1-reveal)*w*.22,cy=h*.46;
+ let portrait=w<h,reveal=orderIntroEase8545((f-.09)/.19),cx=(portrait?w*.50:w*.62)+(1-reveal)*w*.22,cy=portrait?h*.52:h*.46;
  q.save();q.translate(cx,cy);q.globalAlpha=alpha*reveal;
- const r=h*.36,glow=q.createRadialGradient(0,0,r*.1,0,0,r*1.4);glow.addColorStop(0,'#c34cff65');glow.addColorStop(1,'#8b2eff00');q.fillStyle=glow;q.fillRect(-r*1.5,-r*1.5,r*3,r*3);
+ const r=portrait?Math.min(w*.43,h*.27):h*.36,glow=q.createRadialGradient(0,0,r*.1,0,0,r*1.4);glow.addColorStop(0,'#c34cff65');glow.addColorStop(1,'#8b2eff00');q.fillStyle=glow;q.fillRect(-r*1.5,-r*1.5,r*3,r*3);
  // Broken ring faction emblem behind the trainer.
  q.strokeStyle='#c99af978';q.lineWidth=3;for(let i=0;i<4;i++){q.beginPath();q.arc(0,0,r,i*Math.PI/2+.11,(i+1)*Math.PI/2-.11);q.stroke();}
- let im=art?.full;if(im?.complete&&im.naturalWidth){let scale=Math.min(w*.44/im.naturalWidth,h*.77/im.naturalHeight),iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;q.imageSmoothingEnabled=false;q.drawImage(im,-iw/2,h*.36-ih,iw,ih);}
+ let im=art?.full;if(im?.complete&&im.naturalWidth){let scale=Math.min(w*(portrait?.76:.44)/im.naturalWidth,h*(portrait?.56:.77)/im.naturalHeight),iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;q.imageSmoothingEnabled=false;q.drawImage(im,-iw/2,h*(portrait?.26:.36)-ih,iw,ih);}
  else {q.fillStyle='#221331';q.beginPath();q.arc(0,-r*.4,r*.25,0,Math.PI*2);q.fill();q.fillRect(-r*.27,-r*.17,r*.54,r*.8);}
  q.restore();
- q.globalAlpha=alpha*reveal;q.fillStyle='#e1bbff';q.font='bold 9px system-ui,sans-serif';q.textAlign='left';q.fillText('THE VEILED ORDER',20,30);q.fillStyle='#f7ecff';q.font='bold 18px system-ui,sans-serif';q.fillText('RIFT CHALLENGE',20,50);q.fillStyle='#d0a6ed';q.font='9px system-ui,sans-serif';q.fillText('UNSTABLE RIFT ENERGY DETECTED',20,65);
- q.textAlign='right';q.font='bold 9px system-ui,sans-serif';q.fillText('OPPOSING CREATURES',w-17,17);
- for(let i=0;i<Math.min(6,teamSize);i++){let x=w-21-i*13,y=28;q.fillStyle='#d59bff';q.strokeStyle='#f1d2ff';q.lineWidth=1;q.beginPath();q.moveTo(x,y-5);q.lineTo(x+4,y);q.lineTo(x,y+5);q.lineTo(x-4,y);q.closePath();q.fill();q.stroke();}
- q.globalAlpha=alpha*orderIntroEase8545((f-.18)/.12);q.fillStyle='#100d20ee';q.strokeStyle='#b884e8';q.lineWidth=1.5;q.beginPath();q.roundRect(9,h-53,w-18,44,5);q.fill();q.stroke();q.textAlign='left';q.fillStyle='#f8edff';q.font='bold 12px system-ui,sans-serif';q.fillText('You are challenged by '+trainer+'!',19,h-34,w-38);q.fillStyle='#dfbaff';q.font='10px system-ui,sans-serif';q.fillText('Their creatures are Rift-afflicted.',19,h-19,w-38);q.restore();
+ q.globalAlpha=alpha*reveal;q.fillStyle='#e1bbff';q.font='bold 9px system-ui,sans-serif';q.textAlign=portrait?'center':'left';let tx=portrait?w/2:20;
+ q.fillText('THE VEILED ORDER',tx,portrait?29:30,w-30);q.fillStyle='#f7ecff';q.font='bold 18px system-ui,sans-serif';q.fillText('RIFT CHALLENGE',tx,portrait?50:50,w-30);q.fillStyle='#d0a6ed';q.font='9px system-ui,sans-serif';q.fillText('UNSTABLE RIFT ENERGY DETECTED',tx,65,w-22);
+ q.textAlign=portrait?'center':'right';q.font='bold 9px system-ui,sans-serif';q.fillText('OPPOSING CREATURES',portrait?w/2:w-17,portrait?85:17,w-25);
+ let count=Math.min(6,teamSize);for(let i=0;i<count;i++){let x=portrait?w/2+(i-(count-1)/2)*13:w-21-i*13,y=portrait?97:28;q.fillStyle='#d59bff';q.strokeStyle='#f1d2ff';q.lineWidth=1;q.beginPath();q.moveTo(x,y-5);q.lineTo(x+4,y);q.lineTo(x,y+5);q.lineTo(x-4,y);q.closePath();q.fill();q.stroke();}
+ q.globalAlpha=alpha*orderIntroEase8545((f-.18)/.12);q.fillStyle='#100d20ee';q.strokeStyle='#b884e8';q.lineWidth=1.5;q.beginPath();q.roundRect(9,h-(portrait?65:53),w-18,portrait?56:44,5);q.fill();q.stroke();q.textAlign=portrait?'center':'left';q.fillStyle='#f8edff';q.font='bold 12px system-ui,sans-serif';if(portrait){q.fillText('You are challenged by',w/2,h-49,w-26);let name=trainer+'!';let size=12;while(size>8&&q.measureText(name).width>w-26){q.font='bold '+(--size)+'px system-ui,sans-serif';}q.fillText(name,w/2,h-35);}else q.fillText('You are challenged by '+trainer+'!',19,h-34,w-28);q.fillStyle='#dfbaff';q.font='10px system-ui,sans-serif';q.fillText('Their creatures are Rift-afflicted.',portrait?w/2:19,h-19,w-28);q.restore();
 }
 const orderCoverBase8545=paintBattleCover842;
 paintBattleCover842=function(f,entering){
  const w=battle?.w,role=entering&&w?.order8540&&orderIntroRole8545(w);
- if(!role){if(battleCover842.width!==418){battleCover842.width=418;battleCover842.height=234;}return orderCoverBase8545(f,entering);}
- if(battleCover842.width!==836){battleCover842.width=836;battleCover842.height=468;}
- battleCover842.style.display='block';coverQ842.setTransform(2,0,0,2,0,0);coverQ842.clearRect(0,0,418,234);
- drawOrderIntro8545(coverQ842,f,418,234,orderRemade8545[role],w.trainer.name,w.team?.length||1,reducedBattleFX());coverQ842.setTransform(1,0,0,1,0,0);
+ if(!role){battleCover842.style.objectFit='cover';splashBackdrop8659(battleCover842,'10,8,26',0);splashSize8659(battleCover842,coverQ842,418,234);return orderCoverBase8545(f,entering);}
+ const l=splashLayout8659(418,234,418);
+ battleCover842.style.display='block';battleCover842.style.objectFit='contain';
+ splashBackdrop8659(battleCover842,'16,11,32',orderIntroEase8545(Math.min(f/.15,(1-f)/.20)));
+ splashSize8659(battleCover842,coverQ842,l.w,l.h,2);
+ drawOrderIntro8545(coverQ842,f,l.w,l.h,orderRemade8545[role],w.trainer.name,w.team?.length||1,reducedBattleFX());coverQ842.setTransform(1,0,0,1,0,0);
 };
 
 
@@ -6337,7 +6358,20 @@ const flyPartyBase8607=partyActions853;partyActions853=function(i){flyPartyBase8
 const flyPanelBase8607=questPanel;questPanel=function(...a){$('overlay').classList.remove('flyOverlay8607');return flyPanelBase8607(...a);};
 const flyCloseBase8607=close;close=function(...a){$('overlay').classList.remove('flyOverlay8607');return flyCloseBase8607(...a);};$('close').onclick=close;
 // Reuse the transition controller, with a lightweight cloud wipe before/after the regional landing.
-const flyAreaPaintBase8607=areaPaint840;areaPaint840=function(k,n){if(k!=='flight8607')return flyAreaPaintBase8607(k,n);if(n===0&&area840?.phase==='open')flyTransition8607=null;let a=clamp(n/16,0,1);areaQ840.clearRect(0,0,480,270);areaQ840.fillStyle=`rgba(40,70,100,${a})`;areaQ840.fillRect(0,0,480,270);areaQ840.save();areaQ840.globalAlpha=a;for(let i=0;i<7;i++){let x=(i*97+n*13)%600-70,y=32+i*35%250;E(areaQ840,x,y,70,18,'#dce8f3');E(areaQ840,x-20,y-8,40,20,'#ecf4f9');}if(flyTransition8607){const c=flyTransition8607,im=testArt(c.id,'front');if(im?.complete&&im.naturalWidth){let h=100,w=Math.min(150,h*im.naturalWidth/im.naturalHeight);h=w*im.naturalHeight/im.naturalWidth;areaQ840.imageSmoothingEnabled=false;areaQ840.drawImage(im,240-w/2+(n-8)*3,126-h/2,w,h);}else monster(areaQ840,c.id,240,160,.65,1,n*.6,true,false,0);}areaQ840.fillStyle='#23384d';areaQ840.font='bold 17px system-ui';areaQ840.textAlign='center';if(n>=12)areaQ840.fillText('Flying…',240,238);areaQ840.restore();};
+const flyAreaPaintBase8607=areaPaint840;areaPaint840=function(k,n){
+ if(k!=='flight8607')return flyAreaPaintBase8607(k,n);
+ if(n===0&&area840?.phase==='open')flyTransition8607=null;
+ const {w,h,portrait}=splashLayout8659(480,270,480),a=clamp(n/16,0,1),q=areaQ840;
+ areaCanvas840.style.objectFit='contain';splashBackdrop8659(areaCanvas840,'40,70,100',a);splashSize8659(areaCanvas840,q,w,h,portrait?2:1);
+ q.fillStyle='rgba(40,70,100,'+a+')';q.fillRect(0,0,w,h);
+ q.save();q.globalAlpha=a;
+ for(let i=0;i<7;i++){let x=(i*97+n*13)%(w+120)-70,y=32+i*(h*.13)%(h-20);E(q,x,y,70,18,'#dce8f3');E(q,x-20,y-8,40,20,'#ecf4f9');}
+ if(flyTransition8607){const c=flyTransition8607,im=testArt(c.id,'front'),cx=w/2+(n-8)*(portrait?1.5:3),cy=h*(portrait?.48:126/270);
+  if(im?.complete&&im.naturalWidth){const scale=Math.min((portrait?w*.64:150)/im.naturalWidth,(portrait?h*.39:100)/im.naturalHeight);let iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;q.imageSmoothingEnabled=false;q.drawImage(im,cx-iw/2,cy-ih/2,iw,ih);}
+  else monster(q,c.id,cx,cy+35,.65,1,n*.6,true,false,0);
+ }
+ if(n>=12){q.fillStyle='#182f47e8';q.beginPath();q.roundRect(w/2-58,h*.88-21,116,29,7);q.fill();q.fillStyle='#edf5fa';q.font='bold 17px system-ui';q.textAlign='center';q.fillText('Flying…',w/2,h*.88);}q.restore();
+};
 
 // V8.6.09 — Echoes of the Thunder: first Stormlands expedition.
 const stX8608=830,stY8608=60,stW8608=40,stH8608=34,stTitle8608='Echoes of the Thunder';
@@ -8230,7 +8264,7 @@ function egTick8632(dt){
  if(mode!=='world'||modal||area840||tvPaused||pgOn()||!pgStarted()||flight8537||mount838)return;
  let list=pgOutdoor(),step=Math.max(0,Math.min(.10,dt));
  for(let o of list){
-  if(!egData8632(o.id)||!['champion','researcher'].includes(o.kind))continue;
+  if(!egData8632(o.id)||o.kind!=='researcher')continue;
   let s=egWalk8632.get(o);if(!s){s={hx:o.x,hy:o.y,tx:o.x,ty:o.y,wait:1+Math.random()*1.8,dir:0,phase:0,moving:false};egWalk8632.set(o,s)}
   s.moving=false;let d=Math.hypot(o.x-p.x,o.y-p.y);if(d<2.1||d>12)continue;
   let clear=(x,y)=>Math.hypot(x-s.hx,y-s.hy)<=.96&&Math.hypot(x-p.x,y-p.y)>.9&&[[0,0],[.16,0],[-.16,0],[0,.16],[0,-.16]].every(([a,b])=>!pgBase.blocked(x+a,y+b))&&list.every(v=>v===o||Math.hypot(x-v.x,y-v.y)>.9);
@@ -8281,8 +8315,9 @@ const egCoverBase8632=paintBattleCover842;
 paintBattleCover842=function(f,entering){
  let w=battle?.w,d=entering&&egData8632(w?.trainer?.id);
  if(!d)return egCoverBase8632(f,entering);
- if(battleCover842.width!==836){battleCover842.width=836;battleCover842.height=468}
- battleCover842.style.display='block';coverQ842.setTransform(2,0,0,2,0,0);coverQ842.clearRect(0,0,418,234);
+ battleCover842.style.display='block';battleCover842.style.objectFit='contain';
+ splashBackdrop8659(battleCover842,'10,27,39',Math.max(0,Math.min(1,f/.13,(1-f)/.18)));
+ splashSize8659(battleCover842,coverQ842,418,234,2);
  egIntro8632(coverQ842,f,418,234,d,d.name,w.team?.length||1);coverQ842.setTransform(1,0,0,1,0,0)
 };
 
@@ -8293,21 +8328,21 @@ const pgZones={tide:'Tidewake Village',verdant:'Verdant Fields',cross:'Crossroad
 const pgChampions=[
  {type:'Nature',name:'Elder Briar · Nature Champion',gender:'male',loc:'verdant',x:9,y:7,hint:'The secluded western glade, north of the forest path.',lv:96,preferred:['Canopace','Mossmoo','Bambindle','Floralune','Grovepanda','Cindervine']},
  {type:'Bug',name:'Iona Vale · Bug Champion',gender:'female',loc:'cross',x:10,y:6,hint:'The training grounds at the northwest corner.',lv:97,preferred:['Queenspike','Webloom','Widowisp','Thornettle','Silkcrawl','Fluttermoth']},
- {type:'Water',name:'Captain Maren · Water Champion',gender:'female',loc:'river',x:60,y:43,hint:'The eastern banks near Temple Basin.',lv:98,preferred:['Tiderogue','Tiderend','Rivermask','Solstar','Brinespire','Reefclaw']},
+ {type:'Water',name:'Captain Maren · Water Champion',gender:'female',loc:'river',x:54,y:48,hint:'The broad southern bank of Temple Basin, southwest of the cavern entrance.',lv:98,preferred:['Tiderogue','Tiderend','Rivermask','Solstar','Brinespire','Reefclaw']},
  {type:'Stone',name:'Torvik · Stone Champion',gender:'male',loc:'ascent',x:29,y:25,hint:'The middle mountain terrace, towards the upper stairs.',lv:99,preferred:['Terradillo','Cragfang','Grizzlode','Ammonyx','Sentrikat','Cragjaw']},
  {type:'Air',name:'Aeryn · Air Champion',gender:'female',loc:'sky',x:39,y:16,hint:'The far eastern floating island, beyond the wind bridge.',lv:100,preferred:['Seraphlora','Auroraven','Skyplume','Crownfezant','Galeasant','Tawngaze']},
- {type:'Flame',name:'Forgekeeper Rhuan · Flame Champion',gender:'male',loc:'ash',x:33,y:25,hint:'The southeastern Cinder Flats, away from the market.',lv:101,preferred:['Vulcaris','Magmora','Inferboar','Pyrolynx','Solvyr','Pyrocoil']},
+ {type:'Flame',name:'Forgekeeper Rhuan · Flame Champion',gender:'male',loc:'ash',x:35,y:17,hint:'The safe eastern flats, north of Ashfall market and south of the lava pools.',lv:101,preferred:['Vulcaris','Magmora','Inferboar','Pyrolynx','Solvyr','Pyrocoil']},
  {type:'Storm',name:'Thalia · Storm Champion',gender:'female',loc:'storm',x:34,y:20,hint:'The eastern side of Stormhold’s central square.',lv:102,preferred:['Voltitan','Tempestroo','Skewerra','Voltaro','Thundrusk','Auroraven']},
- {type:'Shadow',name:'The Lantern Keeper · Shadow Champion',gender:'male',loc:'dusk',x:37,y:21,hint:'The forgotten graveyard east of the well.',lv:103,preferred:['Noctmaw','Lunaveil','Gloomerret','Umbraze','Spectrospore','Wraithveil']}
+ {type:'Shadow',name:'The Lantern Keeper · Shadow Champion',gender:'male',loc:'dusk',x:33,y:21,hint:'The open graveyard lane southeast of the well.',lv:103,preferred:['Noctmaw','Lunaveil','Gloomerret','Umbraze','Spectrospore','Wraithveil']}
 ].map((o,i)=>({...o,id:'pgchamp_'+i,kind:'champion',i}));
 const pgGuardians=[
- {id:'m2',type:'Nature',name:'Sylvarion',sanctuary:'The Rootheart Labyrinth',clue:['tide',10,22,'A green leaf has grown through an old piece of driftwood near the western edge of Tidewake.'],gate:['verdant',48,32,'The southern end of the eastern forest clearing, beyond the long grass corridors.'],question:'Which bond sustains the wild?',answers:['Possession','Patience and care','A chain of crystal'],answer:1,theme:'forest'},
- {id:'m1',type:'Water',name:'Nerathys',sanctuary:'The Silent Undertow',clue:['cross',34,15,'A water-stained chart rests east of the Crossroads fountain.'],gate:['river',56,46,'Temple Basin: search the bank below the eastern river crossing, west of the old temple entrance.'],question:'What returns without being captured?',answers:['The tide','A locked cage','A broken seal'],answer:0,theme:'water'},
+ {id:'m2',type:'Nature',name:'Sylvarion',sanctuary:'The Rootheart Labyrinth',clue:['tide',15,23,'A green leaf has grown through an old piece of driftwood in the western village lane.'],gate:['verdant',48,32,'The southern end of the eastern forest clearing, beyond the long grass corridors.'],question:'Which bond sustains the wild?',answers:['Possession','Patience and care','A chain of crystal'],answer:1,theme:'forest'},
+ {id:'m1',type:'Water',name:'Nerathys',sanctuary:'The Silent Undertow',clue:['cross',34,18,'A water-stained chart rests on the open lane east of the Crossroads fountain.'],gate:['river',59,49,'Temple Basin: follow the open bank south of the temple façade to an ancient stone arch.'],question:'What returns without being captured?',answers:['The tide','A locked cage','A broken seal'],answer:0,theme:'water'},
  {id:'m8',type:'Stone',name:'Granithor',sanctuary:'The Buried Crown',clue:['river',22,7,'An ancient survey rubbing is hidden near Cascading Heights.'],gate:['ascent',7,13,'The western end of the highest long terrace, above the middle switchback.'],question:'What holds the mountain together?',answers:['A violent tremor','A hollow crown','A foundation'],answer:2,theme:'stone'},
  {id:'m9',type:'Air',name:'Aerovarn',sanctuary:'The Windless Vault',clue:['ascent',31,8,'A wind-carved feather lies on the upper mountain terrace.'],gate:['sky',38,7,'The northeastern edge of the high island, above the old wind shrine.'],question:'What gives the sky its freedom?',answers:['An open path','A sealed chamber','An anchor forever'],answer:0,theme:'air'},
- {id:'m0',type:'Flame',name:'Ignivar',sanctuary:'The Cinderheart Crucible',clue:['sky',7,8,'A warm ember is preserved on the western island of Skyreach.'],gate:['ash',35,7,'The northeast edge of the Cinder Flats, beneath the far volcanic cliff.'],question:'Which flame should be preserved?',answers:['The flame that devours all','The flame that brings warmth','The flame that burns the innocent'],answer:1,theme:'flame'},
- {id:'m3',type:'Storm',name:'Raikoryn',sanctuary:'The Thunderless Spire',clue:['ash',7,16,'A charged shard is lodged towards the western side of Ashfall Village.'],gate:['storm',47,8,'Stormhold’s far northeastern court, beyond the central gate.'],question:'What grounds the lightning safely?',answers:['More lightning','A broken circuit','A stable earth'],answer:2,theme:'storm'},
- {id:'m4',type:'Shadow',name:'Vesperion',sanctuary:'The Last Reflection',clue:['storm',12,13,'A fragment of mirror has appeared near the western Stormhold shelter.'],gate:['dusk',36,12,'The northeast cottages of Duskshore, away from the reflection house.'],question:'What allows a memory to live?',answers:['Holding it captive','Remembering without possession','Replacing reality'],answer:1,theme:'shadow'}
+ {id:'m0',type:'Flame',name:'Ignivar',sanctuary:'The Cinderheart Crucible',clue:['sky',10,13,'A warm ember is preserved beside the open western island path, south of the cottages.'],gate:['ash',15,12,'The northern road west of the central gate, on solid stone south of the basalt ridge.'],question:'Which flame should be preserved?',answers:['The flame that devours all','The flame that brings warmth','The flame that burns the innocent'],answer:1,theme:'flame'},
+ {id:'m3',type:'Storm',name:'Raikoryn',sanctuary:'The Thunderless Spire',clue:['ash',8,13,'A charged shard lies on the broad western road, north of the western lava pool.'],gate:['storm',47,8,'Stormhold’s far northeastern court, beyond the central gate.'],question:'What grounds the lightning safely?',answers:['More lightning','A broken circuit','A stable earth'],answer:2,theme:'storm'},
+ {id:'m4',type:'Shadow',name:'Vesperion',sanctuary:'The Last Reflection',clue:['storm',12,13,'A fragment of mirror has appeared near the western Stormhold shelter.'],gate:['dusk',34,14,'The open lane southeast of Duskshore’s northern road, east of the village square.'],question:'What allows a memory to live?',answers:['Holding it captive','Remembering without possession','Replacing reality'],answer:1,theme:'shadow'}
 ];
 const pgRowan=[
  {id:'pgrowan0',loc:'tide',x:26,y:17,need:0,lv:95,name:'Rowan · A New Rivalry',hint:'Speak to Rowan at his Guild Expedition post near the Tidewake square.',preferred:['Canopace','Magmora','Tiderogue','Skyplume','Voltitan','Noctmaw']},
@@ -8353,11 +8388,11 @@ function pgLocation(){
  return '';
 }
 function pgZoneOffset(loc){switch(loc){case 'cross':return [crOffset816,crOffset816];case 'river':return [rlO820,rlO820];case 'ascent':case 'sky':return [caveO843,caveO843];case 'ash':return [caveO843+ashX8586,caveO843+ashY8586];case 'storm':return [caveO843+shX8616,caveO843+shY8616];case 'dusk':return [dsO,dsO];case 'hall':return [pgOffset(7),pgOffset(7)];default:return [0,0]}}
+function templeFacade8660(x,y){return Math.abs(x-61)<2.05&&y>40.1&&y<44.35;}
 function pgAnchor(o){
- let key=o.id;if(pgAnchors.has(key))return pgAnchors.get(key);
+ let key=o.id;if(pgAnchors.has(key))return Object.assign(pgAnchors.get(key),{name:o.name});
  let [ox,oy]=pgZoneOffset(o.loc),x=ox+o.x,y=oy+o.y;
- let pt=safePosition8558(x,y,(u,v)=>!pgBase.blocked(u,v));
- if(!pt)return null;let a={...o,x:pt.x,y:pt.y,localX:o.x,localY:o.y};pgAnchors.set(key,a);return a;
+ let a={...o,x,y,localX:o.x,localY:o.y};pgAnchors.set(key,a);return a;
 }
 function pgOutdoor(){
  if(!pgEligible()||pgOn()||flight8537||mount838)return [];
@@ -8368,7 +8403,7 @@ function pgOutdoor(){
   let row=pgRowNext();if(row&&row.need<=pgCount()&&row.loc===zone&&row.id!==pgRowan[0].id)raw.push(row);
   for(let [i,v] of pgGuardians.entries()){
    if(v.clue[0]===zone&&!pgOwn(v.id)&&!pgState().clues[v.id])raw.push({id:'pgclue_'+i,loc:zone,x:v.clue[1],y:v.clue[2],kind:'clue',name:'Ancient trace',i,type:v.type});
-   if(v.gate[0]===zone&&pgUnlocked(i))raw.push({id:'pggate_'+i,loc:zone,x:v.gate[1],y:v.gate[2],kind:'gate',name:'Ancient resonant passage',i,type:v.type});
+   if(v.gate[0]===zone)raw.push({id:'pggate_'+i,loc:zone,x:v.gate[1],y:v.gate[2],kind:'gate',name:pgUnlocked(i)?'Ancient resonant passage':'Sealed '+v.type+' sanctuary',i,type:v.type});
   }
  }
  let list=raw.map(pgAnchor).filter(Boolean);pgOutdoorCache={state:questState,stamp,list};return list;
@@ -8426,7 +8461,7 @@ function pgLocalActors(){
 function pgNearest(){
  if(!pgEligible())return null;let o=pgOn()?pgOffset(pgIndex()):0;
  let a=pgOn()?pgLocalActors().map(v=>({...v,x:v.x+o,y:v.y+o})):pgOutdoor();
- return a.filter(v=>Math.hypot(p.x-v.x,p.y-v.y)<(v.kind==='guardian'?2.1:1.55)).sort((u,v)=>Math.hypot(p.x-u.x,p.y-u.y)-Math.hypot(p.x-v.x,p.y-v.y))[0]||null;
+ return a.filter(v=>doorReach8658(v,v.kind==='guardian'?2.1:1.55,.52)).sort((u,v)=>Math.hypot(p.x-u.x,p.y-u.y)-Math.hypot(p.x-v.x,p.y-v.y))[0]||null;
 }
 function pgSame(o){return pgNearest()?.id===o.id}
 function pgWarp(i,x,y){
@@ -8460,7 +8495,7 @@ function pgStart(o){
 function pgLedger(){
  let el=questPanel('Ascendant Expedition',pgCount()+' / 8 Elemental Crystal Patches · '+pgCaptured()+' / 7 Guardians');
  if(!pgStarted()){pgText(el,'Meet Rowan in Tidewake after the main story to begin this expedition.');qButton(el,'Close',close);tvEnsure();return}
- pgText(el,'The elemental champions guard the eight patches. A Guardian’s own patch and an ancient trace reveal its concealed sanctuary. Seek the traces without a compass marker; then solve all three echoes and challenge the guardian.');
+ pgText(el,'The Guild has stationed the eight champions at specific regional challenge posts. The ancient arches stand sealed in the landscape; a Guardian’s own patch and its trace awaken the sanctuary. Seek the traces without a compass marker, then solve all three echoes and challenge the guardian.');
  qButton(el,'View ID Card',()=>idCardOpen8631('ledger'));
  let list=document.createElement('ul');list.style.cssText='max-width:720px;margin:12px auto;padding:8px 12px 8px 33px;color:#e8e7ff;line-height:1.45';
  for(let c of pgChampions){let li=document.createElement('li');li.style.margin='6px 0';li.textContent=(pgWon(c.id)?'✓ ':'')+c.name+' · '+pgZones[c.loc]+'. '+c.hint;list.append(li)}el.append(list);
@@ -8526,7 +8561,7 @@ function pgTalk(o){
  if(o.kind==='rowan'){pgText(el,['Rowan: It’s been a while since our first battle. Show me how much we’ve both grown!','Rowan: Three patches already? I’ve revised my team. I’m not falling behind.','Rowan: Six patches. We’ve come further than either of us imagined. Let’s battle above the clouds.','Rowan: Eight patches. This is our last test before the High Champion. No holding back!'][o.i]);qButton(el,'Battle Rowan',()=>pgTrainer(o));return closeBtn()}
  if(['optionalSurvey','optionalRelic'].includes(o.kind)){pgText(el,o.kind==='optionalSurvey'?'Ancient markings describe the sanctuary’s original builders. Record this optional discovery for the researcher.':'A relic from the old roads of New Taured. Restore it by taking a record to the researcher.');qButton(el,'Record discovery',()=>pgSideCollect8634(o));return closeBtn()}
  if(o.kind==='clue'){let v=pgGuardians[o.i];pgText(el,'The trace resonates with the '+v.type+' Seal. It leaves a vision of '+v.sanctuary+'. '+v.gate[2]+' To reveal the door, earn the '+v.type+' Crystal Patch.');qButton(el,'Record the trace',()=>{if(!pgSame(o)||pgState().clues[v.id])return;pgState().clues[v.id]=true;if(!save(true)){delete pgState().clues[v.id];say('Save failed. Please try again.');return}close();update();say(v.name+' · Ancient trace recorded.')});return closeBtn()}
- if(o.kind==='gate'){let v=pgGuardians[o.i];pgText(el,'The '+v.type+' Crystal Patch answers the concealed passage. Your trace reveals the way to '+v.sanctuary+'. Once inside, the three echoes must be awakened in order.');qButton(el,'Descend into the sanctuary',()=>{if(pgSame(o))pgEnter(o.i)});return closeBtn()}
+ if(o.kind==='gate'){let v=pgGuardians[o.i];if(!pgUnlocked(o.i)){pgText(el,'An ancient arch stands silent on this site. Its '+v.type+' seal will only awaken when the corresponding Crystal Patch and ancient trace resonate together.');if(!pgPatch(v.type))pgText(el,'Seek the '+v.type+' Champion.');if(!pgState().clues[v.id])pgText(el,v.clue[3]);return closeBtn();}pgText(el,'The '+v.type+' Crystal Patch answers the ancient arch. The trace reveals the way to '+v.sanctuary+'. Once inside, awaken the three echoes in order.');qButton(el,'Descend into the sanctuary',()=>{if(pgSame(o))pgEnter(o.i)});return closeBtn()}
  if(o.kind==='exit'){pgText(el,'Return to where you entered. All echoes, trials and earned patches remain recorded.');qButton(el,'Return to the surface',pgLeave);return closeBtn()}
  if(o.kind==='heal'){let i=pgIndex();pgText(el,i===7?'Rest before the High Champion.':'Rest your party. The ancient inscription reads: “'+(i%2?'East, then west, then heart.':'West, then east, then heart.')+'”');qButton(el,'Restore party · free',()=>{if(!pgSame(o))return;healParty();questState.__healer8547=pgHealer(i);close();roadSave843('The recovery altar restored your companions.')});return closeBtn()}
  if(o.kind==='rune'){let r=pgRiddle(o.i,o.j);pgText(el,r.done?'This echo already resonates with your patch.':r.body);if(!r.done&&!r.blocked)r.answers.forEach((a,i)=>qButton(el,a,()=>pgRuneCommit(o,i)));return closeBtn()}
@@ -8539,13 +8574,14 @@ function pgDrawIcon(q,img,x,y,w,h=w,alpha=1){if(!img?.complete||!img.naturalWidt
 function pgDrawActor(q,o,x,y,t,inside=false){
  let type=o.type||pgGuardians[o.i]?.type||'Storm',col=pgPalette[type]||'#dfd1ff';
  if(['champion','hub','rowan','high','warden','researcher','master','keeper'].includes(o.kind)){
+  if(o.kind==='champion'){q.save();q.fillStyle='#172725aa';q.strokeStyle=col;q.lineWidth=1.5;q.beginPath();q.ellipse(x,y,26,13,0,0,Math.PI*2);q.fill();q.stroke();q.beginPath();q.ellipse(x,y,20,9,0,0,Math.PI*2);q.stroke();q.restore();}
   shadow(q,x,y,15,5);
   if(o.kind==='hub'||o.kind==='rowan'){let im=storyRowanSprite810;if(im.complete&&im.naturalWidth){let sw=im.naturalWidth/4,sh=im.naturalHeight/4;q.drawImage(im,0,0,sw,sh,x-26,y-75,52,75)}else drawNPCArt(q,{id:'rowan',name:'Rowan',gender:'male'},x-25,y-65,50,65,0,0)}
   else if(o.kind==='warden'){dsShade(q,x,y,t,1.15);dsGlow(q,x,y-20,90,col,.35)}
   else {if(!egSprite8632(q,o,x,y,inside))drawNPCArt(q,{id:o.id,name:o.name,gender:o.gender||'male',design:(o.i||0)%6},x-29,y-70,58,70,0,0);if(['high','champion'].includes(o.kind))pgDrawIcon(q,o.kind==='high'?pgImg('postgame8630/high_patch.png'):pgIcon(o.type),x,y-77,23,23,pgWon(o.id)?.45:1)}
  }else if(['optionalSurvey','optionalRelic'].includes(o.kind)){pgDrawIcon(q,pgImg(o.kind==='optionalSurvey'?'finale8629/tablet.png':'finale8629/ancient.png'),x,y,44);dsGlow(q,x,y-15,44,'#ead8a0',.18);}
  else if(o.kind==='clue'){pgDrawIcon(q,pgImg('finale8629/tablet.png'),x,y,48);pgDrawIcon(q,pgGlyph(type),x,y-38+Math.sin(t*2)*3,28);dsGlow(q,x,y-20,55,col,.22)}
- else if(o.kind==='gate'){let im=pgImg('finale8629/arch.png');pgDrawIcon(q,im,x,y,106,106);dsGlow(q,x,y-24,87,col,.46+.1*Math.sin(t*2));pgDrawIcon(q,pgGlyph(type),x,y-45,34)}
+ else if(o.kind==='gate'){let im=pgImg('finale8629/arch.png');pgDrawIcon(q,im,x,y,106,106);dsGlow(q,x,y-24,87,col,pgUnlocked(o.i)?.46+.1*Math.sin(t*2):.07);pgDrawIcon(q,pgGlyph(type),x,y-45,34,34,pgUnlocked(o.i)?1:.28)}
  else if(o.kind==='rune'){let lit=pgRune(o.i).includes(o.j);pgDrawIcon(q,pgImg('finale8629/monument.png'),x,y,59);pgDrawIcon(q,pgGlyph(type),x,y-46+Math.sin(t*2)*2,30,30,lit?1:.4);if(lit)dsGlow(q,x,y-25,74,col,.35)}
  else if(o.kind==='guardian'||o.kind==='guardianRest'){let v=pgGuardians[o.i];owGuardian8653(q,v.id,'normal',x,y,8,t,false);dsGlow(q,x,y-34,55,col,.21)}
  else if(o.kind==='exit'){pgDrawIcon(q,pgImg('finale8629/arch.png'),x,y,112);dsGlow(q,x,y-35,64,'#b9a3ff',.25)}
@@ -8611,7 +8647,7 @@ function pgCaptureRate(b){let finalMax=Math.max(1,Math.round(b.max*.62)),ratio=b
 const pgBase={blocked,land,climbOK,move,project,safe,village,haven,habitat,biome,drawWorld,drawMap,open,nearest,interact,update,touchEncounter,restorePosition8558,handoffReady8552,questNavTarget,rbQuest813,journalData8593,exitRoutes8618,flyHere8607,recordCreature84,healerRegion8547,healerSite8547,healerValid8547,healerWarp8547,rememberHealer8547,weatherOutdoor829,worldMusicKey,mpRegion8614,win,enemyTurn,capture,dmg,animate,renderBattleMenu,updateBattleInfo,bars,drawBattleCreature,hasGuard8621,guardBattle8621,bagRefresh8522,bagReason8522,bagUse8522};
 blocked=function(x,y){
  if(pgOn()){let i=pgIndex(),o=pgOffset(i);return !pgWalk(i,x-o,y-o)||pgLocalActors().some(v=>['high','rowan','warden','guardian','guardianRest','master','keeper'].includes(v.kind)&&Math.hypot(x-o-v.x,y-o-v.y)<.48)}
- if(pgBase.blocked(x,y))return true;
+ if(pgBase.blocked(x,y)||rlActive820()&&templeFacade8660(x-rlO820,y-rlO820))return true;
  return pgOutdoor().some(v=>['champion','hub','rowan','gate','researcher'].includes(v.kind)&&Math.hypot(x-v.x,y-v.y)<.46)
 };
 land=(x,y)=>pgOn()?!blocked(x,y):pgBase.land(x,y);
@@ -8637,7 +8673,7 @@ healerSite8547=region=>region?.startsWith('postgame8630_')?pgHealer(Number(regio
 healerValid8547=function(c){if(!c?.region?.startsWith('postgame8630_'))return pgBase.healerValid8547(c);let i=Number(c.region.slice(-1)),s=pgHealer(i);return !!s&&pgUnlocked(i)&&Number.isFinite(c.x)&&Number.isFinite(c.y)&&Math.hypot(c.x-s.x,c.y-s.y)<=3};
 healerWarp8547=function(c){if(!c?.region?.startsWith('postgame8630_'))return pgBase.healerWarp8547(c);if(!healerValid8547(c))return false;let i=Number(c.region.slice(-1)),o=pgOffset(i);return pgWarp(i,c.x-o,c.y-o)};
 rememberHealer8547=function(){if(!pgOn())return pgBase.rememberHealer8547();let s=pgHealer(pgIndex());if(mode==='world'&&!area840&&Math.hypot(p.x-s.x,p.y-s.y)<2.1)questState.__healer8547=s};
-questNavTarget=function(){if(!pgEligible()||trackedQuestId&&!pgOn())return pgBase.questNavTarget();if(pgOn())return null;if(!pgStarted()||pgCount()===8&&!pgWon(pgHigh.id)&&pgLocation()==='tide'){let o=pgOutdoor().find(v=>v.kind==='hub');return o?{x:o.x,y:o.y,quest:{title:pgTitle,name:pgGoal()}}:null}return null};
+questNavTarget=function(){if(!pgEligible()||trackedQuestId&&!pgOn())return pgBase.questNavTarget();if(pgOn())return null;if(!pgStarted()||pgCount()===8&&!pgWon(pgHigh.id)&&pgLocation()==='tide'){let o=pgOutdoor().find(v=>v.kind==='hub');return o?{x:o.x,y:o.y,quest:{title:pgTitle,name:pgGoal()}}:null}let c=pgOutdoor().find(v=>v.kind==='champion'&&!pgWon(v.id));return c?{x:c.x,y:c.y,name:c.name,quest:{title:pgTitle,name:'Challenge '+c.name},transfer:false}:null};
 rbQuest813=function(){if(pgEligible()&&(pgOn()||!trackedQuestId))return [pgTitle,pgGoal(),pgCount(),8];return pgBase.rbQuest813()};
 update=function(){
  if(!pgOn())pgBase.update();else{let c=party[lead];$('playerTag').textContent=profile.name+' · '+biome(p.x,p.y);$('stats').textContent=c?coins+' gold · '+species(c).name+' Lv. '+c.lv+' · HP '+c.hp+'/'+statsFor(c).hp:'';$('zone').textContent=biome(p.x,p.y).toUpperCase();$('weather').textContent=pgIndex()===7?'Ascendant Hall':'Elemental resonance';$('target').textContent=pgGoal();$('prompt').hidden=true}
@@ -9758,7 +9794,149 @@ const qaWin8658=win;win=function(captured){
  say('Practice victory! Your original party and supplies will be restored.');bars();b.results825=true;animate('victory',3.2,'Neutral',0,exitBattle);
 };
 
+// V8.6.60 — authored optional Eastwatch expedition. Uses existing coastal art and save schema.
+const ewO8660=9000,ewDef8660={id:'eastwatch8660',name:'Eastwatch Village',island:0,floors:1},ewW8660=30,ewH8660=26;
+const ewTitle8660='The Silent Beacon';
+const ewSteps8660=['Deliver Daniel’s sealed letter to Captain Steven','Read the harbour manifest at the dock office','Recover the spare lens from the supply crate','Repair the coastal beacon','Give Captain Steven the restored signal report','Return to Daniel in Tidewake'];
+const ewActors8660=[
+ {id:'captain',name:'Captain Steven',x:15,y:10,kind:'npc',gender:'male'},
+ {id:'manifest',name:'Harbour manifest',x:8,y:17,kind:'object'},
+ {id:'lens',name:'Emergency supply crate',x:23,y:15,kind:'object'},
+ {id:'beacon',name:'Signal beacon regulator',x:23,y:7,kind:'object'},
+ {id:'heal',name:'Mira’s Eastwatch assistant',x:7,y:10,kind:'heal',gender:'female'},
+ {id:'dock',name:'Ferry to Tidewake',x:15,y:23,kind:'exit'},
+ {id:'james',name:'James · Harbour guard',x:19,y:13,kind:'npc',gender:'male'},
+ {id:'isla',name:'Isla · Archivist',x:10,y:13,kind:'npc',gender:'female'}
+];
+const ewProps8660=[
+ ['sett_hall',15,8,4.8,3.4],['sett_healer',7,8,3.8,3.0],
+ ['sett_blue',5,14,3.3,2.6],['sett_red',10,5,3.2,2.5],['lighthouse',23,5,3.6,4.0],
+ ['sett_shop',24,11,3.5,2.7],['sett_cottage_s',24,19,3.2,2.8],['sett_cottage_e',7,20,3.2,2.6],
+ ['tree_sett_green',4,5,1.8,1.9],['tree_sett_cherry',19,5,1.8,1.9],['tree_sett_green',26,8,1.8,1.9],
+ ['tree_sett_green',4,17,1.8,1.9],['tree_sett_gold',26,15,1.8,1.9],['tree_sett_green',20,19,1.8,1.9],
+ ['lantern_post',12,11,.5,1.4],['lantern_post',18,11,.5,1.4],['lantern_post',12,19,.5,1.4],['lantern_post',18,19,.5,1.4]
+];
+function ewCell8660(x,y){
+ x=Math.round(x);y=Math.round(y);
+ if(x>=13&&x<=17&&y>=20&&y<=24)return 'd';
+ if(x<3||x>26||y<3||y>21||(y<5&&(x<5||x>24))||(y>19&&(x<5||x>24)))return 'w';
+ if(y>=19)return 's';
+ if((x>=13&&x<=17)||(y>=10&&y<=12)||(y>=15&&y<=17)||(x>=21&&x<=23&&y>=6&&y<=17)||(x>=6&&x<=8&&y>=10&&y<=17))return 'p';
+ return 'g';
+}
+function ewWalk8660(x,y,actors=true){
+ if(ewCell8660(x,y)==='w')return false;
+ if(ewProps8660.some(([id,px,py,w,h])=>Math.abs(x-px)<(id.startsWith('tree')?.36:w*.43)&&y>py-(id.startsWith('tree')?.5:h*.92)&&y<py+.25))return false;
+ return !actors||!ewActors8660.some(o=>o.kind!=='exit'&&Math.hypot(x-o.x,y-o.y)<.43);
+}
+function ewOn8660(){return dungeonActive91?.def===ewDef8660;}
+function ewAllowed8660(){return ['active','done'].includes(questState.courier?.state);}
+function ewN8660(){return Math.max(0,Math.min(5,questState.courier?.n|0));}
+function ewTarget8660(){return ewActors8660.find(o=>o.id===['captain','manifest','lens','beacon','captain','dock'][ewN8660()]);}
+function ewGoal8660(){return questState.courier?.state==='done'?'Explore Eastwatch at your leisure':ewSteps8660[ewN8660()];}
+function ewNear8660(){return ewActors8660.map(o=>({...o,x:o.x+ewO8660,y:o.y+ewO8660})).filter(o=>doorReach8658(o,1.5,.48)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]||null;}
+function ewWarp8660(x=15,y=21.5){
+ if(!ewAllowed8660())return false;
+ if(!ewWalk8660(x,y)){x=15;y=21.5;}if(!ewWalk8660(x,y))return false;
+ dungeonActive91=null;rbFloor813=0;vfSwitch806('tidewake',undefined,undefined,false);waterReset8534();flightClear8537();
+ dungeonActive91={def:ewDef8660,floor:1,returnPoint:{x:15,y:40},layout:{cells:new Set(),enemies:[],treasure:{x:-999,y:-999}}};
+ dungeonWarp91(ewO8660+x,ewO8660+y);trail827=[];encounterGrace=5;setMusicScene('world');return true;
+}
+function ewSail8660(){
+ if(!homeTown8567()||storyLocked810()||!ewAllowed8660()||mode!=='world'||area840||Math.hypot(p.x-boat8.x,p.y-boat8.y)>1.9)return false;
+ const origin=position8558();return areaRun840('coastal',()=>{if(!ewWarp8660())return false;if(!save(true)){restorePosition8558(origin);say('Could not save your arrival.');return false;}update();drawMap(mg,180,145);say('Eastwatch Village · The quiet eastern shore.');return true;});
+}
+function ewLeave8660(){
+ if(!ewOn8660()||mode!=='world'||area840||ewNear8660()?.id!=='dock')return false;
+ const origin=position8558();return areaRun840('coastal',()=>{dungeonActive91=null;vfSwitch806('tidewake',15,40,false);dungeonWarp91(15,40);trail827=[];if(!save(true)){restorePosition8558(origin);say('Could not save your departure.');return false;}update();drawMap(mg,180,145);say('Returned to Tidewake Harbour.');return true;});
+}
+function ewAdvance8660(n,id){
+ if(!ewOn8660()||questState.courier?.state!=='active'||ewN8660()!==n||ewNear8660()?.id!==id||mode!=='world'||area840)return false;
+ let a=questState.courier,old=a.n;a.n=n+1;if(!save(true)){a.n=old;say('Could not save. Try again.');return false;}close();sfx('success');lastPaint=-Infinity;update();say(ewGoal8660());return true;
+}
+function ewTalk8660(o){
+ if(!o||ewNear8660()?.id!==o.id)return false;
+ let e=questPanel(o.name,'Optional expedition · Eastwatch'),n=ewN8660(),active=questState.courier?.state==='active';
+ if(o.id==='dock'){pgText(e,'Sail back to Tidewake. You can return at any time; your discoveries will be remembered.');qButton(e,'Sail to Tidewake',ewLeave8660);}
+ else if(o.id==='heal'){pgText(e,'The village clinic can restore your party free of charge.');qButton(e,'Heal party',()=>{if(ewNear8660()?.id!=='heal')return;healParty();close();say('Your companions are fully healed.');});}
+ else if(o.id==='captain'){
+  if(active&&n===0){pgText(e,'Steven: Daniel’s letter! We thought the supply boats had forgotten us. A fog bank rolled in, then our coastal beacon stopped flashing. The herb shipment from Tidewake is stranded. Can you check the dock manifest and find the missing beacon parts?');qButton(e,'Deliver the letter and investigate',()=>ewAdvance8660(0,'captain'));}
+  else if(active&&n===4){pgText(e,'Steven: I saw the light from here. The beacon is working! The crews can bring Ryan’s remedies and Mara’s seed stock across safely again. Please tell Daniel the route is open. Eastwatch owes you its next sunrise.');qButton(e,'Receive Steven’s report',()=>ewAdvance8660(4,'captain'));}
+  else pgText(e,n>=5?'Steven: Our signal is restored. Eastwatch is open to visitors again.':'Steven: '+ewGoal8660()+'.');
+ }else if(o.id==='manifest'){
+  pgText(e,n<1?'The harbour clerk has left a sealed register. Speak to Captain Steven first.':'The log names a spare lens in the eastern supply crate. The last entry reads: “Seat the lens before turning the regulator. Never test a bare beacon.”');
+  if(active&&n===1)qButton(e,'Record the manifest',()=>ewAdvance8660(1,'manifest'));
+ }else if(o.id==='lens'){
+  pgText(e,n<2?'The crate is locked. The manifest will tell you what it contains.':n===2?'Inside is a polished sea-glass lens, wrapped in a Tidewake herbalist’s cloth. It is undamaged.':'The crate is empty; you recovered the lens.');
+  if(active&&n===2)qButton(e,'Take the spare lens',()=>ewAdvance8660(2,'lens'));
+ }else if(o.id==='beacon'){
+  pgText(e,n<3?'The beacon has no lens. The warning plate reads: “Do not power the bare regulator.”':n===3?'The new lens fits. Which action should you perform first?': 'The restored beacon pulses over the harbour.');
+  if(active&&n===3){qButton(e,'Switch on the bare regulator',()=>say('The warning plate flashes. Fit the lens before powering it.'));qButton(e,'Seat the lens, then power the regulator',()=>ewAdvance8660(3,'beacon'));qButton(e,'Remove the sea-glass housing',()=>say('That would damage the weather seal. Try the manifest instructions.'));}
+ }else pgText(e,o.id==='james'?'James: The eastern trails are safe while the boats shelter here. I train the harbour watch; someday we can survey the old Silverpine route.':'Isla: The old lighthouse log records a fleet beyond the horizon. The Silent Beacon is only the first part of Eastwatch’s story.');
+ qButton(e,'Leave',close);tvEnsure();return true;
+}
+// Restore original Tidewake quest state IDs; no dependency on main-story completion.
+const ewRyan8660=quests.find(q=>q.id==='herbalist'),ewMara8660=quests.find(q=>q.id==='side_mara'),ewDaniel8660=quests.find(q=>q.id==='courier');
+Object.assign(ewRyan8660,{title:'Healing Herbs',desc:'Ryan’s medicinal supplies are running low. Find three golden herb bundles along the walkable Verdant Fields trails and return to him.'});
+Object.assign(ewMara8660,{title:'Seeds of Friendship',desc:'Mara needs to understand why forest creatures are abandoning their habitats. Bond with two ordinary Nature-type creatures after accepting, and report back. You keep both companions.'});
+Object.assign(ewDaniel8660,{title:ewTitle8660,desc:'Daniel has received no reply from Captain Steven in Eastwatch. Take the village ferry and investigate the silent coastal beacon. Return with Steven’s report.',goal:5,gold:650,qty:4,area:'Tidewake / Eastwatch'});
+herbs.splice(0,herbs.length,{id:'herb1',x:12,y:35},{id:'herb2',x:25,y:26},{id:'herb3',x:48,y:28});
+const ewCollectHerb8660=collectHerb;
+collectHerb=function(o){if(questState.herbalist?.state!=='active')return;return ewCollectHerb8660(o);};
+function ewHerbNear8660(){return vfActive806()&&normalField811()&&!rbFloor813&&questState.herbalist?.state==='active'?herbs.find(o=>!picked.has(o.id)&&doorReach8658(o,1.5,.2)):null;}
+function ewDanielMenu8660(){
+ let e=questPanel('Daniel · Courier',ewTitle8660),a=questState.courier,n=ewN8660();
+ pgText(e,!a?'Daniel: The Eastwatch crews have missed their last two letters. Ryan’s herb shipments and Mara’s garden seeds are waiting at the harbour. Take this sealed letter across the water and find Captain Steven.':a.state==='done'?'Daniel: You restored Eastwatch’s beacon and the supply route! The ferry will remain open.':n===5?'Daniel: Steven’s report! You did more than deliver a letter. The eastern route is alive again.':'Daniel: '+ewGoal8660()+'. The village ferry at the western harbour is ready.');
+ if(!a)qButton(e,'Accept the Eastwatch expedition',()=>{if(!homeTown8567()||storyLocked810()||!doorReach8658(ewDaniel8660,2,.4))return;let oldTrack=trackedQuestId;trackedQuestId='courier';questState.courier={state:'active',n:0,visits:[]};if(!save(true)){delete questState.courier;trackedQuestId=oldTrack;say('Save failed.');return;}close();update();say('The Silent Beacon · Go to Tidewake Harbour.');});
+ else if(a.state==='active'&&n===5)qButton(e,'Deliver Steven’s report',()=>{if(!homeTown8567()||!doorReach8658(ewDaniel8660,2,.4)||!qready(ewDaniel8660))return;let gold=coins,qty=bag.great;a.state='done';coins+=ewDaniel8660.gold;bag.great=(bag.great||0)+ewDaniel8660.qty;if(!save(true)){a.state='active';coins=gold;bag.great=qty;say('Save failed.');return;}close();update();sfx('success');say('The Silent Beacon complete · Eastwatch ferry permanently open.');});
+ else if(a.state==='active')qButton(e,'Track expedition',()=>{setQuestTrack(ewDaniel8660);close();});
+ qButton(e,'Leave',close);tvEnsure();
+}
+const ewBase8660={openQuest,questFieldItems8510,blocked,land,climbOK,project,move,safe,village,haven,habitat,biome,drawWorld,drawMap,open,interact,nearest,update,restorePosition8558,touchEncounter,questNavTarget,rbQuest813,journalData8593,flyHere8607,exitRoutes8618,mpRegion8614,worldMusicKey,weatherOutdoor829,healerRegion8547,healerSite8547,healerValid8547,healerWarp8547,rememberHealer8547};
+openQuest=function(id){if(['herbalist','side_mara','courier'].includes(id)&&homeTown8567()&&!storyLocked810()&&mode==='world'){
+ if(id==='courier')return ewDanielMenu8660();return oldQuest8(id);
+ }return ewBase8660.openQuest(id);};
+questFieldItems8510=function(){return ewBase8660.questFieldItems8510().filter(o=>o.k!=='questHerb8510'||questState.herbalist?.state==='active');};
+blocked=(x,y)=>ewOn8660()?!ewWalk8660(x-ewO8660,y-ewO8660):ewBase8660.blocked(x,y);
+land=(x,y)=>ewOn8660()?ewCell8660(x-ewO8660,y-ewO8660)!=='w':ewBase8660.land(x,y);
+climbOK=(x,y,u,v)=>ewOn8660()?!blocked(u,v)&&!blocked(x,v)&&!blocked(u,y):ewBase8660.climbOK(x,y,u,v);
+project=(x,y)=>ewOn8660()?[x*48,y*40]:ewBase8660.project(x,y);
+move=function(o,dx,dy){if(!ewOn8660())return ewBase8660.move(o,dx,dy);if(o!==p||modal||area840)return false;let x=p.x,y=p.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.12));for(let i=0;i<n;i++){if(!blocked(p.x+dx/n,p.y))p.x+=dx/n;if(!blocked(p.x,p.y+dy/n))p.y+=dy/n;}return Math.hypot(p.x-x,p.y-y)>.0001;};
+safe=(x,y)=>ewOn8660()?true:ewBase8660.safe(x,y);village=(x,y)=>ewOn8660()?null:ewBase8660.village(x,y);haven=(x,y)=>ewOn8660()?null:ewBase8660.haven(x,y);habitat=(x,y)=>ewOn8660()?null:ewBase8660.habitat(x,y);biome=(x,y)=>ewOn8660()?'Eastwatch Village':ewBase8660.biome(x,y);
+let ewGround8660=null;
+function ewTerrain8660(){
+ if(ewGround8660)return ewGround8660;let c=document.createElement('canvas');c.width=ewW8660*48;c.height=ewH8660*40;let q=c.getContext('2d');
+ let keys={w:'deep_01',g:'grass_light',p:'plaza_r1_c1',s:'sand',d:'dock_square'},colors={w:'#284b63',g:'#72975c',p:'#ab9d79',s:'#d4be92',d:'#9b7250'};
+ for(let y=0;y<ewH8660;y++)for(let x=0;x<ewW8660;x++){let k=ewCell8660(x,y);q.fillStyle=colors[k];q.fillRect(x*48,y*40,48,40);let im=tideImages8[keys[k]];if(im?.complete&&im.naturalWidth)q.drawImage(im,x*48,y*40,48,40);}
+ return ewGround8660=c;
+}
+function ewRender8660(t,moving){
+ nameplates=[];let cx=cam.x-ewO8660,cy=cam.y-ewO8660,q=g;q.fillStyle='#294e64';q.fillRect(0,0,W,H);q.save();q.translate(W/2-cx*48*Z,H*.55-cy*40*Z);q.scale(Z,Z);q.imageSmoothingEnabled=false;q.drawImage(ewTerrain8660(),-24,-20);
+ let a=ewProps8660.map(([id,x,y,w,h])=>({id,x,y,w,h,prop:true})).concat(ewActors8660,[{x:p.x-ewO8660,y:p.y-ewO8660,hero:true}]);if((companionOn||companionFx)&&party[lead])a.push({x:pet.x-ewO8660,y:pet.y-ewO8660,pet:true});
+ for(let o of a.sort((a,b)=>a.y-b.y)){let x=o.x*48,y=o.y*40;if(o.prop){tideSprite8(q,o.id,x,y,o.w*48);continue;}if(o.hero){hero(q,x,y,moving);continue;}if(o.pet){paintCompanion84(q,pet,x,y);continue;}if(o.kind==='npc'||o.kind==='heal'){shadow(q,x,y,14,4);drawNPCArt(q,{id:o.id==='captain'?'captain':o.id==='james'?'trainer':o.id==='isla'?'side_isla':'herbalist',name:o.name,gender:o.gender},x-25,y-66,50,66,0,0);}else if(o.id==='manifest')tideSprite8(q,'crate',x,y,44);else if(o.id==='lens')tideSprite8(q,'crate',x,y,44);else if(o.id==='beacon'){tideSprite8(q,'lantern_post',x,y,40);if(ewN8660()>=4||questState.courier?.state==='done')dsGlow(q,x,y-35,100,'#fee3a3',.45);}else if(o.id==='dock')tideSprite8(q,'village_boat',x+150,y+20,125);
+  if(o===ewTarget8660()&&questState.courier?.state==='active'){q.fillStyle='#f5d27a';q.font='bold 12px system-ui';q.textAlign='center';q.fillText('◆',x,y-(o.kind==='npc'?76:52));}
+  if(Math.hypot(p.x-ewO8660-o.x,p.y-ewO8660-o.y)<3.7){q.font='bold 10px system-ui';q.textAlign='center';let w=Math.min(180,q.measureText(o.name).width+12),yy=y-(o.kind==='npc'||o.kind==='heal'?88:60);q.fillStyle='#10232be8';q.fillRect(x-w/2,yy,w,15);q.fillStyle='#fff4da';q.fillText(o.name,x,yy+11,w-6);}
+ }
+ q.restore();
+}
+drawWorld=(t,moving)=>ewOn8660()?ewRender8660(t,moving):ewBase8660.drawWorld(t,moving);
+function ewMap8660(q,w,h){q.fillStyle='#10252e';q.fillRect(0,0,w,h);let sc=Math.min((w-10)/ewW8660,(h-20)/ewH8660),x=(w-ewW8660*sc)/2,y=14;q.drawImage(ewTerrain8660(),x,y,ewW8660*sc,ewH8660*sc);let mark=(a,b,c,r)=>E(q,x+(a+.5)*sc,y+(b+.5)*sc,r,r,c);for(let o of ewActors8660)mark(o.x,o.y,o.kind==='exit'?'#c7c4f7':o.kind==='heal'?'#82f0ce':o===ewTarget8660()?'#e6c26c':'#b5b9ae',o===ewTarget8660()?3.4:1.8);mark(p.x-ewO8660,p.y-ewO8660,'#ffffff',3);q.fillStyle='#eee3c8';q.font='bold 10px system-ui';q.textAlign='center';q.fillText('EASTWATCH VILLAGE',w/2,10);}
+drawMap=(q,w,h,full=false)=>ewOn8660()?ewMap8660(q,w,h):ewBase8660.drawMap(q,w,h,full);
+open=function(k){if(ewOn8660()&&k==='map'){let e=questPanel('Eastwatch Village','Gold · Current objective | Cyan · Clinic | Violet · Ferry'),c=document.createElement('canvas');c.width=620;c.height=460;c.style.cssText='display:block;max-width:100%;max-height:54vh;margin:auto';ewMap8660(c.getContext('2d'),620,460);e.append(c);qButton(e,'Close',close);tvEnsure();return;}return ewBase8660.open(k);};
+nearest=function(){if(ewOn8660()){let o=ewNear8660();return o?{...o,k:'eastwatch8660',service:true}:null;}let h=ewHerbNear8660();if(h)return {...h,name:'Gather golden herb',herb:true};return ewBase8660.nearest();};
+interact=function(){if(mode==='world'&&!modal&&!area840&&!lewisScene8658){if(ewOn8660()){let a=ewNear8660();return a?ewTalk8660(a):say('Approach a village feature or resident.');}let herb=ewHerbNear8660();if(herb)return collectHerb(herb);if(homeTown8567()&&!storyLocked810()&&ewAllowed8660()&&Math.hypot(p.x-boat8.x,p.y-boat8.y)<1.9){let e=questPanel('Tidewake Harbour','Optional ferry routes');pgText(e,'Captain Steven’s eastern route is open for your expedition.');qButton(e,'Sail to Eastwatch',ewSail8660);qButton(e,'Other harbour options',()=>{close();ewBase8660.interact();});qButton(e,'Leave',close);tvEnsure();return;}}return ewBase8660.interact();};$('interact').onclick=$('mobileInteract').onclick=interact;
+touchEncounter=dt=>ewOn8660()?undefined:ewBase8660.touchEncounter(dt);
+weatherOutdoor829=()=>ewOn8660()?true:ewBase8660.weatherOutdoor829();worldMusicKey=()=>ewOn8660()?'world':ewBase8660.worldMusicKey();flyHere8607=()=>ewOn8660()?null:ewBase8660.flyHere8607();exitRoutes8618=()=>ewOn8660()?[]:ewBase8660.exitRoutes8618();mpRegion8614=()=>ewOn8660()?'':ewBase8660.mpRegion8614();
+restorePosition8558=function(v){if(v?.def!==ewDef8660.id)return ewBase8660.restorePosition8558(v);if(!validPosition8558(v)||v.region!=='tidewake'||v.floor!==1||!ewAllowed8660())return false;let ok=ewWarp8660(v.x-ewO8660,v.y-ewO8660);if(ok){update();drawMap(mg,180,145);}return ok;};
+const ewHeal8660={region:'eastwatch8660',x:ewO8660+7,y:ewO8660+11,name:'Eastwatch clinic'};
+healerRegion8547=()=>ewOn8660()?ewHeal8660.region:ewBase8660.healerRegion8547();healerSite8547=r=>r===ewHeal8660.region?ewHeal8660:ewBase8660.healerSite8547(r);healerValid8547=c=>c?.region===ewHeal8660.region?ewAllowed8660()&&Number.isFinite(c.x)&&Number.isFinite(c.y)&&Math.hypot(c.x-ewHeal8660.x,c.y-ewHeal8660.y)<3:ewBase8660.healerValid8547(c);healerWarp8547=c=>c?.region===ewHeal8660.region?healerValid8547(c)&&ewWarp8660(7,11):ewBase8660.healerWarp8547(c);
+rememberHealer8547=()=>{if(!ewOn8660())return ewBase8660.rememberHealer8547();if(mode==='world'&&Math.hypot(p.x-ewHeal8660.x,p.y-ewHeal8660.y)<2)questState.__healer8547=ewHeal8660;};
+questNavTarget=function(){if(ewOn8660()){if(questState.courier?.state==='done')return null;let o=ewTarget8660();return {x:o.x+ewO8660,y:o.y+ewO8660,name:o.name,quest:{title:ewTitle8660,name:ewGoal8660()},transfer:false};}if(trackedQuestId==='courier'&&questState.courier?.state==='active'&&ewN8660()<5&&homeTown8567())return {x:boat8.x,y:boat8.y,name:'Eastwatch ferry',quest:ewDaniel8660,transfer:false};if(trackedQuestId==='herbalist'&&vfActive806()&&questState.herbalist?.state==='active'&&!qready(ewRyan8660)){let o=herbs.filter(o=>!picked.has(o.id)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(o)return {...o,name:'Golden herb',quest:ewRyan8660,transfer:false};}return ewBase8660.questNavTarget();};
+rbQuest813=()=>ewOn8660()?[ewTitle8660,ewGoal8660(),Math.min(5,ewN8660()),5]:ewBase8660.rbQuest813();
+journalData8593=function(){let r=ewBase8660.journalData8593(),q=r.find(o=>o.id==='courier'),n=ewN8660();if(q){q.description=ewGoal8660();q.objectives=ewSteps8660.map((text,i)=>({text,done:i<5?i<n:questState.courier?.state==='done'}));q.n=n+Number(questState.courier?.state==='done');q.total=6;}return r;};
+update=function(){if(!ewOn8660())return ewBase8660.update();let c=party[lead];$('playerTag').textContent=profile.name+' · Eastwatch';if(c)$('stats').textContent=coins+' gold · '+species(c).name+' Lv. '+c.lv+' · HP '+c.hp+'/'+statsFor(c).hp;$('zone').textContent='EASTWATCH VILLAGE';$('weather').textContent='Coastal breeze';$('target').textContent=ewGoal8660();$('quest').textContent=ewGoal8660();let mq=$('mainQuest811');if(mq){mq.hidden=true;document.querySelector('#worldHud .quest.panel')?.classList.remove('compactQuest827');}let o=ewNear8660();$('prompt').hidden=!o;if(o)$('prompt').textContent='Interact · '+o.name;};
+
 update();
-boot826.engineVersion='8.6.58';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.6.60';boot826.coreReady=true;boot826.step();
 
 })();

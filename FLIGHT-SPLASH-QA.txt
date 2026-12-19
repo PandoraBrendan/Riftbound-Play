@@ -1,0 +1,42 @@
+RIFTBOUND V8.6.59 — FLIGHT AND SPLASH FIX
+19 December 2026
+
+QA-017: Skyreach flight companion drawn too large.
+Cause: the local mount renderer used large display dimensions intended for flight atlases.
+Fix: reduce local flight mount dimensions to 56% of the previous nominal values
+(90→50, 115→64, 145→81, 180→101 world units; small template 76→43).
+All directions, hover, normal/boosted flight, takeoff and landing share the new scale.
+The special 48px remaster flight atlas and fallback art use the same reduction.
+The separate overworld locomotion sizing, battle art and landing/collision logic are unchanged.
+
+QA-018: Portrait Veiled Order challenge and Journal Fly splash distorted.
+Cause: native landscape backing canvases stretched to 100% width AND height.
+Fix: use uniform aspect-fit scaling for character-bearing splash scenes; a portrait
+artboard tailored to viewport aspect puts faction title above the trainer, with
+a two-line challenge caption below. The Fly artboard also follows portrait aspect
+and fits actual creature image proportions, with a readable flight label.
+Landscape composition is retained. Other authored challenge splashes are
+aspect-contained; generic battle/area transition wipes use aspect-cover.
+No asset redrawing, animation timing, story, save schema or battle quality changes.
+
+VERIFICATION
+- Both engines pass Node syntax checks and original V8.6.58 state/route and
+  V8.6.57 mobile HUD/result regression tests.
+- Isolated actual canvas rendering at 390×844, 430×932, 844×390, 1280×720 and
+  1920×1080 verifies portrait/landscape backing aspect and uniform fit settings.
+- Portrait and landscape render previews reviewed using representative art
+  available in the cumulative patch. Original order scout art is retained in
+  the full installed game, but was not available in the isolated patch fixture.
+- 120 direction/state/size cases validated, including 8 directions, 3 phases
+  and 5 sizes. No physical iPhone or Fire TV test; browser executable not
+  available, so CSS layout and live-device behavior need in-game confirmation.
+- Fire TV build retains the native caches, same app ID and save schema; version
+  code 332 and installer SHA-256 list updated; all 945 packaged asset hashes pass.
+  Install-Latest.bat requires the complete existing Fire TV project and key.
+- No GitHub deployment performed with this patch.
+
+NEXT PLAYTEST
+On iPhone, fly using the reported bird between Skyreach landing circles; open
+Journal -> Air creature -> Fly and travel to a visited location; encounter a
+Veiled Order trainer. Confirm correct scale, natural proportions and readable
+text. Repeat rotation and landscape/Fire TV flight and battle.

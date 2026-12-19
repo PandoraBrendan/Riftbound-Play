@@ -1,6 +1,6 @@
-RIFTBOUND V8.6.58 — PLAYTEST POLISH | WINDOWS / LOCAL BROWSER UPDATE
+RIFTBOUND V8.6.60 — ASCENDANT EXPEDITION & EASTWATCH | WINDOWS / LOCAL BROWSER UPDATE
 
-19 December 2026 — V8.6.58 adds the Lewis-to-Mira guided healer introduction, Tidewake geometry fixes, Warden Fergus practice battles, traveller artwork corrections, Rootbound collision/depth changes and Blackwind lab layout polish. Includes the V8.6.57 portrait quest HUD and battle XP results fixes. Both the free-roaming Fly atlas and 170 battle animation profiles are included. Open Battle-Animation-Preview.html to inspect move effects. See MERGE-QA.txt for validation details.
+19 December 2026 — V8.6.60 relocates obstructed postgame encounters, adds sealed sanctuary approaches, restores Ryan and Mara’s quests, and opens Daniel’s optional Eastwatch expedition after the introductory starter story. Includes V8.6.59 flight and splash fixes. See ENDGAME-EASTWATCH-QA.txt.
 18 December 2026
 
 This is a cumulative client update aligned with the V8.6.53 Fire TV release.
@@ -15,7 +15,7 @@ INSTALL ON EXISTING WINDOWS / PC BROWSER GAME
    Replace matching files. Keep all other files and your original legacy assets.
 4. Launch Play-Riftbound-PC.bat as before. Keep the same browser profile and URL
    (normally http://127.0.0.1:8766/) to access your existing local PC save.
-   Refresh the page if cached artwork remains. Verify BUILD 8.6.58.
+   Refresh the page if cached artwork remains. Verify BUILD 8.6.60.
 5. The patch is cumulative, but requires the complete existing base game and
    any previously applied browser artwork repair. Do not run it by itself.
 

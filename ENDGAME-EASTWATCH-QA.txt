@@ -1,0 +1,24 @@
+RIFTBOUND | V8.6.60 — ASCENDANT EXPEDITION & EASTWATCH
+19 December 2026
+
+POSTGAME
+- Fixed Ignivar’s door formerly on lava (35,7): new solid northern road at local (15,12).
+- Captain Maren moves off the Temple Basin facade to the southern bank (54,48). Added facade collision while retaining the legitimate temple entrance; Nerathys gate to (59,49).
+- Rhuan, Lantern Keeper, Ashfall and Skyreach trace anchors, Crossroads trace, Tidewake trace and Shadow entrance now occupy deliberately authored positions with updated ledger clues.
+- Champions stay at their fixed challenge posts, marked with an elemental ring; postgame anchors no longer dynamically snap to nearby terrain. Guardian arches appear sealed as soon as the expedition begins; the matching patch and trace unlock them. Local champion guidance; hidden traces remain discoveries. Interaction rays check collision rather than allowing a conversation through a wall.
+- Prior guardian dungeon puzzles, save flags, patch/trainer IDs and battle teams retained.
+
+OPTIONAL CONTENT
+- Ryan: three actual Verdant medicinal herb objects after acceptance; return for normal quest reward.
+- Mara: capture two ordinary Nature types after accepting and retain both companions.
+- Daniel: The Silent Beacon, a new independent coastal expedition. After starter intro, accept the letter and sail from Tidewake Harbour to Eastwatch. Speak to Steven, read manifest, collect lens, solve regulator puzzle, receive report, sail back, claim 650 G + 4 Greater crystals. Returning remains possible. No main-story flags required beyond the introductory starter story.
+- Eastwatch is a new playable coastal village (existing pixel-art assets reused), with clinic, docks, captain, archivist, harbour guard, map, walking/collision, saved position and staged quest. Its opening chapter is intentionally a peaceful investigation; future eastern exploration routes are still not constructed. This does not represent a complete rebuild of all legacy previews.
+- Existing saves retained; new quest state reuses original courier ID. Back up your save before applying any client update.
+
+TESTS
+- Both engines pass node --check and V8.6.57/58 HUD, Lewis sequence, lab and practice regression tests.
+- Isolated exact Eastwatch interaction and movement route tests cover eight local actors, full five-stage progress, repeat rejection, failed-save rollback, completed ferry access.
+- Original lava tile rejected; new flame gate and champion tile terrain, Temple facade/exit, Verdant herb/guardian tiles and other authored location tile data checked; full installed regional render/playthrough still pending.
+- Fire TV installer asset hashes updated; 945 packaged assets verified against 5280-entry manifest. Existing native battle performance patches retained.
+- No live iPhone, desktop browser or Fire TV gameplay run; visual clipping, return-to-Daniel reward and complete save/reload on device need manual confirmation. No freshly built or signed APK: the Fire TV ZIP applies to the existing signed project.
+- GitHub not deployed. Cumulative update packs require existing matching base game and assets.
