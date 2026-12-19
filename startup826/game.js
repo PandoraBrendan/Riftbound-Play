@@ -9255,7 +9255,169 @@ monster=function(q,id,x,y,s,face=1,phase=0,walking=false,rear=false,dir){
 const owRootBase8653=rbWorldSprite813;rbWorldSprite813=function(q,form,x,y,t){if(q===g&&mode==='world')return owGuardian8653(q,'m2',form,x,y,8,t,false);return owRootBase8653(q,form,x,y,t);};
 testArtData.grovepanda.walk='animals851/grovepanda/walk8653.png';testArtCache.delete('grovepanda:walk');
 
+// V8.6.54 — Field Atlas: independent continuous cursor, smooth pan and zoom.
+// Landing authorization, save validation and the existing flight transition stay in flyTravel8607.
+const flyAtlasW8654=1500,flyAtlasH8654=960;
+let flyExplorer8654=null;
+const flyAtlasImg8654=new Image();flyAtlasImg8654.src='atlas8654/regional_atlas.webp';
+const flyKeys8654=new Set(),flyDir8654={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]};
+function flyView8654(){return mode==='world'&&modal==='flyMap8607'&&flyExplorer8654?.canvas?.isConnected?flyExplorer8654:null;}
+function flyClampCamera8654(a,x,y){
+ const halfX=a.width/(2*a.scale),halfY=a.height/(2*a.scale);
+ return [halfX>=flyAtlasW8654/2?flyAtlasW8654/2:clamp(x,halfX,flyAtlasW8654-halfX),halfY>=flyAtlasH8654/2?flyAtlasH8654/2:clamp(y,halfY,flyAtlasH8654-halfY)];
+}
+function flyScreen8654(a,x,y){return [a.width/2+(x-a.cx)*a.scale,a.height/2+(y-a.cy)*a.scale];}
+function flyWorld8654(a,x,y){return [clamp(a.cx+(x-a.width/2)/a.scale,0,flyAtlasW8654),clamp(a.cy+(y-a.height/2)/a.scale,0,flyAtlasH8654)];}
+function flyNearest8654(a){
+ // A true free-position cursor: only a nearby landing point is highlighted;
+ // the selected point is never jumped to by a directional input.
+ const row=flyDefs8607.map(d=>({d,dist:Math.hypot((d.px/100*flyAtlasW8654-a.x)*a.scale,(d.py/100*flyAtlasH8654-a.y)*a.scale)})).sort((v,w)=>v.dist-w.dist)[0];
+ return row&&row.dist<=Math.max(18,Math.min(30,a.width*.035))?row.d:null;
+}
+function flyUpdateInfo8654(a){
+ const d=flyNearest8654(a),here=flyHere8607(),known=d&&flyKnown8607(d);
+ if(a.point===d&&a.lastHere===here&&a.lastKnown===known)return;
+ a.point=d;a.lastHere=here;a.lastKnown=known;
+ a.title.textContent=d?d.name:'Explore the region';
+ a.desc.textContent=!d?'Move freely to a landing point.':d.id===here?'Your current location':known?d.label:'Undiscovered · Visit in person to unlock';
+ a.fly.disabled=!d||!known||d.id===here;
+ a.fly.textContent=d&&known&&d.id!==here?'Fly to '+d.name:'Fly here';
+}
+function flyDraw8654(force=false){
+ const a=flyView8654();if(!a)return;
+ const r=a.canvas.getBoundingClientRect(),w=Math.max(240,Math.round(r.width)),h=Math.max(140,Math.round(r.height)),dpr=Math.min(tvPerf?1:1.5,devicePixelRatio||1);
+ if(a.width!==w||a.height!==h||a.dpr!==dpr){a.width=w;a.height=h;a.dpr=dpr;a.canvas.width=Math.round(w*dpr);a.canvas.height=Math.round(h*dpr);force=true;}
+ a.scale=Math.min(w/flyAtlasW8654,h/flyAtlasH8654)*a.zoom;
+ [a.cx,a.cy]=flyClampCamera8654(a,a.cx,a.cy);
+ [a.tx,a.ty]=flyClampCamera8654(a,a.tx,a.ty);
+ if(!force&&!a.dirty)return;
+ a.dirty=false;const q=a.canvas.getContext('2d');
+ q.setTransform(dpr,0,0,dpr,0,0);q.clearRect(0,0,w,h);q.fillStyle='#183848';q.fillRect(0,0,w,h);
+ const [lx,ly]=flyScreen8654(a,0,0);q.imageSmoothingEnabled=true;
+ if(flyAtlasImg8654.complete&&flyAtlasImg8654.naturalWidth)q.drawImage(flyAtlasImg8654,lx,ly,flyAtlasW8654*a.scale,flyAtlasH8654*a.scale);
+ else {q.fillStyle='#476c61';q.fillRect(lx,ly,flyAtlasW8654*a.scale,flyAtlasH8654*a.scale);}
+ // Keep text sharp at every zoom: labels, cursor and symbols are drawn in screen space.
+ const label=(txt,x,y,color,size=11)=>{q.font='600 '+size+'px system-ui';q.textAlign='center';q.textBaseline='middle';q.strokeStyle='#162e39';q.lineWidth=3;q.strokeText(txt,x,y);q.fillStyle=color;q.fillText(txt,x,y)};
+ const regions=[['NEW TAURED',30,94],['ASHFALL',34,7],['STORMLANDS',69,3],['SKYREACH',88,12]];
+ if(a.zoom<2.1)for(const [t,x,y] of regions){const z=flyScreen8654(a,x/100*flyAtlasW8654,y/100*flyAtlasH8654);label(t,z[0],z[1],'#cbd7c7',Math.max(9,Math.min(13,w*.012)));}
+ flyUpdateInfo8654(a);
+ const here=flyHere8607(),marked=[];
+ for(const d of flyDefs8607){
+  const [x,y]=flyScreen8654(a,d.px/100*flyAtlasW8654,d.py/100*flyAtlasH8654);
+  if(x<-50||x>w+50||y<-40||y>h+40)continue;
+  const current=d.id===here,known=flyKnown8607(d),active=d===a.point,R=active?10:8;
+  q.beginPath();q.arc(x,y,R+2,0,Math.PI*2);q.fillStyle='#112633dd';q.fill();
+  q.beginPath();q.arc(x,y,R,0,Math.PI*2);q.fillStyle=current?'#eac66e':known?'#4cd2cd':'#52646a';q.fill();q.lineWidth=1.6;q.strokeStyle=active?'#fff4cf':current?'#fff1b4':known?'#dbffff':'#a6b2b6';q.stroke();
+  // Original guild landing emblem: diamond and two wing-shaped strokes.
+  q.save();q.translate(x,y);q.lineWidth=1.5;q.strokeStyle=current?'#513b20':known?'#153e48':'#cfdbd9';q.fillStyle=q.strokeStyle;
+  if(current){q.beginPath();q.moveTo(0,-5);q.lineTo(4,0);q.lineTo(0,4);q.lineTo(-4,0);q.closePath();q.fill();}
+  else if(known){q.beginPath();q.moveTo(-5,-2);q.lineTo(-2,1);q.lineTo(0,4);q.lineTo(2,1);q.lineTo(5,-2);q.moveTo(0,4);q.lineTo(0,-4);q.stroke();}
+  else{q.beginPath();q.moveTo(-3,-3);q.lineTo(3,3);q.moveTo(3,-3);q.lineTo(-3,3);q.stroke();}q.restore();
+  marked.push({d,x,y,known,current,active});
+ }
+ // Always label the destination under the cursor and the current location.
+ // Other names appear where space permits, with additional detail on zoom.
+ q.font='600 11px system-ui';const boxes=[];
+ for(const m of marked.sort((u,v)=>(v.active-u.active)||(v.current-u.current)||(v.known-u.known))){
+  if(!m.active&&!m.current&&!m.known&&a.zoom<1.65)continue;
+  const size=m.active?13:Math.max(10,Math.min(12,w*.011)),name=m.d.name;q.font='600 '+size+'px system-ui';const tw=q.measureText(name).width+10;
+  let tx=clamp(m.x,tw/2+3,w-tw/2-3),ty=m.y+20;if(ty>h-10)ty=m.y-19;
+  const b={l:tx-tw/2,r:tx+tw/2,t:ty-8,b:ty+8};
+  if(!m.active&&!m.current&&boxes.some(z=>b.l<z.r&&b.r>z.l&&b.t<z.b&&b.b>z.t))continue;
+  if(!m.active&&!m.current&&marked.some(z=>z!==m&&z.x>b.l-7&&z.x<b.r+7&&z.y>b.t-7&&z.y<b.b+7))continue;
+  boxes.push(b);if(m.active){q.fillStyle='#132b36ec';q.fillRect(b.l,b.t-2,tw,20);}
+  label(name,tx,ty,m.active?'#fff1c9':m.current?'#ffe3a2':m.known?'#f1f3df':'#bbc6c8',size);
+ }
+ const [cx,cy]=flyScreen8654(a,a.x,a.y);q.save();q.translate(clamp(cx,7,w-7),clamp(cy,7,h-7));
+ q.strokeStyle='#101d26';q.lineWidth=5;q.beginPath();q.arc(0,0,15,0,Math.PI*2);q.stroke();q.strokeStyle=a.point?'#f7d78e':'#eff9f2';q.lineWidth=2;q.beginPath();q.arc(0,0,14,0,Math.PI*2);q.stroke();
+ for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]]){q.beginPath();q.moveTo(dx*11,dy*11);q.lineTo(dx*20,dy*20);q.stroke();}q.restore();
+ a.zoomLabel.textContent=Math.round(a.zoom*100)+'%';
+}
+function flySetCursor8654(a,x,y,follow=true){
+ a.x=clamp(x,0,flyAtlasW8654);a.y=clamp(y,0,flyAtlasH8654);
+ if(follow){const sx=(a.x-a.tx)*a.scale,sy=(a.y-a.ty)*a.scale,limX=a.width*.30,limY=a.height*.29;
+  if(Math.abs(sx)>limX)a.tx=a.x-Math.sign(sx)*limX/a.scale;
+  if(Math.abs(sy)>limY)a.ty=a.y-Math.sign(sy)*limY/a.scale;
+  [a.tx,a.ty]=flyClampCamera8654(a,a.tx,a.ty);}
+ a.dirty=true;flyUpdateInfo8654(a);
+}
+function flyZoom8654(mult){
+ const a=flyView8654();if(!a)return;const prev=a.zoom;
+ a.zoom=clamp(a.zoom*mult,1,3.6);if(prev===a.zoom)return;
+ const sx=a.width/2+(a.x-a.cx)*a.scale,sy=a.height/2+(a.y-a.cy)*a.scale;
+ a.scale=Math.min(a.width/flyAtlasW8654,a.height/flyAtlasH8654)*a.zoom;
+ [a.cx,a.cy]=flyClampCamera8654(a,a.x-(sx-a.width/2)/a.scale,a.y-(sy-a.height/2)/a.scale);a.tx=a.cx;a.ty=a.cy;a.dirty=true;flyDraw8654(true);
+}
+function flyConfirm8654(){
+ const a=flyView8654();if(!a)return;const d=flyNearest8654(a);
+ if(!d||!flyKnown8607(d)||d.id===flyHere8607())return;
+ if(flyTravel8607(a.c,d)){flyKeys8654.clear();flyExplorer8654=null;}
+}
+function flyRecenter8654(){
+ const a=flyView8654();if(!a)return;let d=flyDefs8607.find(v=>v.id===flyHere8607());if(!d)return;
+ a.x=d.px*flyAtlasW8654/100;a.y=d.py*flyAtlasH8654/100;
+ [a.cx,a.cy]=flyClampCamera8654(a,a.x,a.y);a.tx=a.cx;a.ty=a.cy;a.dirty=true;flyDraw8654(true);
+}
+function flyAdvance8654(t){
+ const a=flyView8654();if(!a){if(flyExplorer8654){flyExplorer8654=null;flyKeys8654.clear();}return;}
+ const dt=clamp((t-(a.lastT??t))/1000,0,.05);a.lastT=t;
+ let x=0,y=0;for(const k of flyKeys8654){const v=flyDir8654[k];if(v){x+=v[0];y+=v[1];}}
+ if(tvMode&&!tvPaused){const vx=(tvButtons.right?1:0)-(tvButtons.left?1:0)||tvAxes[0],vy=(tvButtons.down?1:0)-(tvButtons.up?1:0)||tvAxes[1];x+=vx;y+=vy;}
+ const m=Math.hypot(x,y);
+ if(m>.12&&dt&&!tvPaused){const speed=280*dt/Math.max(.05,a.scale),norm=Math.max(1,m);flySetCursor8654(a,a.x+x/norm*speed,a.y+y/norm*speed);}
+ if(Math.hypot(a.cx-a.tx,a.cy-a.ty)>.3){const k=1-Math.exp(-dt*13);a.cx+=(a.tx-a.cx)*k;a.cy+=(a.ty-a.cy)*k;a.dirty=true;}else if(a.cx!==a.tx||a.cy!==a.ty){a.cx=a.tx;a.cy=a.ty;a.dirty=true;}
+ if(a.dirty)flyDraw8654();
+}
+function flyBuildExplorer8654(c){
+ const reason=flyReason8607(c);if(reason){say(reason);return;}flyDiscover8607();
+ const here=flyHere8607(),start=flyDefs8607.find(d=>d.id===here)||flyDefs8607[0];
+ const el=questPanel('Regional Atlas · Fly','Travel with '+species(c).name+' · '+flyDefs8607.filter(flyKnown8607).length+' / '+flyDefs8607.length+' landing points discovered');
+ modal='flyMap8607';$('overlay').classList.add('flyOverlay8607');
+ let panel=document.createElement('div');panel.className='flyExplorer8654';
+ panel.innerHTML='<div class="flyViewport8654"><canvas aria-label="Interactive regional atlas. Move the cursor freely with your directional controls."></canvas><div class="flyLegend8654"><span class="flyLegendHome8654">◆ Current</span><span class="flyLegendOpen8654">● Discovered</span><span class="flyLegendLocked8654">× Locked</span></div><div class="flyZoom8654"><button type="button" data-fly="out" aria-label="Zoom out">−</button><span>100%</span><button type="button" data-fly="in" aria-label="Zoom in">+</button><button type="button" data-fly="home" aria-label="Find my position">◎</button></div></div><div class="flyDetails8654"><div class="flyStatus8654"><h2></h2><p></p></div><div class="flyActions8654"><button type="button" data-fly="confirm" class="primary">Fly here</button><button type="button" data-fly="back">Back</button></div></div><div class="flyControls8654">Stick / D-pad / WASD: move cursor · Drag: pan · L1 / R1 or + / −: zoom · Cross / Enter: fly · Circle / Esc: close</div>';
+ el.append(panel);
+ const cvs=panel.querySelector('canvas'),a={c,canvas:cvs,panel,title:panel.querySelector('h2'),desc:panel.querySelector('.flyStatus8654 p'),fly:panel.querySelector('[data-fly="confirm"]'),zoomLabel:panel.querySelector('.flyZoom8654 span'),x:start.px*flyAtlasW8654/100,y:start.py*flyAtlasH8654/100,cx:flyAtlasW8654/2,cy:flyAtlasH8654/2,tx:flyAtlasW8654/2,ty:flyAtlasH8654/2,zoom:1,scale:1,width:0,height:0,dirty:true,point:undefined,lastT:null,pointers:new Map(),drag:null};
+ flyExplorer8654=a;flyKeys8654.clear();tvFocus(null,false);
+ const back=()=>{flyExplorer8654=null;flyKeys8654.clear();let i=party.indexOf(c);if(i>=0)partyActions853(i);else close();};
+ for(const b of panel.querySelectorAll('[data-fly]'))b.onclick=()=>{let k=b.dataset.fly;if(k==='confirm')flyConfirm8654();else if(k==='back')back();else if(k==='home')flyRecenter8654();else flyZoom8654(k==='in'?1.32:1/1.32);};
+ function local(e){let r=cvs.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+ cvs.addEventListener('pointerdown',e=>{if(!flyView8654()||e.button>0)return;e.preventDefault();cvs.setPointerCapture?.(e.pointerId);
+  const z=local(e);a.pointers.set(e.pointerId,z);
+  if(a.pointers.size===1)a.drag={start:z,last:z,moved:false};else if(a.pointers.size===2){const [u,v]=[...a.pointers.values()];a.drag={pinch:Math.max(1,Math.hypot(u[0]-v[0],u[1]-v[1])),moved:true};}});
+ cvs.addEventListener('pointermove',e=>{if(!a.pointers.has(e.pointerId)||!a.drag)return;let z=local(e);a.pointers.set(e.pointerId,z);
+  if(a.pointers.size===2){let [u,v]=[...a.pointers.values()],dist=Math.max(1,Math.hypot(u[0]-v[0],u[1]-v[1]));if(a.drag.pinch)flyZoom8654(dist/a.drag.pinch);a.drag={pinch:dist,moved:true};return;}
+  if(!a.drag.last){a.drag={start:z,last:z,moved:true};return;}
+  if(Math.hypot(z[0]-a.drag.start[0],z[1]-a.drag.start[1])>5)a.drag.moved=true;
+  const dx=z[0]-a.drag.last[0],dy=z[1]-a.drag.last[1];a.drag.last=z;
+  if(a.drag.moved&&a.zoom>1.02){[a.cx,a.cy]=flyClampCamera8654(a,a.cx-dx/a.scale,a.cy-dy/a.scale);a.tx=a.cx;a.ty=a.cy;
+   const [x,y]=flyWorld8654(a,a.width/2,a.height/2);flySetCursor8654(a,x,y,false);}
+  else if(a.drag.moved){const [x,y]=flyWorld8654(a,z[0],z[1]);flySetCursor8654(a,x,y,false);}flyDraw8654(true);
+ });
+ function release(e,cancel){if(!a.pointers.has(e.pointerId))return;let z=local(e);const moved=a.drag?.moved;
+  a.pointers.delete(e.pointerId);if(!a.pointers.size){if(!cancel&&!moved){let [x,y]=flyWorld8654(a,z[0],z[1]);flySetCursor8654(a,x,y,false);flyDraw8654(true);}a.drag=null;}
+  else {let u=[...a.pointers.values()][0];a.drag={start:u,last:u,moved:true};}}
+ cvs.addEventListener('pointerup',e=>release(e,false));cvs.addEventListener('pointercancel',e=>release(e,true));cvs.addEventListener('lostpointercapture',e=>release(e,true));
+ cvs.addEventListener('wheel',e=>{e.preventDefault();flyZoom8654(e.deltaY<0?1.18:1/1.18);},{passive:false});
+ flyDraw8654(true);requestAnimationFrame(()=>flyDraw8654(true));
+}
+flyMap8607=function(c){return flyBuildExplorer8654(c);};
+flyAtlasImg8654.addEventListener('load',()=>{if(flyView8654())flyDraw8654(true);});
+const flyOldTick8654=tvTick;tvTick=function(t){if(flyView8654()){flyAdvance8654(t);return;}if(flyExplorer8654)flyAdvance8654(t);return flyOldTick8654(t);};
+const flyOldAction8654=tvAction;tvAction=function(action){
+ const a=flyView8654();if(!a)return flyOldAction8654(action);if(tvPaused||area840)return;
+ if(action==='confirm')flyConfirm8654();else if(action==='back'||action==='menu'||action==='options')close();else if(action==='journal')flyZoom8654(1/1.32);else if(action==='map')flyZoom8654(1.32);else if(action==='run')flyRecenter8654();
+ else if(['up','down','left','right'].includes(action)){const v=flyDir8654['arrow'+action];flySetCursor8654(a,a.x+v[0]*26/a.scale,a.y+v[1]*26/a.scale);flyDraw8654(true);}
+};
+const flyOldNav8654=tvNav;tvNav=function(dir){if(flyView8654())return tvAction(dir);return flyOldNav8654(dir);};
+const flyOldClose8654=close;close=function(...args){if(flyExplorer8654){flyExplorer8654=null;flyKeys8654.clear();}return flyOldClose8654(...args);};$('close').onclick=close;
+window.addEventListener('keydown',e=>{if(!flyView8654()||area840)return;let k=e.key.toLowerCase();
+ if(flyDir8654[k]){e.preventDefault();e.stopImmediatePropagation();flyKeys8654.add(k);}
+ else if(['enter','z',' ','escape','x','+','=','-','_','pageup','pagedown','home'].includes(k)){e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(k==='enter'||k==='z'||k===' ')flyConfirm8654();else if(k==='escape'||k==='x')close();else if(k==='home')flyRecenter8654();else flyZoom8654(['+','=','pageup'].includes(k)?1.32:1/1.32);}
+},true);
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(flyKeys8654.delete(k)&&flyView8654()){e.preventDefault();e.stopImmediatePropagation();}},true);
+window.addEventListener('blur',()=>flyKeys8654.clear());window.addEventListener('resize',()=>{if(flyView8654())flyDraw8654(true);});
+
 update();
-boot826.engineVersion='8.6.53';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.6.54';boot826.coreReady=true;boot826.step();
 
 })();
