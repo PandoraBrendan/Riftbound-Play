@@ -962,9 +962,9 @@ let last=performance.now(),ui=0,autosave=0,aiElapsed=0,questElapsed=0;
 let questNavLast=-Infinity;
 function trackedQuest(){syncLewis8529();return trackedQuestId?quests.find(q=>q.id===trackedQuestId):null}
 function questNavTarget(){let q=trackedQuest();if(!q)return null;let here=islandOf(p.x,p.y),there=islandOf(q.x,q.y);if(here===there)return {x:q.x,y:q.y,name:q.name,quest:q,transfer:false};let ports=[null,travelPoints,flights,subPoints],port=here===0?ports[there][0]:ports[here][1];return {x:port.x,y:port.y,name:port.k==='boat'?'Ferry':port.k==='flight'?'Skyship':'Submarine',quest:q,transfer:true,destination:here===0?atlasNames[there]:atlasNames[0]}}
-function questCompassUpdate(now=performance.now(),force=false){if(!force&&now-questNavLast<100)return;questNavLast=now;let el=$('questCompass'),n=questNavTarget(),q=n?.quest||trackedQuest();el.hidden=!n||mode!=='world'||!!modal||!!lewisScene8658;if(el.hidden)return;let d=Math.hypot(p.x-n.x,p.y-n.y),at=n.orderWaypoint8662?false:n.orderObjective8662?!!n.orderReady8662:d<(n.transfer?1.55:1.8),dx=(n.x-p.x)*FX94,dy=(n.y-p.y)*FY94,angle=Math.atan2(dx,-dy)*180/Math.PI;$('questArrow').style.transform='rotate('+angle+'deg)';el.classList.toggle('arrived',at);const orderStatus=n.orderWaypoint8662?n.orderHint8662+' · '+Math.max(1,Math.ceil(d))+' map units':n.orderObjective8662?(at?'Interact with '+n.name:d<1.8?'Approach '+n.name:Math.ceil(d)+' map units · '+n.name):null;$('questNavName').textContent=n.transfer?n.name+' · '+n.destination:q.name;$('questNavDistance').textContent=orderStatus|| (at?(n.transfer?'Interact to travel':'Destination reached · Interact'):(n.transfer?'Via '+n.name+' · ':'')+Math.ceil(d)+' map units · '+(n.transfer?q.name:q.title));el.classList.toggle('mainNav8657',!trackedQuestId&&!n.transfer);$('questNavShort8657').textContent=orderStatus||(at?(n.transfer?'Interact to travel':'Destination reached · Interact'):(n.transfer?'Via '+n.name+' · ':'')+Math.ceil(d)+' map units');}
+function questCompassUpdate(now=performance.now(),force=false){if(!force&&now-questNavLast<100)return;questNavLast=now;let el=$('questCompass'),n=questNavTarget(),q=n?.quest||trackedQuest();el.hidden=!n||mode!=='world'||!!modal||!!lewisScene8658;if(el.hidden)return;let d=Math.hypot(p.x-n.x,p.y-n.y),at=n.orderWaypoint8662?false:n.orderObjective8662?!!n.orderReady8662:d<(n.transfer?1.55:1.8),dx=(n.x-p.x)*FX94,dy=(n.y-p.y)*FY94,angle=Math.atan2(dx,-dy)*180/Math.PI;$('questArrow').style.transform='rotate('+angle+'deg)';el.classList.toggle('arrived',at);const orderStatus=n.orderWaypoint8662?n.orderHint8662+' · '+Math.max(1,Math.ceil(d))+' map units':n.orderObjective8662?(at?'Interact with '+n.name:d<1.8?'Approach '+n.name:Math.ceil(d)+' map units · '+n.name):null;$('questNavName').textContent=n.transfer?n.name+' · '+n.destination:q.name;$('questNavDistance').textContent=orderStatus|| (at?(n.transfer?'Interact to travel':'Destination reached · Interact'):(n.transfer?'Via '+n.name+' · ':'')+Math.ceil(d)+' map units · '+(n.transfer?q.name:q.title));el.classList.toggle('mainNav8657',!!orderStatus||!trackedQuestId&&!n.transfer);$('questNavShort8657').textContent=orderStatus||(at?(n.transfer?'Interact to travel':'Destination reached · Interact'):(n.transfer?'Via '+n.name+' · ':'')+Math.ceil(d)+' map units');}
 function setQuestTrack(q){trackedQuestId=q?.id||null;save(true);questCompassUpdate(performance.now(),true)}
-function drawQuestBeacon(){let n=questNavTarget();if(!n)return;let [cx,cy]=project(cam.x,cam.y),[px,py]=project(n.x,n.y),x=W/2+(px-cx)*Z,y=H*.55+(py-cy)*Z;if(x<12||x>W-12||y<18||y>H-14)return;lg.save();lg.globalAlpha=.9;lg.strokeStyle='#fff1b2';lg.lineWidth=2;lg.beginPath();lg.ellipse(x,y,Math.max(8,Z*11),Math.max(4,Z*5),0,0,Math.PI*2);lg.stroke();lg.restore()}
+function drawQuestBeacon(){let n=questNavTarget();if(!n||n.orderWaypoint8662)return;let [cx,cy]=project(cam.x,cam.y),[px,py]=project(n.x,n.y),x=W/2+(px-cx)*Z,y=H*.55+(py-cy)*Z;if(x<12||x>W-12||y<18||y>H-14)return;lg.save();lg.globalAlpha=.9;lg.strokeStyle='#fff1b2';lg.lineWidth=2;lg.beginPath();lg.ellipse(x,y,Math.max(8,Z*11),Math.max(4,Z*5),0,0,Math.PI*2);lg.stroke();lg.restore()}
 function refreshMovePreview(){if(!battle||!party[lead])return;let c=party[lead],preview=$('movePreview');preview.innerHTML=moveDefs(c).map((m,i)=>`<div><span style="color:${C[m.type]||'#fff'}">${battleSymbols[m.type]||'◆'}</span> <strong>${m.name}</strong><small>${c.pp[i]}/${m.max}</small></div>`).join('');}
 function resolvingMovePreview(){let el=$('movePreview');el.hidden=true;el.classList.remove('isResolving')}
 
@@ -3620,7 +3620,7 @@ exitBattle=function(){if(skyActive8536()&&(p.x<caveO843||p.y<caveO843)){skyLeave
 open=function(k){if(k==='map'&&skyActive8536()){let el=questPanel('Skyreach · Local map','Landing · Supply market · Cloud Meadow · Wind shrine');let c=document.createElement('canvas');c.width=650;c.height=510;c.style.cssText='width:min(100%,650px);height:auto;display:block;margin:auto';skyMap8536(c.getContext('2d'),650,510);el.append(c);qButton(el,'Close',close);tvEnsure();return;}return skyBase8536.open(k);};
 rbQuest813=function(){let n=skyStage8536();if(n>=0&&!rbFloor813&&!tiActive809()&&(!dungeonActive91||skyActive8536()))return [skyTitle8536,skyGoals8536[n],n,5];return skyBase8536.rbQuest813();};
 questNavTarget=function(){let n=skyStage8536();if(n<0||n===5||trackedQuestId||rbFloor813||tiActive809()||dungeonActive91&&!skyActive8536())return skyBase8536.questNavTarget();let o;if(skyActive8536()){let id=n===2?'cairn':n===3?'rowan':n===4?'shrine':'dock';o=skyEvents8536.find(v=>v.id===id);return {...o,x:o.x+caveO843,y:o.y+caveO843,quest:{title:skyTitle8536,name:'Main quest'},transfer:false};}if(rlActive820()){o=roadNPC843.find(v=>v.roadId==='lookout');if(o)return {...o,quest:{title:skyTitle8536,name:'Main quest'},transfer:false};}return skyBase8536.questNavTarget();};
-questMarkerCandidates8513=function(nav){if(!skyActive8536())return skyBase8536.questMarkerCandidates8513(nav);let o=questNavTarget();if(!o||o.transfer||trackedQuestId)return [];let d=Math.hypot(p.x-o.x,p.y-o.y),alpha=questMarkerAlpha8513(d,5);return alpha>0?[{kind:'main',x:o.x,y:o.y,d,alpha,height:85,priority:50}]:[];};
+questMarkerCandidates8513=function(nav){if(!skyActive8536())return skyBase8536.questMarkerCandidates8513(nav);let o=questNavTarget();if(!o||o.transfer||o.orderWaypoint8662||trackedQuestId&&!o.orderObjective8662)return [];let d=Math.hypot(p.x-o.x,p.y-o.y),alpha=questMarkerAlpha8513(d,5);return alpha>0?[{kind:'main',x:o.x,y:o.y,d,alpha,height:85,priority:50}]:[];};
 update=function(){skyBase8536.update();let n=skyStage8536();if(n>=0&&!rbFloor813&&!tiActive809()&&(!dungeonActive91||skyActive8536()))$('quest').textContent=!skyActive8536()&&n>=2&&n<5?'Return to Ailsa to reboard the expedition balloon':skyGoals8536[n];if(skyActive8536()){$('zone').textContent=p.x-caveO843<24?'SKYREACH LANDING · SAFE ZONE':'CLOUD MEADOW · AIR ENCOUNTERS';$('target').textContent='The fourth elemental seal · Air';let o=skyNear8536();$('prompt').hidden=!o;if(o)$('prompt').textContent='Interact · '+o.name;}};
 
 // V8.5.37 — Wings of the Rift. Local Skyreach flight, no global story bypass.
@@ -10135,8 +10135,15 @@ function orderRoute8662(o){
 }
 const orderNavBefore8662=questNavTarget;
 questNavTarget=function(){
- if(!trackedQuestId){const o=orderTarget8662();if(o)return orderRoute8662(o);}
- return orderNavBefore8662();
+ const o=orderTarget8662();
+ if(!o)return orderNavBefore8662();
+ // Defer an off-map or stale selection, without changing the saved preference.
+ // The legacy cave fallback is not a tracked side quest.
+ if(trackedQuestId){
+  const n=orderNavBefore8662(),x=n?.x-caveO843,y=n?.y-caveO843;
+  if(n?.quest&&n.quest.name!=='Main quest'&&skyCells8536.has(Math.round(x)+','+Math.round(y)))return n;
+ }
+ return orderRoute8662(o);
 };
 const orderInteractBefore8662=interact;
 interact=function(){
@@ -10148,6 +10155,6 @@ interact=function(){
 $('interact').onclick=$('mobileInteract').onclick=interact;
 
 update();
-boot826.engineVersion='8.6.62';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.6.63';boot826.coreReady=true;boot826.step();
 
 })();
