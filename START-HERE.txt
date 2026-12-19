@@ -1,4 +1,6 @@
-RIFTBOUND V8.6.61 — EASTWATCH STORM COAST | WINDOWS / LOCAL BROWSER UPDATE
+RIFTBOUND V8.6.62 — SKYREACH ORDER QUEST FIX | WINDOWS / LOCAL BROWSER UPDATE
+
+19 December 2026 — Fixes the Skyreach main quest handler location, bridge guidance and action radius. Existing stage 3 saves recover automatically. See SKYREACH-ORDER-QA.txt.
 
 19 December 2026 — Dense drifting coastal fog, heavy diagonal rain, Tidewake pier art, animated sea and lighthouse, and a cinematic ferry departure in both directions. Retains existing Eastwatch and Ascendant progression. See STORM-COAST-QA.txt.
 
@@ -17,7 +19,7 @@ INSTALL ON EXISTING WINDOWS / PC BROWSER GAME
    Replace matching files. Keep all other files and your original legacy assets.
 4. Launch Play-Riftbound-PC.bat as before. Keep the same browser profile and URL
    (normally http://127.0.0.1:8766/) to access your existing local PC save.
-   Refresh the page if cached artwork remains. Verify BUILD 8.6.60.
+   Refresh the page if cached artwork remains. Verify BUILD 8.6.62.
 5. The patch is cumulative, but requires the complete existing base game and
    any previously applied browser artwork repair. Do not run it by itself.
 

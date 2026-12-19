@@ -1,0 +1,15 @@
+RIFTBOUND V8.6.62 — Skyreach Order Quest Fix
+19 December 2026
+
+Report: during Shadows Above the Clouds, 3/5, at Skyreach Landing on V8.6.61 the compass displayed Destination reached · Interact, but the interaction returned the island exploration tip instead of starting the Order handler encounter.
+
+Changes:
+- The original Masked Scout, dispatch and Order handler have authored fixed, reachable anchors. The handler is now on the Cloud Meadow side of the connecting bridge.
+- The compass first guides across the bridge, then indicates the actual objective. Arrival is based on the same reach and collision rules used for interaction.
+- A saved quest at stage 3 reconstructs the proper actor on load/approach, including previously displaced actors; no quest flags, inventory, party or saves are reset.
+- The action button prioritizes the correct reachable Order quest actor. The minimap uses the current real objective. Other story actors are not removed by the older Order actor synchronizer.
+- Engine/HTML version 8.6.62; Android versionCode 335, versionName 8.6.62-tv-skyreach1. The installer shares these expected values across both Gradle and installed APK checks.
+
+Verification: actual game source and map exercised using isolated JavaScript regression tests. Old-save stage 3 from Landing; bridge route with reachable approach; interaction rejects false arrival; exact quest dialogue and simulated battle victory handoff to Cairn; scout and dispatch stages; other actors preserved. Both engines pass syntax; both clients pass the Skyreach regression. Existing Eastwatch, Storm Coast, mobile HUD and progression tests pass. Fire TV static installer test validates all 966 supplied assets against the 5301-entry manifest. No physical iPhone or Fire TV gameplay test or signed Android build performed.
+
+Player retest: save, close/relaunch or refresh; confirm V8.6.62; Continue current save. Follow the bridge to Cloud Meadow, approach the Order handler and tap Interact. Complete the battle and follow the next objective.

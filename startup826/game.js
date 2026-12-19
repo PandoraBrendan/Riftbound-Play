@@ -962,7 +962,7 @@ let last=performance.now(),ui=0,autosave=0,aiElapsed=0,questElapsed=0;
 let questNavLast=-Infinity;
 function trackedQuest(){syncLewis8529();return trackedQuestId?quests.find(q=>q.id===trackedQuestId):null}
 function questNavTarget(){let q=trackedQuest();if(!q)return null;let here=islandOf(p.x,p.y),there=islandOf(q.x,q.y);if(here===there)return {x:q.x,y:q.y,name:q.name,quest:q,transfer:false};let ports=[null,travelPoints,flights,subPoints],port=here===0?ports[there][0]:ports[here][1];return {x:port.x,y:port.y,name:port.k==='boat'?'Ferry':port.k==='flight'?'Skyship':'Submarine',quest:q,transfer:true,destination:here===0?atlasNames[there]:atlasNames[0]}}
-function questCompassUpdate(now=performance.now(),force=false){if(!force&&now-questNavLast<100)return;questNavLast=now;let el=$('questCompass'),n=questNavTarget(),q=n?.quest||trackedQuest();el.hidden=!n||mode!=='world'||!!modal||!!lewisScene8658;if(el.hidden)return;let d=Math.hypot(p.x-n.x,p.y-n.y),at=d<(n.transfer?1.55:1.8),dx=(n.x-p.x)*FX94,dy=(n.y-p.y)*FY94,angle=Math.atan2(dx,-dy)*180/Math.PI;$('questArrow').style.transform='rotate('+angle+'deg)';el.classList.toggle('arrived',at);$('questNavName').textContent=n.transfer?n.name+' · '+n.destination:q.name;$('questNavDistance').textContent=at?(n.transfer?'Interact to travel':'Destination reached · Interact'):(n.transfer?'Via '+n.name+' · ':'')+Math.ceil(d)+' map units · '+(n.transfer?q.name:q.title);el.classList.toggle('mainNav8657',!trackedQuestId&&!n.transfer);$('questNavShort8657').textContent=at?(n.transfer?'Interact to travel':'Destination reached · Interact'):(n.transfer?'Via '+n.name+' · ':'')+Math.ceil(d)+' map units';}
+function questCompassUpdate(now=performance.now(),force=false){if(!force&&now-questNavLast<100)return;questNavLast=now;let el=$('questCompass'),n=questNavTarget(),q=n?.quest||trackedQuest();el.hidden=!n||mode!=='world'||!!modal||!!lewisScene8658;if(el.hidden)return;let d=Math.hypot(p.x-n.x,p.y-n.y),at=n.orderWaypoint8662?false:n.orderObjective8662?!!n.orderReady8662:d<(n.transfer?1.55:1.8),dx=(n.x-p.x)*FX94,dy=(n.y-p.y)*FY94,angle=Math.atan2(dx,-dy)*180/Math.PI;$('questArrow').style.transform='rotate('+angle+'deg)';el.classList.toggle('arrived',at);const orderStatus=n.orderWaypoint8662?n.orderHint8662+' · '+Math.max(1,Math.ceil(d))+' map units':n.orderObjective8662?(at?'Interact with '+n.name:d<1.8?'Approach '+n.name:Math.ceil(d)+' map units · '+n.name):null;$('questNavName').textContent=n.transfer?n.name+' · '+n.destination:q.name;$('questNavDistance').textContent=orderStatus|| (at?(n.transfer?'Interact to travel':'Destination reached · Interact'):(n.transfer?'Via '+n.name+' · ':'')+Math.ceil(d)+' map units · '+(n.transfer?q.name:q.title));el.classList.toggle('mainNav8657',!trackedQuestId&&!n.transfer);$('questNavShort8657').textContent=orderStatus||(at?(n.transfer?'Interact to travel':'Destination reached · Interact'):(n.transfer?'Via '+n.name+' · ':'')+Math.ceil(d)+' map units');}
 function setQuestTrack(q){trackedQuestId=q?.id||null;save(true);questCompassUpdate(performance.now(),true)}
 function drawQuestBeacon(){let n=questNavTarget();if(!n)return;let [cx,cy]=project(cam.x,cam.y),[px,py]=project(n.x,n.y),x=W/2+(px-cx)*Z,y=H*.55+(py-cy)*Z;if(x<12||x>W-12||y<18||y>H-14)return;lg.save();lg.globalAlpha=.9;lg.strokeStyle='#fff1b2';lg.lineWidth=2;lg.beginPath();lg.ellipse(x,y,Math.max(8,Z*11),Math.max(4,Z*5),0,0,Math.PI*2);lg.stroke();lg.restore()}
 function refreshMovePreview(){if(!battle||!party[lead])return;let c=party[lead],preview=$('movePreview');preview.innerHTML=moveDefs(c).map((m,i)=>`<div><span style="color:${C[m.type]||'#fff'}">${battleSymbols[m.type]||'◆'}</span> <strong>${m.name}</strong><small>${c.pp[i]}/${m.max}</small></div>`).join('');}
@@ -3601,7 +3601,7 @@ function skyTick8536(dt){skyRoamTick8543(dt);encounterGrace=Math.max(0,encounter
 // Raised bridge geometry is visual-only: collision and save coordinates remain unchanged.
 function skyBridgeLift8562(x,y){if(x<19.5||x>27.5||y<13.5||y>15.5)return 0;return 20*Math.sin(Math.PI*(x-19.5)/8)**2;}
 function skyRender8536(t,moving){nameplates=[];g.fillStyle=G(g,0,0,H,'#75b8df','#d2edf5');g.fillRect(0,0,W,H);let cx=cam.x-caveO843,cy=cam.y-caveO843;skyDraw8536(g,'cloudsea',-W*.1+(23-cx)*W*.003,-H*.1+(16-cy)*H*.004,W*1.2,H*1.2);for(let i=0;i<(tvPerf?3:6);i++){let x=((i*.23+t*.018)%1.3)*W-W*.16;g.save();g.globalAlpha=.35;skyDraw8536(g,'cloud_drift_'+String(Math.floor(t*3+i)%4).padStart(2,'0'),x,H*(.18+(i%3)*.22),W*.27,H*.25);g.restore();}g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;skyDraw8536(g,'large_island',-190,70,220,183);flightIslandsDraw8537(g,t);if(!skyDraw8536(g,outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain',-24,-20,skyData8536.width*48,(cloudUnlocked8546()?skyData8536.height:35)*40)){g.fillStyle='#85b87d';for(let s of skyCells8536){let [x,y]=s.split(',').map(Number);g.fillRect(x*48-24,y*40-20,48,40);}}ashTerrainViewport8598(skyImage8536('edge8599_'+(outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain')),-24,-20,skyData8536.width*48,(cloudUnlocked8546()?skyData8536.height:35)*40,cx,cy);skyDraw8536(g,'bridge_base8562',936,484,384,200);flightGroundDraw8537(g,t);let actors=skyData8536.props.map(a=>({kind:'prop',a,x:a[1],y:a[2]}));actors.push({kind:'bridgeFront8562',x:23.5,y:15.5});actors.push({kind:'zephyrChest8539',x:44,y:30});for(let o of skyEvents8536)if(o.npc)actors.push({...o,kind:'npc'});for(let o of skyWild8536)if(o.id&&o.respawn<=0)actors.push({...o,kind:'wild',x:o.x-caveO843,y:o.y-caveO843});actors.push({kind:'hero',x:p.x-caveO843,y:p.y-caveO843});if(!flight8537&&(companionOn||companionFx))actors.push({kind:'pet',x:pet.x-caveO843,y:pet.y-caveO843});for(let o of actors.sort((a,b)=>a.y-b.y)){if(o.kind!=='bridgeFront8562'&&(Math.abs(o.x-cx)>W/Z/96+5||Math.abs(o.y-cy)>H/Z/80+5))continue;let x=o.x*48,y=o.y*40;if(o.kind==='bridgeFront8562'){skyDraw8536(g,'bridge_front8562',936,484,384,200);continue;}if(['hero','pet','wild','npc'].includes(o.kind))y-=skyBridgeLift8562(o.x,o.y);if(o.kind==='hero'){if(!flight8537)hero(g,x,y,moving);}else if(o.kind==='pet')paintCompanion84(g,pet,x,y);else if(o.kind==='wild')monster(g,o.id,x,y,.72,1,o.roam8543?.phase||t*2,!!o.roam8543?.moving,false,hasRemaster8569(o.id)?skyRemasterDirection8571(o.roam8543?.dir8):o.roam8543?.dir4||0);else if(o.kind==='zephyrChest8539'){let im=zephyrChestArt8539[skyState8536().zephyrChest8539?1:0];if(im.complete&&im.naturalWidth)g.drawImage(im,x-24,y-36,48,48);}else if(o.kind==='npc'){shadow(g,x,y,15,5);drawNPCArt(g,o,x-25,y-60,50,60,['heal','market'].includes(o.id)?serviceFacing8602(o,caveO843,caveO843):o.roam8543?.dir8||0,o.roam8543?.moving?Math.floor(o.roam8543.phase/1.4)%4:0);if(Math.hypot(o.x-cx,o.y-cy)<5)nameplate((o.x+caveO843)*48,(o.y+caveO843)*40-74,o.name,'#e5f9ff',12);}else{let [n,xx,yy,w,h,r,anim]=o.a;if(anim)n=anim+'_'+String(Math.floor(t*(anim==='windmill'?5:7))%4).padStart(2,'0');skyDraw8536(g,n,x-w/2,y+(n.startsWith('verdant8562_')?5:20)-h,w,h);}}if(flight8537)flightCreatureDraw8537(g,t,moving);g.restore();if(flight8537)flightCloudDraw8537(g,t);skyAtmosphere8548(g,t);}
-function skyMap8536(q,w,h){q.fillStyle='#36739a';q.fillRect(0,0,w,h);let k=Math.min((w-12)/skyData8536.width,(h-24)/skyData8536.height),ox=(w-skyData8536.width*k)/2,oy=16;for(let s of skyCells8536){let [x,y]=s.split(',').map(Number);q.fillStyle=flightRemoteCell8537(x,y)?'#c1b2f3':skyData8536.rows[y][x]==='b'?'#e5e4d5':x<24?'#b3d38d':'#91cda2';q.fillRect(ox+x*k,oy+y*k,k+.2,k+.2);}for(let o of skyEvents8536)E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,3,3,'#f4e5b0');let target=labStage8556()>=0?labTarget8556():skyEvents8536.find(o=>o.id===(eclipseStage8555()>=0?eclipseTarget8555():outpostStage8551()>=0?outpostTarget8551():cloudStage8546()>=0?cloudTarget8546():stolenTarget8544()));if(target){E(q,ox+(target.x+.5)*k,oy+(target.y+.5)*k,5,5,'#552b80');E(q,ox+(target.x+.5)*k,oy+(target.y+.5)*k,3,3,'#ffe185');}E(q,ox+(p.x-caveO843+.5)*k,oy+(p.y-caveO843+.5)*k,4,4,'#ff9a66');q.fillStyle='#effaff';q.font='bold 11px system-ui';q.textAlign='center';q.fillText(outpostUnlocked8551()?'SKYREACH · BLACKWIND OUTPOST':cloudUnlocked8546()?'SKYREACH · CLOUD BANKS':'SKYREACH · CLOUD MEADOW',w/2,12);}
+function skyMap8536(q,w,h){q.fillStyle='#36739a';q.fillRect(0,0,w,h);let k=Math.min((w-12)/skyData8536.width,(h-24)/skyData8536.height),ox=(w-skyData8536.width*k)/2,oy=16;for(let s of skyCells8536){let [x,y]=s.split(',').map(Number);q.fillStyle=flightRemoteCell8537(x,y)?'#c1b2f3':skyData8536.rows[y][x]==='b'?'#e5e4d5':x<24?'#b3d38d':'#91cda2';q.fillRect(ox+x*k,oy+y*k,k+.2,k+.2);}for(let o of skyEvents8536)E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,3,3,'#f4e5b0');let target=orderTarget8662()||(labStage8556()>=0?labTarget8556():skyEvents8536.find(o=>o.id===(eclipseStage8555()>=0?eclipseTarget8555():outpostStage8551()>=0?outpostTarget8551():cloudStage8546()>=0?cloudTarget8546():stolenTarget8544())));if(target){E(q,ox+(target.x+.5)*k,oy+(target.y+.5)*k,5,5,'#552b80');E(q,ox+(target.x+.5)*k,oy+(target.y+.5)*k,3,3,'#ffe185');}E(q,ox+(p.x-caveO843+.5)*k,oy+(p.y-caveO843+.5)*k,4,4,'#ff9a66');q.fillStyle='#effaff';q.font='bold 11px system-ui';q.textAlign='center';q.fillText(outpostUnlocked8551()?'SKYREACH · BLACKWIND OUTPOST':cloudUnlocked8546()?'SKYREACH · CLOUD BANKS':'SKYREACH · CLOUD MEADOW',w/2,12);}
 const skyBase8536={caveActive843,blocked,nearest,interact,drawWorld,drawMap,touchEncounter,biome,worldMusicKey,save,exitBattle,open,rbQuest813,questNavTarget,questMarkerCandidates8513,update,waterRegion8534,recordCreature84};
 caveActive843=function(){return skyActive8536()||skyBase8536.caveActive843();};
 blocked=function(x,y){return skyActive8536()?skyBlocked8536(x,y):skyBase8536.blocked(x,y);};
@@ -3745,15 +3745,15 @@ function storagePortrait8540(c){
 function storagePortraitCard8540(b,c){let old=b.querySelector('img,canvas');let portrait=storagePortrait8540(c);if(old)old.replaceWith(portrait);else b.prepend(portrait);return b;}
 
 const orderTitle8540='Shadows Above the Clouds';
-const orderGoals8540=['Speak to Cairn at Skyreach Landing','Investigate the northern meadow · confront the masked scout','Search the abandoned dispatch case','Intercept the Order handler near the bridge','Report the evidence to Cairn','The Veiled Order is exposed · Await the next expedition lead'];
+const orderGoals8540=['Speak to Cairn at Skyreach Landing','Investigate the northern meadow · confront the masked scout','Search the abandoned dispatch case','Intercept the Order handler on the Cloud Meadow side of the bridge','Report the evidence to Cairn','The Veiled Order is exposed · Await the next expedition lead'];
 const orderScout8540={id:'order_scout8540',name:'Masked scout',x:31,y:6,gender:'male',npc:true,dungeonAction:'sky8536',orderRole:'scout'};
 const orderCase8540={id:'order_case8540',name:'Abandoned dispatch case',x:31,y:6,gender:'male',npc:true,dungeonAction:'sky8536',orderRole:'case'};
-const orderHandler8540={id:'order_handler8540',name:'Veiled Order handler',x:28,y:16,gender:'female',npc:true,dungeonAction:'sky8536',orderRole:'handler'};
+const orderHandler8540={id:'order_handler8540',name:'Veiled Order handler',x:29,y:16.5,gender:'female',npc:true,dungeonAction:'sky8536',orderRole:'handler'};
 const orderActors8540=[orderScout8540,orderCase8540,orderHandler8540];
 const orderTeams8540={"scout":[["Hushowl",35],["Bramblehop",36]],"handler":[["Redcrest",37],["Cragmantle",38],["Tiderune",39]]};
 function orderState8540(){return skyState8536().order8540??={};}
 function orderStage8540(){if(flightStage8537()!==4)return -1;let a=orderState8540();return !a.brief?0:!trainerWins.has(orderScout8540.id)?1:!a.evidence?2:!trainerWins.has(orderHandler8540.id)?3:!a.reported?4:5;}
-function orderSync8540(){let n=orderStage8540(),desired=n===1?orderScout8540:n===2?orderCase8540:n===3?orderHandler8540:null;for(let i=skyEvents8536.length-1;i>=0;i--){let e=skyEvents8536[i];if(e.orderRole&&e!==desired)skyEvents8536.splice(i,1);}if(desired&&!skyEvents8536.includes(desired))skyEvents8536.push(desired);}
+function orderSync8540(){let n=orderStage8540(),desired=n===1?orderScout8540:n===2?orderCase8540:n===3?orderHandler8540:null;for(let i=skyEvents8536.length-1;i>=0;i--){let e=skyEvents8536[i];if(orderActors8540.includes(e)&&e!==desired)skyEvents8536.splice(i,1);}if(desired){const [x,y]=desired===orderHandler8540?[29,16.5]:[31,6];desired.x=x;desired.y=y;if(desired.roam8543)delete desired.roam8543;if(!skyEvents8536.includes(desired))skyEvents8536.push(desired);}}
 function orderCommit8540(key,stage,msg){if(!skyActive8536()||flight8537||mode!=='world'||orderStage8540()!==stage)return false;let o=skyNear8536(),required=stage===2?orderCase8540.id:'cairn';if(o?.id!==required)return false;orderState8540()[key]=true;if(key==='reported'){coins+=450;bag.great=(bag.great||0)+3;bag.potion=(bag.potion||0)+3;}orderSync8540();close();sfx('success');roadSave843(msg);return true;}
 function orderBattle8540(o){let n=orderStage8540();if(!skyActive8536()||flight8537||mode!=='world'||area840||skyNear8536()?.id!==o.id||!((o===orderScout8540&&n===1)||(o===orderHandler8540&&n===3)))return false;fixParty86();if(!party[lead]?.hp){say('Rest your companions with Elara before challenging the Order.');return false;}let roster=orderTeams8540[o.orderRole],team=rosterTeam844(roster);if(team.length!==roster.length){say('Unable to load the Order team.');return false;}close();unlock();keys.clear();touch=[0,0];let [id,lv]=team[0],e=create(id,lv);battle={w:{trainer:{id:o.id,name:o.name},team,id,lv,x:caveO843+o.x,y:caveO843+o.y,myth:false,order8540:true},enemy:e,max:e.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false};testArt(id,'front');testArt(party[lead].id,'back');suppliedArenaImage();mode='enter';transition=0;setMusicScene('battle');sfx('glitch');say(o.name+' challenges you! Their creatures pulse with unstable Rift energy.');return true;}
 function orderTalk8540(){let n=orderStage8540(),o=skyNear8536();if(n<0||!o)return false;let body='',action=null,label='';
@@ -3847,7 +3847,7 @@ function skyRoamStep8543(o,wild,dt){
  if(!skyRoamLine8543(o,x,y,nx,ny,wild)||!chase&&Math.hypot(nx-px,ny-py)<.75){s.tx=x;s.ty=y;s.wait=.4;return;}
  o.x=nx+off;o.y=ny+off;s.moving=true;s.phase+=dt*8;s.dir8=(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8;s.dir4=Math.abs(dx*48)>Math.abs(dy*40)?(dx>0?2:1):(dy>0?0:3);
 }
-function skyRoamTick8543(dt){if(!skyActive8536()||mode!=='world'||modal||area840||tvPaused||flight8537||worldHandoff8519)return;dt=Math.max(0,Math.min(.1,dt));for(const o of skyEvents8536)if(o.npc&&!['heal','market'].includes(o.id)&&o.orderRole!=='case'&&!['relay','manifest'].includes(o.stolenRole)&&!o.cloudObject8546)skyRoamStep8543(o,false,dt);for(const o of skyWild8536)if(o.id)skyRoamStep8543(o,true,dt);}
+function skyRoamTick8543(dt){if(!skyActive8536()||mode!=='world'||modal||area840||tvPaused||flight8537||worldHandoff8519)return;dt=Math.max(0,Math.min(.1,dt));for(const o of skyEvents8536)if(o.npc&&!orderActors8540.includes(o)&&!['heal','market'].includes(o.id)&&o.orderRole!=='case'&&!['relay','manifest'].includes(o.stolenRole)&&!o.cloudObject8546)skyRoamStep8543(o,false,dt);for(const o of skyWild8536)if(o.id)skyRoamStep8543(o,true,dt);}
 const orderWalk8543={scout:new Image(),handler:new Image()};orderWalk8543.scout.src='order8541/scout_m_walk8543.png';orderWalk8543.handler.src='order8541/handler_f_walk8543.png';
 const orderDrawBase8543=drawNPCArt;drawNPCArt=function(q,o,x,y,w=50,h=60,dir=0,frame=0){const im=orderWalk8543[o.orderRole];if(!im?.complete||!im.naturalWidth)return orderDrawBase8543(q,o,x,y,w,h,dir,frame);let row=[0,2,2,3,3,3,1,1][(dir+8)%8],dw=w*64/50,dh=h*72/60;q.save();q.imageSmoothingEnabled=false;q.drawImage(im,(frame%4)*64,row*72,64,72,x+(w-dw)/2,y+h-dh+3*h/60,dw,dh);q.restore();};
 // Menu direction handling is explicitly vertical, independent of the general spatial navigation.
@@ -9794,7 +9794,7 @@ const qaWin8658=win;win=function(captured){
  say('Practice victory! Your original party and supplies will be restored.');bars();b.results825=true;animate('victory',3.2,'Neutral',0,exitBattle);
 };
 
-// V8.6.61 — authored optional Eastwatch expedition. Uses existing coastal art and save schema.
+// V8.6.62 — authored optional Eastwatch expedition. Uses existing coastal art and save schema.
 const ewO8660=9000,ewDef8660={id:'eastwatch8660',name:'Eastwatch Village',island:0,floors:1},ewW8660=30,ewH8660=26;
 const ewTitle8660='The Silent Beacon';
 const ewSteps8660=['Deliver Daniel’s sealed letter to Captain Steven','Read the harbour manifest at the dock office','Recover the spare lens from the supply crate','Repair the coastal beacon','Give Captain Steven the restored signal report','Return to Daniel in Tidewake'];
@@ -9904,7 +9904,7 @@ project=(x,y)=>ewOn8660()?[x*48,y*40]:ewBase8660.project(x,y);
 move=function(o,dx,dy){if(!ewOn8660())return ewBase8660.move(o,dx,dy);if(o!==p||modal||area840)return false;let x=p.x,y=p.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.12));for(let i=0;i<n;i++){if(!blocked(p.x+dx/n,p.y))p.x+=dx/n;if(!blocked(p.x,p.y+dy/n))p.y+=dy/n;}return Math.hypot(p.x-x,p.y-y)>.0001;};
 safe=(x,y)=>ewOn8660()?true:ewBase8660.safe(x,y);village=(x,y)=>ewOn8660()?null:ewBase8660.village(x,y);haven=(x,y)=>ewOn8660()?null:ewBase8660.haven(x,y);habitat=(x,y)=>ewOn8660()?null:ewBase8660.habitat(x,y);biome=(x,y)=>ewOn8660()?'Eastwatch Village':ewBase8660.biome(x,y);
 let ewGround8660=null;
-// V8.6.61 — Eastwatch storm coast. Uses the original Tidewake dock, boat and water atlas.
+// V8.6.62 — Eastwatch storm coast. Uses the original Tidewake dock, boat and water atlas.
 // Cached art and fog masks are shared across mobile, desktop and Fire TV.
 const ewFogColor8661='#607783',ewDock8661={x:10.5*48,y:19.5*40,w:9*48,h:224};
 const ewPierBoat8661={x:18.9*48,y:24.25*40,w:125};
@@ -10096,7 +10096,58 @@ rbQuest813=()=>ewOn8660()?[ewTitle8660,ewGoal8660(),Math.min(5,ewN8660()),5]:ewB
 journalData8593=function(){let r=ewBase8660.journalData8593(),q=r.find(o=>o.id==='courier'),n=ewN8660();if(q){q.description=ewGoal8660();q.objectives=ewSteps8660.map((text,i)=>({text,done:i<5?i<n:questState.courier?.state==='done'}));q.n=n+Number(questState.courier?.state==='done');q.total=6;}return r;};
 update=function(){if(!ewOn8660())return ewBase8660.update();let c=party[lead];$('playerTag').textContent=profile.name+' · Eastwatch';if(c)$('stats').textContent=coins+' gold · '+species(c).name+' Lv. '+c.lv+' · HP '+c.hp+'/'+statsFor(c).hp;$('zone').textContent='EASTWATCH VILLAGE';$('weather').textContent='Heavy rain · Sea mist';$('target').textContent=ewGoal8660();$('quest').textContent=ewGoal8660();let mq=$('mainQuest811');if(mq){mq.hidden=true;document.querySelector('#worldHud .quest.panel')?.classList.remove('compactQuest827');}let o=ewNear8660();$('prompt').hidden=!o;if(o)$('prompt').textContent='Interact · '+o.name;};
 
+// V8.6.62 — one authoritative, reachable Skyreach main-quest target.
+// No save migration: original trainer IDs and story flags remain authoritative.
+function orderExterior8662(){
+ if(!skyActive8536()||flight8537||!Number.isFinite(p.x)||!Number.isFinite(p.y))return false;
+ const x=p.x-caveO843,y=p.y-caveO843;
+ return x>=0&&x<skyData8536.width&&y>=0&&y<35;
+}
+function orderTarget8662(){
+ if(!orderExterior8662())return null;
+ const n=orderStage8540();if(n<0||n>=5)return null;
+ orderSync8540();
+ const id=['cairn',orderScout8540.id,orderCase8540.id,orderHandler8540.id,'cairn'][n];
+ return skyEvents8536.find(o=>o.id===id)||null;
+}
+function orderReach8662(o){
+ return !!o&&orderExterior8662()&&doorReach8658({x:o.x+caveO843,y:o.y+caveO843},1.55,.52);
+}
+const orderOldNear8662=skyNear8536;
+skyNear8536=function(){
+ const target=orderTarget8662();
+ if(target&&orderReach8662(target))return target;
+ const o=orderOldNear8662();
+ return o===target&&!orderReach8662(target)?null:o;
+};
+function orderRoute8662(o){
+ const px=p.x-caveO843,py=p.y-caveO843,headingEast=o.x>=28,headingWest=o.x<=20;
+ // The bridge is a two-tile deck at y=14–15. Guide walking, never offer an
+ // interaction at a waypoint. When the player reaches the destination island,
+ // the marker follows the actual objective instead of the dock/old target.
+ let waypoint=null;
+ if(headingEast&&px<27.5)waypoint=px<19.8?[20,14.5]:[28,14.5];
+ else if(headingWest&&px>20.5)waypoint=px>27.6?[28,14.5]:[20,14.5];
+ if(waypoint){
+  return {x:waypoint[0]+caveO843,y:waypoint[1]+caveO843,name:'Suspended bridge',quest:{title:orderTitle8540,name:'Main quest'},transfer:false,orderWaypoint8662:true,orderHint8662:headingEast?'Cross the bridge to Cloud Meadow':'Cross the bridge to Skyreach Landing'};
+ }
+ return {...o,x:o.x+caveO843,y:o.y+caveO843,quest:{title:orderTitle8540,name:'Main quest'},transfer:false,orderObjective8662:true,orderReady8662:orderReach8662(o)};
+}
+const orderNavBefore8662=questNavTarget;
+questNavTarget=function(){
+ if(!trackedQuestId){const o=orderTarget8662();if(o)return orderRoute8662(o);}
+ return orderNavBefore8662();
+};
+const orderInteractBefore8662=interact;
+interact=function(){
+ if(mode==='world'&&!modal&&!area840&&!flight8537){
+  const o=orderTarget8662();if(o&&orderReach8662(o)&&orderTalk8540())return;
+ }
+ return orderInteractBefore8662();
+};
+$('interact').onclick=$('mobileInteract').onclick=interact;
+
 update();
-boot826.engineVersion='8.6.61';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.6.62';boot826.coreReady=true;boot826.step();
 
 })();
