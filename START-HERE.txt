@@ -1,4 +1,211 @@
-Riftbound V8.6.57 — Mobile HUD & Battle Results
-Play at https://pandorabrendan.github.io/Riftbound-Play/?v=8657 once GitHub Pages deployment completes.
-Fixes the victory XP overlap, compact portrait quest and compass layout, and duplicate main quest text in dungeons. All V8.6.55 maps, creature artwork, battle animations, save data and online configuration are retained.
-Refresh the page after deployment and verify BUILD 8.6.57. Do not clear website data, as that can remove local saves.
+RIFTBOUND V8.6.58 — PLAYTEST POLISH | WINDOWS / LOCAL BROWSER UPDATE
+
+19 December 2026 — V8.6.58 adds the Lewis-to-Mira guided healer introduction, Tidewake geometry fixes, Warden Fergus practice battles, traveller artwork corrections, Rootbound collision/depth changes and Blackwind lab layout polish. Includes the V8.6.57 portrait quest HUD and battle XP results fixes. Both the free-roaming Fly atlas and 170 battle animation profiles are included. Open Battle-Animation-Preview.html to inspect move effects. See MERGE-QA.txt for validation details.
+18 December 2026
+
+This is a cumulative client update aligned with the V8.6.53 Fire TV release.
+It includes the Wardrobe Fix, Two Knocks at Low Tide, and Duskshore.
+It is NOT a standalone complete game or a new native game engine.
+
+INSTALL ON EXISTING WINDOWS / PC BROWSER GAME
+1. Save in-game and exit the game and any old local launcher/server.
+2. Back up your existing Riftbound PC folder.
+3. Extract this ZIP INTO the existing PC browser game folder, i.e. the folder
+   containing Play-Riftbound-PC.bat, Launch-Riftbound.py and the game subfolder.
+   Replace matching files. Keep all other files and your original legacy assets.
+4. Launch Play-Riftbound-PC.bat as before. Keep the same browser profile and URL
+   (normally http://127.0.0.1:8766/) to access your existing local PC save.
+   Refresh the page if cached artwork remains. Verify BUILD 8.6.58.
+5. The patch is cumulative, but requires the complete existing base game and
+   any previously applied browser artwork repair. Do not run it by itself.
+
+WINDOWS DESKTOP LAUNCHER
+Your existing Riftbound_Desktop.exe can use the updated game/index.html.
+For convenience the original launcher, source and its README are in
+DesktopLauncher. It is the same existing unsigned Windows x64 test launcher;
+it opens the game in a dedicated Edge window and does not alter game files.
+Select the HTML of your updated COMPLETE game, NOT this patch ZIP.
+Use your existing launcher profile and same URL/origin to retain its local saves.
+The desktop launcher uses http://127.0.0.1:47631; PC browser uses port 8766;
+hosted browser and Fire TV saves are independent. No save migration is included.
+
+Multiplayer: existing LAN/hosted-web origin restrictions are unchanged.
+The existing multiplayer server is not replaced. No ports should be forwarded.
+
+Duskshore: finish Two Knocks at Low Tide, then use the underwater stairs on the
+east arm of Tidewake pier. The gold diamond points to the current objective.
+The north gate continues into the final story when this chapter is complete.
+
+
+
+MAIN STORY FINALE (V8.6.29)
+Continue the existing save. Finish The Child in the Glass in Duskshore, then
+interact with the north gate where the broken bell clapper was recovered.
+The new chapter starts there. There are three new connected regions and
+26 story objectives. The gold diamond marks the active objective. Use the
+map, recovery stations and backward passages to explore and rest.
+The final chapters return to Tidewake; speak to Alison and attend the
+homecoming in the village square to finish the story and continue exploring.
+Old story progress, save slots, roster, wardrobe and side quests are retained.
+
+
+POSTGAME — BEYOND THE SEVEN SEALS (V8.6.30)
+Finish the V8.6.29 main story, including the Tidewake homecoming. Then
+interact with Rowan's Guild Expedition in Tidewake Village, near the square.
+He grants the Rift Resonator, the Expedition Ledger and 10 Ancient Crystals.
+The eight regional elemental champions each use six creatures. Each victory
+earns a distinct permanent Crystal Patch. All eight unlock the Hall of
+Ascendants and the High Champion, Aedran. Rowan offers four separate
+progressive battles at 0, 3, 6 and 8 patches. The ledger in your Bag
+under Key items provides clues, champion locations and rival milestones.
+Seven ancient traces are scattered across the region. Each trace and its
+elemental patch reveal the respective Guardian sanctuary. Search the
+indicated areas; the journal intentionally does not pinpoint the hidden gates.
+Explore the sanctuary, solve its three echoes and defeat its trial echo,
+then challenge the Guardian. Use Guard when a signature attack is charging.
+During phase III at 20% HP or less, use Ancient Capture Crystals.
+Capture chance is only 8–18%; failed captures consume the crystal. Guardians
+may be challenged again until caught. Recovery altars restore your party.
+For a bonded Guardian in a single battle, choose Items > Rift Resonator.
+It consumes an action, lasts for three further turns, grants +28% outgoing
+damage and reduces incoming damage by 20%. It expires early if switched
+out or fainted. The ability is once per battle and is not a permanent form.
+All postgame state uses the existing save system and does not require a new save.
+
+GUILD ID CARD AND ROWAN FIX (V8.6.31)
+The pause menu includes ID Card at all stages of the game. Your explorer name,
+persistent Guild ID, current gold and customised portrait appear on the card.
+After the main story homecoming, a two-row display of eight Elemental Crystal
+Patches appears, with unearned patches dimmed and earned patches in colour.
+The expedition ledger remains available for champion locations and Guardian clues.
+Tidewake has a single postgame Rowan: speak to the same Guild Expedition NPC
+to begin the expedition, challenge him in his first rival battle, consult the
+ledger, and enter the Hall of Ascendants at eight patches. Subsequent rival
+battles remain unchanged; all earned patches and existing saves are preserved.
+
+VALIDATION
+Both engine scripts passed Node syntax checks. Automated logic tests passed
+the merged Rowan interaction, all eight champions, four rival battles, seven
+Guardian hunts, capture gates, the High Champion, and the Rift Resonator.
+ID Card DOM tests covered the three progress states, save-slot identity,
+portrait/name updates, and Back/ledger navigation. ZIP and Fire TV installer
+hashes were verified. The current test machine lacks a working Chromium
+executable, so on-device visual rendering and installation are not verified.
+
+ENDGAME CHARACTER INTEGRATION (V8.6.32)
+All twelve characters from Riftbound_Endgame_Character_Asset_Pack_V1 are
+integrated. Existing champions use their custom directional world art and
+dialogue portraits, and their custom front artwork appears in the challenge
+cinematic. Character profile panels show original front and rear art.
+The Rare Creature Researcher joins Tidewake near the square after starting
+the expedition. Her survey shows Guardian clues and capture progress.
+The Rift Tower Master and Hall of Legends Keeper are at the west and east
+sides of the Hall of Ascendants arrival court. After beating Aedran you can
+challenge the Master in a one-time optional exhibition battle. The Keeper
+records the winning party for new Aedran victories and recognises titles
+earned in older saves. The full Rift Tower dungeon is not added by this art
+integration. Champion progress, levels, patches and save slots are retained.
+
+V8.6.32 VALIDATION
+Automated checks verified all champion and Guardian progression, researcher
+access and unique placement, the new hall interactions, one-time exhibition
+rewards, the winning-team archive, and rendering of all twelve directional
+sprite sets and ten custom battle intro paths. Live device testing remains
+required.
+
+
+CREATURE ARTWORK UPDATE (V8.6.33)
+Six existing Critterdex species #057–062 receive supplied transparent artwork:
+Zephyroo, Cloudskip (corrected sheet), Gustwarden, Pebbipeep, Brambledillo,
+and Bloomwhorl. Each uses a front and rear battle pose and 32 overworld
+frames across eight directions. The IDs, typing, evolution, moves, encounter
+tables, save format and story progression remain unchanged.
+
+
+EXPEDITION POLISH (V8.6.34)
+Critterdex #063–068: Fenjaw, corrected Puffgeist, Skyrill, Skycrest, Cirrusail
+and Brookip. Front/rear artwork and 32 frames in eight directions each.
+Birds retain animated wingbeats and the new artwork during Skyreach flight.
+Resolved legacy standalone artwork overrides and missing Postgame journal group.
+A modest catch-up bonus at levels 41–90 applies only to fully evolved early
+creatures; early game difficulty and original creature IDs remain intact.
+Champion levels use a bounded party-level benchmark with minimum challenge
+bands. The High Champion and optional exhibition remain the strongest tests.
+Guardians still require three phases, Ancient Crystals, and a rare capture roll.
+All seven sanctuaries and the Hall have unique elemental textures, props, lighting
+and effects. Terrain and minimaps are cached; distant roaming calculations are
+limited to reduce frame-time cost. Music assets and selection remain unchanged.
+
+OPTIONAL EXPLORATION
+After the story and starting Rowan's Ascendant Expedition, speak to the Rare
+Creature Researcher in Tidewake near the square. Accept Echo Cartographer
+(survey a stone in each sanctuary's lower side alcove; 9,000 G and 8 Ancient
+Capture Crystals) and Fragments of the Old Roads (find three old relics in
+Tidewake, Riverlands and Ashfall; 4,800 G and 5 Ancient Capture Crystals).
+Return to the researcher to claim each reward. Check the Postgame Journal.
+These quests are optional and do not gate any champion or guardian.
+
+CREATIVE CREDITS (V8.6.35)
+Updated title menu and story completion credits. All expedition polish, saves,
+original third-party licence notices and existing music assets are preserved.
+
+CREATURE REMASTER CHECKPOINT (V8.6.36)
+Rilliver, Torrentail, Ripplekit, Rivermask, Tiderogue, Tadlily, Puddcroak, Mirecroak: new battle fronts, independent backs and 8-direction overworld art. Existing art through #068 and all prior story and credit edits retained. No new save required.
+
+CREATURE REMASTER CHECKPOINT (V8.6.37)
+Tidebloom, Coralume, Pearlash, Tiderend, Brinespire, Reefclaw, Pebdillo, Terradillo: new battle fronts, independent backs and 8-direction overworld art. Existing art through #076 and all prior story and credit edits retained. No new save required.
+
+CREATURE REMASTER CHECKPOINT (V8.6.38)
+Duneep, Scoutkat, Sentrikat, Cubble, Grizzlode, Pebblor, Cragmantle, Terradon: new battle fronts, independent backs and 8-direction overworld art. Existing art through #084 and all prior story and credit edits retained. No new save required.
+
+CREATURE REMASTER CHECKPOINT (V8.6.39)
+Granipup, Cragfang, Basalisk, Cairndillo, Mosswhorl, Geodegg, Cragjaw, Ammonyx: new battle fronts, independent backs and 8-direction overworld art. Existing art through #092 and all prior story and credit edits retained. No new save required.
+
+CREATURE REMASTER CHECKPOINT (V8.6.40)
+Emberlet, Cinderhog, Inferboar, Ashcoil, Cindervine, Magmora, Cinderlyn, Ashmantle: new battle fronts, independent backs and 8-direction overworld art. Existing art through #100 and all prior story and credit edits retained. No new save required.
+
+CREATURE REMASTER CHECKPOINT (V8.6.41)
+Vulcaris, Cinderbug, Emberplate, Scorchscarab, Sootwing, Caldermoth, Ashenveil, Magmawisp: new battle fronts, independent backs and 8-direction overworld art. Existing art through #108 and all prior story and credit edits retained. No new save required.
+
+CREATURE REMASTER CHECKPOINT (V8.6.42)
+Lavacurl, Pyrocoil, Volthog, Thundrusk, Voltitan, Joltjoey, Voltaro, Tempestroo: new battle fronts, independent backs and 8-direction overworld art. Existing art through #116 and all prior story and credit edits retained. No new save required.
+
+CREATURE REMASTER CHECKPOINT (V8.6.43)
+Sparkwisp, Tempestotter, Zaptad, Voltad, Skewerra, Glimmerbug, Lanternyx, Prismcarapace: new battle fronts, independent backs and 8-direction overworld art. Existing art through #124 and all prior story and credit edits retained. No new save required.
+
+CREATURE REMASTER CHECKPOINT (V8.6.44)
+Stormlet, Arcwing, Tempestral, Duskmew, Noctifang, Mirkit, Duskburrow, Noctmaw: new battle fronts, independent backs and 8-direction overworld art. Existing art through #132 and all prior story and credit edits retained. No new save required.
+
+CREATURE REMASTER CHECKPOINT (V8.6.45)
+Wisplet, Shadret, Gloomerret, Buzzlet, Vamprite, Malawing, Hushwing, Velumoth: new battle fronts, independent backs and 8-direction overworld art. Existing art through #140 and all prior story and credit edits retained. No new save required.
+
+UNIFIED ARTWORK AND CREATURE CRIES CHECKPOINT (V8.6.45)
+Contains all artwork through #148 plus all 190 edited creature cries.
+Creature cries follow the SFX setting and include a Critterdex Hear cry button.
+Existing save IDs, artwork, gameplay and soundtrack are preserved.
+Install over the existing complete project. Fire TV versionName suffix: cries1.
+
+CREATURE REMASTER CHECKPOINT (V8.6.46)
+Lunaveil, Noctip, Sabletail, Umbraze, Wraithveil, Duskovum, Gloamshell, Umbroll: new battle fronts, independent backs and 8-direction overworld art. Existing artwork through #148, the creature-cries update and all prior story and credit edits retained. No new save required.
+
+CREATURE REMASTER CHECKPOINT (V8.6.47)
+Quarrik, Bouldermite, Obsidrill, Quartzkit, Gemrunner, Opalisk, Slateling, Shardback: new battle fronts, independent backs and 8-direction overworld art. Existing artwork through #156, the creature-cries update and all prior story and credit edits retained. No new save required.
+
+CREATURE REMASTER CHECKPOINT (V8.6.48)
+Obsidianox, Lumishroom, Glowcap, Spectrospore, Nullstar, Frostfin, Glacirill, Cryowake: new battle fronts, independent backs and 8-direction overworld art. Existing artwork through #164, the creature-cries update and all prior story and credit edits retained. No new save required.
+
+CREATURE REMASTER CHECKPOINT (V8.6.49)
+Frosthorn, Rimehart, Glacihart, Petalwing, Auroraven, Seraphlora, Solstar, Dameguardo: new battle fronts, independent backs and 8-direction overworld art. Existing artwork through #172, the creature-cries update and all prior story and credit edits retained. No new save required.
+
+CREATURE REMASTER CHECKPOINT (V8.6.53)
+Sylvarion, Nerathys, Granithor, Ignivar, Aerovarn, Raikoryn, Vesperion, Luna, Violet, Vulkaroth: new battle fronts, independent backs and 8-direction overworld art. Existing artwork through #180, the creature-cries update and all prior story and credit edits retained. No new save required.
+
+RIFT FORM REMASTER V8.6.53
+Sylvarion, Nerathys, Granithor, Ignivar, Aerovarn, Raikoryn, Vesperion, Luna, Violet, Vulkaroth: all ten normal forms retained, all ten Rift forms now supplied. Rift Resonator remains post-game, once per battle, three-turn duration. Luna, Violet and Vulkaroth are eligible for the same transformation; guardian seal and quest counts are unchanged. The seven existing boss forms use new legacy Rift image aliases. No new save required.
+
+V8.6.53 — REGIONAL REQUESTS
+34 new optional quests. Find regional requests on recovery station interaction menus (or Ranger Elspeth in Verdant Fields). Alternatively, open Pause > Quest Journal > Available or In progress. Track a request; at the matching station select Accept local request, Check recovery station, or Complete request. Follow main story to unlock new regions. Cross-region deliveries require travel to the named destination; check the journal for details. Your completed requests and rewards persist in your existing save. The full V8.6.51 Rift-form update and creature cries remain included. Duskshore cold-hearth checkpoint corrected. See REGIONAL-QUESTS.csv and QA-REPORT.txt.
+
+
+FIELD ATLAS (V8.6.54)
+Party > eligible Air creature > Fly. Move the free map cursor with controller stick/D-pad or arrows/WASD. Drag to pan, pinch/wheel or +/− to zoom. L1/R1 zoom on controller. Cross/Enter or the dedicated Fly button confirms the highlighted discovered landing point; tapping markers does not fly. Locked destinations and the current location cannot be selected for flight. Existing saves, flight training, 15 landing points, guardian forms, cries and quests stay unchanged.

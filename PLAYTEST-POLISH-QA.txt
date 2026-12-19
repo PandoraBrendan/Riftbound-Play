@@ -1,0 +1,11 @@
+RIFTBOUND V8.6.58 — PLAYTEST POLISH | 19 December 2026
+
+Build base: 8.6.57 PC/desktop/browser patch. This is a cumulative browser patch requiring the existing full base and earlier artwork repair. Same save format, story and region IDs. No Fire TV APK included.
+
+Tidewake: Lewis guided healer introduction, temporary input lock, actual route planning to Mira, heal guidance and walk back to (20,21); camera return; new optional save flag. Original stairs source PNG inspected, top landing centered without bending existing lamp art, collision centered over usable treads. Fountain collision widened, plaza lamp pads matched, groundskeeper cottage scaled. Name-based home labels and front door reach. Generic mobile INTERACT label.
+
+Crossroads Rest: repeatable Warden Fergus sparring battle with level-scaled two-creature team; practice restores original party, supplies, gold and no permanent XP/wins. Riverlands: Catriona/Euan atlas and portrait assignment corrected. Verdant: solid revealed entrance/rune footing, correct depth sorting, accessible exit; blossom trees use depth pass. Blackwind: moved equipment to sensible stations, tighter interaction reach and prop footprints; gate state paths checked.
+
+Verification: node --check; MOBILE-HUD-STATE-TEST.js; PLAYTEST-STATE-TEST.js. Twenty-one representative gate spawn positions, exact full escort state sequence, stair and fountain/body checks, home doorstep, rune and entrance, traveller art, blossom sorting, nine lab story/exit targets, two-enemy practice snapshot restoration. Stairs composite preview checked against original artwork. Not a live device test. Broad Skyreach interior audit and full plaza visual confirmation pending. Prior V8.6.56 Fire TV performance build not merged. The small southwest shed was the likely reported cottage, retained/enlarged pending confirmation.
+
+See Riftbound_Playtest_QA_Tracker.md for all 16 issues.
