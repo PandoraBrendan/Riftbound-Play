@@ -1,4 +1,4 @@
-Riftbound V8.6.55 — Atlas & Battle Ascendant
-Play at https://pandorabrendan.github.io/Riftbound-Play/?v=8655 once GitHub Pages deployment completes.
-This release merges the original free-roaming Field Atlas with all 170 Battle Ascendant animation profiles, enhanced Veiled Order Rift Affliction effects, and battle atmosphere. Previous story, creature artwork, local saves and multiplayer server configuration are retained.
-Refresh the page after deployment and verify BUILD 8.6.55. Do not clear website data, as that can remove local saves.
+Riftbound V8.6.57 — Mobile HUD & Battle Results
+Play at https://pandorabrendan.github.io/Riftbound-Play/?v=8657 once GitHub Pages deployment completes.
+Fixes the victory XP overlap, compact portrait quest and compass layout, and duplicate main quest text in dungeons. All V8.6.55 maps, creature artwork, battle animations, save data and online configuration are retained.
+Refresh the page after deployment and verify BUILD 8.6.57. Do not clear website data, as that can remove local saves.
