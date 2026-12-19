@@ -1,0 +1,34 @@
+RIFTBOUND V8.6.61 — EASTWATCH STORM COAST
+19 December 2026
+
+Changes (cumulative on V8.6.60 Ascendant Eastwatch):
+- Eastwatch has its own fixed storm climate; no global weather or save-state changes.
+- Cached tapered boundary fog is fully opaque at map edges and drifts across the coast.
+  Local thinning around the pier and lighthouse preserves visibility; the inner village
+  remains readable. Soft screen-space heavy diagonal rain, including the Fire TV path.
+- Four actual Tidewake water-atlas frames animate the surrounding sea and whitecaps.
+- Reuses the exact Tidewake cross-shaped wooden pier art; central five-tile walkway is
+  retained with matching playable wings. Same dock artwork on the minimap.
+- Lighthouse warm lamp and soft rotating offshore beam; low-power light before the
+  Silent Beacon repair, brighter after it, to preserve the quest's existing logic.
+- Both optional ferry directions now animate the existing vessel departing with a wake,
+  camera pan and input lock before running the original save-checked warp. Timing pauses
+  with the app. The original player position, story and rollback logic is retained.
+- Fire TV versionCode 334 and versionName 8.6.61-tv-stormcoast1; keeps the original
+  package ID, battle performance fixes and corrected installer validation.
+- This is a cumulative source update, not a standalone APK; use the existing project.
+
+Automated checks:
+- Node syntax passed on both engine copies.
+- Existing Eastwatch regression passed on both: every NPC reachable; ordered objectives,
+  rejected duplicate progress, save rollback, completed ferry access; also previous
+  Verdant, Tidewake and sanctuary checks.
+- Native-canvas isolated render tests on both engines used actual original environment art:
+  1280x900 overview, 1280x720 lighthouse and harbour, 390x700 portrait, ferry frame.
+  Actor shapes were test stand-ins; no claim of full gameplay screenshots.
+- Verified fog perimeter alpha 255, low centre opacity, distinct water frames, central
+  pier footprint and cross wings, departure movement both ways, guarded duplicate
+  input, paused timing and precisely one transactional warp callback.
+- The Fire TV installer remains a Windows build-and-install script; no physical Fire TV
+  or signed Android build was available in this environment. Device performance and
+  complete in-game playthrough remain to be checked by the playtester.

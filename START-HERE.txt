@@ -1,4 +1,6 @@
-RIFTBOUND V8.6.60 — ASCENDANT EXPEDITION & EASTWATCH | WINDOWS / LOCAL BROWSER UPDATE
+RIFTBOUND V8.6.61 — EASTWATCH STORM COAST | WINDOWS / LOCAL BROWSER UPDATE
+
+19 December 2026 — Dense drifting coastal fog, heavy diagonal rain, Tidewake pier art, animated sea and lighthouse, and a cinematic ferry departure in both directions. Retains existing Eastwatch and Ascendant progression. See STORM-COAST-QA.txt.
 
 19 December 2026 — V8.6.60 relocates obstructed postgame encounters, adds sealed sanctuary approaches, restores Ryan and Mara’s quests, and opens Daniel’s optional Eastwatch expedition after the introductory starter story. Includes V8.6.59 flight and splash fixes. See ENDGAME-EASTWATCH-QA.txt.
 18 December 2026
