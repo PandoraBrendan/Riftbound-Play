@@ -1,3 +1,4 @@
-Riftbound V8.6.32 — Endgame Characters
-Play at https://pandorabrendan.github.io/Riftbound-Play/?v=8632 once GitHub Pages deployment completes.
-Integrates all 12 supplied endgame characters, their custom movement and dialogue art, and new specialist interactions. Existing multiplayer server configuration and local saves are retained. Refresh the page after deployment. Do not clear website data.
+Riftbound V8.6.55 — Atlas & Battle Ascendant
+Play at https://pandorabrendan.github.io/Riftbound-Play/?v=8655 once GitHub Pages deployment completes.
+This release merges the original free-roaming Field Atlas with all 170 Battle Ascendant animation profiles, enhanced Veiled Order Rift Affliction effects, and battle atmosphere. Previous story, creature artwork, local saves and multiplayer server configuration are retained.
+Refresh the page after deployment and verify BUILD 8.6.55. Do not clear website data, as that can remove local saves.
