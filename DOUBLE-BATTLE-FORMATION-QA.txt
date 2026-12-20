@@ -1,0 +1,4 @@
+Riftbound V8.6.68 — Double Battle Formation
+Base: V8.6.67 (Skyreach Stolen Current fix).
+Shared four-station formation for trainer doubles and Twinwake co-op, using original Riftbound art and plates, distinct ownership and targets, HP readouts, and command area reserved for solo battles. Existing online protocol, save keys, quests, and assets preserved.
+Tests: Node syntax; VM engine boot / simulated Twinwake selection, capture, duplicate reward, save/reload and existing weather cache; isolated canvas renderer at 1280x720, 844x390, 390x844, 320x480 and 1920x1080, both online seats, bounds and geometry. Not a live two-player/device test. Fire TV APK is not repackaged. Reference video page loaded, but video playback was unavailable; formation is an independent Riftbound adaptation rather than an exact reproduction.
