@@ -9268,14 +9268,28 @@ questNavTarget=function(){let q=rqById8652[trackedQuestId];if(!q)return rqNavBas
 const rqBattleBase8652=sideBattle;
 sideBattle=function(captured,w,e){rqBattleBase8652(captured,w,e);if(w.trainer||w.myth||!e)return;let r=rqHere8652();for(let q of rqDefinitions8652){let s=questState[q.id];if(q.region===r&&s?.state==='active'&&q.kind===(captured?'catch':'win')&&rqProgress8652(q,s)<q.goal){s.n=(s.n||0)+1;}}};
 const rqUpdateBase8652=update;
-update=function(){rqUpdateBase8652();if(mode!=='world'||storyLocked810())return;let r=rqHere8652();if(r&&!questState.__rqSeen8652?.[r]){(questState.__rqSeen8652||={})[r]=true;/* persisted by ordinary map/save flow */}
+update=function(){rqUpdateBase8652();if(mode!=='world')return;if(exitWorld8618()&&!unbonded810()&&!lewisScene8658&&miraNear873()){$('prompt').hidden=false;$('prompt').textContent='Interact · Mira · Heal party';}if(storyLocked810())return;let r=rqHere8652();if(r&&!questState.__rqSeen8652?.[r]){(questState.__rqSeen8652||={})[r]=true;/* persisted by ordinary map/save flow */}
  if(!modal&&r){let q=rqById8652[trackedQuestId];let target=rqSite8652(r),near=rqNear8652(target);let survey=rqDefinitions8652.find(x=>x.kind==='survey'&&rqState8652(x).state==='active'&&rqAction8652(x)?.startsWith('visit:'));
  if(q&&rqState8652(q).state!=='done'){$('quest').textContent=q.title+' · '+(rqGoal8652(q)?rqRegions8652[rqGoal8652(q).region]:rqSummary8652(q))+' · '+rqProgress8652(q)+'/'+q.goal;}
  if(survey&&!rqNear8652(target)){$('prompt').hidden=false;$('prompt').textContent='Interact · '+survey.title+' (station check)';}
  else if(near&&rqDefinitions8652.some(x=>x.region===r&&rqState8652(x).state!=='done'||rqState8652(x).state==='active'&&rqTurn8652(x)===r)){let e=$('prompt');if(e.hidden){e.hidden=false;e.textContent='Interact · Regional requests';}else if(!e.textContent.includes('Regional requests'))e.textContent+=' · Regional requests';}
  }};
+function miraNear873(){
+ if(!homeTown8567()||homeActive8567()||locked25())return false;
+ const mira=services.find(o=>o.id==='tide_healer8602');
+ return !!mira&&doorReach8658(mira,2.6);
+}
+function miraTalk873(){
+ if(unbonded810()||!party.length){say('Mira · Choose a companion with Alison inside the Village Hall first.');return;}
+ const el=questPanel('Mira · Tidewake healer','Restore the whole party’s health and move charges.');
+ const heal=qButton(el,'Heal party · Free',()=>{
+  close();healParty();say('Mira restored your entire party’s health and move charges.');
+ });
+ if(!storyLocked810())qButton(el,'Regional requests',rqBoard8652);
+ qButton(el,'Leave',close);tvEnsure();if(tvSelected)tvFocus(heal,false);
+}
 const rqInteractBase8652=interact;
-interact=function(){if(!exitWorld8618()||storyLocked810())return rqInteractBase8652();let r=rqHere8652(),board=rqNear8652(rqSite8652(r)),survey=rqDefinitions8652.find(q=>q.kind==='survey'&&rqState8652(q).state==='active'&&rqAction8652(q)?.startsWith('visit:')),has=board&&rqDefinitions8652.some(q=>q.region===r&&rqState8652(q).state!=='done'||rqState8652(q).state==='active'&&rqTurn8652(q)===r);
+interact=function(){if(!exitWorld8618())return rqInteractBase8652();if(miraNear873())return miraTalk873();if(storyLocked810())return rqInteractBase8652();let r=rqHere8652(),board=rqNear8652(rqSite8652(r)),survey=rqDefinitions8652.find(q=>q.kind==='survey'&&rqState8652(q).state==='active'&&rqAction8652(q)?.startsWith('visit:')),has=board&&rqDefinitions8652.some(q=>q.region===r&&rqState8652(q).state!=='done'||rqState8652(q).state==='active'&&rqTurn8652(q)===r);
  let oldModal=modal;const res=rqInteractBase8652();if((has||survey)&&mode==='world'&&!area840&&!worldHandoff8519){
   let action=()=>survey?rqPanel8652(survey):rqBoard8652();
   if(modal&&modal!==oldModal){let body=$('overlayBody');if(!body.querySelector('[data-regional-request]')){let b=qButton(body,survey?'Check recovery station':'Regional requests',action);b.dataset.regionalRequest='1';tvEnsure();}}
@@ -10678,6 +10692,6 @@ const hvActors870=hvActors8590;hvActors8590=function(){const a=hvActors870();ret
 function skyRowanVisible870(o){return o!==flightRowan8537||!(questState.__mainStoryComplete8629&&finCompleted());}
 
 update();
-boot826.engineVersion='8.7.2';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.7.3';boot826.coreReady=true;boot826.step();
 
 })();
