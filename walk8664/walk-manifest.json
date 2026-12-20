@@ -1,0 +1,82 @@
+{
+  "male": {
+    "file": "male_8dir.png",
+    "cell": [
+      128,
+      192
+    ],
+    "columns": 4,
+    "rows": 8,
+    "direction_order": [
+      "S",
+      "SE",
+      "E",
+      "NE",
+      "N",
+      "NW",
+      "W",
+      "SW"
+    ],
+    "idle_column": 1
+  },
+  "female": {
+    "file": "female_8dir.png",
+    "cell": [
+      128,
+      192
+    ],
+    "columns": 4,
+    "rows": 8,
+    "direction_order": [
+      "S",
+      "SE",
+      "E",
+      "NE",
+      "N",
+      "NW",
+      "W",
+      "SW"
+    ],
+    "idle_column": 1
+  },
+  "rowan": {
+    "file": "rowan_8dir.png",
+    "cell": [
+      208,
+      312
+    ],
+    "columns": 4,
+    "rows": 8,
+    "direction_order": [
+      "S",
+      "SE",
+      "E",
+      "NE",
+      "N",
+      "NW",
+      "W",
+      "SW"
+    ],
+    "idle_column": 0
+  },
+  "lewis": {
+    "file": "lewis_8dir.png",
+    "cell": [
+      80,
+      96
+    ],
+    "columns": 4,
+    "rows": 8,
+    "direction_order": [
+      "S",
+      "SE",
+      "E",
+      "NE",
+      "N",
+      "NW",
+      "W",
+      "SW"
+    ],
+    "idle_column": 0
+  }
+}
