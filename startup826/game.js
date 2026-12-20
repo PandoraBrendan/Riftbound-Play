@@ -3758,15 +3758,15 @@ function storagePortrait8540(c){
 function storagePortraitCard8540(b,c){let old=b.querySelector('img,canvas');let portrait=storagePortrait8540(c);if(old)old.replaceWith(portrait);else b.prepend(portrait);return b;}
 
 const orderTitle8540='Shadows Above the Clouds';
-const orderGoals8540=['Speak to Cairn at Skyreach Landing','Investigate the northern meadow · confront the masked scout','Search the abandoned dispatch case','Intercept the Order handler on the Cloud Meadow side of the bridge','Report the evidence to Cairn','The Veiled Order is exposed · Await the next expedition lead'];
+const orderGoals8540=['Speak to Cairn at Skyreach Landing','Investigate the northern meadow · confront the masked scout','Search the abandoned dispatch case','Intercept the Order handler at the Cloud Meadow bridge exit','Report the evidence to Cairn','The Veiled Order is exposed · Await the next expedition lead'];
 const orderScout8540={id:'order_scout8540',name:'Masked scout',x:31,y:6,gender:'male',npc:true,dungeonAction:'sky8536',orderRole:'scout'};
 const orderCase8540={id:'order_case8540',name:'Abandoned dispatch case',x:31,y:6,gender:'male',npc:true,dungeonAction:'sky8536',orderRole:'case'};
-const orderHandler8540={id:'order_handler8540',name:'Veiled Order handler',x:29,y:16.5,gender:'female',npc:true,dungeonAction:'sky8536',orderRole:'handler'};
+const orderHandler8540={id:'order_handler8540',name:'Veiled Order handler',x:29,y:14.5,gender:'female',npc:true,dungeonAction:'sky8536',orderRole:'handler'};
 const orderActors8540=[orderScout8540,orderCase8540,orderHandler8540];
 const orderTeams8540={"scout":[["Hushowl",35],["Bramblehop",36]],"handler":[["Redcrest",37],["Cragmantle",38],["Tiderune",39]]};
 function orderState8540(){return skyState8536().order8540??={};}
 function orderStage8540(){if(flightStage8537()!==4)return -1;let a=orderState8540();return !a.brief?0:!trainerWins.has(orderScout8540.id)?1:!a.evidence?2:!trainerWins.has(orderHandler8540.id)?3:!a.reported?4:5;}
-function orderSync8540(){let n=orderStage8540(),desired=n===1?orderScout8540:n===2?orderCase8540:n===3?orderHandler8540:null;for(let i=skyEvents8536.length-1;i>=0;i--){let e=skyEvents8536[i];if(orderActors8540.includes(e)&&e!==desired)skyEvents8536.splice(i,1);}if(desired){const [x,y]=desired===orderHandler8540?[29,16.5]:[31,6];desired.x=x;desired.y=y;if(desired.roam8543)delete desired.roam8543;if(!skyEvents8536.includes(desired))skyEvents8536.push(desired);}}
+function orderSync8540(){let n=orderStage8540(),desired=n===1?orderScout8540:n===2?orderCase8540:n===3?orderHandler8540:null;for(let i=skyEvents8536.length-1;i>=0;i--){let e=skyEvents8536[i];if(orderActors8540.includes(e)&&e!==desired)skyEvents8536.splice(i,1);}if(desired){const [x,y]=desired===orderHandler8540?[29,14.5]:[31,6];desired.x=x;desired.y=y;if(desired.roam8543)delete desired.roam8543;if(!skyEvents8536.includes(desired))skyEvents8536.push(desired);}}
 function orderCommit8540(key,stage,msg){if(!skyActive8536()||flight8537||mode!=='world'||orderStage8540()!==stage)return false;let o=skyNear8536(),required=stage===2?orderCase8540.id:'cairn';if(o?.id!==required)return false;orderState8540()[key]=true;if(key==='reported'){coins+=450;bag.great=(bag.great||0)+3;bag.potion=(bag.potion||0)+3;}orderSync8540();close();sfx('success');roadSave843(msg);return true;}
 function orderBattle8540(o){let n=orderStage8540();if(!skyActive8536()||flight8537||mode!=='world'||area840||skyNear8536()?.id!==o.id||!((o===orderScout8540&&n===1)||(o===orderHandler8540&&n===3)))return false;fixParty86();if(!party[lead]?.hp){say('Rest your companions with Elara before challenging the Order.');return false;}let roster=orderTeams8540[o.orderRole],team=rosterTeam844(roster);if(team.length!==roster.length){say('Unable to load the Order team.');return false;}close();unlock();keys.clear();touch=[0,0];let [id,lv]=team[0],e=create(id,lv);battle={w:{trainer:{id:o.id,name:o.name},team,id,lv,x:caveO843+o.x,y:caveO843+o.y,myth:false,order8540:true},enemy:e,max:e.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false};testArt(id,'front');testArt(party[lead].id,'back');suppliedArenaImage();mode='enter';transition=0;setMusicScene('battle');sfx('glitch');say(o.name+' challenges you! Their creatures pulse with unstable Rift energy.');return true;}
 function orderTalk8540(){let n=orderStage8540(),o=skyNear8536();if(n<0||!o)return false;let body='',action=null,label='';
@@ -10178,7 +10178,107 @@ drawNPCArt=function(q,o,x,y,w=50,h=60,dir=0,frame=0){
  if((o.id==='rowan810'||o.id==='rowan'||o.id==='field_rowan832'||o.peopleRowan8591||/^Rowan(?:$|\s|·)/.test(o.name||''))&&drawRowan8664(q,dir,frame,x+(w-52*w/50)/2,y+h-78*h/60+3.5*h/60,52*w/50,78*h/60))return;
  return walkBaseNPC8664(q,o,x,y,w,h,dir,frame);
 };
+// V8.6.65 — portrait panels, paged field records, and an unambiguous Order interception.
+function portrait8663(){return !tvNative&&!root.classList.contains('tvMode')&&matchMedia('(orientation: portrait) and (max-width: 650px)').matches;}
+function pEl8663(parent,tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;parent.append(e);return e;}
+function pBtn8663(parent,text,fn,disabled=false){let b=pEl8663(parent,'button','pButton8663',text);b.type='button';b.disabled=disabled;b.onclick=fn;return b;}
+function pPager8663(parent,page,pages,fn,label='Page'){let bar=pEl8663(parent,'div','pPager8663');pBtn8663(bar,'‹ Previous',()=>fn(page-1),page===0);pEl8663(bar,'strong','',label+' '+(page+1)+' / '+pages);pBtn8663(bar,'Next ›',()=>fn(page+1),page+1>=pages);return bar;}
+function pSize8663(){return innerHeight<650?5:8;}
+function pPanel8663(title,subtitle,kind){let el=questPanel(title,subtitle);$('overlay').classList.add('portraitPanel8663');$('overlay').dataset.portraitPage=kind;return el;}
+function pSelect8663(parent,label,values,current,fn){let l=pEl8663(parent,'label','pSelect8663',label),v=pEl8663(l,'select','');for(let [key,text] of values){let o=pEl8663(v,'option','',text);o.value=key;}v.value=current;v.onchange=()=>fn(v.value);v.addEventListener('keydown',e=>e.stopPropagation());return v;}
+let pDexPage8663=0,pDexDetailPage8663=0;
+const pDexListBase8663=dexList831,pDexProfileBase8663=dexProfile831,pDexOpenBase8663=openPedia84;
+function pDexIndex8663(page=null){
+ if(mode!=='world'||unbonded810())return;dexDetail831=null;dexRows854=[];dexPreview854=null;
+ const matches=dexMatches854(),size=pSize8663(),pages=Math.max(1,Math.ceil(matches.length/size));let selected=matches.findIndex(a=>a.id===dexSelected854);
+ pDexPage8663=Math.max(0,Math.min(pages-1,page===null?(selected>=0?Math.floor(selected/size):pDexPage8663):page));
+ let el=pPanel8663('Critterdex',dexRoster831.filter(a=>dexState831(a.id)!=='Unseen').length+' seen · '+dexRoster831.filter(a=>caught.has(a.id)).length+' registered · '+dexRoster831.length+' total','dex-index');modal='critterdex831';
+ let filter=pEl8663(el,'div','pFilters8663'),search=pEl8663(filter,'input','pSearch8663');search.type='search';search.placeholder='Search name or number';search.value=dexQuery854;search.setAttribute('aria-label','Search Critterdex');search.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){dexQuery854=search.value;search.blur();pDexIndex8663(0);}});
+ pBtn8663(filter,'Search',()=>{dexQuery854=search.value;pDexIndex8663(0);});
+ let opts=pEl8663(el,'div','pFilters8663');
+ pSelect8663(opts,'Type',[['All','All types'],...types836.map(k=>[k,k]),['Guardians','Guardians'],['Legendaries','Legendaries']],dexFilter831,k=>{dexFilter831=k;pDexIndex8663(0);});
+ pSelect8663(opts,'Status',['All','Unseen','Seen','Registered'].map(k=>[k,k==='All'?'All records':k]),dexStatus831,k=>{dexStatus831=k;pDexIndex8663(0);});
+ const rows=pEl8663(el,'div','pRecords8663');for(let a of matches.slice(pDexPage8663*size,(pDexPage8663+1)*size)){let state=dexState831(a.id),known=state!=='Unseen',b=pBtn8663(rows,'',()=>{dexSelected854=a.id;pDexDetailPage8663=0;pDexProfile8663(a);});b.classList.add('pDexRow8663');b.dataset.dexId=a.id;
+  let num=pEl8663(b,'span','pNumber8663',dexNumber831(a.id));if(known)dexPicture831(b,a);else pEl8663(b,'span','pUnknown8663','?');let copy=pEl8663(b,'span','pRecordCopy8663');pEl8663(copy,'strong','',known?a.name:'Undiscovered');pEl8663(copy,'small','',state+(known?' · '+typeText836(a):''));pEl8663(b,'span','pChevron8663','›');}
+ if(!matches.length)pEl8663(rows,'p','pEmpty8663','No matching records.');
+ pPager8663(el,pDexPage8663,pages,pDexIndex8663);let foot=pEl8663(el,'div','pFooter8663');pBtn8663(foot,'Type guide',()=>{dexDetail831='guide854';typeGuide836();});pBtn8663(foot,'Clear filters',()=>{dexFilter831=dexStatus831='All';dexQuery854='';pDexIndex8663(0);});tvEnsure();
+}
+function pDexProfile8663(a){
+ if(!a)return;const matches=dexMatches854(),idx=matches.findIndex(v=>v.id===a.id);dexSelected854=a.id;dexDetail831=a.id;dexRows854=[];dexPreview854=null;
+ pDexProfileBase8663(a);const el=$('overlayBody'),row=el.querySelector('.dexProfile831'),info=row?.querySelector('.dexInfo831'),art=row?.querySelector('.dexArt831');if(!info||!art)return;
+ $('overlay').classList.add('portraitPanel8663');$('overlay').dataset.portraitPage='dex-detail';
+ let children=[...info.children],name=children.find(n=>n.tagName==='H2')?.textContent||'Undiscovered',type=children.find(n=>n.tagName==='B')?.textContent||'',state=dexState831(a.id);
+ let overview=[],moves=[],forms=[];for(let n of children){if(n.tagName==='H2'||n.tagName==='B')continue;if(n.classList.contains('dexGuardianForms815'))forms.push(n);else if(n.textContent.startsWith('Level-up moves:')){let arr=(learnDB852[a.id]||[]);for(let [lv,k] of arr){let item=document.createElement('div');item.className='pMove8663';item.textContent='Lv. '+lv+' · '+moveDB852[k].name;moves.push(item);}}else overview.push(n);}
+ let pages=[{title:'Overview',nodes:overview.slice(0,5)}];for(let i=5;i<overview.length;i+=5)pages.push({title:'Field record',nodes:overview.slice(i,i+5)});for(let i=0;i<moves.length;i+=6)pages.push({title:'Level-up moves',nodes:moves.slice(i,i+6)});if(forms.length)pages.push({title:'Guardian forms',nodes:forms});
+ pDexDetailPage8663=Math.min(Math.max(0,pDexDetailPage8663),pages.length-1);
+ el.replaceChildren();let card=pEl8663(el,'section','pDexHero8663');card.append(art);let summary=pEl8663(card,'div','');pEl8663(summary,'h2','',name);pEl8663(summary,'p','',type||state);
+ let body=pEl8663(el,'section','pDetails8663');pEl8663(body,'h3','',pages[pDexDetailPage8663].title);for(let n of pages[pDexDetailPage8663].nodes)body.append(n);
+ pPager8663(el,pDexDetailPage8663,pages.length,k=>{pDexDetailPage8663=k;pDexProfile8663(a);},'Details');
+ let nav=pEl8663(el,'div','pFooter8663');pBtn8663(nav,'‹ Creature',()=>{pDexDetailPage8663=0;pDexProfile8663(matches[idx-1]);},idx<=0);pBtn8663(nav,'Index',()=>pDexIndex8663(null));pBtn8663(nav,'Creature ›',()=>{pDexDetailPage8663=0;pDexProfile8663(matches[idx+1]);},idx<0||idx===matches.length-1);if(state!=='Unseen')pBtn8663(el,'♪ Hear cry',()=>cryRequest8636(a.id,{preview:true,volume:.68,valid:()=>modal==='critterdex831'&&dexDetail831===a.id}));tvEnsure();
+}
+dexList831=function(){if(portrait8663())return pDexIndex8663(null);return pDexListBase8663();};
+dexProfile831=function(a){if(portrait8663()){pDexDetailPage8663=0;return pDexProfile8663(a);}return pDexProfileBase8663(a);};
+openPedia84=function(){if(portrait8663()){dexSelected854=null;pDexPage8663=0;pDexDetailPage8663=0;}return pDexOpenBase8663();};
+let pQPage8663=0,pQDetail8663=false,pQDetailPage8663=0;
+const pQRenderBase8663=journalRender8593,pQOpenBase8663=openQuests;
+function pJournal8663(){
+ if(mode!=='world'||modal!=='questJournal8593')return;let el=$('overlayBody'),all=journalData8593(),rows=all.filter(r=>journalMatches8593(r,journalFilter8593)),size=pSize8663(),pages=Math.max(1,Math.ceil(rows.length/size));if(!rows.some(r=>r.id===journalSelected8593))journalSelected8593=rows[0]?.id??null;const current=rows.find(r=>r.id===journalSelected8593);pQPage8663=Math.min(Math.max(0,pQPage8663),pages-1);el.replaceChildren();let ov=$('overlay');ov.classList.add('portraitPanel8663');ov.dataset.portraitPage='quest';journalView8593=null;
+ if(!pQDetail8663||!current){
+ let filters=pEl8663(el,'div','pJournalFilters8663');for(let [id,label] of journalFilters8593){let b=pBtn8663(filters,label+' ('+all.filter(r=>journalMatches8593(r,id)).length+')',()=>{journalFilter8593=id;pQPage8663=0;pQDetail8663=false;pJournal8663();});if(id===journalFilter8593)b.classList.add('pChosen8663');}
+ let list=pEl8663(el,'div','pRecords8663');for(let r of rows.slice(pQPage8663*size,(pQPage8663+1)*size)){let b=pBtn8663(list,'',()=>{journalSelected8593=r.id;pQDetail8663=true;pQDetailPage8663=0;pJournal8663();});b.classList.add('pQuestRow8663');let t=pEl8663(b,'span','pRecordCopy8663');pEl8663(t,'strong','',r.title);pEl8663(t,'small','',r.category+' · '+r.n+' / '+r.total+' objectives');pEl8663(b,'span','pChevron8663','›');}
+ if(!rows.length)pEl8663(list,'p','pEmpty8663','No quests in this category.');
+ pPager8663(el,pQPage8663,pages,i=>{pQPage8663=i;pJournal8663();});pBtn8663(el,'Back to adventure',close);
+ }else{
+ let head=pEl8663(el,'section','pQuestHead8663');pEl8663(head,'small','',current.category+' · '+journalStatus8593(current));pEl8663(head,'h2','',current.title);pEl8663(head,'p','',current.location+' · '+current.n+' / '+current.total+' objectives');let prog=pEl8663(head,'div','qjProgress8593');pEl8663(prog,'i','').style.width=Math.min(100,100*current.n/Math.max(1,current.total))+'%';
+ let count=Math.ceil(current.objectives.length/4),total=1+count;pQDetailPage8663=Math.min(pQDetailPage8663,total-1);let detail=pEl8663(el,'section','pDetails8663');
+ if(pQDetailPage8663===0){pEl8663(detail,'h3','','Current objective');pEl8663(detail,'p','',current.description);if(current.from){pEl8663(detail,'h3','','Quest giver');pEl8663(detail,'p','',current.from);}pEl8663(detail,'h3','','Rewards');pEl8663(detail,'p','',current.rewards.join(' · ')||'Not listed');}
+ else{pEl8663(detail,'h3','','Objectives');for(let o of current.objectives.slice((pQDetailPage8663-1)*4,pQDetailPage8663*4)){let div=pEl8663(detail,'div','pObjective8663'+(o.done?' pDone8663':''));pEl8663(div,'span','',o.done?'✓':'□');pEl8663(div,'span','',o.text);}}
+ pPager8663(el,pQDetailPage8663,total,i=>{pQDetailPage8663=i;pJournal8663();},'Details');let foot=pEl8663(el,'div','pFooter8663');pBtn8663(foot,'‹ Quest list',()=>{pQDetail8663=false;pJournal8663();});if(current.track&&!['completed','failed'].includes(current.status))pBtn8663(foot,current.track==='main'?'Track main story':current.track==='road'?'Track quest':trackedQuestId===current.id?'Stop tracking':'Locate quest',()=>journalTrack8593(current),current.track==='road'&&(!rlActive820()||current.status!=='active'));pBtn8663(el,'Back to adventure',close);
+ }tvEnsure();
+}
+journalRender8593=function(...a){return portrait8663()?pJournal8663():pQRenderBase8663(...a);};
+openQuests=function(){if(portrait8663()){pQPage8663=0;pQDetail8663=false;pQDetailPage8663=0;}return pQOpenBase8663();};$('quests').onclick=openQuests;
+// Do not allow synthetic TV selection to scroll the phone's whole overlay to an off-screen record.
+const pFocusBase8663=tvFocus;tvFocus=function(el,scroll=true){if(portrait8663())return pFocusBase8663(el,false);return pFocusBase8663(el,scroll);};
+const pQuestPanelBase8663=questPanel;questPanel=function(...a){let ov=$('overlay');ov.classList.remove('portraitPanel8663','portraitParty8663');delete ov.dataset.portraitPage;if(portrait8663())ov.classList.remove('pauseOverlay811');let el=pQuestPanelBase8663(...a);ov.scrollTop=el.scrollTop=0;return el;};
+const pCloseBase8663=close;close=function(...a){let ov=$('overlay');ov.classList.remove('portraitPanel8663','portraitParty8663');delete ov.dataset.portraitPage;return pCloseBase8663(...a);};$('close').onclick=close;
+const pPartyBase8663=partyPanel853;partyPanel853=function(){let r=pPartyBase8663();if(portrait8663()&&$('overlayBody').querySelector('.partyGrid853'))$('overlay').classList.add('portraitParty8663');return r;};
+// Paged bag rows retain the existing selection, category, inventory and use handlers.
+const pBagRowsBase8663=bagRows8522;let pBagPage8663=0;
+function pBagPageRender8663(m,page){if(!m?.list?.isConnected)return;let size=innerHeight<650?4:6,pages=Math.max(1,Math.ceil(m.rows.length/size));pBagPage8663=Math.min(Math.max(0,page),pages-1);m.list.querySelector('.pBagPager8663')?.remove();for(let [i,r] of m.rows.entries())r.b.hidden=i<pBagPage8663*size||i>=(pBagPage8663+1)*size;let bar=pPager8663(m.list,pBagPage8663,pages,k=>pBagPageRender8663(m,k));bar.classList.add('pBagPager8663');bar.hidden=pages===1;}
+bagRows8522=function(){pBagRowsBase8663();if(portrait8663()&&bagPanel8522){let i=bagPanel8522.rows.findIndex(r=>r.k===bagKey8522),size=innerHeight<650?4:6;pBagPageRender8663(bagPanel8522,Math.floor(Math.max(0,i)/size));}};
+// Skyreach: a stationary interception on the paved bridge exit; a safe, legal approach
+// at (28,14.5) is distinct from the NPC collision point (29,14.5).
+const pOldOrderRoute8663=orderRoute8662;
+orderRoute8662=function(o){
+ let n=pOldOrderRoute8663(o);if(o.id!==orderHandler8540.id)return n;
+ let x=p.x-caveO843,y=p.y-caveO843;
+ if(flightRemoteCell8537(Math.round(x),Math.round(y))){let pad=flightPads8537.slice(1).find(a=>Math.abs(a.x-x)<=2.8&&Math.abs(a.y-y)<=2);if(pad)return {x:pad.x+caveO843,y:pad.y+caveO843,name:'Landing circle',quest:{name:'Main quest',title:orderTitle8540},orderWaypoint8662:true,orderHint8662:'Fly back to Cloud Meadow',transfer:false};}
+ if(n.orderWaypoint8662)return n;
+ return {...n,x:28+caveO843,y:14.5+caveO843,orderReady8662:orderReach8662(o),name:o.name};
+};
+const pSafeBase8663=wildSanctuary8623;wildSanctuary8623=function(x,y){if(skyActive8536()&&orderStage8540()===3){let a=x-caveO843,b=y-caveO843;if(a>=17.5&&a<=32&&b>=12.5&&b<=18.5)return true;}return pSafeBase8663(x,y);};
+let orderInterceptLatch8663=false;
+const pSkyTickBase8663=skyTick8536;skyTick8536=function(dt){
+ if(mode==='world'&&!modal&&!area840&&!tvPaused&&!flight8537&&!worldHandoff8519&&!transport84&&orderStage8540()===3){
+  let o=orderTarget8662(),ready=o&&orderReach8662(o);if(!ready)orderInterceptLatch8663=false;else if(!orderInterceptLatch8663){orderInterceptLatch8663=true;keys.clear();touch=[0,0];if(orderTalk8540())return;}
+ }else if(orderStage8540()!==3)orderInterceptLatch8663=false;
+ return pSkyTickBase8663(dt);
+};
+const pMarkerBase8663=questMarkerCandidates8513;questMarkerCandidates8513=function(nav){if(skyActive8536()&&(nav?.orderWaypoint8662||nav?.orderObjective8662))return [];return pMarkerBase8663(nav);};
+const pBeaconBase8663=drawQuestBeacon;drawQuestBeacon=function(){const n=questNavTarget();if(skyActive8536()&&(n?.orderWaypoint8662||n?.orderObjective8662))return;return pBeaconBase8663();};
+const pLabelsBase8663=renderLabels;renderLabels=function(world){pLabelsBase8663(world);if(!world||mode!=='world'||modal||flight8537||!skyActive8536())return;const n=questNavTarget();if(!n?.orderWaypoint8662&&!n?.orderObjective8662)return;
+ const x=W/2+(n.x-cam.x)*48*Z,y=H*.55+(n.y-cam.y)*40*Z-skyBridgeLift8562(n.x-caveO843,n.y-caveO843)*Z;if(x<18||x>W-18||y<20||y>H-18)return;
+ lg.save();lg.lineWidth=2.2;lg.strokeStyle='#ffde8c';lg.fillStyle='#ffde8c';lg.beginPath();
+ if(n.orderWaypoint8662){lg.moveTo(x,y-13);lg.lineTo(x+9,y-5);lg.lineTo(x,y+3);lg.lineTo(x-9,y-5);lg.closePath();lg.fill();lg.fillStyle='#16252b';lg.font='bold 12px system-ui';lg.textAlign='center';lg.fillText('›',x,y-1);}
+ else{lg.ellipse(x,y,12,5,0,0,Math.PI*2);lg.stroke();let o=orderTarget8662();if(o){let ax=W/2+(o.x+caveO843-cam.x)*48*Z,ay=H*.55+(o.y+caveO843-cam.y)*40*Z-82*Z;if(ax>16&&ax<W-16&&ay>12&&ay<H-12){lg.beginPath();lg.arc(ax,ay,11,0,Math.PI*2);lg.fill();lg.fillStyle='#211a2c';lg.font='bold 15px system-ui';lg.textAlign='center';lg.textBaseline='middle';lg.fillText('!',ax,ay+1);}}}lg.restore();
+};
+const pCompassBase8663=questCompassUpdate;questCompassUpdate=function(...a){pCompassBase8663(...a);if(mode!=='world'||modal||!skyActive8536())return;let n=questNavTarget();if(n?.orderObjective8662&&orderStage8540()===3){let d=Math.hypot(p.x-n.x,p.y-n.y);let t=n.orderReady8662?'Interact · Order handler':d<5?'Gold ring · Approach handler':Math.ceil(d)+' map units · Order handler';$('questCompass').classList.add('mainNav8657');$('questNavDistance').textContent=$('questNavShort8657').textContent=t;}};
+$('questCompass').addEventListener('click',()=>{if(mode==='world'&&!modal&&!area840&&!flight8537&&orderStage8540()===3){let o=orderTarget8662();if(o&&orderReach8662(o))interact();}});
+
+matchMedia('(orientation: portrait) and (max-width: 650px)').addEventListener?.('change',()=>{if(mode==='world'&&modal&&$('overlay').classList.contains('portraitPanel8663')&&!portrait8663())close();});
+
 update();
-boot826.engineVersion='8.6.64';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.6.65';boot826.coreReady=true;boot826.step();
 
 })();

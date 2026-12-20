@@ -1,0 +1,16 @@
+RIFTBOUND V8.6.65 — PORTRAIT UI AND SKYREACH INTERCEPTION
+20 December 2026
+Base: V8.6.64, including genuine eight-direction hero, Lewis and Rowan walking and the V8.6.63 stale-tracking fix.
+
+Reported on V8.6.62 iPhone portrait gameplay: unable to complete the Skyreach Order quest at the golden circle, repeated wild battles on the approach; Critterdex difficult to navigate; pause menu, party, quest journal, bag, map and ID Card require scrolling/clipped portrait panels.
+
+Changes:
+- Handheld portrait panels use the safe viewport, anchored close controls and compact layouts. Pause is a two-column grid; all six party slots and party tools are on screen.
+- Critterdex: tap rows directly, browse all records in pages, select type and registration filters, search by name or number; previous/next record and index buttons; profile overview and moves/guardian forms separated into pages. Full list is not rendered at once.
+- Quest Journal: paged category lists, separate detail and objective pages, fixed tracking/back actions. Bag uses compact category controls and paged rows. Other long content can still scroll inside the panel rather than moving the whole game view.
+- Skyreach: authored Order handler at (29,14.5), ring at (28,14.5) on the Cloud Meadow bridge exit. Protected approach corridor for this one encounter; actual reachable position automatically opens the original handler dialogue. Leaving/reapproaching re-arms the interception, and manual Interact remains available. Waypoints use diamonds rather than interaction rings. No quest progression skipped, existing flags, rewards, team, saves preserved. V8.6.63 stale-tracking fix retained.
+- Portrait-only layout CSS/logic, native Fire TV and landscape continue to use their prior UI. No Fire TV APK produced.
+
+Verification: Node syntax check on engine. Source-extracted JavaScript/DOM test (qa/portrait8665.cjs) passes Dex pagination, search/filter, profile moves and index, quest list/details/objectives, 5-row small portrait sizing, terrain BFS from Skyreach Landing to interaction ring, collision/reach, protected auto interception and latch/retry; original handler dialogue action produces the three-creature trainer battle with factory/audio/render stubs. V8.6.64 art references and stale-tracking logic retained. Actual browser viewport rendering and direct iPhone Safari/device playtest NOT verified; Chromium runtime unavailable in this workspace. No APK compiled.
+
+Player retest: save, close/reopen or reload, confirm 8.6.65. Continue the same save. Follow bridge diamonds to Cloud Meadow, approach the gold ring, choose Stand against the handler. Open Critterdex, tap Next, select a record and return to index. Check Pause, Quest Journal, Creature Journal, Bag, ID and Map in portrait.
