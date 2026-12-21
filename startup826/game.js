@@ -6093,7 +6093,7 @@ cdStage8596=ashMemoStage8600(cdStage8596);
 function floorControl8601(o){return !!o&&(o.renderLayer==='floor'||o.object==='floorPlate'||/^(cd_(vent|gate)8596|hv_gate8590)$/.test(o.id||''));}
 function floorControlDraw8601(o,active,x,y){let n=o.object==='floorPlate'?'Metal_Floor_Pressure_Plate':'Stone_Floor_Pressure_Plate';return questMechanism857(g,n,o.id,active,x,y,48,40,true);}
 function actorDepth8601(a,b){return Number(!floorControl8601(a))-Number(!floorControl8601(b))||a.y-b.y;}
-const eaPortal8601=cdActor8596('ascendantPortal','Ember Ascendant service passage',37,9,{object:'exit'});
+const eaPortal8601=cdActor8596('ascendantPortal','Ember Ascendant service passage',37,11,{object:'exit'});
 const eaOldCDActors8601=cdActors8596;cdActors8596=function(){let a=eaOldCDActors8601();if(cdStage8596()===cdSteps8596.length)a.push(eaPortal8601);return a;};
 const eaX8601=770,eaY8601=60,eaW8601=39,eaH8601=31;
 const eaRows8601=[".......................................", ".......................................", "......rrrrrrrrrrrrrrrrrrrrrrrrrrr......", "......rfffffffffftttttffffffffffr......", "......rfffffffffftttttffffffffffr......", "......rfffffffffftttttffffrrrrffr......", "......rfffffffffftttttffffrrrrffr......", "......rfffffffffftttttffffrrrrffr......", "......rfffffffffftttttffffffffffr......", "......rfffffffffftttttffffffffffr......", "..rrrrrrrrrrrrrrrrbbbrrrrrrrrrrrrrrrr..", "..rfffffffffffffftttttffffffffffffffr..", "..rfffffffffffffftttttffffffffffffffr..", "..rfffffrrrrrfffftttttfffffrrrrrffffr..", "..rfffffrrrrrfffftttttfffffrrrrrffffr..", "..rfffffrrrrrfffftttttfffffrrrrrffffr..", "..rfffffffffffffftttttffffffffffffffr..", "..rfffffffffffffftttttffffffffffffffr..", "..rfffffffffffffftttttffffffffffffffr..", "..rfffffffffffffftttttffffffffffffffr..", "..rrrrrrrrrrrrrrrraaarrrrrrrrrrrrrrrr..", "..rrffffffffffffftttttfffffffffffffrr..", "....rfffffffffffftttttffffffffffffr....", "....rfffffffffffftttttffffffffffffr....", "....rffrrrrrffffftttttffffffffffffr....", "....rffrrrrrffffftttttffffffffffffr....", "....rffrrrrrffffftttttffffffffffffr....", "....rfffffffffffftttttffffffffffffr....", "....rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr....", ".......................................", "......................................."];
@@ -10321,7 +10321,7 @@ const pLabelsBase8663=renderLabels;renderLabels=function(world){pLabelsBase8663(
  const x=W/2+(n.x-cam.x)*48*Z,y=H*.55+(n.y-cam.y)*40*Z-skyBridgeLift8562(n.x-caveO843,n.y-caveO843)*Z;if(x<18||x>W-18||y<20||y>H-18)return;
  lg.save();lg.lineWidth=2.2;lg.strokeStyle='#ffde8c';lg.fillStyle='#ffde8c';lg.beginPath();
  if(n.orderWaypoint8662){lg.moveTo(x,y-13);lg.lineTo(x+9,y-5);lg.lineTo(x,y+3);lg.lineTo(x-9,y-5);lg.closePath();lg.fill();lg.fillStyle='#16252b';lg.font='bold 12px system-ui';lg.textAlign='center';lg.fillText('›',x,y-1);}
- else{lg.ellipse(x,y,12,5,0,0,Math.PI*2);lg.stroke();let o=orderTarget8662()||stolenObjective8667();if(o){let ax=W/2+(o.x+caveO843-cam.x)*48*Z,ay=H*.55+(o.y+caveO843-cam.y)*40*Z-82*Z;if(ax>16&&ax<W-16&&ay>12&&ay<H-12){lg.beginPath();lg.arc(ax,ay,11,0,Math.PI*2);lg.fill();lg.fillStyle='#211a2c';lg.font='bold 15px system-ui';lg.textAlign='center';lg.textBaseline='middle';lg.fillText('!',ax,ay+1);}}}lg.restore();
+ else{lg.ellipse(x,y,12,5,0,0,Math.PI*2);lg.stroke();let o=orderTarget8662()||stolenObjective8667()||galeCairn877();if(o){let ax=W/2+(o.x+caveO843-cam.x)*48*Z,ay=H*.55+(o.y+caveO843-cam.y)*40*Z-82*Z;if(ax>16&&ax<W-16&&ay>12&&ay<H-12){lg.beginPath();lg.arc(ax,ay,11,0,Math.PI*2);lg.fill();lg.fillStyle='#211a2c';lg.font='bold 15px system-ui';lg.textAlign='center';lg.textBaseline='middle';lg.fillText('!',ax,ay+1);}}}lg.restore();
 };
 const pCompassBase8663=questCompassUpdate;questCompassUpdate=function(...a){if(!a[1]&&(a[0]??performance.now())-questNavLast<100)return;pCompassBase8663(...a);if(mode!=='world'||modal||!skyActive8536())return;let n=questNavTarget();if(n?.orderObjective8662&&orderStage8540()===3){let d=Math.hypot(p.x-n.x,p.y-n.y);let t=n.orderReady8662?'Interact · Order handler':d<5?'Gold ring · Approach handler':Math.ceil(d)+' map units · Order handler';$('questCompass').classList.add('mainNav8657');$('questNavDistance').textContent=$('questNavShort8657').textContent=t;}};
 $('questCompass').addEventListener('click',()=>{if(mode==='world'&&!modal&&!area840&&!flight8537&&orderStage8540()===3){let o=orderTarget8662();if(o&&orderReach8662(o))interact();}});
@@ -10694,11 +10694,30 @@ roadObjectVisible843=function(o){if(o.roadId==='rowan'&&(questState.__mainStoryC
 const hvActors870=hvActors8590;hvActors8590=function(){const a=hvActors870();return flameState8605().rowan?a.filter(o=>o!==flameRowan8605):a;};
 function skyRowanVisible870(o){return o!==flightRowan8537||!(questState.__mainStoryComplete8629&&finCompleted());}
 
-// Galeveil uses three separate destinations: launch, land, then approach the actor.
+// Galeveil: one target for the Cairn hand-in, even with stale tracking.
+function galeCairn877(){
+ if(!orderExterior8662())return null;
+ const n=cloudStage8546(),x=Math.round(p.x-caveO843),y=Math.round(p.y-caveO843);
+ if((n!==0&&n!==5)||flightRemoteCell8537(x,y)||cloudOnIsland8546())return null;
+ return skyEvents8536.find(o=>o.id==='cairn')||null;
+}
+const nearGale877=skyNear8536;
+skyNear8536=function(){
+ const o=galeCairn877(),ready=o&&orderReach8662(o);
+ if(ready)return o;
+ const near=nearGale877();
+ return near===o&&!ready?null:near;
+};
 function gale874(){
  if(!skyActive8536())return null;
  if(trackedQuestId){const v=oldNav874();if(v?.quest&&v.quest.name!=="Main quest"&&skyCells8536.has(Math.round(v.x-caveO843)+","+Math.round(v.y-caveO843)))return null;}
- const n=cloudStage8546();if(n<1||n>5)return null;
+ const n=cloudStage8546();if(n<0||n>5)return null;
+ const cairn=galeCairn877();
+ if(cairn){
+  const q=orderRoute8662(cairn);
+  return {...q,quest:{title:cloudTitle8546,name:'Main quest'},galeTip:q.orderWaypoint8662?q.orderHint8662:q.orderReady8662?'Interact · Cairn':'Approach Cairn'};
+ }
+ if(n===0)return null;
  const home=flightPads8537[0],away=cloudOnIsland8546(),fly=flight8537,back=n===5;
  let o,tip,pad=false,quest={title:cloudTitle8546,name:'Main quest'};
  if(fly){o=back?home:cloudPad8546;tip=flightPadNear8537()===o?'Interact · Land here':'Fly to '+o.name;pad=true}
@@ -10726,6 +10745,9 @@ questCompassUpdate=function(now=performance.now(),force=false){
 };
 const beforeGale874=interact;
 interact=function(){
+ if(mode==='world'&&!modal&&!area840){
+  const cairn=galeCairn877();if(cairn&&orderReach8662(cairn)&&cloudTalk8546())return;
+ }
  if(mode==='world'&&!modal&&!area840&&skyActive8536()&&!flight8537&&cloudStage8546()>=1&&cloudStage8546()<=5){
   const pad=flightPadNear8537();if(pad&&flightReady8537()&&!cloudActors8546.includes(skyNear8536()))return flightMenu8537(pad)
  }
@@ -10826,6 +10848,6 @@ const evoSpriteBase874=evoSprite85;
 evoSprite85=function(e,...args){return prismPaint874(g,e,()=>evoSpriteBase874(e,...args))};
 
 update();
-boot826.engineVersion='8.7.4';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.7.7';boot826.coreReady=true;boot826.step();
 
 })();
