@@ -3706,12 +3706,40 @@ function skyState8536(){return questState.__sky8536??={};}
 function skyStage8536(){if(stoneStage8535()!==8||!riftState812()?.seals?.Stone)return -1;let a=skyState8536();return !a.permit?0:!a.arrived?1:!a.brief?2:!a.rowan?3:!a.shrine?4:5;}
 const skyGoals8536=['Speak to Ailsa at Cascading Heights','Take the expedition balloon to Skyreach','Speak to Cairn at Skyreach Landing','Find Rowan across the suspended bridge','Investigate the ancient wind shrine','Explore Skyreach · Flight routes remain sealed'];
 function skyActive8536(){return dungeonActive91?.def===skyDef8536;}
-function skyBlocked8536(x,y){x-=caveO843;y-=caveO843;return !skyCells8536.has(Math.round(x)+','+Math.round(y))||skyData8536.props.some(a=>a[5]>0&&Math.hypot(x-a[1],y-a[2])<a[5])||skyEvents8536.some(e=>skyRowanVisible870(e)&&(e.npc||e.id==='zephyrChest8539')&&Math.hypot(x-e.x,y-e.y)<.44);}
+function skyBlocked8536(x,y){x-=caveO843;y-=caveO843;return !skyCells8536.has(Math.round(x)+','+Math.round(y))||skyLabSolid890(x,y)||skyData8536.props.some(a=>a[5]>0&&Math.hypot(x-a[1],y-a[2])<a[5])||skyEvents8536.some(e=>skyRowanVisible870(e)&&(e.npc||e.id==='zephyrChest8539')&&Math.hypot(x-e.x,y-e.y)<.44);}
 function skyNear8536(){return skyEvents8536.filter(e=>skyRowanVisible870(e)&&Math.hypot(p.x-caveO843-e.x,p.y-caveO843-e.y)<1.55).sort((a,b)=>Math.hypot(p.x-caveO843-a.x,p.y-caveO843-a.y)-Math.hypot(p.x-caveO843-b.x,p.y-caveO843-b.y))[0]||null;}
 const skyArt8536=Object.create(null);
 function skyImage8536(n){if(n.startsWith('tide:'))return tideImages8[n.slice(5)];if(!skyArt8536[n]){let i=new Image();i.src='sky8536/'+n+'.png';skyArt8536[n]=i;}return skyArt8536[n];}
+// Pixel atlas for Skyreach's windward architecture. Keep the old assets as loading fallbacks.
+const skyLandmarkFrames890={"sky890_blackwind":[0,0,160,118],"sky890_cloud_pine":[160,0,84,94],"sky890_gale_station":[244,0,116,96],"sky890_gold_oak":[360,0,84,96],"sky890_landing_healer":[444,0,116,96],"sky890_landing_house":[560,0,116,96],"sky890_meadow_house":[0,118,116,96],"sky890_silver_oak":[116,118,84,87],"sky890_turbine_mast":[200,118,116,128],"sky890_turbine_rotor00":[316,118,116,106],"sky890_turbine_rotor01":[432,118,116,106],"sky890_turbine_rotor02":[548,118,116,106],"sky890_turbine_rotor03":[0,246,116,106],"sky890_turbine_rotor04":[116,246,116,106],"sky890_turbine_rotor05":[232,246,116,106],"sky890_turbine_rotor06":[348,246,116,106],"sky890_turbine_rotor07":[464,246,116,106],"sky890_turbine_rotor08":[580,246,116,106],"sky890_turbine_rotor09":[0,352,116,106],"sky890_turbine_rotor10":[116,352,116,106],"sky890_turbine_rotor11":[232,352,116,106],"sky890_turbine_rotor12":[348,352,116,106],"sky890_turbine_rotor13":[464,352,116,106],"sky890_turbine_rotor14":[580,352,116,106],"sky890_turbine_rotor15":[0,458,116,106],"sky890_wind_blossom":[116,458,84,84]};
+function skyLandmark890(q,n,x,y,w,h){
+ const i=skyImage8536('sky_landmarks890'),f=skyLandmarkFrames890[n];
+ if(!f||!i.complete||!i.naturalWidth)return false;
+ q.drawImage(i,...f,x,y,w,h);
+ return true;
+}
+function skyScenery890(q,n,x,y,w,h,t){
+ const trees={verdant8562_oak_green:['silver_oak',1.52],verdant8562_oak_lime:['gold_oak',1.47],verdant8562_pine:['cloud_pine',1.55],verdant8562_blossom_pink:['wind_blossom',1.48]};
+ const tree=trees[n];
+ if(tree){const k=tree[1];return skyLandmark890(q,'sky890_'+tree[0],x-w*k/2,y+5-h*k,w*k,h*k);}
+ if(n.startsWith('windmill_')){
+   const w=232,h=256,l=x-w/2,top=y+20-h;
+   if(!skyLandmark890(q,'sky890_turbine_mast',l,top,w,h))return false;
+   skyLandmark890(q,'sky890_turbine_rotor'+String(Math.floor(t*12)%16).padStart(2,'0'),l,top,w,212);
+   return true;
+ }
+ if(n==='lab_facade8553')return skyLandmark890(q,'sky890_blackwind',x-160,y+101-236,320,236);
+ const buildings={'tide:sett_cottage_s':'landing_house','tide:sett_cottage_e':'landing_house','tide:sett_healer':'landing_healer',watchtower8546:'gale_station',sky890_meadow_house:'meadow_house'};
+ const b=buildings[n];
+ if(b){const ww=n==='watchtower8546'?208:224,hh=ww*96/116;
+   return skyLandmark890(q,'sky890_'+b,x-ww/2,y+17-hh,ww,hh);}
+ return false;
+}
+function skyLabSolid890(x,y){
+ return outpostMapOpen8551 && Math.abs(x-39)<3.05 && y>=34.5 && y<=35.68;
+}
 function skyDraw8536(q,n,x,y,w,h){let i=skyImage8536(n);if(i?.complete&&i.naturalWidth){if(n.startsWith('tide:')){let hh=w*i.naturalHeight/i.naturalWidth;y+=h-hh;h=hh;}q.drawImage(i,x,y,w,h);return true;}return false;}
-function skyPreload8536(){for(let n of ['edge8599_terrain','edge8599_terrain8546','edge8599_terrain8551','bridge_base8562','bridge_front8562','verdant8562_oak_green','verdant8562_oak_lime','verdant8562_pine','verdant8562_blossom_pink','terrain8546','watchtower8546','arch8546','column8546','terrain','cloudsea','balloon_arrival','large_island','flight_only_islet','cloud_puff','floating_debris',...skyData8536.props.map(a=>a[0])])skyImage8536(n);for(let n of ['cloud_drift','waterfall','windmill','banner_flutter','wind_current'])for(let f=0;f<4;f++)skyImage8536(n+'_'+String(f).padStart(2,'0'));}
+function skyPreload8536(){for(let n of ['sky_landmarks890','bridge_approach_west890','bridge_approach_east890','edge8599_terrain','edge8599_terrain8546','edge8599_terrain8551','bridge_base8562','bridge_front8562','verdant8562_oak_green','verdant8562_oak_lime','verdant8562_pine','verdant8562_blossom_pink','terrain8546','watchtower8546','arch8546','column8546','terrain','cloudsea','balloon_arrival','large_island','flight_only_islet','cloud_puff','floating_debris',...skyData8536.props.map(a=>a[0]).filter(n=>n!=='sky890_meadow_house')])skyImage8536(n);for(let n of ['cloud_drift','waterfall','windmill','banner_flutter','wind_current'])for(let f=0;f<4;f++)skyImage8536(n+'_'+String(f).padStart(2,'0'));}
 // Air roster only, excludes all starter families and mythical species.
 const skyPool8536=all.filter(a=>a.type==='Air'&&!a.myth&&!starterFamilies.has(a.f)&&byId[a.id]&&a.s<2).map(a=>a.id);
 const skyWild8536=skyData8536.spawns.map(([x,y],slot)=>({x:caveO843+x,y:caveO843+y,lo:32+slot%3,hi:36+slot%3,slot,pool:skyPool8536,index:slot*3,respawn:0,myth:false,riverMax8521:38,skyWild:true}));
@@ -3728,7 +3756,7 @@ function skyBattle8536(o){if(!skyActive8536()||!o.id||mode!=='world'||area840||m
 function skyTick8536(dt){skyRoamTick8543(dt);encounterGrace=Math.max(0,encounterGrace-dt);if(mode!=='world'||modal||area840||tvPaused)return;for(let o of skyWild8536)if(o.respawn>0){o.respawn=Math.max(0,o.respawn-dt);if(o.respawn===0){o.index++;skyRoll8536(o);o.roam8543&&(o.roam8543.wait=.5);}}if(ignoredEncounter&&Math.hypot(p.x-ignoredEncounter.x,p.y-ignoredEncounter.y)>1.55)ignoredEncounter=null;if(encounterGrace>0||wildSanctuary8623(p.x,p.y))return;let o=skyWild8536.find(o=>o.id&&o!==ignoredEncounter&&o.respawn<=0&&Math.hypot(p.x-o.x,p.y-o.y)<.66);if(o)skyBattle8536(o);}
 // Raised bridge geometry is visual-only: collision and save coordinates remain unchanged.
 function skyBridgeLift8562(x,y){if(x<19.5||x>27.5||y<13.5||y>15.5)return 0;return 20*Math.sin(Math.PI*(x-19.5)/8)**2;}
-function skyRender8536(t,moving){nameplates=[];g.fillStyle=G(g,0,0,H,'#75b8df','#d2edf5');g.fillRect(0,0,W,H);let cx=cam.x-caveO843,cy=cam.y-caveO843;skyDraw8536(g,'cloudsea',-W*.1+(23-cx)*W*.003,-H*.1+(16-cy)*H*.004,W*1.2,H*1.2);for(let i=0;i<(tvPerf?3:6);i++){let x=((i*.23+t*.018)%1.3)*W-W*.16;g.save();g.globalAlpha=.35;skyDraw8536(g,'cloud_drift_'+String(Math.floor(t*3+i)%4).padStart(2,'0'),x,H*(.18+(i%3)*.22),W*.27,H*.25);g.restore();}g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;skyDraw8536(g,'large_island',-190,70,220,183);flightIslandsDraw8537(g,t);if(!skyDraw8536(g,outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain',-24,-20,skyData8536.width*48,(cloudUnlocked8546()?skyData8536.height:35)*40)){g.fillStyle='#85b87d';for(let s of skyCells8536){let [x,y]=s.split(',').map(Number);g.fillRect(x*48-24,y*40-20,48,40);}}ashTerrainViewport8598(skyImage8536('edge8599_'+(outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain')),-24,-20,skyData8536.width*48,(cloudUnlocked8546()?skyData8536.height:35)*40,cx,cy);skyDraw8536(g,'bridge_base8562',936,484,384,200);flightGroundDraw8537(g,t);let actors=skyData8536.props.map(a=>({kind:'prop',a,x:a[1],y:a[2]}));actors.push({kind:'bridgeFront8562',x:23.5,y:15.5});actors.push({kind:'zephyrChest8539',x:44,y:30});for(let o of skyEvents8536)if(o.npc&&skyRowanVisible870(o))actors.push({...o,kind:'npc'});for(let o of skyWild8536)if(o.id&&o.respawn<=0)actors.push({...o,kind:'wild',x:o.x-caveO843,y:o.y-caveO843});actors.push({kind:'hero',x:p.x-caveO843,y:p.y-caveO843});if(!flight8537&&(companionOn||companionFx))actors.push({kind:'pet',x:pet.x-caveO843,y:pet.y-caveO843});for(let o of actors.sort((a,b)=>a.y-b.y)){if(o.kind!=='bridgeFront8562'&&(Math.abs(o.x-cx)>W/Z/96+5||Math.abs(o.y-cy)>H/Z/80+5))continue;let x=o.x*48,y=o.y*40;if(o.kind==='bridgeFront8562'){skyDraw8536(g,'bridge_front8562',936,484,384,200);continue;}if(['hero','pet','wild','npc'].includes(o.kind))y-=skyBridgeLift8562(o.x,o.y);if(o.kind==='hero'){if(!flight8537)hero(g,x,y,moving);}else if(o.kind==='pet')paintCompanion84(g,pet,x,y);else if(o.kind==='wild')monster(g,o.id,x,y,.72,1,o.roam8543?.phase||t*2,!!o.roam8543?.moving,false,hasRemaster8569(o.id)?skyRemasterDirection8571(o.roam8543?.dir8):o.roam8543?.dir4||0);else if(o.kind==='zephyrChest8539'){let im=zephyrChestArt8539[skyState8536().zephyrChest8539?1:0];if(im.complete&&im.naturalWidth)g.drawImage(im,x-24,y-36,48,48);}else if(o.kind==='npc'){shadow(g,x,y,15,5);drawNPCArt(g,o,x-25,y-60,50,60,['heal','market'].includes(o.id)?serviceFacing8602(o,caveO843,caveO843):o.roam8543?.dir8||0,o.roam8543?.moving?Math.floor(o.roam8543.phase/1.4)%4:0);if(Math.hypot(o.x-cx,o.y-cy)<5)nameplate((o.x+caveO843)*48,(o.y+caveO843)*40-74,o.name,'#e5f9ff',12);}else{let [n,xx,yy,w,h,r,anim]=o.a;if(anim)n=anim+'_'+String(Math.floor(t*(anim==='windmill'?5:7))%4).padStart(2,'0');skyDraw8536(g,n,x-w/2,y+(n.startsWith('verdant8562_')?5:20)-h,w,h);}}if(flight8537)flightCreatureDraw8537(g,t,moving);g.restore();if(flight8537)flightCloudDraw8537(g,t);skyAtmosphere8548(g,t);}
+function skyRender8536(t,moving){nameplates=[];g.fillStyle=G(g,0,0,H,'#75b8df','#d2edf5');g.fillRect(0,0,W,H);let cx=cam.x-caveO843,cy=cam.y-caveO843;skyDraw8536(g,'cloudsea',-W*.1+(23-cx)*W*.003,-H*.1+(16-cy)*H*.004,W*1.2,H*1.2);for(let i=0;i<(tvPerf?3:6);i++){let x=((i*.23+t*.018)%1.3)*W-W*.16;g.save();g.globalAlpha=.35;skyDraw8536(g,'cloud_drift_'+String(Math.floor(t*3+i)%4).padStart(2,'0'),x,H*(.18+(i%3)*.22),W*.27,H*.25);g.restore();}g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;skyDraw8536(g,'large_island',-190,70,220,183);flightIslandsDraw8537(g,t);if(!skyDraw8536(g,outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain',-24,-20,skyData8536.width*48,(cloudUnlocked8546()?skyData8536.height:35)*40)){g.fillStyle='#85b87d';for(let s of skyCells8536){let [x,y]=s.split(',').map(Number);g.fillRect(x*48-24,y*40-20,48,40);}}skyDraw8536(g,'bridge_approach_west890',784,520,160,170);skyDraw8536(g,'bridge_approach_east890',1312,470,160,170);ashTerrainViewport8598(skyImage8536('edge8599_'+(outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain')),-24,-20,skyData8536.width*48,(cloudUnlocked8546()?skyData8536.height:35)*40,cx,cy);skyDraw8536(g,'bridge_base8562',936,484,384,200);flightGroundDraw8537(g,t);let actors=skyData8536.props.map(a=>({kind:'prop',a,x:a[1],y:a[2]}));actors.push({kind:'bridgeFront8562',x:23.5,y:15.5});actors.push({kind:'zephyrChest8539',x:44,y:30});for(let o of skyEvents8536)if(o.npc&&skyRowanVisible870(o))actors.push({...o,kind:'npc'});for(let o of skyWild8536)if(o.id&&o.respawn<=0)actors.push({...o,kind:'wild',x:o.x-caveO843,y:o.y-caveO843});actors.push({kind:'hero',x:p.x-caveO843,y:p.y-caveO843});if(!flight8537&&(companionOn||companionFx))actors.push({kind:'pet',x:pet.x-caveO843,y:pet.y-caveO843});for(let o of actors.sort((a,b)=>a.y-b.y)){if(o.kind!=='bridgeFront8562'&&(Math.abs(o.x-cx)>W/Z/96+5||Math.abs(o.y-cy)>H/Z/80+5))continue;let x=o.x*48,y=o.y*40;if(o.kind==='bridgeFront8562'){skyDraw8536(g,'bridge_front8562',936,484,384,200);continue;}if(['hero','pet','wild','npc'].includes(o.kind))y-=skyBridgeLift8562(o.x,o.y);if(o.kind==='hero'){if(!flight8537)hero(g,x,y,moving);}else if(o.kind==='pet')paintCompanion84(g,pet,x,y);else if(o.kind==='wild')monster(g,o.id,x,y,.72,1,o.roam8543?.phase||t*2,!!o.roam8543?.moving,false,hasRemaster8569(o.id)?skyRemasterDirection8571(o.roam8543?.dir8):o.roam8543?.dir4||0);else if(o.kind==='zephyrChest8539'){let im=zephyrChestArt8539[skyState8536().zephyrChest8539?1:0];if(im.complete&&im.naturalWidth)g.drawImage(im,x-24,y-36,48,48);}else if(o.kind==='npc'){shadow(g,x,y,15,5);drawNPCArt(g,o,x-25,y-60,50,60,['heal','market'].includes(o.id)?serviceFacing8602(o,caveO843,caveO843):o.roam8543?.dir8||0,o.roam8543?.moving?Math.floor(o.roam8543.phase/1.4)%4:0);if(Math.hypot(o.x-cx,o.y-cy)<5)nameplate((o.x+caveO843)*48,(o.y+caveO843)*40-74,o.name,'#e5f9ff',12);}else{let [n,xx,yy,w,h,r,anim]=o.a;if(anim)n=anim+'_'+String(Math.floor(t*(anim==='windmill'?5:7))%4).padStart(2,'0');if(!skyScenery890(g,n,x,y,w,h,t)&&n!=='sky890_meadow_house')skyDraw8536(g,n,x-w/2,y+(n.startsWith('verdant8562_')?5:20)-h,w,h);}}if(flight8537)flightCreatureDraw8537(g,t,moving);g.restore();if(flight8537)flightCloudDraw8537(g,t);skyAtmosphere8548(g,t);}
 function skyMap8536(q,w,h){q.fillStyle='#36739a';q.fillRect(0,0,w,h);let k=Math.min((w-12)/skyData8536.width,(h-24)/skyData8536.height),ox=(w-skyData8536.width*k)/2,oy=16;for(let s of skyCells8536){let [x,y]=s.split(',').map(Number);q.fillStyle=flightRemoteCell8537(x,y)?'#c1b2f3':skyData8536.rows[y][x]==='b'?'#e5e4d5':x<24?'#b3d38d':'#91cda2';q.fillRect(ox+x*k,oy+y*k,k+.2,k+.2);}for(let o of skyEvents8536)if(skyRowanVisible870(o))E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,3,3,'#f4e5b0');const freight=freightPlan887()?questNavTarget():null;let target=freight?{x:freight.x-caveO843,y:freight.y-caveO843}:orderTarget8662()||stolenObjective8667()||(labStage8556()>=0?labTarget8556():skyEvents8536.find(o=>o.id===(eclipseStage8555()>=0?eclipseTarget8555():outpostStage8551()>=0?outpostTarget8551():cloudStage8546()>=0?cloudTarget8546():stolenTarget8544())));if(target){E(q,ox+(target.x+.5)*k,oy+(target.y+.5)*k,5,5,'#552b80');E(q,ox+(target.x+.5)*k,oy+(target.y+.5)*k,3,3,'#ffe185');}E(q,ox+(p.x-caveO843+.5)*k,oy+(p.y-caveO843+.5)*k,4,4,'#ff9a66');q.fillStyle='#effaff';q.font='bold 11px system-ui';q.textAlign='center';q.fillText(outpostUnlocked8551()?'SKYREACH · BLACKWIND OUTPOST':cloudUnlocked8546()?'SKYREACH · CLOUD BANKS':'SKYREACH · CLOUD MEADOW',w/2,12);}
 const skyBase8536={caveActive843,blocked,nearest,interact,drawWorld,drawMap,touchEncounter,biome,worldMusicKey,save,exitBattle,open,rbQuest813,questNavTarget,questMarkerCandidates8513,update,waterRegion8534,recordCreature84};
 caveActive843=function(){return skyActive8536()||skyBase8536.caveActive843();};
@@ -3774,6 +3802,7 @@ const flightRowan8537=skyEvents8536.find(o=>o.id==='rowan');
 const flightOldRowan8537={x:flightRowan8537.x,y:flightRowan8537.y};
 function flightPositionRowan8537(){let n=flightStage8537()>=0;if(flightRowan8537.roamPhaseHome8543!==n){flightRowan8537.roamPhaseHome8543=n;Object.assign(flightRowan8537,n?{x:40,y:20}:flightOldRowan8537);flightRowan8537.roam8543=null;}}
 skyData8536.props=skyData8536.props.filter(a=>a[0]!=='landing_pad');
+skyData8536.props.push(['sky890_meadow_house',40,6,224,185,1.2]);
 function flightTemplate8537(c){let a=c&&byId[c.id];if(!a||a.type!=='Air')return null;let k=String(a.kind||'').toLowerCase(),n=a.name.toLowerCase();if(a.myth&&k==='bird')return 'mythical_air';if(/owl/.test(n))return 'owl';if(/eagle|hawk|falcon|raptor/.test(n))return 'eagle';if(/dragon|wyvern/.test(k+' '+n))return 'dragon';if(/bat|winged_mammal/.test(k))return 'winged_mammal';if(/float|wisp|spirit|orb/.test(k))return 'magical_floater';if(k==='bird')return a.s===0?'small_bird':'large_bird';return null;}
 function flightEligible8537(c){return !!(c&&c.hp>0&&party.includes(c)&&flightTemplate8537(c));}
 function flightPadNear8537(x=p.x,y=p.y){return flightPads8537.find(a=>Math.hypot(x-caveO843-a.x,y-caveO843-a.y)<=1.12)||null;}
@@ -3795,7 +3824,80 @@ touchEncounter=function(dt){let f=flight8537;if(!f)return flightBase8537.touchEn
 exitBattle=function(){if(flight8537){if(!skyActive8536()||p.x<caveO843||p.y<caveO843)flightClear8537();else if(!flightEligible8537(flight8537.c))flightRescue8537('Your flying companion fainted. Returned to the last landing circle.');else{flightGrace8537=4;flight8537.dist=0;}}return flightBase8537.exitBattle();};
 skyEnter8536=function(){flightClear8537();let ok=flightBase8537.skyEnter8536();if(ok)flightPositionRowan8537();return ok;};skyLeave8536=function(){flightClear8537();return flightBase8537.skyLeave8536();};resetGame=function(){flightClear8537();return flightBase8537.resetGame();};load=function(){flightClear8537();return flightBase8537.load();};
 function flightIslandsDraw8537(q,t){for(let a of flightPads8537.slice(1).filter(a=>a.id!=='cloudPad8546'&&a.id!=='outpostPad8551'))flightArt8537(q,'island.png',a.x*48-192,a.y*40-136,384,336);}
-function flightGroundDraw8537(q,t){let ready=flightReady8537();for(let a of flightPads8537){let x=a.x*48,y=a.y*40;flightArt8537(q,ready?'pad.png':'pad_off.png',x-48,y-40,96,80);if(a.id!=='pad'&&a.id!=='cloudPad8546'&&a.id!=='outpostPad8551'){let isWest=a.id==='isleWest',done=isWest?flightState8537().west:flightState8537().east;let n=isWest?'wind_crystal8539.png':'zephyr_shrine8539.png';flightArt8537(q,n,x-48,y-92,96,64);if(done){q.save();q.globalAlpha=.5+.15*Math.sin(t*3);E(q,x,y-63,9,9,'#b6f9ff');q.restore();}}}if(ready)flightStrip8537(q,'current.png',Math.floor(t*7)%6,35*48-60,25*40-40,120,80);}
+// Skyreach-specific flight circles. Bake the pixel stonework, colour inlays and
+// glyphs once per site; draw only the source circle's lift effect on departure.
+const skyPadCache890=new Map();
+const skyPadColors890={
+  pad:['#246b74','#53b4ae','#a7efe1'],
+  isleWest:['#7e633d','#c1a66a','#f5dca1'],
+  isleEast:['#585384','#9686c5','#d5baf6'],
+  cloudPad8546:['#3a7497','#6bb9d3','#ceeffe'],
+  outpostPad8551:['#65517b','#9880bf','#e3cbff']
+};
+function skyPadPolygon890(q,points,fill){
+  q.fillStyle=fill;q.beginPath();q.moveTo(points[0],points[1]);
+  for(let i=2;i<points.length;i+=2)q.lineTo(points[i],points[i+1]);
+  q.closePath();q.fill();
+}
+function skyPadArt890(id,on){
+  const key=id+(on?':on':':off');
+  let c=skyPadCache890.get(key);if(c)return c;
+  c=document.createElement('canvas');c.width=64;c.height=44;
+  const q=c.getContext('2d');q.imageSmoothingEnabled=false;
+  const colors=on?(skyPadColors890[id]||skyPadColors890.pad):['#465459','#697d7b','#91a19a'];
+  const [deep,mid,light]=colors;
+  const cut=[14,5,49,5,59,10,63,16,63,26,54,34,10,34,1,26,1,16,5,10];
+  q.fillStyle='#213a4c45';q.fillRect(12,37,40,3);q.fillRect(5,34,53,4);
+  q.save();q.translate(0,5);skyPadPolygon890(q,cut,'#2c4050');q.restore();
+  skyPadPolygon890(q,cut,'#435d6c');
+  skyPadPolygon890(q,[15,6,48,6,57,11,61,17,61,24,52,31,11,31,3,24,3,17,7,11],'#8fa6ac');
+  skyPadPolygon890(q,[17,8,46,8,54,12,58,17,58,22,50,28,13,28,6,22,6,17,10,12],'#566d79');
+  skyPadPolygon890(q,[19,10,44,10,51,13,55,17,55,22,48,26,15,26,9,22,9,17,13,13],deep);
+  skyPadPolygon890(q,[20,12,43,12,49,15,52,18,52,21,46,24,17,24,12,21,12,18,15,15],mid);
+  skyPadPolygon890(q,[22,14,41,14,47,17,49,20,45,22,18,22,15,20,17,17],'#2c4855');
+  q.fillStyle='#b6c5be';
+  for(const [x,y,w] of [[17,6,5],[24,6,6],[34,6,6],[42,6,5],[3,17,3],[58,17,3],[13,29,8],[42,29,8]])q.fillRect(x,y,w,1);
+  q.fillStyle='#6b858c';for(const x of [13,23,40,50])q.fillRect(x,32,1,5);
+  q.fillStyle=deep;q.fillRect(25,28,14,3);q.fillRect(4,18,7,5);q.fillRect(53,18,7,5);
+  q.fillStyle=mid;q.fillRect(26,27,12,3);q.fillRect(5,18,5,4);q.fillRect(54,18,5,4);
+  q.fillStyle=light;
+  q.fillRect(28,28,8,1);q.fillRect(6,19,3,1);q.fillRect(55,19,3,1);
+  // A winged up-arrow marks the launch centre even before training.
+  q.fillRect(31,15,2,6);q.fillRect(29,17,6,1);
+  q.fillRect(24,17,3,1);q.fillRect(26,18,3,1);q.fillRect(28,19,2,1);
+  q.fillRect(37,17,3,1);q.fillRect(35,18,3,1);q.fillRect(34,19,2,1);
+  q.fillStyle=mid;q.fillRect(26,21,12,1);q.fillRect(30,22,4,1);
+  skyPadCache890.set(key,c);return c;
+}
+const skyPadTakeoffBits890=[[-43,2],[-32,-10],[-21,10],[-11,-5],[10,7],[22,-8],[32,4],[43,-2]];
+function skyPadDraw890(q,a,x,y,ready,t){
+  q.drawImage(skyPadArt890(a.id,ready),x-64,y-39,128,88);
+  const f=flight8537;
+  if(ready&&f?.state==='takeoff'&&f.safe===a){
+    const u=clamp(f.age/.8,0,1),[,mid,light]=skyPadColors890[a.id]||skyPadColors890.pad;
+    const rise=Math.round(u*19), flare=Math.sin(Math.PI*u);
+    q.save();q.globalAlpha=.84*(1-u);
+    q.fillStyle=light;q.fillRect(x-12,y-9,24,3);q.fillRect(x-5,y-15,10,13);
+    q.globalAlpha=flare*.62;q.fillStyle=mid;
+    q.fillRect(x-11,y-8-rise,22,rise+5);
+    for(const [dx,dy] of skyPadTakeoffBits890){
+      const k=x+Math.round(dx*(.6+.65*u)),j=y+dy-rise;
+      q.fillStyle=light;q.fillRect(k-1,j-4,2,10);q.fillRect(k-4,j-1,8,2);
+    }
+    q.globalAlpha=flare*.76;q.strokeStyle=light;q.lineWidth=2;
+    const r=18+Math.round(47*u),h=5+Math.round(16*u);
+    q.beginPath();q.moveTo(x-r,y);q.lineTo(x-r+8,y-h);q.lineTo(x+r-8,y-h);q.lineTo(x+r,y);q.lineTo(x+r-8,y+h);q.lineTo(x-r+8,y+h);q.closePath();q.stroke();q.restore();
+  }else if(ready){
+    // Low-contrast chase lights; the full flash is reserved for takeoff.
+    const step=Math.floor(t*3)%3;
+    q.fillStyle=(skyPadColors890[a.id]||skyPadColors890.pad)[2];
+    if(step===0)q.fillRect(x-41,y-15,4,2);
+    if(step===1)q.fillRect(x-2,y+12,4,2);
+    if(step===2)q.fillRect(x+38,y-15,4,2);
+  }
+}
+
+function flightGroundDraw8537(q,t){let ready=flightReady8537();for(let a of flightPads8537){let x=a.x*48,y=a.y*40;skyPadDraw890(q,a,x,y,ready,t);if(a.id!=='pad'&&a.id!=='cloudPad8546'&&a.id!=='outpostPad8551'){let isWest=a.id==='isleWest',done=isWest?flightState8537().west:flightState8537().east;let n=isWest?'wind_crystal8539.png':'zephyr_shrine8539.png';flightArt8537(q,n,x-48,y-92,96,64);if(done){q.save();q.globalAlpha=.5+.15*Math.sin(t*3);E(q,x,y-63,9,9,'#b6f9ff');q.restore();}}}if(ready)flightStrip8537(q,'current.png',Math.floor(t*7)%6,35*48-60,25*40-40,120,80);}
 function flightMountSize8659(id,kind){
  const nominal=flightSpeciesDisplay8537[id]||(kind==='small_bird'?76:kind==='mythical_air'?150:108);
  return Math.round(nominal*.56);
@@ -3954,7 +4056,7 @@ function skyRoamClear8543(o,x,y,wild){
  const s=skyRoamInfo8543(o,wild),radius=wild?5.5:o.id==='rowan'?0.75:1.05;
  if(Math.hypot(x-s.hx,y-s.hy)>radius+.001)return false;
  for(const [dx,dy] of [[0,0],[.25,0],[-.25,0],[0,.25],[0,-.25]]){let xx=x+dx,yy=y+dy;if(skyData8536.rows[Math.round(yy)]?.[Math.round(xx)]!=='g'||flightRemoteCell8537(Math.round(xx),Math.round(yy)))return false;}
- if(skyData8536.props.some(a=>a[5]>0&&Math.hypot(x-a[1],y-a[2])<a[5]+.12))return false;
+ if(skyLabSolid890(x,y)||skyData8536.props.some(a=>a[5]>0&&Math.hypot(x-a[1],y-a[2])<a[5]+.12))return false;
  if(flightPads8537.some(a=>Math.hypot(x-a.x,y-a.y)<1.25))return false;
  if(skyEvents8536.some(v=>v!==o&&Math.hypot(x-v.x,y-v.y)<(v.npc?.68:.55)))return false;
  if(skyWild8536.some(v=>v!==o&&v.respawn<=0&&Math.hypot(x-v.x+caveO843,y-v.y+caveO843)<.65))return false;
@@ -4525,7 +4627,7 @@ const eclipseInteractBase8555=interact;interact=function(){if(skyActive8536()&&m
 const eclipseUpdateBase8555=update;update=function(){eclipseUpdateBase8555();eclipseSync8555();let n=eclipseStage8555();if(n>=0&&!rbFloor813&&!tiActive809()&&(!dungeonActive91||skyActive8536()))$('quest').textContent=skyActive8536()||n===9?eclipseGoals8555[n]:'Return to Ailsa · Reboard the Skyreach balloon';};
 const eclipseQuestBase8555=rbQuest813;rbQuest813=function(){let n=eclipseStage8555();if(n>=0&&!rbFloor813&&!tiActive809()&&(!dungeonActive91||skyActive8536()))return [eclipseTitle8555,eclipseGoals8555[n],n,9];return eclipseQuestBase8555();};
 const eclipseNavBase8555=questNavTarget;questNavTarget=function(){let n=eclipseStage8555();if(n<0||n===9||trackedQuestId||!skyActive8536())return eclipseNavBase8555();let o=skyEvents8536.find(v=>v.id===eclipseTarget8555());return o?{...o,x:o.x+caveO843,y:o.y+caveO843,quest:{title:eclipseTitle8555,name:'Main quest'},transfer:false}:null;};
-const eclipseDrawBase8555=drawNPCArt;drawNPCArt=function(q,o,x,y,w=50,h=60,dir=0,frame=0){if(o.id===eclipseCage8555.id){let bx=x+w/2-48,by=y+h-82,done=eclipseState8555().rescue;skyDraw8536(q,'cage_base8553',bx,by,96,96);let id=all.find(a=>a.name==='Cloudskip')?.id;if(!done&&id)locomotionMonster8555(q,id,x+w/2,y+h-7,.66,1,clock*2,false,false,0);skyDraw8536(q,done?'cage_open8553':'cage_bars8553_'+String(Math.floor(clock*7)%4).padStart(2,'0'),bx,by,96,96);return;}if(o.id===eclipseDoor8555.id){skyDraw8536(q,'outpost_console8551',x-9,y+13,68,62);return;}return eclipseDrawBase8555(q,o,x,y,w,h,dir,frame);};
+const eclipseDrawBase8555=drawNPCArt;drawNPCArt=function(q,o,x,y,w=50,h=60,dir=0,frame=0){if(o.id===eclipseCage8555.id){let bx=x+w/2-48,by=y+h-82,done=eclipseState8555().rescue;skyDraw8536(q,'cage_base8553',bx,by,96,96);let id=all.find(a=>a.name==='Cloudskip')?.id;if(!done&&id)locomotionMonster8555(q,id,x+w/2,y+h-7,.66,1,clock*2,false,false,0);skyDraw8536(q,done?'cage_open8553':'cage_bars8553_'+String(Math.floor(clock*7)%4).padStart(2,'0'),bx,by,96,96);return;}if(o.id===eclipseDoor8555.id){const facade=skyImage8536('sky_landmarks890');if(facade.complete&&facade.naturalWidth)return;skyDraw8536(q,'outpost_console8551',x-9,y+13,68,62);return;}return eclipseDrawBase8555(q,o,x,y,w,h,dir,frame);};
 const eclipseBlockBase8555=skyBlocked8536;skyBlocked8536=function(x,y){if(eclipseBlockBase8555(x,y))return true;return skyEvents8536.includes(eclipseCage8555)&&Math.abs(x-caveO843-eclipseCage8555.x)<.69&&Math.abs(y-caveO843-eclipseCage8555.y)<.55;};
 
 // V8.5.56 — Project Eclipse. Interior uses a separate coordinate space within the Skyreach save region.
@@ -11458,6 +11560,6 @@ function releaseCheckpoint888(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseCheckpoint888();});
 window.addEventListener('pagehide',releaseCheckpoint888);
 
-boot826.engineVersion='8.8.9';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.0';boot826.coreReady=true;boot826.step();
 
 })();
