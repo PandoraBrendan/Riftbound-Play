@@ -3689,7 +3689,7 @@ function skyTick8536(dt){skyRoamTick8543(dt);encounterGrace=Math.max(0,encounter
 // Raised bridge geometry is visual-only: collision and save coordinates remain unchanged.
 function skyBridgeLift8562(x,y){if(x<19.5||x>27.5||y<13.5||y>15.5)return 0;return 20*Math.sin(Math.PI*(x-19.5)/8)**2;}
 function skyRender8536(t,moving){nameplates=[];g.fillStyle=G(g,0,0,H,'#75b8df','#d2edf5');g.fillRect(0,0,W,H);let cx=cam.x-caveO843,cy=cam.y-caveO843;skyDraw8536(g,'cloudsea',-W*.1+(23-cx)*W*.003,-H*.1+(16-cy)*H*.004,W*1.2,H*1.2);for(let i=0;i<(tvPerf?3:6);i++){let x=((i*.23+t*.018)%1.3)*W-W*.16;g.save();g.globalAlpha=.35;skyDraw8536(g,'cloud_drift_'+String(Math.floor(t*3+i)%4).padStart(2,'0'),x,H*(.18+(i%3)*.22),W*.27,H*.25);g.restore();}g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;skyDraw8536(g,'large_island',-190,70,220,183);flightIslandsDraw8537(g,t);if(!skyDraw8536(g,outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain',-24,-20,skyData8536.width*48,(cloudUnlocked8546()?skyData8536.height:35)*40)){g.fillStyle='#85b87d';for(let s of skyCells8536){let [x,y]=s.split(',').map(Number);g.fillRect(x*48-24,y*40-20,48,40);}}ashTerrainViewport8598(skyImage8536('edge8599_'+(outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain')),-24,-20,skyData8536.width*48,(cloudUnlocked8546()?skyData8536.height:35)*40,cx,cy);skyDraw8536(g,'bridge_base8562',936,484,384,200);flightGroundDraw8537(g,t);let actors=skyData8536.props.map(a=>({kind:'prop',a,x:a[1],y:a[2]}));actors.push({kind:'bridgeFront8562',x:23.5,y:15.5});actors.push({kind:'zephyrChest8539',x:44,y:30});for(let o of skyEvents8536)if(o.npc&&skyRowanVisible870(o))actors.push({...o,kind:'npc'});for(let o of skyWild8536)if(o.id&&o.respawn<=0)actors.push({...o,kind:'wild',x:o.x-caveO843,y:o.y-caveO843});actors.push({kind:'hero',x:p.x-caveO843,y:p.y-caveO843});if(!flight8537&&(companionOn||companionFx))actors.push({kind:'pet',x:pet.x-caveO843,y:pet.y-caveO843});for(let o of actors.sort((a,b)=>a.y-b.y)){if(o.kind!=='bridgeFront8562'&&(Math.abs(o.x-cx)>W/Z/96+5||Math.abs(o.y-cy)>H/Z/80+5))continue;let x=o.x*48,y=o.y*40;if(o.kind==='bridgeFront8562'){skyDraw8536(g,'bridge_front8562',936,484,384,200);continue;}if(['hero','pet','wild','npc'].includes(o.kind))y-=skyBridgeLift8562(o.x,o.y);if(o.kind==='hero'){if(!flight8537)hero(g,x,y,moving);}else if(o.kind==='pet')paintCompanion84(g,pet,x,y);else if(o.kind==='wild')monster(g,o.id,x,y,.72,1,o.roam8543?.phase||t*2,!!o.roam8543?.moving,false,hasRemaster8569(o.id)?skyRemasterDirection8571(o.roam8543?.dir8):o.roam8543?.dir4||0);else if(o.kind==='zephyrChest8539'){let im=zephyrChestArt8539[skyState8536().zephyrChest8539?1:0];if(im.complete&&im.naturalWidth)g.drawImage(im,x-24,y-36,48,48);}else if(o.kind==='npc'){shadow(g,x,y,15,5);drawNPCArt(g,o,x-25,y-60,50,60,['heal','market'].includes(o.id)?serviceFacing8602(o,caveO843,caveO843):o.roam8543?.dir8||0,o.roam8543?.moving?Math.floor(o.roam8543.phase/1.4)%4:0);if(Math.hypot(o.x-cx,o.y-cy)<5)nameplate((o.x+caveO843)*48,(o.y+caveO843)*40-74,o.name,'#e5f9ff',12);}else{let [n,xx,yy,w,h,r,anim]=o.a;if(anim)n=anim+'_'+String(Math.floor(t*(anim==='windmill'?5:7))%4).padStart(2,'0');skyDraw8536(g,n,x-w/2,y+(n.startsWith('verdant8562_')?5:20)-h,w,h);}}if(flight8537)flightCreatureDraw8537(g,t,moving);g.restore();if(flight8537)flightCloudDraw8537(g,t);skyAtmosphere8548(g,t);}
-function skyMap8536(q,w,h){q.fillStyle='#36739a';q.fillRect(0,0,w,h);let k=Math.min((w-12)/skyData8536.width,(h-24)/skyData8536.height),ox=(w-skyData8536.width*k)/2,oy=16;for(let s of skyCells8536){let [x,y]=s.split(',').map(Number);q.fillStyle=flightRemoteCell8537(x,y)?'#c1b2f3':skyData8536.rows[y][x]==='b'?'#e5e4d5':x<24?'#b3d38d':'#91cda2';q.fillRect(ox+x*k,oy+y*k,k+.2,k+.2);}for(let o of skyEvents8536)if(skyRowanVisible870(o))E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,3,3,'#f4e5b0');let target=orderTarget8662()||stolenObjective8667()||(labStage8556()>=0?labTarget8556():skyEvents8536.find(o=>o.id===(eclipseStage8555()>=0?eclipseTarget8555():outpostStage8551()>=0?outpostTarget8551():cloudStage8546()>=0?cloudTarget8546():stolenTarget8544())));if(target){E(q,ox+(target.x+.5)*k,oy+(target.y+.5)*k,5,5,'#552b80');E(q,ox+(target.x+.5)*k,oy+(target.y+.5)*k,3,3,'#ffe185');}E(q,ox+(p.x-caveO843+.5)*k,oy+(p.y-caveO843+.5)*k,4,4,'#ff9a66');q.fillStyle='#effaff';q.font='bold 11px system-ui';q.textAlign='center';q.fillText(outpostUnlocked8551()?'SKYREACH · BLACKWIND OUTPOST':cloudUnlocked8546()?'SKYREACH · CLOUD BANKS':'SKYREACH · CLOUD MEADOW',w/2,12);}
+function skyMap8536(q,w,h){q.fillStyle='#36739a';q.fillRect(0,0,w,h);let k=Math.min((w-12)/skyData8536.width,(h-24)/skyData8536.height),ox=(w-skyData8536.width*k)/2,oy=16;for(let s of skyCells8536){let [x,y]=s.split(',').map(Number);q.fillStyle=flightRemoteCell8537(x,y)?'#c1b2f3':skyData8536.rows[y][x]==='b'?'#e5e4d5':x<24?'#b3d38d':'#91cda2';q.fillRect(ox+x*k,oy+y*k,k+.2,k+.2);}for(let o of skyEvents8536)if(skyRowanVisible870(o))E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,3,3,'#f4e5b0');const freight=freightPlan887()?questNavTarget():null;let target=freight?{x:freight.x-caveO843,y:freight.y-caveO843}:orderTarget8662()||stolenObjective8667()||(labStage8556()>=0?labTarget8556():skyEvents8536.find(o=>o.id===(eclipseStage8555()>=0?eclipseTarget8555():outpostStage8551()>=0?outpostTarget8551():cloudStage8546()>=0?cloudTarget8546():stolenTarget8544())));if(target){E(q,ox+(target.x+.5)*k,oy+(target.y+.5)*k,5,5,'#552b80');E(q,ox+(target.x+.5)*k,oy+(target.y+.5)*k,3,3,'#ffe185');}E(q,ox+(p.x-caveO843+.5)*k,oy+(p.y-caveO843+.5)*k,4,4,'#ff9a66');q.fillStyle='#effaff';q.font='bold 11px system-ui';q.textAlign='center';q.fillText(outpostUnlocked8551()?'SKYREACH · BLACKWIND OUTPOST':cloudUnlocked8546()?'SKYREACH · CLOUD BANKS':'SKYREACH · CLOUD MEADOW',w/2,12);}
 const skyBase8536={caveActive843,blocked,nearest,interact,drawWorld,drawMap,touchEncounter,biome,worldMusicKey,save,exitBattle,open,rbQuest813,questNavTarget,questMarkerCandidates8513,update,waterRegion8534,recordCreature84};
 caveActive843=function(){return skyActive8536()||skyBase8536.caveActive843();};
 blocked=function(x,y){return skyActive8536()?skyBlocked8536(x,y):skyBase8536.blocked(x,y);};
@@ -10540,7 +10540,7 @@ const pLabelsBase8663=renderLabels;renderLabels=function(world){pLabelsBase8663(
  const x=W/2+(n.x-cam.x)*48*Z,y=H*.55+(n.y-cam.y)*40*Z-skyBridgeLift8562(n.x-caveO843,n.y-caveO843)*Z;if(x<18||x>W-18||y<20||y>H-18)return;
  lg.save();lg.lineWidth=2.2;lg.strokeStyle='#ffde8c';lg.fillStyle='#ffde8c';lg.beginPath();
  if(n.orderWaypoint8662){lg.moveTo(x,y-13);lg.lineTo(x+9,y-5);lg.lineTo(x,y+3);lg.lineTo(x-9,y-5);lg.closePath();lg.fill();lg.fillStyle='#16252b';lg.font='bold 12px system-ui';lg.textAlign='center';lg.fillText('›',x,y-1);}
- else{lg.ellipse(x,y,12,5,0,0,Math.PI*2);lg.stroke();let o=orderTarget8662()||stolenObjective8667()||galeCairn877();if(o){let ax=W/2+(o.x+caveO843-cam.x)*48*Z,ay=H*.55+(o.y+caveO843-cam.y)*40*Z-82*Z;if(ax>16&&ax<W-16&&ay>12&&ay<H-12){lg.beginPath();lg.arc(ax,ay,11,0,Math.PI*2);lg.fill();lg.fillStyle='#211a2c';lg.font='bold 15px system-ui';lg.textAlign='center';lg.textBaseline='middle';lg.fillText('!',ax,ay+1);}}}lg.restore();
+ else{lg.ellipse(x,y,12,5,0,0,Math.PI*2);lg.stroke();let o=orderTarget8662()||stolenObjective8667()||galeCairn877()||freightActor887(freightPlan887());if(o){let ax=W/2+(o.x+caveO843-cam.x)*48*Z,ay=H*.55+(o.y+caveO843-cam.y)*40*Z-82*Z;if(ax>16&&ax<W-16&&ay>12&&ay<H-12){lg.beginPath();lg.arc(ax,ay,11,0,Math.PI*2);lg.fill();lg.fillStyle='#211a2c';lg.font='bold 15px system-ui';lg.textAlign='center';lg.textBaseline='middle';lg.fillText('!',ax,ay+1);}}}lg.restore();
 };
 const pCompassBase8663=questCompassUpdate;questCompassUpdate=function(...a){if(!a[1]&&(a[0]??performance.now())-questNavLast<100)return;pCompassBase8663(...a);if(mode!=='world'||modal||!skyActive8536())return;let n=questNavTarget();if(n?.orderObjective8662&&orderStage8540()===3){let d=Math.hypot(p.x-n.x,p.y-n.y);let t=n.orderReady8662?'Interact · Order handler':d<5?'Gold ring · Approach handler':Math.ceil(d)+' map units · Order handler';$('questCompass').classList.add('mainNav8657');$('questNavDistance').textContent=$('questNavShort8657').textContent=t;}};
 $('questCompass').addEventListener('click',()=>{if(mode==='world'&&!modal&&!area840&&!flight8537&&orderStage8540()===3){let o=orderTarget8662();if(o&&orderReach8662(o))interact();}});
@@ -11279,6 +11279,99 @@ questNavTarget=function(){
  return {x:crOffset816+a.x,y:crOffset816+a.y,name:a.name,quest:{title:q.title,name:a.name},transfer:false};
 };
 
-boot826.engineVersion='8.8.6';boot826.coreReady=true;boot826.step();
+// V8.8.7: Choose the current Skyreach freight objective before legacy map fallbacks.
+// Saved flags and normal combat/dialogue handlers remain authoritative.
+function freightPlan887(){
+ if(!skyActive8536())return null;
+ const n=outpostStage8551();
+ if(n>=0&&n<10){
+  return {title:outpostTitle8551,talk:outpostTalk8551,id:n===0||n===9?'cairn':outpostActors8551[n-1]?.id,
+   pad:n===0||n===9?null:outpostPad8551};
+ }
+ const k=eclipseStage8555();
+ if(k>=0&&k<9){
+  return {title:eclipseTitle8555,talk:eclipseTalk8555,
+   id:['cairn',eclipseCustodian8555.id,eclipseKey8555.id,outpostScientist8551.id,eclipseCaptain8555.id,eclipseRelay8555.id,eclipseCage8555.id,eclipseDoor8555.id,'cairn'][k],
+   pad:k===0||k===8?null:k<=2?cloudPad8546:outpostPad8551};
+ }
+ const l=labStage8556();
+ if(l>=0&&l<11){
+  if(labActive8556())return {title:labTitle8556,talk:labTalk8556,actor:labTarget8556(l),inside:true};
+  return {title:labTitle8556,talk:labTalk8556,id:l===0||l===10?'cairn':eclipseDoor8555.id,pad:l===0||l===10?null:outpostPad8551};
+ }
+ return null;
+}
+function freightCurrentPad887(){
+ if(outpostOnIsland8551())return outpostPad8551;
+ if(cloudOnIsland8546())return cloudPad8546;
+ const x=Math.round(p.x-caveO843),y=Math.round(p.y-caveO843);
+ return flightPads8537.slice(1).find(a=>Math.abs(x-a.x)<=2&&Math.abs(y-a.y)<=1)||null;
+}
+function freightActor887(plan){
+ return plan?.actor||skyEvents8536.find(o=>o.id===plan?.id)||null;
+}
+function freightReach887(o,inside=false){
+ return !!o&&!flight8537&&doorReach8658({x:o.x+caveO843,y:o.y+caveO843},inside?1.7:1.55,inside?.85:.52);
+}
+function freightNav887(plan){
+ const quest={title:plan.title,name:'Main quest'},dest=plan.pad||flightPads8537[0];
+ const make=(a,more)=>({...a,x:a.x+caveO843,y:a.y+caveO843,quest,transfer:false,...more});
+ const waypoint=(a,hint)=>make(a,{orderWaypoint8662:true,orderHint8662:hint});
+ if(flight8537){
+  const here=flight8537.state==='fly'&&flightPadNear8537()===dest;
+  return waypoint(dest,here?'Interact to land':'Fly to '+dest.name);
+ }
+ const here=freightCurrentPad887();
+ if(!plan.inside&&here!==plan.pad){
+  const from=here||flightPads8537[0],canBoard=flightPadNear8537()===from;
+  if(!here){
+   const route=orderRoute8662(from);
+   if(route.orderWaypoint8662)return {...route,quest};
+  }
+  return waypoint(from,canBoard?'Interact to fly to '+dest.name:'Use '+from.name+' to fly to '+dest.name);
+ }
+ const a=freightActor887(plan);
+ if(!a)return null;
+ if(!plan.inside&&!here){
+  const route=orderRoute8662(a);
+  if(route.orderWaypoint8662)return {...route,quest};
+ }
+ return make(a,{orderObjective8662:true,orderReady8662:freightReach887(a,plan.inside)});
+}
+const freightOldNav887=questNavTarget;
+questNavTarget=function(){
+ const plan=freightPlan887();
+ if(!plan)return freightOldNav887();
+ // A real local side quest can still be selected. A saved quest ID pointing
+ // behind a transport or off these islands must not supersede the story target.
+ if(trackedQuestId&&!plan.inside&&!flight8537){
+  const old=freightOldNav887();
+  if(old?.quest&&old.quest.id===trackedQuestId&&old.quest.name!=='Main quest'&&!old.transfer
+   &&skyCells8536.has(Math.round(old.x-caveO843)+','+Math.round(old.y-caveO843)))return old;
+ }
+ return freightNav887(plan);
+};
+const freightOldNear887=skyNear8536;
+skyNear8536=function(){
+ const plan=freightPlan887(),a=freightActor887(plan);
+ if(a&&freightReach887(a,plan.inside))return a;
+ return freightOldNear887();
+};
+const freightOldInteract887=interact;
+interact=function(){
+ if(mode==='world'&&!modal&&!area840&&!worldHandoff8519&&!transport84){
+  const plan=freightPlan887();
+  if(plan){
+   const a=freightActor887(plan);
+   if(freightReach887(a,plan.inside)&&plan.talk())return;
+   const here=freightCurrentPad887(),pad=flightPadNear8537();
+   if(!flight8537&&!plan.inside&&here!==plan.pad&&pad===(here||flightPads8537[0])&&flightReady8537())return flightMenu8537(pad);
+  }
+ }
+ return freightOldInteract887();
+};
+$('interact').onclick=$('mobileInteract').onclick=interact;
+
+boot826.engineVersion='8.8.7';boot826.coreReady=true;boot826.step();
 
 })();
