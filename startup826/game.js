@@ -11371,9 +11371,40 @@ $('interact').onclick=$('mobileInteract').onclick=interact;
 const fenBaseBiome885=biome,fenBaseVillage885=village,fenTown885={name:fenName885};
 biome=(x,y)=>crActive816()&&x<crOffset816-.5?fenName885:fenBaseBiome885(x,y);
 village=(x,y)=>crActive816()&&x<crOffset816-.5?fenTown885:fenBaseVillage885(x,y);
+// The north crossing keeps both visibly broken timber ends until Euan opens it.
+function fenBrokenDeck891(q,x,y,scale=1){
+ q.save();q.translate(x,y);q.scale(scale,scale);
+ const west=[[-82,-31],[-34,-31],[-24,-24],[-38,-17],[-21,-7],[-32,-1],[-25,9],[-42,15],[-30,23],[-47,30],[-105,30],[-105,18],[-86,5]];
+ const east=[[36,-29],[106,-29],[106,-13],[87,2],[83,30],[31,30],[23,22],[37,12],[25,5],[38,-3],[28,-11],[38,-18],[28,-22]];
+ function shape(pts){q.beginPath();for(let i=0;i<pts.length;i++){const [x,y]=pts[i];if(i)q.lineTo(x,y);else q.moveTo(x,y);}q.closePath();}
+ for(const [side,pts] of [[-1,west],[1,east]]){
+  q.save();q.translate(0,5);shape(pts);q.fillStyle='rgba(17,32,29,.47)';q.fill();q.restore();
+  shape(pts);q.fillStyle='#927251';q.fill();q.save();q.clip();
+  for(let j=-112;j<113;j+=9){
+   q.fillStyle=['#a68158','#ba9868','#a78255','#9b7750'][((j+112)/9)%4];
+   q.fillRect(j,-32,7,63);q.fillStyle='#cdac77';q.fillRect(j+1,-26,1,45);
+   q.fillStyle='#694b35';q.fillRect(j+6,-31,1,61);
+   q.fillRect(j+2,((j+112)*7)%25-14,3,1);
+  }
+  q.fillStyle='#4b3529';q.fillRect(-111,-28,220,5);q.fillRect(-111,24,220,6);
+  q.fillStyle='#b38859';q.fillRect(-111,-29,220,2);q.fillRect(-111,24,220,2);
+  q.restore();shape(pts);q.strokeStyle='#533c2d';q.lineWidth=2;q.stroke();
+  const seam=side<0?west.slice(1,10):east.slice(5).concat([east[0]]);
+  q.beginPath();seam.forEach(([x,y],i)=>{if(i)q.lineTo(x,y);else q.moveTo(x,y);});q.strokeStyle='#c89d68';q.lineWidth=2;q.stroke();
+  for(const [px,py] of side<0?[[-79,-30],[-93,27],[-54,27]]:[[86,-28],[75,27],[49,-28]]){
+   q.fillStyle='#493329';q.fillRect(px-1,py-9,6,14);
+   q.fillStyle='#a68157';q.fillRect(px,py-9,4,3);
+   q.fillStyle='#765538';q.fillRect(px,py-5,2,7);
+  }
+ }
+ // Torn rail and two short splinters below the snapped edge, leaving open water in the middle.
+ q.fillStyle='#71543a';q.fillRect(-19,18,8,3);q.fillRect(13,-13,7,3);
+ q.fillStyle='#c09966';q.fillRect(-18,18,4,1);q.fillRect(15,-13,5,1);
+ q.restore();
+}
 function fenDrawGround885(q){
  if(fenGround885.complete&&fenGround885.naturalWidth)q.drawImage(fenGround885,(crOffset816-fenO885-.5)*FX94,(crOffset816-.5)*FY94);
- if(!fenQState885('bridge').done)return;
+ if(!fenQState885('bridge').done){fenBrokenDeck891(q,(crOffset816-18.5)*FX94,(crOffset816+8.5)*FY94);return;}
  for(let i=0;i<fenData885.upper.length;i++){
   let [a,b]=fenData885.upper[i],x=(crOffset816+a-.5)*FX94,y=(crOffset816+8+i-.5)*FY94,w=(b-a+1)*FX94;
   q.fillStyle='#523c2a';q.fillRect(x,y,w,FY94);
@@ -11408,6 +11439,7 @@ drawMap=function(q,w,h,full=false){
  q.save();q.imageSmoothingEnabled=true;
  q.drawImage(crGround816,ox+fenO885*FX94*s,oy,crGround816.width*s,mapH*s);
  q.drawImage(fenGround885,ox,oy,fenGround885.width*s,mapH*s);
+ if(!fenQState885('bridge').done)fenBrokenDeck891(q,X(-18.5),Y(8.5),s);
  if(fenQState885('bridge').done)for(let j=0;j<2;j++){
   const [a,b]=fenData885.upper[j];q.fillStyle='#bd925e';q.fillRect(X(a-.5),Y(7.5+j),(b-a+1)*FX94*s,FY94*s);
  }
@@ -11560,6 +11592,6 @@ function releaseCheckpoint888(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseCheckpoint888();});
 window.addEventListener('pagehide',releaseCheckpoint888);
 
-boot826.engineVersion='8.9.0';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.1';boot826.coreReady=true;boot826.step();
 
 })();
