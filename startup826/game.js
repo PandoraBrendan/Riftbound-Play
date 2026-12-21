@@ -1060,7 +1060,7 @@ function tvButton(a,down){
 let tvEnsureAt=0;function tvTick(t){if(!tvMode||tvPaused)return;let {x,y,dir}=tvInput878();let screen=tvScreen();const tap=tvTap878,scene=tvTapScene878;tvTap878='';if(screen!=='battle')tvBattleEdge879='';if(tvNative&&tap&&scene&&screen==='world'&&scene===tvGesture878()&&Math.max(Math.abs(x),Math.abs(y))<=.35){x=tap==='left'?-1:tap==='right'?1:0;y=tap==='up'?-1:tap==='down'?1:0;}let dirs=[['left',x<-.35],['right',x>.35],['up',y<-.35],['down',y>.35]];if(screen==='world'){for(let [k,v] of dirs){if(v)keys.add('arrow'+k);else keys.delete('arrow'+k)}if(tvButtons.sprint)keys.add('r');else keys.delete('r');tvDirections='';}else{['arrowup','arrowdown','arrowleft','arrowright','r'].forEach(k=>keys.delete(k));if(dir&&(dir!==tvDirections||t>=tvNextRepeat)){tvAction(dir);tvNextRepeat=t+(dir===tvDirections?125:320);}tvDirections=dir;if(t>=tvEnsureAt){tvEnsureAt=t+100;tvEnsure();}}}
 const tvMap=['confirm','back','run','menu','journal','map','sprint','quests',null,'options',null,null,'up','down','left','right'];let tvPadIndex=null,tvPrevious=[];
 function tvPoll(now){if(tvNative)return;{let pads=[];try{pads=Array.from(navigator.getGamepads?navigator.getGamepads():[])}catch(e){}let pad=pads.find(p=>p&&p.connected);if(pad){if(tvPadIndex!==pad.index){tvClear();tvPrevious=[];tvPadIndex=pad.index;}tvActivate();tvMotion(pad.axes[0]||0,pad.axes[1]||0);tvMap.forEach((a,i)=>{if(!a)return;let down=!!(pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>.55));if(down!==!!tvPrevious[i]){tvButton(a,down);tvPrevious[i]=down}});}else if(tvPadIndex!==null){tvPadIndex=null;tvPrevious=[];tvClear();}}tvTick(now);requestAnimationFrame(tvPoll)}
-window.RiftTV={native:()=>{tvNative=true;tvActivate();tvEnsure();},axis:(x,y)=>{tvNative=true;tvActivate();tvMotion(x,y)},button:(a,d)=>{tvNative=true;tvActivate();tvButton(a,!!d)},suspend:()=>{tvPaused=true;tvClear();stopOtherTracks(null);if(mode==='world'&&!modal)save(true)},resume:()=>{tvPaused=false;if(musicStarted&&musicOn){let a=activeMusic85();if(a)playTrack(a)}}};
+window.RiftTV={native:()=>{tvNative=true;tvActivate();tvEnsure();},axis:(x,y)=>{tvNative=true;tvActivate();tvMotion(x,y)},button:(a,d)=>{tvNative=true;tvActivate();tvButton(a,!!d)},suspend:()=>{tvPaused=true;tvClear();stopOtherTracks(null);releaseCheckpoint888()},resume:()=>{tvPaused=false;if(musicStarted&&musicOn){let a=activeMusic85();if(a)playTrack(a)}}};
 const tvUpdateMusic=updateMusic;updateMusic=function(dt){if(!tvPaused)tvUpdateMusic(dt)};
 window.addEventListener('resize',()=>{if(atlasState)requestAnimationFrame(atlasDraw)});window.addEventListener('blur',tvClear);document.addEventListener('visibilitychange',()=>{if(document.hidden)tvClear()});
 requestAnimationFrame(tvPoll);
@@ -4683,7 +4683,18 @@ async function hatchStart8559(uid){
  let frames=Array.from({length:24},(_,i)=>hatchLoad8559('hatching8559/frame_'+String(i+1).padStart(2,'0')+'.png'));
  let overlays=Array.from({length:4},(_,i)=>hatchLoad8559('hatching8559/foreground_'+(i+21)+'.png'));
  let src=testArtData[byId[e.species].name.toLowerCase()]?.front;
- [scene.frames,scene.foreground,scene.sprite]=await Promise.all([Promise.all(frames),Promise.all(overlays),src?hatchLoad8559(src).catch(()=>null):Promise.resolve(null)]);
+ try{[scene.frames,scene.foreground,scene.sprite]=await Promise.all([Promise.all(frames),Promise.all(overlays),src?hatchLoad8559(src).catch(()=>null):Promise.resolve(null)]);}
+ catch(artError){
+  // The animation is presentation, not a prerequisite to redeem a ready egg.
+  if(hatchScene8559!==scene)return false;
+  scene.result=hatchCommit8559(uid);
+  if(!scene.result)throw Error('Could not save the hatch. Your egg has not been consumed.');
+  console.warn('Hatch artwork unavailable; hatched without the animation:',artError);
+  const {c,toStorage}=scene.result;
+  hatchStop8559(scene);sfx('success');
+  say(byId[c.id].name+' hatched! '+(toStorage?'Sent to creature storage.':'Joined your party.'));
+  return true;
+ }
  if(hatchScene8559!==scene)return false;
  scene.result=hatchCommit8559(uid);if(!scene.result)throw Error('Could not save the hatch. Your egg has not been consumed.');
  status.remove();let elapsed=0,prev=null,shown=-1;
@@ -11299,6 +11310,13 @@ function freightPlan887(){
   if(labActive8556())return {title:labTitle8556,talk:labTalk8556,actor:labTarget8556(l),inside:true};
   return {title:labTitle8556,talk:labTalk8556,id:l===0||l===10?'cairn':eclipseDoor8555.id,pad:l===0||l===10?null:outpostPad8551};
  }
+ const h=hcStage8560();
+ if(h>=0&&h<hcSteps8560.length){
+  const title=hcTitle8560(h),talk=hcTalk8560,report=h===0||h===hcSteps8560.length-1;
+  if(hcActive8560())return {title,talk,actor:hcTarget8560(h),inside:true,hollow:true};
+  if(labActive8556())return {title,talk,actor:report?labExit8556:hcPortal8560,inside:true,hollow:true};
+  return {title,talk,id:report?'cairn':eclipseDoor8555.id,pad:report?null:outpostPad8551,hollow:true};
+ }
  return null;
 }
 function freightCurrentPad887(){
@@ -11336,7 +11354,7 @@ function freightNav887(plan){
   const route=orderRoute8662(a);
   if(route.orderWaypoint8662)return {...route,quest};
  }
- return make(a,{orderObjective8662:true,orderReady8662:freightReach887(a,plan.inside)});
+ return make(a,{orderObjective8662:true,orderReady8662:plan.hollow&&plan.inside?(hcActive8560()?hcNear8560()===a:labNear8556()===a):freightReach887(a,plan.inside)});
 }
 const freightOldNav887=questNavTarget;
 questNavTarget=function(){
@@ -11354,14 +11372,14 @@ questNavTarget=function(){
 const freightOldNear887=skyNear8536;
 skyNear8536=function(){
  const plan=freightPlan887(),a=freightActor887(plan);
- if(a&&freightReach887(a,plan.inside))return a;
+ if(a&&!plan.hollow&&freightReach887(a,plan.inside))return a;
  return freightOldNear887();
 };
 const freightOldInteract887=interact;
 interact=function(){
  if(mode==='world'&&!modal&&!area840&&!worldHandoff8519&&!transport84){
   const plan=freightPlan887();
-  if(plan){
+  if(plan&&!plan.hollow){
    const a=freightActor887(plan);
    if(freightReach887(a,plan.inside)&&plan.talk())return;
    const here=freightCurrentPad887(),pad=flightPadNear8537();
@@ -11372,6 +11390,17 @@ interact=function(){
 };
 $('interact').onclick=$('mobileInteract').onclick=interact;
 
-boot826.engineVersion='8.8.7';boot826.coreReady=true;boot826.step();
+// Checkpoint finished field state when a mobile browser backgrounds or closes.
+// Never persist half-resolved battles, transport or scripted transitions.
+function releaseCheckpoint888(){
+ if(mode!=='world'||!party.length||!party.some(c=>c.hp>0)||restoring8558||
+    area840||transport84||worldHandoff8519||lewisScene8658||storyWalking811()||
+    trainerApproach8533||tiActive809()||guReplay814||modal==='twin8666')return false;
+ return save(true);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseCheckpoint888();});
+window.addEventListener('pagehide',releaseCheckpoint888);
+
+boot826.engineVersion='8.8.8';boot826.coreReady=true;boot826.step();
 
 })();
