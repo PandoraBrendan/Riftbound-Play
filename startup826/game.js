@@ -11810,32 +11810,129 @@ function trailDist894(x,y,a,b){
  return Math.hypot(x-a[0]-dx*u,y-a[1]-dy*u)
 }
 const trailSet894=(s,x,y)=>s.has(Math.round(x)+40*Math.round(y))&&x>=0&&x<39&&y>=0&&y<32;
+// Coastlines, roads, plazas and architectural anchors. Coordinates are in local tiles.
+const districts896=[
+{ // Saltwind. Breakwater to the west, market on the sheltered eastern wharf.
+ land:'2 10 9 10 12 5 17 4 21 11 29 13 36 11 37 20 33 26 25 26 20 30 13 29 8 24 3 22|2 4 7 3 8 7 3 7|28 5 34 4 35 8 28 9',
+ roads:'18 29 18 25 15 24 10 23 8 18 6 15 5 12|15 24 19 22 27 22 32 20 31 15|8 18 14 16 16 12 14 8|16 13 23 16 31 16',
+ decks:'5 5 5 12|31 7 31 16|17 11 23 11 23 9|8 12 8 9',
+ courts:'11 21 17 25|22 19 32 23',build:'20 19 sett_shop|23 15 sett_stall_red|31 16 sett_stall_blue|33 23 farm_shed|11 16 beach_tent|24 25 sett_farm_s',
+ detail:'8 15 rope_coil 44|4 17 barrel 42|7 14 crate 48|4 14 coastal_rock_medium 66|17 22 lantern_post 48|22 20 bench 78|30 19 barrel 44|32 18 crate 43|25 9 village_boat 155|20 11 rope_coil 40|12 25 garden_flowers 86|19 14 palm_tall 122',
+ label:'Netmakers’ Row',story:'The nets hanging here were cut clean through. The fishers have started tying bells to the lines.'},
+{ // Whisperwood. Orchard, nursery and enclosed ranger garden.
+ land:'2 4 11 1 20 3 30 1 36 6 37 14 33 18 37 24 32 30 22 28 17 30 4 30 1 22 4 15',
+ roads:'9 29 9 24 14 22 20 23 26 25 31 24 33 20|9 24 6 19 7 12 7 8|7 12 13 11 16 14 20 17 26 17 31 14 34 11|14 22 16 18 20 17|26 25 27 20 26 17 26 10 23 6|14 11 15 7',
+ courts:'16 15 22 18|5 9 10 11',build:'15 7 sett_farm_s|22 21 farm_shed|31 13 sett_cottage_w|6 17 sett_cottage_e|16 27 sett_farm_n|31 7 beach_tent',
+ detail:'11 6 garden_crops 128|11 8 garden_crops 128|19 7 garden_crops 125|10 13 tree_sett_cherry 108|12 15 tree_sett_cherry 108|13 17 tree_sett_cherry 108|18 17 bench 72|24 15 lantern_post 44|29 16 garden_flowers 114|29 18 garden_flowers 114|5 21 barrel 42|25 8 tree_sett_gold 127|23 26 bench 68',
+ label:'The seed library',story:'Each jar bears a family name. New rangers plant one seed here before they take the long patrol.'},
+{ // Willowbank. Working river channels and long raised walks.
+ land:'1 14 9 14 12 19 10 27 3 28|3 3 13 2 16 7 12 11 4 11|17 8 24 7 25 14 19 16 16 12|27 11 35 9 37 17 33 21 27 18|15 19 21 17 26 20 32 24 27 29 15 30|28 3 34 2 35 6 28 7',
+ roads:'20 29 20 25 25 24 29 25|6 17 6 23 9 24|5 9 12 9|28 17 34 17',
+ decks:'8 24 20 24|6 17 6 9|12 9 12 12 19 12|21 13 21 21|22 12 29 12 29 17|29 17 29 23|32 5 32 12|10 18 14 18',
+ courts:'18 23 26 26',build:'18 22 sett_farm_s|6 7 farm_shed|10 18 harbour_canopy|28 14 sett_stall_green|26 27 beach_tent',
+ detail:'8 16 garden_crops 105|4 17 garden_crops 108|9 20 barrel 38|14 19 rowboat 100|23 14 rowboat 110|24 20 rope_coil 51|34 17 crate 50|18 10 ore_stack 55|28 24 bench 72|12 7 lantern_post 48',
+ label:'The reed workshop',story:'Three bundles of reeds buy a woven fish trap. The smallest traps go back in the river as shelter for fry.'},
+{ // Frostveil. Split ridges, ice tarn and a single high span.
+ land:'2 5 8 2 15 4 16 11 12 15 15 21 11 29 3 30 1 23 5 17 2 12|22 3 32 2 37 8 35 14 37 23 32 28 23 27 19 22 19 13 23 9',
+ roads:'7 29 7 24 11 22 11 19 8 17 8 13 12 12 12 8 5 6|20 17 25 17 26 22 30 24 34 20 34 15 31 12 28 12 27 8 31 6|25 17 23 13',
+ decks:'10 17 21 17',courts:'5 23 10 25|20 15 25 17',
+ build:'6 9 sett_cottage_s|12 26 farm_shed|24 9 beach_tent|34 11 sett_cottage_w|23 24 farm_shed|31 26 beach_tent',
+ detail:'6 12 lantern_post 42|12 16 lantern_post 44|20 18 lantern_post 44|26 15 crate 45|24 22 barrel 40|11 23 rope_coil 46|30 9 boundary_rock_mid804 91|26 25 crate 48',
+ label:'Surveyors’ lodge',story:'A wall of graphite rubbings records the glacier’s edge. The oldest mark is directly under this cabin.'},
+{ // Guilds. Walled inner keep, axial procession and sunken work yards.
+ land:'2 3 36 3 36 22 30 22 30 26 23 26 23 30 15 30 15 26 8 26 8 22 2 22',
+ roads:'19 29 19 24 15 21 15 12 19 9 19 6|19 24 23 21 23 12 19 9|5 16 33 16|6 16 6 10 15 10 19 10|32 16 32 10 23 10 19 10|34 16 34 6|10 16 10 22 15 22|28 16 28 22 23 22',
+ courts:'12 12 26 19|15 21 23 26|4 13 10 17|28 13 34 17',
+ build:'9 9 sett_hall|29 9 sett_hall|10 21 sett_forge|28 21 blacksmith|5 20 farm_shed|33 20 farm_shed',
+ detail:'13 14 wall_pillar 74|25 14 wall_pillar 74|13 19 wall_pillar 74|25 19 wall_pillar 74|16 8 wall_pillar 86|22 8 wall_pillar 86|17 25 wall_pillar 80|21 25 wall_pillar 80|8 14 ore_stack 71|30 15 anvil 62|27 23 ore_stack 82|12 23 ore_stack 74|19 18 anchor_fountain 128',
+ label:'The masons’ archive',story:'A chisel hangs beside every name in the ledger. Seven spaces have been left for tools that never came back.'},
+{ // Kiln houses on basalt shelves around the lava cut.
+ land:'2 8 7 3 18 3 18 10 23 13 26 4 35 4 37 17 32 22 36 29 24 30 19 22 15 26 4 27 1 18',
+ roads:'30 29 30 24 26 20 23 18 16 18 11 21 7 24|11 21 8 17 8 11 12 8|8 11 15 11 16 18|23 18 29 16 31 12 29 9|26 20 31 20',
+ courts:'14 15 24 20|5 21 11 25|27 9 33 13',
+ build:'6 14 sett_forge|15 24 sett_cottage_e|26 15 blacksmith|32 18 sett_cottage_s|26 25 sett_red|17 9 farm_shed',
+ detail:'10 16 anvil 62|5 16 ore_stack 78|10 24 barrel 46|12 22 crate 54|21 19 bench 82|22 16 lantern_post 50|15 16 lantern_post 50|31 10 ore_stack 78|29 14 ore_stack 72|14 9 barrel 43|25 27 garden_crops 103',
+ label:'Firebrick yard',story:'Each family has stamped a thumbprint into the bricks. The first kiln load will go to whoever lost their roof.'},
+{ // Air district. Stepped plaza with three detached landing islands.
+ land:'10 19 15 16 23 16 27 20 26 26 21 30 15 29 9 25|1 12 7 10 9 14 8 19 3 21|5 3 12 1 16 4 14 9 6 8|19 2 25 1 27 5 23 10 17 8|28 11 34 10 37 14 34 20 29 19|31 4 36 3 37 7 32 8',
+ roads:'19 29 19 25 14 23 14 20 23 20 23 25 19 25|5 18 5 14|10 7 13 7|20 7 24 7|30 17 33 17 33 13',
+ decks:'6 18 6 22 13 22|5 14 5 7 9 7|13 7 20 7|24 6 29 6 29 14|25 22 31 22 31 18|34 12 34 7',
+ courts:'13 19 24 25|8 6 13 8|29 15 34 18',
+ build:'14 19 sett_cottage_e|22 19 sett_hall|24 24 sett_stall_blue|6 15 harbour_office|20 5 beach_tent|34 15 sett_cottage_w',
+ detail:'17 20 garden_flowers 105|12 24 tree_sett_cherry 118|21 23 bench 78|23 21 lantern_post 48|15 26 lantern_post 48|11 7 crate 46|4 17 rope_coil 46|32 18 barrel 45|24 8 tree_sett_cherry 95',
+ label:'Windward terrace',story:'Every house faces the launch garden. Children tie paper wishes to the mail ropes when a balloon takes off.'},
+{ // Lighthouse point, black shingle bay and a hook-shaped pier.
+ land:'1 8 12 4 18 8 23 9 26 5 35 3 37 10 29 12 26 17 17 17 14 23 18 30 4 30 2 21 6 16|24 21 33 17 37 20 36 26 28 28',
+ roads:'8 29 8 24 11 20 11 12 7 10 5 6|11 12 16 13 20 15 24 14 26 10 30 7|8 24 13 24|26 24 32 24 34 21',
+ decks:'13 24 26 24|16 14 16 20 21 20|27 23 27 16|32 25 32 29 29 29',
+ courts:'6 22 13 25|17 14 24 16|28 23 34 25',
+ build:'6 17 sett_shop|16 11 sett_cottage_s|21 9 harbour_canopy|34 9 farm_shed|34 22 beach_tent|13 27 sett_blue',
+ detail:'5 23 barrel 45|12 21 crate 49|9 16 lantern_post 46|14 13 bench 76|23 15 rope_coil 41|32 10 coastal_rock_large 101|18 21 village_boat 145|24 25 rowboat 99|30 23 barrel 46|34 24 rope_coil 48',
+ label:'The missing bell',story:'A length of frayed bell rope is nailed over the shop door. Rain has washed the salt from the end tied to a buoy.'},
+{ // Shuttered school, remembrance square and a garden behind the old wall.
+ land:'3 4 16 3 20 6 24 2 35 3 37 13 33 16 37 20 35 25 30 25 30 30 21 30 19 25 5 26 1 17',
+ roads:'27 29 27 24 22 22 13 22 8 20 8 14 5 12 5 8 10 7 13 10 13 15 8 15|13 15 23 15 27 12 32 12|23 15 23 22|27 24 30 21 30 18 34 18|19 15 19 19',
+ courts:'5 7 11 11|15 12 21 16|24 10 33 13|24 22 29 25',
+ build:'14 8 sett_cottage_s|22 7 sett_shop|26 10 sett_red|16 21 sett_cottage_e|6 18 sett_blue|32 16 sett_farm_n|21 26 farm_shed',
+ detail:'12 13 lantern_post 45|14 16 bench 72|22 13 lantern_post 45|28 12 bench 72|33 19 garden_flowers 98|35 23 garden_flowers 98|31 23 tree_sett_cherry 105|11 20 bench 74|8 10 garden_flowers 110|10 10 bench 72|6 10 lantern_post 44|26 25 lantern_post 45|19 18 wall_pillar 71',
+ label:'The empty music room',story:'Someone has left two seats at the piano. The first music book is signed Bryn. The second has lost its cover.'}
+];
+const rows896=t=>t?t.split('|').map(row=>row.split(' ').map(v=>isNaN(+v)?v:+v)):[];
+function inside896(x,y,a){
+ let odd=false;
+ for(let i=0,j=a.length-2;i<a.length;j=i,i+=2)
+  if((a[i+1]>y)!==(a[j+1]>y)&&x<a[i]+(a[j]-a[i])*(y-a[i+1])/(a[j+1]-a[i+1]))odd=!odd;
+ return odd
+}
 function buildTrail894(d){
- const land=new Set(),deck=new Set(),path=new Set(),solid=new Set(),props=[],wilds=[],points=[];
+ const land=new Set(),deck=new Set(),path=new Set(),solid=new Set(),props=[],wilds=[],points=[],court=new Set();
  const salt=d.i*43+9,wet=['sea','marsh','sky','rain'].includes(d.theme),noise=(x,y)=>rand(x*43+y*17+salt,31);
- const pts=d.nodes,lines=d.links.map(([a,b])=>[pts[a],pts[b]]);
+ const pts=d.nodes,plan=districts896[d.i],polys=rows896(plan.land),roads=rows896(plan.roads),yards=rows896(plan.courts);
+ const lake=(x,y)=>d.i===3&&((x-30)/3.65)**2+((y-17)/3.3)**2<1;
  for(let y=1;y<=30;y++)for(let x=1;x<=37;x++){
-  const k=x+40*y,m=noise(x,y),r=Math.min(...lines.map(([a,b])=>trailDist894(x,y,a,b)));
-  const hub=pts.some(([a,b],j)=>Math.hypot(x-a,(y-b)*1.08)<[2.6,5.5,4.4,4.5,4.2,4.4,2.4][j]+m*.74);
-  if(hub||(!wet&&r<3.7+m*1.4))land.add(k);
-  if(r<1.17||hub&&r<1.48&&m>.5)path.add(k);
-  if(r<1.25&&!land.has(k))deck.add(k);
+  const k=x+40*y;
+  if(!polys.some(a=>inside896(x+(noise(x,y)-.5)*.8,y+(noise(y,x)-.5)*.8,a))||lake(x,y))continue;
+  land.add(k);
+  if(yards.some(([a,b,c,e])=>x>=a&&x<=c&&y>=b&&y<=e)){court.add(k);path.add(k)}
  }
- // Place facades on solid ground behind a clear front apron.
- for(const [j,ix] of [1,3,5].entries()){
-  const [x,y]=pts[ix],w=d.houses[j]==='lighthouse'?132:186;
-  for(let a=x-2;a<=x+2;a++)for(let b=y-3;b<=y-1;b++){
-   const k=a+40*b;land.add(k);deck.delete(k);
-   if(Math.abs(a-x)<=1&&b>=y-2)solid.add(k)
+ for(const [j,lines] of [roads,rows896(plan.decks)].entries())for(const line of lines)for(let i=2;i<line.length;i+=2){
+  const [a,b,x,y]=line.slice(i-2,i+2),n=Math.max(Math.abs(x-a),Math.abs(y-b))*2;
+  for(let f=0;f<=n;f++){
+   const u=Math.round(a+(x-a)*f/n),v=Math.round(b+(y-b)*f/n);
+   for(let m=-1;m<=1;m++)for(let l=-1;l<=1;l++){
+    if(j&&(a===x?l:m))continue;
+    const k=u+m+40*(v+l);
+    if(!j&&!lake(u+m,v+l))land.add(k);
+    if(!land.has(k)&&j)deck.add(k);
+    path.add(k)
+   }
   }
-  props.push({x,y:y-1,asset:d.houses[j],w,house:true,last:j===2});
+ }
+ function house(x,y,asset,last=false){
+  for(let a=x-2;a<=x+2;a++)for(let b=y-2;b<=y;b++){
+   const k=a+40*b;land.add(k);deck.delete(k);if(Math.abs(a-x)<=1&&b>=y-1)solid.add(k)
+  }
+  props.push({x,y,asset,w:asset==='lighthouse'?142:/stall|tent|canopy/.test(asset)?141:asset==='sett_hall'?216:181,house:true,last})
+ }
+ for(const [j,ix] of [1,3,5].entries()){const [x,y]=pts[ix];house(x,y-1,d.houses[j],j===2)}
+ for(const [x,y,id] of rows896(plan.build))house(x,y,id);
+ for(const [x,y] of pts){land.add(x+40*y);deck.delete(x+40*y);solid.delete(x+40*y)}
+ for(const k of land)deck.delete(k);
+ const occupied=new Set();
+ const [bx,by]=rows896(plan.build)[0];occupied.add(bx+(by+1)*40);
+ for(const [x,y,asset,w] of rows896(plan.detail)){
+  const k=x+y*40;
+  props.push({x,y,asset,w});occupied.add(k);
+  if(w>=42&&!/flowers|rope/.test(asset))solid.add(k)
  }
  for(let y=1;y<=30;y++)for(let x=1;x<=37;x++){
   const k=x+40*y,m=noise(x,y);
-  if(!land.has(k)||solid.has(k)||path.has(k)||pts.some(([a,b])=>Math.hypot(x-a,y-b)<2.25))continue;
-  const border=[1,-1,40,-40].some(n=>!land.has(k+n));
-  if(m>(border&&!wet?.31:.86)){
+  if(!land.has(k)||solid.has(k)||path.has(k)||occupied.has(k)||pts.some(([a,b])=>Math.hypot(x-a,y-b)<2.25))continue;
+  const edge=[1,-1,40,-40].some(n=>!land.has(k+n)&&!deck.has(k+n));
+  if(m>(edge?(d.i===1?.22:wet?.79:.54):d.i===1?.73:.935)){
    let asset=d.props[Math.floor(noise(y+1,x)*3)%3],w=/tree|palm|pines/.test(asset)?96:/flower|shrub/.test(asset)?40:62;
+   if((d.i===4||d.i===8)&&asset==='wall_pillar')asset=d.i===4?'boundary_rock_mid804':'tree_dark';
+   if(d.i===3&&(m>.74||asset==='boundary_pines804')){asset='pine896';w=93}
    props.push({x,y,asset,w});if(w>46)solid.add(k)
   }
  }
@@ -11845,16 +11942,23 @@ function buildTrail894(d){
  d.clues.forEach(([name,asset],i)=>point(i+2,name,asset,/gate|tree/.test(asset)?103:asset==='rowboat'?94:62));
  point(5,d.theme==='sky'?'Airmail station':d.theme==='cave'?'Guild hall':'Shelter','lantern_post',36);
  point(6,'Hidden cache','crate',42);
+ const [lx,ly]=rows896(plan.build)[0];points.push({j:7,x:lx,y:ly+1,name:plan.label,asset:'noticeboard',w:44});
  for(const o of points)if(o.j!==0&&!(o.j===6&&progress894(d).cache))solid.add(o.x+40*o.y);
  for(const [i,j] of [2,3,4,5,6].entries()){
   const [x,y]=pts[j];let tiles=[];
   for(let b=y-3;b<=y+3;b++)for(let a=x-3;a<=x+3;a++)
    if(walk(a,b)&&land.has(a+40*b)&&!path.has(a+40*b)&&Math.hypot(a-x,b-y)>1.45&&Math.hypot(a-x,b-y)<3.8)tiles.push([a,b]);
+  if(!tiles.length)for(let b=y-3;b<=y+3;b++)for(let a=x-3;a<=x+3;a++)
+   if(walk(a,b)&&land.has(a+40*b)&&Math.hypot(a-x,b-y)>2)tiles.push([a,b]);
   if(!tiles.length)continue;
   const [u,v]=tiles[Math.floor(tiles.length/2)],id=d.pool[i%3];
   wilds.push({id,f:byId[id].f,lv:d.lv+i,x:u,y:v,hx:u,hy:v,tx:u,ty:v,phase:i,face:1,respawn:0,wait:i*.4,trail894:true,myth:false,habitat:{name:d.name,type:byId[id].type}})
  }
- const route={d,land,deck,path,solid,props,points,wilds,walk,wet};
+ // Old saves can land on a cut-off tile after a route is rebuilt.
+ const start=pts[0][0]+40*pts[0][1],seen=new Set([start]);
+ for(const k of seen)for(const n of [k-1,k+1,k-40,k+40])if(!seen.has(n)&&walk(n%40,Math.floor(n/40)))seen.add(n);
+ for(const cells of [land,deck])for(const k of cells)if(!seen.has(k))solid.add(k);
+ const route={d,land,deck,path,court,roads,solid,props,points,wilds,walk,wet};
  route.scenery=[...props,...points].sort((a,b)=>a.y-b.y);
  route.actors=[];route.player={hero:true};route.pet={pet:true};
  for(const o of route.scenery){
@@ -11864,30 +11968,117 @@ function buildTrail894(d){
  }
  return route
 }
+function pine896(r){
+ if(r.pine)return r.pine;
+ const c=ewCanvas8661(32,42),q=c.getContext('2d');
+ const rect=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(x,y,w,h)};
+ rect(13,31,6,10,'#263646');rect(15,35,3,6,'#876457');
+ for(let t=0;t<3;t++){
+  const base=35-t*9;
+  for(let i=0;i<16;i++){
+   let half=Math.floor(i*(.93-t*.15))+1;
+   for(let x=-half;x<half;x++){
+    let h=i+(Math.floor(Math.abs(x)/3)%2);
+    rect(16+x,base-16+h,1,1,Math.abs(x+.5)>half-1||i===15?'#284461':i>=13?'#206377':i>=11?'#4e9fb3':i>=9||x>4?'#b2d6ec':'#f5fbff')
+   }
+  }
+ }
+ return r.pine=c
+}
 function trailGround894(r){
  if(r.ground)return r.ground;
- const {d,land,deck,path}=r,c=ewCanvas8661(39*48,32*40),q=c.getContext('2d');
- q.imageSmoothingEnabled=false;const im=ewArt8661(d.tile);
+ const {d,land,deck,path,court,roads}=r,c=ewCanvas8661(39*48,32*40),q=c.getContext('2d');
+ q.imageSmoothingEnabled=false;
+ const snow=d.i===3,sky=d.i===6,cliff=sky||snow||d.i===5||d.i===4,water=r.wet&&!sky;
+ const rect=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(x,y,w,h)};
+ if(cliff)for(const k of land)if(!land.has(k+40)){
+  const x=k%40*48,y=Math.floor(k/40)*40+34;
+  const colors=snow?['#293552','#4d6484','#7084a1']:sky?['#263649','#43556a','#556d72']:['#2b1e2a','#493440','#69504a'];
+  for(let i=0;i<48;i+=8){
+   const h=24+Math.floor(rand(k,i)*5)*6;
+   rect(x+i,y,8,h,colors[0]);rect(x+i,y,7,h-5,colors[1]);rect(x+i,y,4,h-12,colors[2])
+  }
+ }
+ if(snow){
+  for(let j=0;j<4;j++){
+   const x=30*48+24+[0,-91,56,22][j],y=17*40+20+[0,41,-65,73][j];
+   rect(x-20,y-10,43,26,'#348baa');rect(x-20,y-15,43,24,'#9bf0fd');rect(x-18,y-13,39,17,'#6fcfe9');rect(x-13,y-13,16,4,'#efffff')
+  }
+ }
+ const stone=ewArt8661('cobblestone');
  for(const k of land){
-  const x=k%40*48,y=Math.floor(k/40)*40;
-  q.fillStyle=d.tint;q.fillRect(x,y,48,40);
-  if(im){q.globalAlpha=d.theme==='snow'?.23:d.theme==='mist'?.2:.64;q.drawImage(im,x,y,48,40);q.globalAlpha=1}
-  if(!land.has(k+40)){q.fillStyle=r.wet?'#594532':'#272731';q.fillRect(x,y+33,48,7);q.fillStyle='#ffffff40';q.fillRect(x,y+31,48,2)}
-  for(const [n,dx,dy,w,h] of [[1,45,0,3,40],[-1,0,0,3,40],[-40,0,0,48,3]])if(!land.has(k+n)){q.fillStyle='#172c385e';q.fillRect(x+dx,y+dy,w,h)}
+  const a=k%40,b=Math.floor(k/40),x=a*48,y=b*40;
+  const field=d.i===0&&(b>19||a>19),im=ewArt8661(field?'grass_light':d.tile);
+  rect(x,y,48,40,field?'#9ca75c':d.tint);
+  if(im){q.globalAlpha=snow?.06:d.i===8?.22:d.i===5?.21:d.i===7?.27:.7;q.drawImage(im,x,y,48,40);q.globalAlpha=1}
+  if(court.has(k)){
+   rect(x,y,48,40,snow?'#bdccdb':d.path);
+   if(stone){q.globalAlpha=snow?.18:.58;q.drawImage(stone,x,y,48,40);q.globalAlpha=1}
+  }
+  for(const [n,dx,dy,w,h] of [[1,45,0,3,40],[-1,0,0,3,40],[-40,0,0,48,3],[40,0,37,48,3]]){
+   if(!land.has(k+n)&&!deck.has(k+n)){
+    rect(x+dx,y+dy,w,h,water?'#ffe4aa':snow?'#f7fdff':'#1c202b80');
+    if(water)rect(x+dx+Math.sign(n%40)*4,y+dy+Math.trunc(n/40)*4,w,h,'#b6fff887')
+   }else if(court.has(k)&&!court.has(k+n))rect(x+dx,y+dy,w,h,'#38212366')
+  }
  }
  q.lineCap='round';q.lineJoin='round';
- for(const [width,col] of [[54,'#3d302f65'],[48,d.path],[40,'#fff9cb2a']]){
+ for(const [width,col] of [[78,'#2d242637'],[70,snow?'#c0d7eb':d.path],[58,'#fff5ce23']]){
   q.strokeStyle=col;q.lineWidth=width;q.beginPath();
-  for(const [a,b] of d.links){let [x,y]=d.nodes[a],[u,v]=d.nodes[b];q.moveTo(x*48+24,y*40+20);q.lineTo(u*48+24,v*40+20)}q.stroke()
+  for(const line of roads){
+   q.moveTo(line[0]*48+24,line[1]*40+20);
+   for(let j=2;j<line.length-2;j+=2){
+    const x=line[j],y=line[j+1],a=line[j-2]-x,b=line[j-1]-y,m=line[j+2]-x,n=line[j+3]-y;
+    const f=Math.min(.5,1.7/Math.hypot(a,b)),v=Math.min(.5,1.7/Math.hypot(m,n));
+    q.lineTo((x+a*f)*48+24,(y+b*f)*40+20);
+    q.quadraticCurveTo(x*48+24,y*40+20,(x+m*v)*48+24,(y+n*v)*40+20)
+   }
+   q.lineTo(line.at(-2)*48+24,line.at(-1)*40+20)
+  }q.stroke()
  }
  for(const k of land){
-  let x=k%40*48,y=Math.floor(k/40)*40;
-  for(let i=0;i<6;i++){q.fillStyle=i%2?'#fff8bf33':'#3416262d';q.fillRect(x+Math.floor(rand(k,i+3)*44),y+Math.floor(rand(k+23,i)*37),i%3+2,2)}
+  const x=k%40*48,y=Math.floor(k/40)*40;
+  for(let i=0;i<5;i++)rect(x+Math.floor(rand(k,i+3)*44),y+Math.floor(rand(k+23,i)*37),i%3+2,2,i%2?'#fff8bf44':'#34162622')
  }
  for(const k of deck){
   const x=k%40*48,y=Math.floor(k/40)*40;
-  q.fillStyle='#4d372d';q.fillRect(x,y,48,40);
-  for(let j=0;j<40;j+=8){q.fillStyle=d.theme==='sky'?'#b88c61':'#996d47';q.fillRect(x+1,y+j,46,7);q.fillStyle='#e5bd85';q.fillRect(x+1,y+j,46,1);q.fillStyle='#533832';q.fillRect(x+5,y+j+3,2,2);q.fillRect(x+41,y+j+3,2,2)}
+  rect(x,y,48,40,'#48352b');
+  for(let j=0;j<40;j+=8){rect(x+1,y+j,46,7,sky?'#b88c61':'#996d47');rect(x+1,y+j,46,1,'#e5bd85');rect(x+5,y+j+3,2,2,'#533832');rect(x+41,y+j+3,2,2,'#533832')}
+  for(const [n,dx,dy,w,h] of [[1,44,0,4,40],[-1,0,0,4,40],[-40,0,0,48,4],[40,0,36,48,4]])if(!land.has(k+n)&&!deck.has(k+n)){
+   rect(x+dx,y+dy,w,h,'#f3c287');rect(x+dx-2,y+dy-6,8,12,'#523832');rect(x+dx-2,y+dy-6,8,4,'#d2a47a')
+  }
+ }
+ // Shoreline surf, reed beds, paving chips and basalt seams are baked once.
+ for(const k of land){
+  const x=k%40*48,y=Math.floor(k/40)*40;
+  if(water){
+   for(const [n,dx,dy] of [[1,48,0],[-1,-1,0],[40,0,40],[-40,0,-1]]){
+    if(land.has(k+n)||deck.has(k+n))continue;
+    for(let j=0;j<6;j++){
+     const z=rand(k+n,j),xx=x+dx+(dx?Math.sign(n)*Math.floor(z*6):j*8),yy=y+dy+(dy?Math.sign(n)*Math.floor(z*6):j*6);
+     rect(xx,yy,dx?4:8,dy?4:7,'#9fe5d259');
+     if(z>.62)rect(xx,yy,dx?2:7,dy?2:6,'#dbfff7aa');
+     if(d.i===2&&z>.6){rect(xx,yy-12,3,15,'#355b32');rect(xx,yy-17,3,6,'#e5b261');rect(xx+4,yy-7,3,10,'#7ba951')}
+    }
+   }
+  }
+  if((d.i===5||d.i===7||sky)&&!path.has(k)&&rand(k,89)>.46){
+   for(let j=0;j<5;j++){const xx=x+Math.floor(rand(k,j)*35),yy=y+Math.floor(rand(k,j+6)*30);
+    rect(xx,yy,10,6,sky?'#becc696e':'#37243861');rect(xx+1,yy,8,2,d.i===5?'#eb8132a8':'#eceac591')}
+  }
+ }
+ if(d.i===0){
+  // Fractured gunwales surrounding the wreck log on the western strand.
+  q.save();q.translate(5*48+24,15*40+20);q.rotate(-.24);
+  for(let i=-4;i<=4;i++){
+   const x=i*25,h=56-i*i*2;
+   for(const side of [-1,1]){
+    if((i===-1||i===0)&&side===1)continue;
+    const y=side*h;
+    rect(x-13,y-6,27,12,'#452c26');rect(x-13,y-4,25,6,'#96613b');rect(x-8,y-13,7,24,'#653d26');rect(x-8,y-13,7,4,'#db9b58')
+   }
+  }
+  rect(-72,-6,70,8,'#593321');rect(-72,-6,70,2,'#cc8951');q.restore()
  }
  return r.ground=c
 }
@@ -11903,6 +12094,13 @@ function trailMap894(q,w,h,full=false){
   ground=r.mini
  }
  q.drawImage(ground,l,u,39*z,32*z);
+ if(full){
+  q.fillStyle='#493741';q.strokeStyle='#f4dba1';q.lineWidth=1;
+  for(const o of r.props)if(o.house){
+   const x=l+(o.x-1)*z,y=u+(o.y-1)*z;
+   q.fillRect(x,y,z*3,z*2);q.strokeRect(x,y,z*3,z*2)
+  }
+ }
  const pin=(x,y,c,size)=>{E(q,l+(x+.5)*z,u+(y+.5)*z,size+1,size+1,'#162c37');E(q,l+(x+.5)*z,u+(y+.5)*z,size,size,c)};
  const target=target894(r);
  for(const o of r.points)if(o.j!==6&&(full||o===target||o.j===0||o.j===1))pin(o.x,o.y,o===target?'#ffd670':o.j===0?'#dfa5ff':'#76e8ca',full?5:2);
@@ -11965,12 +12163,13 @@ function trailDraw894(t,moving){
   if(o.pet){paintCompanion84(g,pet,x,y);continue}
   if(o.trail894){if(o.respawn<=0)monster(g,o.id,x,y,.69,o.face,o.phase,o.moving,false,o.dir||0);continue}
   if(o.j===6&&s.cache)continue;
+  if(o.asset==='pine896'){g.drawImage(pine896(r),x-46,y-122,93,122);continue}
   if(o.asset==='guide'){
    shadow(g,x,y,14,4);const dir=heading8664((player.x-o.x)*48,(player.y-o.y)*40,0);
    if(npcSheet837.naturalWidth)g.drawImage(npcSheet837,[4,3,2,1,0,7,6,5][dir]*48,d.art*48,48,48,x-33,y-63,67,67);
    else drawNPCArt(g,{id:'ranger',name:d.guide},x-25,y-60,50,60)
   }else if(o.last&&!s.solved){
-   tideSprite8(g,'farm_shed',x,y,139);tideSprite8(g,'crate',x-55,y+1,41);tideSprite8(g,'barrel',x+55,y,36)
+   tideSprite8(g,['harbour_canopy','farm_shed','beach_tent','beach_tent','gate_large','blacksmith','harbour_canopy','harbour_office','sett_cottage_n'][d.i],x,y,147);tideSprite8(g,'crate',x-55,y+1,41);tideSprite8(g,'barrel',x+55,y,36)
   }else{
    tideSprite8(g,o.asset,x,y,o.w);
    if(o.house&&s.solved){g.save();g.globalAlpha=.68;g.drawImage(lampGlow87(true),x-64,y-115,128,128);g.restore()}
@@ -12084,6 +12283,7 @@ function talk894(r,o){
   else if(s.solved&&!s.done)button('Collect '+(150+d.lv*10)+' gold and 3 Greater Crystals',()=>commit894(r,o,'done'));
   else if(!s.done)pgText(e,'Next · '+target894(r).name);
   if(s.solved)button('Rest your party',()=>{close();healParty();say('Your companions are rested.')})
+ }else if(o.j===7){pgText(e,districts896[d.i].story)
  }else if(o.j===5){
   pgText(e,s.solved?d.ending:'The shelter is closed. Speak to '+d.guide+' to help reopen it.');
   if(s.solved)button('Rest your party',()=>{close();healParty();say('Your companions are rested.')})
@@ -12229,6 +12429,6 @@ update=function(){
 
 function hud895(id,v){const el=$(id);if(el.textContent!==v)el.textContent=v}
 
-boot826.engineVersion='8.9.5';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.6';boot826.coreReady=true;boot826.step();
 
 })();
