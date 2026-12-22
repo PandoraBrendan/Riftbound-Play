@@ -2037,7 +2037,9 @@ beginWorld=()=>{crBase816.beginWorld();let v=questState.__crossroadsPosition816;
 const crFountain825=["detailed825/animated_wells_fountains/round_fountain_f00.png", "detailed825/animated_wells_fountains/round_fountain_f01.png", "detailed825/animated_wells_fountains/round_fountain_f02.png", "detailed825/animated_wells_fountains/round_fountain_f03.png"].map(path=>{let im=new Image();im.onload=()=>{crMini816=null;lastPaint=-Infinity;};im.src=path;return im;});
 function crProp816(q,o){if(o.asset==='noticeboard'&&questServiceDraw8512(q,'Adventurers_Guild_Noticeboard',(o.x+crOffset816)*FX94,(o.y+crOffset816)*FY94,o.w*FX94))return;let im=o.asset==='cr18_fountain'?crFountain825[q===g?Math.floor(clock*1000/180)%4:0]:tideImages8[o.asset];if(!im?.complete||!im.naturalWidth)return;let w=o.w*FX94,h=(o.asset.startsWith('aut_tree_')||['cr18_guild','cr18_library','cr18_centre','cr18_market','cr18_training','cr18_east_gate','cr18_south_gate','cr18_inn','cr18_house_blue','cr18_house_red','cr18_smith','cr18_bench','cr18_fountain'].includes(o.asset))?w*im.naturalHeight/im.naturalWidth:o.h?o.h*FY94:w*im.naturalHeight/im.naturalWidth;let x=(o.x+crOffset816)*FX94,y=(o.y+crOffset816)*FY94;q.drawImage(im,x-w/2,y-h,w,h);}
 function crRender816(t,moving){nameplates=[];g.fillStyle='#244735';g.fillRect(0,0,W,H);let [cx,cy]=project(cam.x,cam.y),l=cx-W/Z/2-260,r=cx+W/Z/2+260,u=cy-H*.55/Z-260,v=cy+H*.45/Z+260;g.save();g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;if(crGround816.complete&&crGround816.naturalWidth)g.drawImage(crGround816,(crOffset816-.5)*FX94,(crOffset816-.5)*FY94);if(l<(crOffset816+4)*FX94)fenDrawGround885(g,t,l,r,u,v);let visible=(x,y)=>x*FX94>=l&&x*FX94<=r&&y*FY94>=u&&y*FY94<=v;for(let o of crData816.props)if(visible(o.x+crOffset816,o.y+crOffset816)&&groundProp8558(o))crProp816(g,o);let objs=crData816.props.filter(o=>visible(o.x+crOffset816,o.y+crOffset816)&&!groundProp8558(o)).map(o=>({kind:'prop',item:o,y:o.y+crOffset816}));for(let o of crServices816)if(o.person&&visible(o.x,o.y))objs.push({kind:'npc',item:o,y:o.y});if(fenHere885())for(const o of wild)if(o.region8555==='fen'&&visible(o.x,o.y)&&available(o))objs.push({kind:'fenFish',item:o,y:o.y});
-for(const o of fenData885.props)if(visible(o.x+crOffset816,o.y+crOffset816))objs.push({kind:'prop',item:o,y:o.y+crOffset816});for(const o of fenActors885)if(fenVisible885(o)&&visible(o.x+crOffset816,o.y+crOffset816))objs.push({kind:'fen',item:o,y:o.y+crOffset816});objs.push({kind:'hero',item:p,y:p.y});if(companionOn||companionFx)objs.push({kind:'pet',item:pet,y:pet.y});objs.sort((a,b)=>a.y-b.y);for(let a of objs){let o=a.item;if(a.kind==='prop'){crProp816(g,o);continue;}if(a.kind==='fenFish'){fenSwimmer892(g,o,t);continue;}if(a.kind==='fen'){fenDrawObject885(g,o);continue;}let [x,y]=project(o.x,o.y);if(a.kind==='hero')hero(g,x,y,moving);else if(a.kind==='pet')paintCompanion84(g,o,x,y);else{shadow(g,x,y,15,5);let pose=casualPose8603(o,p.x,p.y);drawNPCArt(g,{...o,id:'cr_person_'+o.id},x-25,y-59,50,60,pose.dir,pose.frame);}}
+for(const o of fenData885.props)if(visible(o.x+crOffset816,o.y+crOffset816))objs.push({kind:'prop',item:o,y:o.y+crOffset816});for(const o of fenActors885)if(fenVisible885(o)&&visible(o.x+crOffset816,o.y+crOffset816))objs.push({kind:'fen',item:o,y:o.y+crOffset816});
+ if(!fieldOpen928(fieldBy928.briarfen928))for(let y=18;y<=20;y++)if(visible(crOffset816,crOffset816+y))objs.push({kind:'fieldHedge928',item:y,y:crOffset816+y});
+ objs.push({kind:'hero',item:p,y:p.y});if(companionOn||companionFx)objs.push({kind:'pet',item:pet,y:pet.y});objs.sort((a,b)=>a.y-b.y);for(let a of objs){let o=a.item;if(a.kind==='prop'){crProp816(g,o);continue;}if(a.kind==='fenFish'){fenSwimmer892(g,o,t);continue;}if(a.kind==='fen'){fenDrawObject885(g,o);continue;}if(a.kind==='fieldHedge928'){briarBarrier928(g,o);continue;}let [x,y]=project(o.x,o.y);if(a.kind==='hero')hero(g,x,y,moving);else if(a.kind==='pet')paintCompanion84(g,o,x,y);else{shadow(g,x,y,15,5);let pose=casualPose8603(o,p.x,p.y);drawNPCArt(g,{...o,id:'cr_person_'+o.id},x-25,y-59,50,60,pose.dir,pose.frame);}}
  for(let o of crServices816)if(Math.hypot(o.x-p.x,o.y-p.y)<4.5)nameplate(o.x*FX94,o.y*FY94-(o.person?72:32),o.name,'#ffe8b5',12);g.restore();drawCloudCoverage813(g,t,cx,cy);tideGrade804(g,t);if(solarLamp830()>.005)for(let o of crData816.props.filter(o=>o.asset==='hanging_lantern'&&visible(o.x+crOffset816,o.y+crOffset816))){let x=W/2+((o.x+crOffset816)*FX94-cx)*Z,y=H*.55+((o.y+crOffset816)*FY94-cy-30)*Z,r=44*Z;g.save();g.globalAlpha=.75*solarLamp830();g.drawImage(crWarm818.complete&&crWarm818.naturalWidth?crWarm818:lampGlow87(true),x-r,y-r,r*2,r*2);g.restore();}}
 drawWorld=(t,moving)=>crActive816()?crRender816(t,moving):crBase816.drawWorld(t,moving);
 let crMini816=null;
@@ -2957,8 +2959,10 @@ function partyChoice853(el,c,fn,disabled=false,tag=''){
 }
 function partyBattle853(label,fn,disabled,c,tag=''){return fillParty853(btn(label,fn,disabled),c,tag);}
 function partyGrid853(el,rows=Math.max(1,party.length-1)){let grid=document.createElement('div');grid.className='partyGrid853';grid.style.setProperty('--partyRows',String(rows));el.append(grid);return grid;}
-function partyPanel853(){if(mode!=='world'||storyLocked810())return;let el=questPanel('Your companions','Select a creature · '+party.length+' / 6');modal='journal';let grid=partyGrid853(el);[lead,...party.map((_,i)=>i).filter(i=>i!==lead)].forEach(i=>{let c=party[i];if(!c)return;let b=partyChoice853(grid,c,()=>partyActions853(i),false,i===lead?'Lead':'');if(i===lead)b.classList.add('partyLead853');});let tools=document.createElement('div');tools.className='partyTools853';el.append(tools);qButton(tools,'Manage party · '+storage.length,()=>openStorage86());qButton(tools,'Critterdex',()=>openPedia84());qButton(tools,'Quests',()=>openQuests());qButton(tools,'Guardian dungeons',()=>dungeonDirectory91());if(riftState812()&&!tiActive809())qButton(tools,'Rift Journal · '+riftSealCount812()+'/7',riftJournal812);qButton(tools,companionOn?'Return companion':'Summon companion',toggleCompanion84);qButton(tools,'Close',close);tvEnsure();let active=grid.querySelector('.partyLead853');if(active)tvFocus(active,false);}
-function partyActions853(i){let c=party[i];if(!c)return partyPanel853();let a=species(c),st=statsFor(c),el=questPanel(a.name,'Lv. '+c.lv+' · '+typeText836(a));modal='journal';let grid=partyGrid853(el,1);let card=partyChoice853(grid,c,()=>{},true,i===lead?'Lead':'');card.classList.add('partyLead853','partyReadOnly853');let detail=document.createElement('div');detail.className='partyDetails853';let stat=document.createElement('p');stat.textContent='ATK '+statText834(st.atk)+' · DEF '+statText834(st.def)+' · SPD '+st.spd+' · XP '+c.xp+'/'+xpCap831(c.lv);detail.append(stat);let h=document.createElement('strong');h.textContent='Known moves';detail.append(h);moveDefs(c).forEach((m,j)=>{let line=document.createElement('div');line.textContent=m.name+' · '+c.pp[j]+'/'+m.max+' PP · '+(m.accuracy??100)+'%';detail.append(line);});grid.append(detail);let b=qButton(el,'Make lead companion',()=>{if(!c.hp)return;lead=i;save(true);update();say(a.name+' is your active companion.');partyPanel853();});b.disabled=i===lead||!c.hp;qButton(el,'Back to party',partyPanel853);tvEnsure();}
+function partyPanel853(){if(mode!=='world'||storyLocked810())return;let el=questPanel('Your companions','Select a creature · '+party.length+' / 6');modal='journal';let grid=partyGrid853(el);[lead,...party.map((_,i)=>i).filter(i=>i!==lead)].forEach(i=>{let c=party[i];if(!c)return;let b=partyChoice853(grid,c,()=>partyActions853(i),false,i===lead?'Lead':'');if(i===lead)b.classList.add('partyLead853');});let tools=document.createElement('div');tools.className='partyTools853';el.append(tools);qButton(tools,'Manage party · '+storage.length,()=>openStorage86());qButton(tools,'Critterdex',()=>openPedia84());qButton(tools,'Quests',()=>openQuests());qButton(tools,'Field abilities',fieldGuide928);qButton(tools,'Guardian dungeons',()=>dungeonDirectory91());if(riftState812()&&!tiActive809())qButton(tools,'Rift Journal · '+riftSealCount812()+'/7',riftJournal812);qButton(tools,companionOn?'Return companion':'Summon companion',toggleCompanion84);qButton(tools,'Close',close);tvEnsure();let active=grid.querySelector('.partyLead853');if(active)tvFocus(active,false);}
+function partyActions853(i){let c=party[i];if(!c)return partyPanel853();let a=species(c),st=statsFor(c),el=questPanel(a.name,'Lv. '+c.lv+' · '+typeText836(a));modal='journal';let grid=partyGrid853(el,1);let card=partyChoice853(grid,c,()=>{},true,i===lead?'Lead':'');card.classList.add('partyLead853','partyReadOnly853');let detail=document.createElement('div');detail.className='partyDetails853';let stat=document.createElement('p');stat.textContent='ATK '+statText834(st.atk)+' · DEF '+statText834(st.def)+' · SPD '+st.spd+' · XP '+c.xp+'/'+xpCap831(c.lv);detail.append(stat);let h=document.createElement('strong');h.textContent='Known moves';detail.append(h);moveDefs(c).forEach((m,j)=>{let line=document.createElement('div');line.textContent=m.name+' · '+c.pp[j]+'/'+m.max+' PP · '+(m.accuracy??100)+'%';detail.append(line);});
+ let skills=fieldSkills928(c);if(skills.length){let head=document.createElement('strong');head.textContent='Field abilities';detail.append(head);let line=document.createElement('div');line.textContent=skills.join(' · ')+(c.hp>0?'':' · Heal before use');detail.append(line)}
+ grid.append(detail);let b=qButton(el,'Make lead companion',()=>{if(!c.hp)return;lead=i;save(true);update();say(a.name+' is your active companion.');partyPanel853();});b.disabled=i===lead||!c.hp;qButton(el,'Back to party',partyPanel853);tvEnsure();}
 const partyOpenBase853=open;open=function(k){if(k==='journal'&&mode==='world'&&!storyLocked810())return partyPanel853();return partyOpenBase853(k);};
 // Same card treatment for overworld healing / revival / training item targets.
 worldItem848=function(k){let el=questPanel(labels[k],'Choose the companion · Owned: '+bag[k]),grid=partyGrid853(el);party.forEach(c=>{let b=partyChoice853(grid,c,()=>{if(!applyItem848(k,c))return;healUntil=clock+1.25;save(true);update();if(evolutionQueue.length)close();else open('supplies');},!bag[k]||!itemEligible848(k,c),c===party[lead]?'Lead':'');if(c===party[lead])b.classList.add('partyLead853');});qButton(el,'Back',()=>open('supplies'));tvEnsure();};
@@ -11508,7 +11512,132 @@ fenGround885.src='briarfen885/briarfen-ground.webp';
 const fenHere885=()=>crActive816()&&p.x<crOffset816-.5;
 const fenCell885=(x,y)=>fenData885.rows[Math.round(y)]?.[Math.round(x)+fenO885]||'#';
 const fenExisting885=()=>questState.__briarfen885||{};
-function fenWalk885(x,y){let k=fenCell885(x,y);return k==='.'||k==='b'||k==='s'&&!!fenExisting885().bridge?.done;}
+
+// V8.9.28: expedition field abilities. These are contextual, elemental
+// companion skills, not battle moves: no PP, slot or stat changes.
+// Permanent openings are stored with each save, never with the shared world.
+const fieldDefs928=[
+ ['trail894_0','Saltwind Cove','Water','Tidewalk','A surge covers the reef passage. A Water companion can guide you across at the right moment.','Tidewake Village · western beach','water'],
+ ['trail894_1','Whisperwood','Nature','Bramble Cut','A thick wall of thorny vines has grown across the old forest trail.','Verdant Fields · western tree line','nature'],
+ ['trail894_2','Willowbank Marsh','Bug','Trail Sense','The reeds conceal the only safe footholds. A Bug companion can trace the hidden dry route.','Riverlands Road · south of the fishing camp','bug'],
+ ['trail894_3','Frostveil Pass','Flame','Thaw','The mountain passage is sealed by a thick sheet of ice. Warm it gently to open the trail.','Cairnstone Ascent · lower western trail','ice'],
+ ['trail894_4','The Buried Kingdom','Stone','Rockbreak','A collapse blocks the abandoned guild road. A Stone companion can shift the fallen rock.','Hollow Ridge · west alcove','stone'],
+ ['trail894_5','Cinderfall Village','Frost','Cooling Veil','Hot vapour and scorched stone make the old village path unsafe. A Frost companion can cool the crossing.','Ashfall · western edge','heat'],
+ ['trail894_6','The Forgotten Isles','Air','Updraft','The old wind crossing is still. An Air companion can summon the current that opens the route.','Skyreach Landing · west rim','air'],
+ ['trail894_7','Blackwater Coast','Storm','Beacon Spark','The coastal marker has lost its charge. A Storm companion can light the safe route indicator.','Eastwatch Village · eastern headland','storm'],
+ ['trail894_8','The Silent Quarter','Shadow','Veilstep','A dark veil obscures the deserted quarter. A Shadow companion can part it safely.','Duskshore · eastern lane','shadow'],
+ ['trail894_9','Wyrmfall Vale','Stone','Rockbreak','An ancient rockslide guards the eastern path. A Stone companion can reveal the way to the dragon sanctuary.','Verdant Fields · east of the pond','stone'],
+ ['briarfen928','Briarfen','Nature','Bramble Cut','An overgrown hedge seals the west road. A Nature companion can clear a passage without harming the woodland.','Crossroads Rest · west trail','nature'],
+ ['wyrmShrine928','Wyrmfall Dragon Shrine','Dragon','Wyrm Resonance','An ancient voice answers only the call of a Dragon companion. Wake the shrine after finding your first dragon in Wyrmfall.','Wyrmfall Vale · Six Rings board','dragon']
+].map(([key,name,type,ability,clue,location,art],i)=>({key,name,type,ability,clue,location,art,i}));
+const fieldBy928=Object.fromEntries(fieldDefs928.map(a=>[a.key,a]));
+const fieldRecord928=()=>questState.__fieldAbilities928||{};
+function fieldMatches928(c,a){
+ const sp=c&&byId[c.id];return !!sp&&(sp.type===a.type||sp.secondary===a.type)
+}
+function fieldEligible928(a){return party.filter(c=>c?.hp>0&&fieldMatches928(c,a))}
+function fieldSkills928(c){return [...new Set(fieldDefs928.filter(a=>fieldMatches928(c,a)).map(a=>a.ability))]}
+function fieldLegacy928(a){
+ if(a.key==='wyrmShrine928')return false;
+ const pos=questState.__position8558;
+ if(a.key==='briarfen928'){
+  // Old saves in the Fen or with existing side-quest progress must be
+  // able to finish their quests and leave without a new requirement.
+  return !!Object.values(questState.__briarfen885||{}).some(v=>v&&Object.values(v).some(x=>x===true))||
+   !!(pos?.region==='crossroads'&&!pos.def&&!pos.rootFloor&&pos.x<crOffset816+.5)||
+   (crActive816()&&p.x<crOffset816-.5)
+ }
+ return !!Object.values(questState.__trails894?.[a.i]||{}).some(v=>v===true)||
+  (a.i===9&&valeTeam920.some(o=>trainerWins.has(o.id)))||
+  !!(pos?.def===trailDef894.id&&pos.floor===a.i+1)
+}
+function fieldOpen928(a){return !!fieldRecord928()[a.key]||fieldLegacy928(a)}
+function fieldMark928(a,source='existing expedition'){
+ if(!fieldRecord928()[a.key])questState.__fieldAbilities928={...fieldRecord928(),[a.key]:{ability:a.ability,type:a.type,source}};
+}
+function fieldReady928(a){return fieldOpen928(a)?'Open':fieldEligible928(a).length?'Ready · '+a.ability:'Requires '+a.type}
+function fieldStatus928(a){return fieldOpen928(a)?'Open permanently':a.ability+' · '+a.type+' companion'}
+let fieldFx928=null;
+function fieldDo928(a,c,valid,point,reward=0){
+ if(mode!=='world'||!valid())return;
+ if(fieldOpen928(a)){close();say(a.name+' is already open.');return}
+ if(!party.includes(c)||c.hp<=0||!fieldMatches928(c,a)){say('Bring a healthy '+a.type+' companion in your active party.');return}
+ const old=questState.__fieldAbilities928,qty=bag.great,name=species(c).name;
+ questState.__fieldAbilities928={...fieldRecord928(),[a.key]:{ability:a.ability,type:a.type,source:'companion',creature:c.id}};
+ if(reward)bag.great=(qty||0)+reward;
+ if(!save(true)){if(old)questState.__fieldAbilities928=old;else delete questState.__fieldAbilities928;bag.great=qty;say('Save failed. Try again before leaving.');return}
+ close();fieldFx928={at:performance.now(),x:point.x,y:point.y,id:c.id,type:a.type,ability:a.ability};lastPaint=-Infinity;
+ sfx('success');update();drawMap(mg,180,145);
+ say(name+' used '+a.ability+'! '+(reward?'The shrine grants '+reward+' Greater Crystals.':a.name+' is permanently open.'))
+}
+function fieldGuide928(page=0){
+ if(mode!=='world'||storyLocked810())return;
+ page=Number.isInteger(page)?clamp(page,0,Math.ceil(fieldDefs928.length/3)-1):0;
+ const pages=Math.ceil(fieldDefs928.length/3),count=fieldDefs928.filter(fieldOpen928).length,el=questPanel('Field abilities',count+'/'+fieldDefs928.length+' opened · Page '+(page+1)+'/'+pages);
+ const copy=document.createElement('p');copy.style.cssText='font-size:.90em;margin:4px 0 10px;line-height:1.3';copy.textContent='Bring a healthy matching companion in your active party. Both elements count; no move slot or PP is used. Cleared routes stay open.';el.append(copy);
+ for(const a of fieldDefs928.slice(page*3,page*3+3)){
+  const box=document.createElement('div');box.style.cssText='border:1px solid #ffffff27;border-radius:8px;background:#142238b8;padding:8px 12px;margin:5px 0;text-align:left;line-height:1.3';
+  const h=document.createElement('strong');h.style.color=C[a.type]||'#e5dcaf';h.textContent=a.name+' · '+(fieldOpen928(a)?'✓ Open':fieldEligible928(a).length?'◆ Ready':'🔒 Locked');box.append(h);
+  const line=document.createElement('div');line.textContent=a.ability+' · '+a.type+' · '+a.location;line.style.fontSize='.92em';box.append(line);
+  const names=fieldEligible928(a).map(c=>species(c).name);if(!fieldOpen928(a)&&names.length){let ready=document.createElement('div');ready.style.cssText='font-size:.85em;color:#a9e6bf';ready.textContent='Ready: '+names.join(', ');box.append(ready)}
+  el.append(box)
+ }
+ const tools=document.createElement('div');tools.style.cssText='display:flex;flex-wrap:wrap;gap:4px';el.append(tools);
+ const prev=qButton(tools,'Previous',()=>fieldGuide928(page-1));prev.disabled=page===0;
+ const next=qButton(tools,'Next',()=>fieldGuide928(page+1));next.disabled=page===pages-1;
+ qButton(tools,'Back to party',()=>{close();partyPanel853()});qButton(tools,'Close',close);
+ el.scrollTop=0;tvEnsure();tvFocus(!next.disabled?next:prev,false)
+}
+function fieldOffer928(el,a,valid,point,reward=0){
+ pgText(el,a.clue);
+ pgText(el,'Field ability: '+a.ability+' · '+a.type+' companion.');
+ const eligible=fieldEligible928(a);
+ if(!eligible.length){
+  const fallen=party.some(c=>fieldMatches928(c,a));
+  pgText(el,fallen?'Your matching companion is fainted. Heal it before attempting this ability.':'Bring a '+a.type+' creature in your active party. Creatures in storage cannot use field abilities here.');
+ }else for(const c of eligible)qButton(el,'Use '+a.ability+' · '+species(c).name,()=>fieldDo928(a,c,valid,point,reward));
+ qButton(el,'Field ability guide',()=>fieldGuide928())
+}
+// Route markers show the obstacle's element without casting a distracting
+// ground ring or altering the parent's main-story collision.
+function fieldGateArt928(q,a,t){
+ q.save();
+ if(a.art==='stone')dryRockPaint914(q,'slate','boundary_rock804',22,4,48);
+ else if(a.art==='nature')tideSprite8(q,'sett_shrub',22,5,44);
+ else if(a.art==='bug')tideSprite8(q,'rope_coil',22,5,38);
+ else if(a.art==='ice')dryRockPaint914(q,'snow_medium','boundary_rock804',21,5,45);
+ else if(a.art==='heat')dryRockPaint914(q,'basalt','boundary_rock804',21,5,48);
+ else tideSprite8(q,'wall_pillar',22,5,42);
+ const c=C[a.type]||'#ffe1a1';
+ // Small carved elemental lozenge, attached to the trail sign.
+ q.fillStyle='#263a36';q.fillRect(-6,-52,12,13);q.strokeStyle='#d4b97a';q.strokeRect(-6,-52,12,13);gem(q,0,-46,4,c);q.restore()
+}
+function briarNear928(){
+ if(!crActive816()||fieldOpen928(fieldBy928.briarfen928))return false;
+ const x=p.x-crOffset816,y=p.y-crOffset816;return x>=.4&&x<=2.6&&y>=17.2&&y<=20.8
+}
+function briarValid928(){const sign=fenActors885.find(a=>a.id==='sign');return crActive816()&&(briarNear928()||fenNearest885()===sign)}
+function briarBarrier928(q,y){let [x,py]=project(crOffset816,crOffset816+y);
+ tideSprite8(q,'sett_shrub',x,py+9,67);tideSprite8(q,'sett_shrub',x-12,py+3,52);
+ if(y===19){gem(q,x,py-37,6,C.Nature);nameplate(x,py-53,'Bramble Cut','#e8d7a3',12)}
+}
+function fieldEffect928(t){
+ const f=fieldFx928;if(!f)return;
+ const elapsed=(performance.now()-f.at)/1000;if(elapsed>1.05){fieldFx928=null;return}
+ if(mode!=='world'||flight8537||transport84)return;
+ const [cx,cy]=project(cam.x,cam.y),[px,py]=project(f.x,f.y),x=W/2+(px-cx)*Z,y=H*.55+(py-cy)*Z;if(x<0||x>W||y<0||y>H)return;
+ g.save();g.translate(x,y);g.scale(Z,Z);
+ if(elapsed<.65){g.globalAlpha=Math.min(1,elapsed*8,(.72-elapsed)*7);monster(g,f.id,-28,3,.65,1,elapsed*7,false,false,8)}
+ g.globalAlpha=Math.max(0,1-elapsed);for(let j=0;j<8;j++){const angle=j*Math.PI/4+.45,dist=10+elapsed*47;gem(g,Math.cos(angle)*dist,-17+Math.sin(angle)*dist*.55,Math.max(2,5-elapsed*3),C[f.type]||'#ffda7b')}
+ g.restore()
+}
+
+function fenWalk885(x,y){
+ // Solid hedge along the actual three-cell west road; after clearing, the
+ // original bridge and terrain predicates govern every tile as before.
+ if(Math.round(x)===0&&Math.round(y)>=18&&Math.round(y)<=20&&!fieldOpen928(fieldBy928.briarfen928))return false;
+ let k=fenCell885(x,y);return k==='.'||k==='b'||k==='s'&&!!fenExisting885().bridge?.done;
+}
 const fenActors885=[
  ['sign','Briarfen · West Trail',1.65,17.6,'sign'],
  ['mairi','Mairi · Postkeeper',-7.8,14.8,'npc','female','herbalist'],
@@ -11550,6 +11679,7 @@ function fenVisible885(a){
 }
 function fenNearest885(){
  if(!crActive816())return null;
+ if(briarNear928())return fenActors885.find(a=>a.id==='sign');
  const x=p.x-crOffset816,y=p.y-crOffset816;
  return fenActors885.filter(a=>fenVisible885(a)&&Math.hypot(a.x-x,a.y-y)<1.66).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]||null;
 }
@@ -11573,7 +11703,13 @@ function fenStart885(a,q){
  fenClose885(el);
 }
 function fenUse885(a){
- if(a.id==='sign'){const el=fenPanel885('Briarfen · West Trail','A walking trail west of Crossroads Rest. Speak to the postkeeper, lantern keeper or carpenter for work. No Guild registration needed.');qButton(el,'Open local map',()=>{close();open('map');});fenClose885(el);return;}
+ if(a.id==='sign'){
+  const f=fieldBy928.briarfen928,openPath=fieldOpen928(f);
+  const el=fenPanel885('Briarfen · West Trail',openPath?'A walking trail west of Crossroads Rest. Speak to the postkeeper, lantern keeper or carpenter for work.':'The west trail is blocked.');
+  if(openPath)qButton(el,'Open local map',()=>{close();open('map');});
+  else fieldOffer928(el,f,briarValid928,{x:crOffset816,y:crOffset816+19});
+  fenClose885(el);return;
+ }
  const own=fenQuests885.find(q=>q.person===a.id);if(own)return fenStart885(a,own);
  const q=fenQuests885.find(q=>q.goals.some(([k])=>k===a.id));if(!q)return;
  const s=fenQState885(q.id);
@@ -11892,6 +12028,9 @@ function valeTalk920(r,o){
  if(board){
   pgText(e,districts896[9].story);
   pgText(e,valeTeam920.map(v=>(trainerWins.has(v.id)?'✓ ':'')+v.name+' · Lv. '+v.lv).join('   /   '));
+  const secret=fieldBy928.wyrmShrine928;
+  if(!fieldOpen928(secret))qButton(e,'Ancient dragon shrine',()=>{const el=questPanel(secret.name,'Optional shrine · '+secret.ability);fieldOffer928(el,secret,()=>trailOn894()===r&&near894(r)===o,{x:o.x+trailO894,y:o.y+trailO894},3);qButton(el,'Back',()=>valeTalk920(r,o));tvEnsure()});
+  else pgText(e,'Wyrm Resonance · The shrine has answered your Dragon companion.');
   if(count===6&&!progress894(r.d).rings920)qButton(e,'Claim 600 gold and 5 Greater Crystals',()=>{
    if(trailOn894()!==r||near894(r)!==o||progress894(r.d).rings920||valeCount920()!==6)return;
    const old=questState.__trails894,qty=bag.great,track=trackedQuestId;
@@ -13110,6 +13249,7 @@ function trailRefresh894(){
 }
 const trailBase894={position8558,restorePosition8558,blocked,land,climbOK,project,move,safe,village,haven,habitat,biome,weatherOutdoor829,worldMusicKey,flyHere8607,exitRoutes8618,mpRegion8614,drawWorld,drawMap,open,nearest,interact,touchEncounter,recordCreature84,questNavTarget,update,journalData8593,journalTrack8593,waterRegion8534,waterCell8534,waterPool8534};
 function arrive894(d,parent,x,y){
+ fieldMark928(fieldBy928[d.id]);
  scene918(d);
  settlementLoad912();dryRockLoad914();
  const r=buildTrail894(d),v=r.walk(x,y)?[x,y]:d.nodes[0];
@@ -13187,6 +13327,7 @@ function leave894(){
 }
 function enter894(d){
  if(mode!=='world'||parent894()!==d||!trailNear894(d))return;
+ if(!fieldOpen928(fieldBy928[d.id]))return guide894(d);
  const a=position8558();
  passage918(d,false,()=>{
  arrive894(d,a,...d.nodes[0]);
@@ -13196,7 +13337,8 @@ function enter894(d){
 function guide894(d){
  scene918(d);
  settlementLoad912();dryRockLoad914();
- const e=questPanel(d.name,d.parent+' · Optional trail');
+ const f=fieldBy928[d.id],cleared=fieldOpen928(f),e=questPanel(d.name,d.parent+' · '+(cleared?'Optional trail · Open':'Locked trail · '+f.ability));
+ if(!cleared){fieldOffer928(e,f,()=>parent894()===d&&trailNear894(d),trailGate894(d));qButton(e,'Stay here',close);tvEnsure();return}
  if(d.i===9)pgText(e,'The Six Rings · Six optional trainer battles, Lv. 14–29. Visit the board outside the hall for the circuit prize. Hollis can heal your party.')
  pgText(e,d.title+' · Wild creatures from Lv. '+d.lv+'. '+d.guide+' is looking for help.');
  qButton(e,'Enter '+d.name,()=>enter894(d));qButton(e,'Stay here',close);tvEnsure()
@@ -13335,8 +13477,9 @@ drawWorld=function(t,moving){
  const o=trailGate894(d),x=W/2+(o.x-cam.x)*48*Z,y=H*.55+(o.y-cam.y)*40*Z;
  if(x<-120||x>W+120||y<-100||y>H+100)return;
  g.save();g.translate(x,y);g.scale(Z,Z);g.imageSmoothingEnabled=false;
- questServiceDraw8512(g,'Wooden_Directional_Signpost',0,-2,44);g.restore();
- nameplate(o.x*48,o.y*40-64,d.name+' · Trail','#ffe3a2',12)
+ questServiceDraw8512(g,'Wooden_Directional_Signpost',0,-2,44);
+ const f=fieldBy928[d.id],opened=fieldOpen928(f);if(!opened)fieldGateArt928(g,f,t);g.restore();
+ nameplate(o.x*48,o.y*40-64,d.name+' · '+(opened?'Trail':f.ability),'#ffe3a2',12)
 };
 drawMap=function(q,w,h,full=false){if(trailOn894())return trailMap894(q,w,h,full);return trailBase894.drawMap(q,w,h,full)};
 open=function(k){
@@ -13355,10 +13498,10 @@ journalData8593=function(){
   const s=progress894(d),ready=!!s.solved&&!s.done;
   if(d.i===9){
    const n=valeCount920(),paid=!!s.rings920;
-   rows.push({id:'rings920',title:'The Six Rings',category:'Side quests',status:paid?'completed':n?'active':'available',ready:n===6&&!paid,from:'Six Rings board',location:'Wyrmfall Vale · Verdant east path',description:districts896[9].story,objectives:[...valeTeam920.map(o=>({text:'Defeat '+o.name,done:trainerWins.has(o.id)})),{text:'Claim the prize at the hall board',done:paid}],n:n+Number(paid),total:7,rewards:['600 gold · 5 Greater Crystals'],track:'trail894'})
+   rows.push({id:'rings920',title:'The Six Rings',category:'Side quests',status:paid?'completed':n?'active':'available',ready:n===6&&!paid,from:'Six Rings board',location:'Wyrmfall Vale · Verdant east path',description:(fieldOpen928(fieldBy928[trails894[9].id])?'':'Entrance locked · Rockbreak (Stone). ')+districts896[9].story,objectives:[...valeTeam920.map(o=>({text:'Defeat '+o.name,done:trainerWins.has(o.id)})),{text:'Claim the prize at the hall board',done:paid}],n:n+Number(paid),total:7,rewards:['600 gold · 5 Greater Crystals'],track:'trail894'})
   }
   const objectives=['Speak to '+d.guide,...d.clues.map(c=>c[0]),'Return to '+d.guide].map((text,i)=>({text,done:!!s[['active','a','b','solved','done'][i]]}));
-  rows.push({id:d.id,title:d.title,category:'Side quests',status:s.done?'completed':s.active?'active':'available',ready,from:d.guide,location:d.name+' · '+d.parent,description:d.hint+'. '+d.intro,objectives,n:objectives.filter(a=>a.done).length,total:5,rewards:[(150+d.lv*10)+' gold · 3 Greater Crystals'],track:'trail894'})
+  rows.push({id:d.id,title:d.title,category:'Side quests',status:s.done?'completed':s.active?'active':'available',ready,from:d.guide,location:d.name+' · '+d.parent,description:d.hint+'. '+(fieldOpen928(fieldBy928[d.id])?'':('Entrance locked · '+fieldBy928[d.id].ability+' ('+fieldBy928[d.id].type+'). '))+d.intro,objectives,n:objectives.filter(a=>a.done).length,total:5,rewards:[(150+d.lv*10)+' gold · 3 Greater Crystals'],track:'trail894'})
   if(s.done){
    const c=south919[d.i],tasks=['Speak to '+d.guide,...c.sites.map(v=>v[0]),'Return to '+d.guide].map((text,j)=>({text,done:!!s[['south','west919','east919','signal919','home919'][j]]}));
    rows.push({id:c.id,title:c.title,category:'Side quests',status:s.home919?'completed':s.south?'active':'available',ready:!!s.signal919&&!s.home919,from:d.guide,location:d.name+' · '+c.name,description:'South of the return gate. '+c.intro,objectives:tasks,n:tasks.filter(v=>v.done).length,total:5,rewards:[(300+d.lv*10)+' gold · 4 Greater Crystals'],track:'trail894'})
@@ -13382,7 +13525,8 @@ update=function(){
  const r=trailOn894();
  if(!r){
   const result=trailBase894.update(),d=mode==='world'&&!modal&&parent894();
-  if(d&&trailNear894(d)){$('prompt').hidden=false;$('prompt').textContent='Interact · '+d.name}
+  if(d&&trailNear894(d)){$('prompt').hidden=false;$('prompt').textContent='Interact · '+d.name+(fieldOpen928(fieldBy928[d.id])?'':' · '+fieldBy928[d.id].ability)}
+  if(briarNear928()){$('prompt').hidden=false;$('prompt').textContent='Interact · Bramble Cut'}
   return result
  }
  const c=party[lead],o=near894(r),d=r.d;
@@ -13495,6 +13639,10 @@ page915(4);page915(5);
 
 const worldBeforeEdge926=drawWorld;
 drawWorld=function(t,moving){worldBeforeEdge926(t,moving);if(mode==='world'&&!trailOn894()&&!flight8537&&!transport84&&!tiActive809()&&!area840&&!worldHandoff8519)mainEdgeFog926(t,moving)};
-boot826.engineVersion='8.9.27';boot826.coreReady=true;boot826.step();
+const fieldRestorePrev928=restorePosition8558;
+restorePosition8558=function(v){const ok=fieldRestorePrev928(v);if(ok&&fenHere885())fieldMark928(fieldBy928.briarfen928);return ok};
+const fieldWorldPrev928=drawWorld;
+drawWorld=function(t,moving){fieldWorldPrev928(t,moving);fieldEffect928(t)};
+boot826.engineVersion='8.9.28';boot826.coreReady=true;boot826.step();
 
 })();
