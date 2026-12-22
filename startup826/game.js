@@ -12357,6 +12357,93 @@ function southTalk919(r,o,s){
  button('Leave',close);tvEnsure()
 }
 
+
+// V8.9.24: Wyrmfall has a dedicated visual atlas and a Verdant-style forest
+// canopy. All new scenery is cosmetic: the existing land, solid, points and
+// spawn geometry stays unchanged, including the six physical training courts.
+const valeFrames924={"shrine":[2,2,139,122],"lodge":[146,2,123,104],"hall":[274,2,151,122],"standing":[430,2,53,78],"statue":[488,2,79,73],"nest":[2,129,99,54],"nest_on":[106,129,99,68],"fountain":[210,129,97,79],"fountain_on":[312,129,97,79],"rock":[414,129,75,57],"rock2":[494,129,75,57],"brazier":[574,129,53,43],"brazier_on":[2,213,53,54],"sign":[60,213,45,64],"grass0":[110,213,48,40],"grass1":[163,213,48,40],"grass2":[216,213,48,40],"gravel0":[269,213,48,40],"gravel1":[322,213,48,40],"gravel2":[375,213,48,40],"paving0":[428,213,48,40],"paving1":[481,213,48,40],"paving2":[534,213,48,40]};
+const valeAtlas924=new Image();
+valeAtlas924.onload=()=>{const r=trailOn894();if(r?.d.i===9){r.ground=null;r.mini=null;lastPaint=-Infinity;}};
+valeAtlas924.src='vale924/dragon-sanctuary.png';
+function valeKey924(r,o,s){
+ if(r.d.i!==9)return null;
+ if(o.house){if(o.slot912===2||o.asset==='sett_hall')return 'shrine';if(/shed|forge|smith|tent/.test(o.asset))return 'hall';return 'lodge'}
+ if(o.j===0)return null; // The return gate keeps its existing entrance silhouette.
+ if(o.j===2)return 'standing';
+ if(o.j===3)return 'sign';
+ if(o.j===4)return 'fountain'+(s.solved?'_on':'');
+ if(o.j===5)return 'brazier'+(s.solved?'_on':'');
+ if(o.j===7||o.j===8)return 'sign';
+ if(o.j===9)return 'brazier'+(s.east919?'_on':'');
+ if(o.j===10)return 'nest'+(s.signal919?'_on':'');
+ if(o.asset==='wall_pillar')return 'statue';
+ if(o.asset==='ore_stack'||/boundary_rock|coastal_rock/.test(o.asset))return (Math.round(o.x+o.y)%2?'rock':'rock2');
+ if(o.asset==='lantern_post')return 'brazier';
+ return null
+}
+function valePaint924(q,key,x,y,w){
+ let f=valeFrames924[key];if(!f||!valeAtlas924.complete||!valeAtlas924.naturalWidth)return false;
+ let ww=w*.94,hh=ww*f[3]/f[2];q.drawImage(valeAtlas924,...f,x-ww/2,y-hh,ww,hh);return true
+}
+function valeGroundTile924(q,key,x,y,w=48,h=40){
+ let f=valeFrames924[key];if(!f||!valeAtlas924.complete||!valeAtlas924.naturalWidth)return false;
+ q.drawImage(valeAtlas924,...f,x,y,w,h);return true
+}
+function valeRoad924(q,r){
+ if(r.road924)return r.road924;
+ if(!valeAtlas924.complete||!valeAtlas924.naturalWidth)return r.d.path;
+ let tile=ewCanvas8661(144,40),k=tile.getContext('2d');
+ for(let i=0;i<3;i++)valeGroundTile924(k,'gravel'+i,i*48,0);
+ return r.road924=q.createPattern(tile,'repeat')||r.d.path
+}
+function valeForest924(r){
+ // Fill the non-playable exterior instead of expanding or cutting the map.
+ // Only tree artwork is added beyond the edge; no walkable cells are modified.
+ const {land,deck,path}=r,out=[],outside=(x,y)=>x<1||x>37||y<1||y>60||(!land.has(x+40*y)&&!deck.has(x+40*y));
+ for(let y=-2;y<=63;y++)for(let x=-2;x<=40;x++){
+  if(!outside(x,y))continue;
+  if((x+y)%2!==0)continue;
+  let near=false;
+  for(let j=-2;j<=2&&!near;j++)for(let i=-2;i<=2;i++)if(!outside(x+i,y+j)){near=true;break}
+  if(!near)continue;
+  // Preserve visibility of the return gate, roads and interaction points.
+  if(r.points.some(o=>Math.hypot(o.x-x,o.y-y)<2.25))continue;
+  if([[-1,0],[1,0],[0,-1],[0,1]].some(([a,b])=>path.has(x+a+40*(y+b))))continue;
+  const z=rand(x+53,y+79),asset=z<.43?'tree_sett_green':z<.76?'tree_dark':'tree_sett_gold';
+  out.push({x:x+(rand(x+3,y+9)-.5)*.3,y:y+(rand(x+19,y+4)-.5)*.25,asset,w:112+Math.floor(z*23),forest924:true,half:87,tall:250});
+ }
+ return out
+}
+// Cached softly feathered weather sprites. Drawing a handful of small images
+// rather than many translucent polygons keeps low-end TV performance stable.
+const trailWeather924=new Map();
+function weatherSprite924(key,rgb){
+ if(trailWeather924.has(key))return trailWeather924.get(key);
+ let c=ewCanvas8661(256,128),q=c.getContext('2d');
+ for(const [x,y,rx,ry,a] of [[71,70,69,37,.55],[126,56,82,47,.68],[178,67,70,37,.62],[127,84,105,30,.47]]){
+  q.save();q.translate(x,y);q.scale(rx,ry);
+  let grad=q.createRadialGradient(0,0,0,0,0,1);
+  grad.addColorStop(0,'rgba('+rgb+','+a+')');grad.addColorStop(.55,'rgba('+rgb+','+a*.64+')');grad.addColorStop(1,'rgba('+rgb+',0)');
+  q.fillStyle=grad;q.fillRect(-1,-1,2,2);q.restore()
+ }
+ trailWeather924.set(key,c);return c
+}
+function trailAtmos924(r,t,cx,cy){
+ const theme=r.d.theme;
+ const cfg={sky:['232,247,255',.78,6,24],sea:['208,232,224',.20,4,14],wood:['237,236,171',.19,4,10],marsh:['182,216,194',.35,5,11],snow:['226,242,255',.43,5,25],cave:['159,147,182',.18,3,6],ash:['103,76,79',.44,5,17],rain:['180,205,222',.30,5,25],mist:['166,152,202',.55,5,10],vale:['220,231,194',.27,4,10]}[theme];
+ if(!cfg)return;
+ const [rgb,alpha,num,speed]=cfg,cloud=weatherSprite924(theme,rgb);
+ const ww=Math.min(W*1.16,Math.max(260,W*.58)),hh=ww*(theme==='sky'?.45:.30),spaceX=W+ww*1.7,spaceY=H+hh*.8;
+ g.save();g.imageSmoothingEnabled=true;g.globalAlpha=alpha;
+ const count=tvPerf?Math.max(3,num-1):num;
+ for(let j=0;j<count;j++){
+  const x=((j*spaceX/num+t*speed-cx*Z*.09)%spaceX+spaceX)%spaceX-ww*.80;
+  const y=((j*spaceY*.37+Math.sin(t*.16+j)*16-cy*Z*.055)%spaceY+spaceY)%spaceY-hh*.46;
+  g.drawImage(cloud,x,y,ww,hh)
+ }
+ g.restore()
+}
+
 function buildTrail894(d){
  const land=new Set(),deck=new Set(),path=new Set(),solid=new Set(),props=[],wilds=[],points=[],court=new Set();
  const salt=d.i*43+9,wet=['sea','marsh','sky','rain'].includes(d.theme),noise=(x,y)=>rand(x*43+y*17+salt,31);
@@ -12441,13 +12528,13 @@ function buildTrail894(d){
  southSpawn919(d,seen,wilds,points,land,props);
  if(d.i===9)spawnDragons921(seen,wilds,points,land,props);
  const route={d,land,deck,path,court,roads,solid,props,points,wilds,walk,wet};
- route.scenery=[...props,...points].sort((a,b)=>a.y-b.y);
+ route.scenery=[...props,...points,...(d.i===9?valeForest924(route):[])].sort((a,b)=>a.y-b.y);
  route.actors=[];route.player={hero:true};route.pet={pet:true};
  for(const o of route.scenery){
   const im=tideImages8[o.asset];
   o.half=o.j===4?155:o.j===5?102:o.house?110:o.w/2+6;
   o.tall=Math.max(o.j===4||o.house?240:112,im?.naturalWidth?Math.ceil(im.naturalHeight*o.w/im.naturalWidth):260);
-  for(const solved of [false,true]){const f=settlementFrame912(settlementObject912(route,o,{solved}));if(f)o.tall=Math.max(o.tall,Math.ceil(f[3]*o.w/f[2])+12)}
+  for(const solved of [false,true]){const f=valeFrames924[valeKey924(route,o,{solved,signal919:solved})]||settlementFrame912(settlementObject912(route,o,{solved}));if(f)o.tall=Math.max(o.tall,Math.ceil(f[3]*o.w/f[2])+12)}
 
  }
  return route
@@ -12473,8 +12560,9 @@ function trailGround894(r){
  if(r.ground)return r.ground;
  const {d,land,deck,path,court,roads}=r,c=ewCanvas8661(39*48,62*40),q=c.getContext('2d');
  q.imageSmoothingEnabled=false;
- const snow=d.i===3,sky=d.i===6,cliff=sky||snow||d.i===5||d.i===4,water=r.wet&&!sky;
+ const snow=d.i===3,sky=d.i===6,vale=d.i===9,cliff=sky||snow||d.i===5||d.i===4,water=r.wet&&!sky;
  const rect=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(x,y,w,h)};
+ if(vale){rect(0,0,c.width,c.height,'#244533');const forest=ewArt8661('grass_dark');if(forest){q.save();q.globalAlpha=.30;for(let y=0;y<c.height;y+=40)for(let x=0;x<c.width;x+=48)q.drawImage(forest,x,y,48,40);q.restore()}}
  if(cliff)for(const k of land)if(!land.has(k+40)){
   const x=k%40*48,y=Math.floor(k/40)*40+34;
   const colors=snow?['#293552','#4d6484','#7084a1']:sky?['#263649','#43556a','#556d72']:['#2b1e2a','#493440','#69504a'];
@@ -12494,10 +12582,11 @@ function trailGround894(r){
   const a=k%40,b=Math.floor(k/40),x=a*48,y=b*40;
   const field=d.i===0&&(b>19||a>19),im=ewArt8661(d.i===9&&b>=32?'grass_dark':field?'grass_light':d.tile);
   rect(x,y,48,40,field?'#9ca75c':d.tint);
-  if(im){q.globalAlpha=snow?.06:d.i===8?.22:d.i===5?.21:d.i===7?.27:.7;q.drawImage(im,x,y,48,40);q.globalAlpha=1}
+  const valeTile=vale&&valeGroundTile924(q,'grass'+Math.floor(rand(k,924)*3),x,y);
+  if(im){q.globalAlpha=valeTile?.31:snow?.06:d.i===8?.22:d.i===5?.21:d.i===7?.27:.7;q.drawImage(im,x,y,48,40);q.globalAlpha=1}
   if(court.has(k)){
    rect(x,y,48,40,snow?'#bdccdb':d.path);
-   if(stone){q.globalAlpha=snow?.18:.58;q.drawImage(stone,x,y,48,40);q.globalAlpha=1}
+   if(vale&&valeGroundTile924(q,'paving'+Math.floor(rand(k,921)*3),x,y)){}else if(stone){q.globalAlpha=snow?.18:.58;q.drawImage(stone,x,y,48,40);q.globalAlpha=1}
   }
   for(const [n,dx,dy,w,h] of [[1,45,0,3,40],[-1,0,0,3,40],[-40,0,0,48,3],[40,0,37,48,3]]){
    if(!land.has(k+n)&&!deck.has(k+n)){
@@ -12507,7 +12596,7 @@ function trailGround894(r){
   }
  }
  q.lineCap='round';q.lineJoin='round';
- for(const [width,col] of [[78,'#2d242637'],[70,snow?'#c0d7eb':d.path],[58,'#fff5ce23']]){
+ for(const [width,col] of [[78,'#2d242637'],[70,snow?'#c0d7eb':vale?valeRoad924(q,r):d.path],[58,'#fff5ce23']]){
   q.strokeStyle=col;q.lineWidth=width;q.beginPath();
   for(const line of roads){
    q.moveTo(line[0]*48+24,line[1]*40+20);
@@ -12735,7 +12824,7 @@ function trailDraw894(t,moving){
  const l=cx-W/Z/2,u=cy-H*.55/Z,b=cy+H*.45/Z,h=cx+W/Z/2;
  nameplates.length=0;g.save();g.imageSmoothingEnabled=false;
  if(!r.wet||d.theme==='sky'){
-  g.fillStyle=({sky:'#90b8d6',cave:'#1a1421',ash:'#3e252b',wood:'#102d28',mist:'#1c192e',snow:'#778899'})[d.theme]||'#214a59';g.fillRect(0,0,W,H)
+  g.fillStyle=({sky:'#90b8d6',cave:'#1a1421',ash:'#3e252b',wood:'#102d28',mist:'#1c192e',snow:'#778899',vale:'#244533'})[d.theme]||'#214a59';g.fillRect(0,0,W,H)
  }
  g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);
  if(d.i===3){
@@ -12748,9 +12837,11 @@ function trailDraw894(t,moving){
   if(d.i===0&&typeof Path2D==='function')g.fill(saltWaterMask898(r));
   else g.fillRect(l-1,u-1,h-l+2,b-u+2)
  }else if(d.theme==='sky'){
-  const cloud=haze895(r,true);
-  for(let i=0;i<64;i++){const y=i*167%2690-90;if(y+52<u||y-88>b)continue;
-   const x=(i*375+t*9)%2240-180;if(x+142>=l&&x-140<=h)g.drawImage(cloud,x-140,y-88)}
+  const cloud=weatherSprite924('skyBelow','230,246,255');
+  g.save();g.globalAlpha=.76;g.imageSmoothingEnabled=true;
+  for(let i=0;i<46;i++){const y=i*167%2690-90;if(y+102<u||y-105>b)continue;
+   const x=(i*375+t*9)%2240-180;if(x+196>=l&&x-196<=h)g.drawImage(cloud,x-196,y-105,392,210)}
+  g.restore()
  }
  const ground=trailGround894(r),sx=Math.max(0,Math.floor(l+24)),sy=Math.max(0,Math.floor(u+20));
  const sw=Math.min(ground.width,Math.ceil(h+24))-sx,sh=Math.min(ground.height,Math.ceil(b+20))-sy;
@@ -12774,15 +12865,16 @@ function trailDraw894(t,moving){
   if(o.trail894){if(o.respawn<=0)monster(g,o.id,x,y,.69,o.face,o.phase,o.moving,false,o.dir||0);continue}
   if(o.j===6&&s.cache||o.j===11&&s.stash919)continue;
   if(o.asset==='pine896'){g.drawImage(pine896(r),x-46,y-122,93,122);continue}
+  if(o.forest924){tideSprite8(g,o.asset,x,y,o.w);continue}
   if(d.i===9&&o.j>=12){
-   const won=trainerWins.has(o.id);g.strokeStyle=won?'#99e9cc':'#ffb45c';g.lineWidth=2;
-   g.beginPath();g.ellipse(x,y,23,10,0,0,7);g.stroke();
-   if(!won)gem(g,x,y-72,7,'#ffb35b')
+   const won=trainerWins.has(o.id);if(!won)gem(g,x,y-72,7,'#ffb35b')
   }
   if(o.asset==='guide'){
    shadow(g,x,y,14,4);const dir=heading8664((player.x-o.x)*48,(player.y-o.y)*40,0);
    if(paint915(g,o.cast??(d.i===9?186:146+d.i),x,y,60,dir,0)){}else if(npcSheet837.naturalWidth)g.drawImage(npcSheet837,[4,3,2,1,0,7,6,5][dir]*48,d.art*48,48,48,x-33,y-63,67,67);
    else drawNPCArt(g,{id:'ranger',name:d.guide},x-25,y-60,50,60)
+  }else if(valePaint924(g,valeKey924(r,o,s),x,y,o.j===4||o.j===10?Math.max(o.w,95):o.w)){
+   if(o.house&&s.solved&&o.last){g.save();g.globalAlpha=.46;g.drawImage(lampGlow87(true),x-64,y-115,128,128);g.restore()}
   }else if(dryTrailRock914(r,o)){
    dryRockPaint914(g,dryTrailRock914(r,o),o.asset,x,y,o.w);
   }else if(settlementPaint912(g,settlementObject912(r,o,s),x,y,o.w)){
@@ -12826,7 +12918,7 @@ function trailDraw894(t,moving){
   let x=((j*113+t*(rain?-62:11))%W+W)%W,y=(j*71+t*(rain?255:snow?28:8))%H;
   g.fillRect(x,y,rain?1.5:3,rain?13:3)
  }
- if(d.theme==='mist'||d.theme==='snow'){const fog=haze895(r,false);for(let j=0;j<7;j++)g.drawImage(fog,(j*277+t*14)%(W+460)-475,(j*117)%H-43)}
+ trailAtmos924(r,t,cx,cy);
  g.restore()
 }
 function target894(r,storyOnly=false){
@@ -13233,6 +13325,6 @@ bars=function(){
 };
 page915(4);page915(5);
 
-boot826.engineVersion='8.9.23';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.24';boot826.coreReady=true;boot826.step();
 
 })();
