@@ -11568,14 +11568,17 @@ function fenDrawObject885(q,a){
   const o={id:a.portrait,gender:a.gender,name:a.name};
   drawNPCArt(q,o,x-24,y-59,48,60,0,0);
  }else if(a.kind==='lamp'){
-  tideSprite8(q,'lantern_post',x,y,36);
+  if(!settlementPaint912(q,'fenlamp',x,y,36))tideSprite8(q,'lantern_post',x,y,36);
   if(fenQState885('lamps')[a.id]){
    q.save();q.globalAlpha=.52;const glow=lampGlow87(true);q.drawImage(glow,x-38,y-67,76,76);q.restore();
   }
  }else if(a.kind==='sign'){questServiceDraw8512(q,'Wooden_Directional_Signpost',x,y,50);}
  else if(a.kind==='tracks'){q.fillStyle='#765946';for(let j=0;j<6;j++){q.fillRect(x-11+j*3,y-19+j*4,3,2);q.fillRect(x+3+j*3,y-17+j*4,3,2);}}
- else if(a.kind==='plank'){if(!fenQState885('bridge').done)tideSprite8(q,'crate',x,y,40);}
- else tideSprite8(q,'crate',x,y,a.id==='hide'?50:39);
+ else if(a.kind==='plank'){if(!fenQState885('bridge').done&&!settlementPaint912(q,'fendeck',x,y,40))tideSprite8(q,'crate',x,y,40);}
+ else{
+  const local={wax:'fenwax',hide:'fenhide',pegs:'fenpegs'}[a.id];
+  if(!settlementPaint912(q,local,x,y,a.id==='hide'?50:39))tideSprite8(q,'crate',x,y,a.id==='hide'?50:39)
+ }
  const inRange=Math.hypot(p.x-crOffset816-a.x,p.y-crOffset816-a.y);
  if(inRange<(a.kind==='sign'?7:3.8))nameplate(x,y-(a.kind==='npc'?72:a.kind==='lamp'?54:42),a.name,'#fce7b4',12);
 }
@@ -11904,6 +11907,40 @@ const districts896=[
  detail:'12 13 lantern_post 45|14 16 bench 72|22 13 lantern_post 45|28 12 bench 72|33 19 garden_flowers 98|35 23 garden_flowers 98|31 23 tree_sett_cherry 105|11 20 bench 74|8 10 garden_flowers 110|10 10 bench 72|6 10 lantern_post 44|26 25 lantern_post 45|19 18 wall_pillar 71',
  label:'The empty music room',story:'Someone has left two seats at the piano. The first music book is signed Bryn. The second has lost its cover.'}
 ];
+
+// V8.9.12: Dedicated local landmark atlas. Reuse the original authored map and
+// collision sets. Each region uses unique building materials and quest artwork.
+const settlementHouses912={"hero0":[4,30,184,159],"heroclosed0":[196,30,184,159],"hero1":[388,17,184,172],"heroclosed1":[580,17,184,172],"hero2":[772,31,184,158],"heroclosed2":[964,31,184,158],"hero3":[1156,15,184,174],"heroclosed3":[1348,15,184,174],"hero4":[1540,26,184,163],"heroclosed4":[1732,26,184,163],"hero5":[4,205,184,176],"heroclosed5":[196,205,184,176],"hero6":[401,197,157,184],"heroclosed6":[593,197,157,184],"hero7":[772,210,184,171],"heroclosed7":[964,210,184,171],"hero8":[1160,197,176,184],"heroclosed8":[1352,197,176,184],"h0_0":[1566,273,132,108],"h0_1":[1757,249,133,132],"h0_2":[7,463,178,110],"h0_3":[226,395,124,178],"h0_4":[414,441,131,132],"h0_5":[606,441,131,132],"h0_6":[798,445,132,128],"h0_7":[985,477,141,96],"h0_8":[1177,477,141,96],"closed0":[1378,395,124,178],"h1_0":[1566,465,132,108],"h1_1":[1757,441,133,132],"h1_2":[30,633,131,132],"h1_3":[222,633,131,132],"h1_4":[414,633,131,132],"h1_5":[606,633,131,132],"closed1":[798,633,131,132],"h2_0":[990,657,132,108],"h2_1":[1181,633,133,132],"h2_2":[1351,676,178,89],"h2_3":[1566,633,131,132],"h2_4":[1758,633,131,132],"h2_5":[25,861,141,96],"closed2":[222,825,131,132],"h3_0":[414,849,132,108],"h3_1":[605,825,133,132],"h3_2":[798,825,131,132],"h3_3":[990,825,131,132],"closed3":[1181,825,133,132],"h4_0":[1351,822,178,135],"h4_1":[1565,825,133,132],"h4_2":[1745,840,157,117],"h4_3":[31,1017,130,132],"h4_4":[199,981,178,168],"closed4":[391,981,178,168],"h5_0":[583,1014,178,135],"h5_1":[797,1017,133,132],"h5_2":[990,1017,131,132],"h5_3":[1182,1017,131,132],"h5_4":[1375,1017,130,132],"h5_5":[1543,981,178,168],"h5_6":[1758,1017,131,132],"closed5":[7,1173,178,168],"h6_0":[222,1233,132,108],"h6_1":[391,1252,178,89],"h6_2":[583,1231,178,110],"h6_3":[798,1209,131,132],"h6_4":[990,1209,131,132],"h6_5":[1182,1209,131,132],"h6_6":[1351,1173,178,168],"h6_7":[1561,1245,141,96],"closed6":[1758,1209,131,132],"h7_0":[30,1425,132,108],"h7_1":[221,1401,133,132],"h7_2":[391,1444,178,89],"h7_3":[583,1423,178,110],"h7_4":[802,1355,124,178],"h7_5":[990,1401,131,132],"h7_6":[1182,1401,131,132],"h7_7":[1374,1405,132,128],"closed7":[1570,1355,124,178],"h8_0":[1757,1401,133,132],"h8_1":[30,1593,131,132],"h8_2":[222,1593,131,132],"h8_3":[414,1593,131,132],"h8_4":[606,1593,131,132],"h8_5":[775,1557,178,168],"h8_6":[990,1593,131,132],"h8_7":[1182,1597,132,128],"closed8":[1374,1593,131,132]};
+const settlementRegional912=[{"beach_tent":"h0_0","farm_shed":"h0_1","harbour_office":"h0_2","lighthouse":"h0_3","sett_blue":"h0_4","sett_farm_s":"h0_5","sett_shop":"h0_6","sett_stall_blue":"h0_7","sett_stall_red":"h0_8"},{"beach_tent":"h1_0","farm_shed":"h1_1","sett_cottage_e":"h1_2","sett_cottage_w":"h1_3","sett_farm_n":"h1_4","sett_farm_s":"h1_5"},{"beach_tent":"h2_0","farm_shed":"h2_1","harbour_canopy":"h2_2","sett_cottage_e":"h2_3","sett_farm_s":"h2_4","sett_stall_green":"h2_5"},{"beach_tent":"h3_0","farm_shed":"h3_1","sett_cottage_s":"h3_2","sett_cottage_w":"h3_3"},{"blacksmith":"h4_0","farm_shed":"h4_1","gate_small":"h4_2","sett_forge":"h4_3","sett_hall":"h4_4"},{"blacksmith":"h5_0","farm_shed":"h5_1","sett_cottage_e":"h5_2","sett_cottage_s":"h5_3","sett_forge":"h5_4","sett_hall":"h5_5","sett_red":"h5_6"},{"beach_tent":"h6_0","harbour_canopy":"h6_1","harbour_office":"h6_2","sett_blue":"h6_3","sett_cottage_e":"h6_4","sett_cottage_w":"h6_5","sett_hall":"h6_6","sett_stall_blue":"h6_7"},{"beach_tent":"h7_0","farm_shed":"h7_1","harbour_canopy":"h7_2","harbour_office":"h7_3","lighthouse":"h7_4","sett_blue":"h7_5","sett_cottage_s":"h7_6","sett_shop":"h7_7"},{"farm_shed":"h8_0","sett_blue":"h8_1","sett_cottage_e":"h8_2","sett_cottage_s":"h8_3","sett_farm_n":"h8_4","sett_hall":"h8_5","sett_red":"h8_6","sett_shop":"h8_7"}];
+const settlementProps912={"p0_0":[48,139,96,50],"p0_1":[264,112,47,77],"p0_2":[431,15,97,174],"p0_2on":[623,15,97,174],"p1_0":[847,136,33,53],"p1_1":[1002,91,108,98],"p1_2":[1161,31,174,158],"p1_2on":[1353,31,174,158],"p2_0":[63,320,65,61],"p2_1":[240,331,96,50],"p2_2":[393,223,174,158],"p2_2on":[585,223,174,158],"p3_0":[830,322,67,59],"p3_1":[1002,283,108,98],"p3_2":[1166,207,163,174],"p3_2on":[1358,207,163,174],"p4_0":[73,465,46,108],"p4_1":[254,521,68,52],"p4_2":[393,415,174,158],"p4_2on":[585,415,174,158],"p5_0":[831,515,65,58],"p5_1":[1016,521,80,52],"p5_2":[1169,399,157,174],"p5_2on":[1361,399,157,174],"p6_0":[79,695,34,70],"p6_1":[234,667,108,98],"p6_2":[420,591,120,174],"p6_2on":[612,591,120,174],"p7_0":[816,707,96,58],"p7_1":[1002,667,108,98],"p7_2":[1190,591,116,174],"p7_2on":[1382,591,116,174],"p8_0":[42,859,108,98],"p8_1":[265,875,46,82],"p8_2":[400,783,160,174],"p8_2on":[592,783,160,174],"fenwax":[847,900,33,57],"fenhide":[1003,853,105,104],"fenpegs":[1232,908,31,49],"fendeck":[1424,907,31,50],"fenlamp":[77,1082,38,67]};
+const settlementHeroSlot912=[0,0,2,2,2,2,2,0,1];
+const settlementLandmarks912=['Channel lighthouse','Ranger refuge','Nursery waterworks','Rescue lodge','Guild hall','Village forge','Airmail station','Rescue lighthouse','Remembrance shelter'];
+let settlementHouseImage912=null,settlementPropImage912=null;
+function settlementLoad912(houses=true){
+ if(houses&&!settlementHouseImage912){settlementHouseImage912=new Image();settlementHouseImage912.src='settlements912/buildings.webp'}
+ if(!settlementPropImage912){settlementPropImage912=new Image();settlementPropImage912.src='settlements912/quest-props.webp'}
+}
+function settlementFrame912(key){return settlementHouses912[key]||settlementProps912[key]}
+function settlementPaint912(q,key,x,y,w){
+ if(!key)return false;
+ const isHouse=Object.prototype.hasOwnProperty.call(settlementHouses912,key);
+ settlementLoad912(isHouse);
+ const atlas=isHouse?settlementHouseImage912:settlementPropImage912,f=settlementFrame912(key);
+ if(!f||!atlas?.complete||!atlas.naturalWidth)return false;
+ // Anchor to ground just like Tidewake's sprite renderer; crop has no padding.
+ const [sx,sy,sw,sh]=f,ww=w*.94,hh=ww*sh/sw;
+ q.drawImage(atlas,sx,sy,sw,sh,x-ww/2,y-hh,ww,hh);return true
+}
+function settlementHouseKey912(d,asset,slot,last=false){
+ return slot===settlementHeroSlot912[d.i]?(last?'heroclosed'+d.i:'hero'+d.i):
+ last?'closed'+d.i:settlementRegional912[d.i][asset];
+}
+function settlementObject912(r,o,s){
+ if(o.house)return settlementHouseKey912(r.d,o.asset,o.slot912,o.last&&!s.solved);
+ if(o.j>=2&&o.j<=4)return 'p'+r.d.i+'_'+(o.j-2)+(o.j===4&&s.solved?'on':'');
+ return null;
+}
+
 const rows896=t=>t?t.split('|').map(row=>row.split(' ').map(v=>isNaN(+v)?v:+v)):[];
 function inside896(x,y,a){
  let odd=false;
@@ -11935,13 +11972,13 @@ function buildTrail894(d){
    }
   }
  }
- function house(x,y,asset,last=false){
+ function house(x,y,asset,last=false,slot912=-1){
   for(let a=x-2;a<=x+2;a++)for(let b=y-2;b<=y;b++){
    const k=a+40*b;land.add(k);deck.delete(k);if(Math.abs(a-x)<=1&&b>=y-1)solid.add(k)
   }
-  props.push({x,y,asset,w:asset==='lighthouse'?142:/stall|tent|canopy/.test(asset)?141:asset==='sett_hall'?216:181,house:true,last})
+  props.push({x,y,asset,w:asset==='lighthouse'?142:/stall|tent|canopy/.test(asset)?141:asset==='sett_hall'?216:181,house:true,last,slot912})
  }
- for(const [j,ix] of [1,3,5].entries()){const [x,y]=pts[ix];house(x,y-1,d.houses[j],j===2)}
+ for(const [j,ix] of [1,3,5].entries()){const [x,y]=pts[ix];house(x,y-1,d.houses[j],j===2,j)}
  for(const [x,y,id] of rows896(plan.build))house(x,y,id);
  for(const [x,y] of pts){land.add(x+40*y);deck.delete(x+40*y);solid.delete(x+40*y)}
  for(const k of land)deck.delete(k);
@@ -11967,7 +12004,7 @@ function buildTrail894(d){
  const point=(j,name,asset,w)=>{const [x,y]=pts[j];points.push({j,x,y,name,asset,w})};
  point(0,'Back to '+d.parent,'gate_small',92);point(1,d.guide,'guide',50);
  d.clues.forEach(([name,asset],i)=>point(i+2,name,asset,/gate|tree/.test(asset)?103:asset==='rowboat'?94:62));
- point(5,d.theme==='sky'?'Airmail station':d.theme==='cave'?'Guild hall':'Shelter','lantern_post',36);
+ point(5,settlementLandmarks912[d.i],'lantern_post',36);
  point(6,'Hidden cache','crate',42);
  const [lx,ly]=rows896(plan.build)[0];points.push({j:7,x:lx,y:ly+1,name:plan.label,asset:'noticeboard',w:44});
  for(const o of points)if(o.j!==0&&!(o.j===6&&progress894(d).cache))solid.add(o.x+40*o.y);
@@ -11991,7 +12028,9 @@ function buildTrail894(d){
  for(const o of route.scenery){
   const im=tideImages8[o.asset];
   o.half=o.j===4?155:o.j===5?102:o.house?110:o.w/2+6;
-  o.tall=Math.max(o.j===4||o.house?240:112,im?.naturalWidth?Math.ceil(im.naturalHeight*o.w/im.naturalWidth):260)
+  o.tall=Math.max(o.j===4||o.house?240:112,im?.naturalWidth?Math.ceil(im.naturalHeight*o.w/im.naturalWidth):260);
+  for(const solved of [false,true]){const f=settlementFrame912(settlementObject912(route,o,{solved}));if(f)o.tall=Math.max(o.tall,Math.ceil(f[3]*o.w/f[2])+12)}
+
  }
  return route
 }
@@ -12218,7 +12257,10 @@ function trailDraw894(t,moving){
    shadow(g,x,y,14,4);const dir=heading8664((player.x-o.x)*48,(player.y-o.y)*40,0);
    if(npcSheet837.naturalWidth)g.drawImage(npcSheet837,[4,3,2,1,0,7,6,5][dir]*48,d.art*48,48,48,x-33,y-63,67,67);
    else drawNPCArt(g,{id:'ranger',name:d.guide},x-25,y-60,50,60)
+  }else if(settlementPaint912(g,settlementObject912(r,o,s),x,y,o.w)){
+   if(o.house&&s.solved&&o.last){g.save();g.globalAlpha=.54;g.drawImage(lampGlow87(true),x-64,y-115,128,128);g.restore()}
   }else if(o.last&&!s.solved){
+   // Preserve the original fallback while the atlas loads or if it is missing.
    tideSprite8(g,['harbour_canopy','farm_shed','beach_tent','beach_tent','gate_large','blacksmith','harbour_canopy','harbour_office','sett_cottage_n'][d.i],x,y,147);tideSprite8(g,'crate',x-55,y+1,41);tideSprite8(g,'barrel',x+55,y,36)
   }else{
    tideSprite8(g,o.asset,x,y,o.w);
@@ -12278,6 +12320,7 @@ function trailRefresh894(){
 }
 const trailBase894={position8558,restorePosition8558,blocked,land,climbOK,project,move,safe,village,haven,habitat,biome,weatherOutdoor829,worldMusicKey,flyHere8607,exitRoutes8618,mpRegion8614,drawWorld,drawMap,open,nearest,interact,touchEncounter,recordCreature84,questNavTarget,update,journalData8593,journalTrack8593,waterRegion8534,waterCell8534,waterPool8534};
 function arrive894(d,parent,x,y){
+ settlementLoad912();
  const r=buildTrail894(d),v=r.walk(x,y)?[x,y]:d.nodes[0];
  r.parent=parent;r.previous=dungeonActive91;
  dungeonActive91={def:trailDef894,trail:r,floor:d.i+1,returnPoint:{x:24,y:21},layout:{cells:new Set(),enemies:[],treasure:{x:-999,y:-999}}};
@@ -12303,6 +12346,7 @@ function enter894(d){
  say(save(true)?d.name+' · Follow the path to '+d.guide+'.':'Save unavailable. Retry before leaving the game.')
 }
 function guide894(d){
+ settlementLoad912();
  const e=questPanel(d.name,d.parent+' · Optional trail');
  pgText(e,d.title+' · Wild creatures from Lv. '+d.lv+'. '+d.guide+' is looking for help.');
  qButton(e,'Enter '+d.name,()=>enter894(d));qButton(e,'Stay here',close);tvEnsure()
@@ -12479,6 +12523,6 @@ update=function(){
 
 function hud895(id,v){const el=$(id);if(el.textContent!==v)el.textContent=v}
 
-boot826.engineVersion='8.9.11';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.12';boot826.coreReady=true;boot826.step();
 
 })();
