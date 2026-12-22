@@ -11952,7 +11952,7 @@ function buildTrail894(d){
  const land=new Set(),deck=new Set(),path=new Set(),solid=new Set(),props=[],wilds=[],points=[],court=new Set();
  const salt=d.i*43+9,wet=['sea','marsh','sky','rain'].includes(d.theme),noise=(x,y)=>rand(x*43+y*17+salt,31);
  const pts=d.nodes,plan=districts896[d.i],polys=rows896(plan.land),roads=rows896(plan.roads),yards=rows896(plan.courts);
- const lake=(x,y)=>d.i===3&&((x-30)/3.65)**2+((y-17)/3.3)**2<1;
+ const lake=(x,y)=>d.i===3&&frostLakeCell913(x,y);
  for(let y=1;y<=30;y++)for(let x=1;x<=37;x++){
   const k=x+40*y;
   if(!polys.some(a=>inside896(x+(noise(x,y)-.5)*.8,y+(noise(y,x)-.5)*.8,a))||lake(x,y))continue;
@@ -12159,6 +12159,10 @@ function trailMap894(q,w,h,full=false){
   }
   ground=r.mini
  }
+ if(d.i===3){
+  q.fillStyle='#98c1d3';q.fillRect(l,u,39*z,32*z);
+  q.fillStyle='#266582';for(const [x,y] of frostLakeTiles913(r))q.fillRect(l+x*z,u+y*z,z+.15,z+.15);
+ }
  q.drawImage(ground,l,u,39*z,32*z);
  if(full){
   q.fillStyle='#493741';q.strokeStyle='#f4dba1';q.lineWidth=1;
@@ -12214,6 +12218,79 @@ function saltWaterMask898(r){
  }
  return r.saltWater898=mask;
 }
+// Frostveil's two ridges sit above frozen ice. Only the isolated eastern
+// tarn contains liquid water; the original four floes stay on its surface.
+// These are visual layers only, with exactly the authored route collisions.
+const frostLakeCell913=(x,y)=>((x-30)/3.65)**2+((y-17)/3.3)**2<1;
+function frostLakeTiles913(r){
+ if(r.frostLakeTiles913)return r.frostLakeTiles913;
+ const cells=[];
+ for(let y=13;y<=21;y++)for(let x=25;x<=35;x++){
+  const k=x+40*y;
+  if(frostLakeCell913(x,y)&&!r.land.has(k)&&!r.deck.has(k))cells.push([x,y])
+ }
+ return r.frostLakeTiles913=cells
+}
+function frostIceTile913(r){
+ if(r.frostIceTile913)return r.frostIceTile913;
+ const c=ewCanvas8661(384,320),q=c.getContext('2d');q.imageSmoothingEnabled=false;
+ q.fillStyle='#9ac5d8';q.fillRect(0,0,384,320);
+ // Seamless, tileable ice plates, subtle frost mottles and hairline fractures.
+ const pts=[];
+ for(let y=-1;y<=5;y++)for(let x=-1;x<=5;x++){
+  const ix=(x+6)%6,iy=(y+5)%5,k=ix+6*iy;
+  pts.push({x:x*64+18+Math.floor(rand(k,913)*30),y:y*64+18+Math.floor(rand(k,914)*30),k})
+ }
+ function plate(a,b,c,col){q.fillStyle=col;q.beginPath();q.moveTo(a.x,a.y);q.lineTo(b.x,b.y);q.lineTo(c.x,c.y);q.closePath();q.fill()}
+ for(let y=0;y<6;y++)for(let x=0;x<6;x++){
+  const i=y*7+x,a=pts[i],b=pts[i+1],c=pts[i+7],d=pts[i+8];
+  const colors=['#a7cbdc','#9bbfd2','#a1c8d8','#adcfdc','#9ac3d5','#a9c9d8'];
+  plate(a,b,c,colors[(a.k+b.k)%colors.length]);plate(b,d,c,colors[(b.k+d.k+2)%colors.length]);
+ }
+ // Draw fine angular seams only on a few plate boundaries, avoiding an artificial grid.
+ q.lineJoin='bevel';
+ for(let y=0;y<6;y++)for(let x=0;x<6;x++){
+  const i=y*7+x,a=pts[i],b=pts[i+1],c=pts[i+7];
+  for(const [j,z] of [[0,b],[1,c]])if(rand(a.k,j+915)>.59){
+   let mx=(a.x+z.x)/2+Math.round((rand(a.k,29+j)-.5)*13),my=(a.y+z.y)/2+Math.round((rand(a.k,31+j)-.5)*10);
+   q.strokeStyle='#cde4ea';q.lineWidth=2;q.beginPath();q.moveTo(a.x,a.y);q.lineTo(mx,my);q.lineTo(z.x,z.y);q.stroke();
+   q.strokeStyle='#779eb8';q.lineWidth=1;q.beginPath();q.moveTo(a.x,a.y+2);q.lineTo(mx,my+2);q.lineTo(z.x,z.y+2);q.stroke();
+  }
+ }
+ // Small trapped air pockets, not animated water.
+ for(let i=0;i<150;i++){
+  let x=Math.floor(rand(i,916)*381),y=Math.floor(rand(i,917)*317);
+  q.fillStyle=i%3?'#d4e7ed75':'#82b0c365';q.fillRect(x,y,i%6+2,i%3+1)
+ }
+ return r.frostIceTile913=c
+}
+function frostIcePattern913(r,q){
+ if(!r.frostIcePattern913)r.frostIcePattern913=twPattern(q,frostIceTile913(r));return r.frostIcePattern913
+}
+function frostLakePattern913(r,t){
+ const source=ewSeaTile8661(Math.floor(t*3)%4);
+ if(!r.frostLakePatterns913)r.frostLakePatterns913=new WeakMap();
+ let pat=r.frostLakePatterns913.get(source);
+ if(!pat){
+  const c=ewCanvas8661(48,40),q=c.getContext('2d');q.imageSmoothingEnabled=false;
+  q.drawImage(source,0,0);q.fillStyle='#205f8d65';q.fillRect(0,0,48,40);
+  pat=twPattern(g,c);r.frostLakePatterns913.set(source,pat)
+ }
+ return pat
+}
+function frostLakeDraw913(r,t){
+ const cells=frostLakeTiles913(r);
+ g.fillStyle=frostLakePattern913(r,t);
+ if(typeof Path2D==='function'){
+  if(!r.frostLakeMask913){
+   const mask=new Path2D();
+   for(const [x,y] of cells)mask.rect(x*48-24,y*40-20,48,40);
+   r.frostLakeMask913=mask
+  }
+  g.fill(r.frostLakeMask913)
+ }else for(const [x,y] of cells)g.fillRect(x*48-24,y*40-20,48,40)
+}
+
 function trailDraw894(t,moving){
  const r=trailOn894(),d=r.d,s=progress894(d),cx=(cam.x-trailO894)*48,cy=(cam.y-trailO894)*40;
  const l=cx-W/Z/2,u=cy-H*.55/Z,b=cy+H*.45/Z,h=cx+W/Z/2;
@@ -12222,7 +12299,12 @@ function trailDraw894(t,moving){
   g.fillStyle=({sky:'#90b8d6',cave:'#1a1421',ash:'#3e252b',wood:'#102d28',mist:'#1c192e',snow:'#778899'})[d.theme]||'#214a59';g.fillRect(0,0,W,H)
  }
  g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);
- if(r.wet&&d.theme!=='sky'){
+ if(d.i===3){
+  g.fillStyle=frostIcePattern913(r,g);
+  if(typeof Path2D==='function')g.fill(saltWaterMask898(r));
+  else g.fillRect(l-1,u-1,h-l+2,b-u+2);
+  frostLakeDraw913(r,t);
+ }else if(r.wet&&d.theme!=='sky'){
   g.fillStyle=sea895(r,t);
   if(d.i===0&&typeof Path2D==='function')g.fill(saltWaterMask898(r));
   else g.fillRect(l-1,u-1,h-l+2,b-u+2)
@@ -12523,6 +12605,6 @@ update=function(){
 
 function hud895(id,v){const el=$(id);if(el.textContent!==v)el.textContent=v}
 
-boot826.engineVersion='8.9.12';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.13';boot826.coreReady=true;boot826.step();
 
 })();
