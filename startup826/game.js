@@ -12361,13 +12361,22 @@ function southTalk919(r,o,s){
 // V8.9.24: Wyrmfall has a dedicated visual atlas and a Verdant-style forest
 // canopy. All new scenery is cosmetic: the existing land, solid, points and
 // spawn geometry stays unchanged, including the six physical training courts.
-const valeFrames924={"shrine":[2,2,139,122],"lodge":[146,2,123,104],"hall":[274,2,151,122],"standing":[430,2,53,78],"statue":[488,2,79,73],"nest":[2,129,99,54],"nest_on":[106,129,99,68],"fountain":[210,129,97,79],"fountain_on":[312,129,97,79],"rock":[414,129,75,57],"rock2":[494,129,75,57],"brazier":[574,129,53,43],"brazier_on":[2,213,53,54],"sign":[60,213,45,64],"grass0":[110,213,48,40],"grass1":[163,213,48,40],"grass2":[216,213,48,40],"gravel0":[269,213,48,40],"gravel1":[322,213,48,40],"gravel2":[375,213,48,40],"paving0":[428,213,48,40],"paving1":[481,213,48,40],"paving2":[534,213,48,40]};
+const valeFrames924={"shrine":[3,3,184,163],"lodge":[193,3,131,132],"hall":[330,3,178,168],"standing":[514,3,52,56],"statue":[572,3,71,75],"nest":[649,3,99,54],"nest_on":[754,3,99,68],"fountain":[859,3,97,79],"fountain_on":[3,177,97,79],"rock":[106,177,108,73],"rock2":[220,177,108,68],"brazier":[334,177,53,43],"brazier_on":[393,177,53,54],"sign":[452,177,45,64],"grass0":[503,177,48,40],"grass1":[557,177,48,40],"grass2":[611,177,48,40],"gravel0":[665,177,48,40],"gravel1":[719,177,48,40],"gravel2":[773,177,48,40],"paving0":[827,177,48,40],"paving1":[881,177,48,40],"paving2":[3,262,48,40],"lodge3":[57,262,131,132],"lodge2":[194,262,132,128],"sanctuary":[332,262,178,168],"hatchery":[516,262,133,132],"forge":[655,262,130,132],"watchhouse":[3,436,184,172]};
 const valeAtlas924=new Image();
 valeAtlas924.onload=()=>{const r=trailOn894();if(r?.d.i===9){r.ground=null;r.mini=null;lastPaint=-Infinity;}};
-valeAtlas924.src='vale924/dragon-sanctuary.png';
+valeAtlas924.src='vale925/dragon-sanctuary.png';
 function valeKey924(r,o,s){
  if(r.d.i!==9)return null;
- if(o.house){if(o.slot912===2||o.asset==='sett_hall')return 'shrine';if(/shed|forge|smith|tent/.test(o.asset))return 'hall';return 'lodge'}
+ if(o.house){
+  if(o.slot912===2)return 'sanctuary';
+  if(o.asset==='sett_hall')return 'shrine';
+  if(/forge|smith/.test(o.asset))return 'forge';
+  if(/shed/.test(o.asset))return 'hatchery';
+  if(/tent/.test(o.asset))return 'watchhouse';
+  if(o.asset==='sett_red'||o.asset==='sett_cottage_s')return 'lodge2';
+  if(o.asset==='sett_farm_n')return 'lodge3';
+  return 'lodge'
+ }
  if(o.j===0)return null; // The return gate keeps its existing entrance silhouette.
  if(o.j===2)return 'standing';
  if(o.j===3)return 'sign';
@@ -13325,6 +13334,6 @@ bars=function(){
 };
 page915(4);page915(5);
 
-boot826.engineVersion='8.9.24';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.25';boot826.coreReady=true;boot826.step();
 
 })();
