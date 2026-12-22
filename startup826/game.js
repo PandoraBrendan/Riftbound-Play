@@ -12479,6 +12479,6 @@ update=function(){
 
 function hud895(id,v){const el=$(id);if(el.textContent!==v)el.textContent=v}
 
-boot826.engineVersion='8.9.8';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.10';boot826.coreReady=true;boot826.step();
 
 })();
