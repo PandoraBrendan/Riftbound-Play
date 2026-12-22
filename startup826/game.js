@@ -11875,7 +11875,7 @@ const trails894=[
  'The first roof is up. The smiths have reopened the forge and the families are coming home. We left a crate at the old quarry.',
  'sett_red sett_forge sett_hall','coastal_rock_medium ore_stack boundary_rock_small804','Cinderbug Sootwing Magmawisp','cobblestone','#965442','#c58456','ash',
  [[30,28],[28,22],[7,23],[12,7],[29,9],[19,16],[4,12]],'01 15 52 23 35 54 41 36'],
- ['The Forgotten Isles','Skyreach Landing','West rim of the landing',5,18,34,'Letters on the Wind','Yara',14,
+ ['The Forgotten Isles','Skyreach Landing','West rim of the landing',5,15,34,'Letters on the Wind','Yara',14,
  'Three mail balloons went missing on this route. A return address washed up in a cloud net this morning.',
  'Recover the mailbag|crate|The flight book gives a course of north, then east. The compass rose was printed upside down.',
  'Read the landing pennants|noticeboard|Both pennants point south. The old pilots always launched into the wind.',
@@ -11908,7 +11908,7 @@ const trailOn894=()=>dungeonActive91?.def===trailDef894?dungeonActive91.trail:nu
 const progress894=d=>questState.__trails894?.[d.i]||{};
 const trailOrigin894=[[0,0],[0,0],[180,180],[400,400],[400,400],[790,460],[400,400],[9000,9000],[7200,7200]];
 function parent894(){
- if(rbFloor813||tiActive809()||flight8537||mount838||transport84||guReplay814||area840||worldHandoff8519||storyWalking811()||storyLocked810())return null;
+ if(rbFloor813||tiActive809()||flight8537||mount838||transport84||guReplay814||area840||(worldHandoff8519&&!worldHandoff8519.trail918)||storyWalking811()||storyLocked810())return null;
  let i=homeTown8567()?0:vfActive806()?1:rlActive820()?2:ascentActive8525()?3:ridgeActive8523()&&dungeonActive91.floor===1?4:ashActive8586()?5:orderExterior8662()?6:ewOn8660()?7:dsOn()?8:-1;
  return trails894[i]||null;
 }
@@ -12483,6 +12483,7 @@ function trailRefresh894(){
 }
 const trailBase894={position8558,restorePosition8558,blocked,land,climbOK,project,move,safe,village,haven,habitat,biome,weatherOutdoor829,worldMusicKey,flyHere8607,exitRoutes8618,mpRegion8614,drawWorld,drawMap,open,nearest,interact,touchEncounter,recordCreature84,questNavTarget,update,journalData8593,journalTrack8593,waterRegion8534,waterCell8534,waterPool8534};
 function arrive894(d,parent,x,y){
+ scene918(d);
  settlementLoad912();dryRockLoad914();
  const r=buildTrail894(d),v=r.walk(x,y)?[x,y]:d.nodes[0];
  r.parent=parent;r.previous=dungeonActive91;
@@ -12497,18 +12498,76 @@ restorePosition8558=function(v){
  if(parent894()!==d)return true;
  return arrive894(d,a,v.x-trailO894,v.y-trailO894)
 };
+// Travel cards use the world input lock. Only the covered midpoint changes the map.
+// Save restoration still calls arrive894 directly.
+let trailImage918;
+function scene918(d){
+ const src='travel918/'+d.theme+'.webp';
+ if(trailImage918?.dataset.route!==src){
+  trailImage918=new Image();trailImage918.dataset.route=src;trailImage918.src=src;
+ }
+ return trailImage918
+}
+function passage918(d,back,swap){
+ if(worldHandoff8519||mode!=='world')return;
+ const short=titleReducedMotion,fade=short?100:240,hold=short?140:570;
+ const cover=document.createElement('div'),pic=scene918(d);
+ cover.id='trailPassage918';
+ cover.style.cssText='position:fixed;inset:0;z-index:2147483646;overflow:hidden;touch-action:none;pointer-events:auto;opacity:0;transition:opacity '+fade+'ms ease-in-out;background:linear-gradient('+d.tint+',#081525);color:#fff4d6;text-align:center';
+ pic.alt='';pic.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:'+(d.theme==='rain'?'70%':'50%')+' 35%;image-rendering:pixelated;transform:scale('+(back&&!short?1.08:1)+');transition:transform 1200ms ease-out';
+ const shade=document.createElement('div'),label=document.createElement('div'),title=document.createElement('div');
+ shade.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;padding:0 4% 11vh;background:linear-gradient(transparent 27%,#08142444 50%,#06111fec);text-shadow:0 2px 5px #03111e';
+ label.style.cssText='font:600 clamp(11px,2.4vmin,20px) system-ui;letter-spacing:.16em;text-transform:uppercase;color:#ffdb91';
+ label.textContent='✦  '+(back?'Returning from '+d.name:'From '+d.parent)+'  ✦';
+ title.style.cssText='font:bold clamp(24px,7vmin,64px)/1.15 Georgia,serif;margin-top:1.6vh';
+ title.textContent=back?d.parent:d.name;
+ shade.append(label,title);cover.append(pic,shade);
+ (document.fullscreenElement||document.body).appendChild(cover);
+ const t={cover,phase:'closing',trail918:true};
+ worldHandoff8519=t;
+ close();keys.clear();touch=[0,0];mobileSprint=false;resetJoystick();$('mobileRun').classList.remove('active');
+ const finish=()=>{
+  if(worldHandoff8519!==t)return;
+  worldHandoffFinish8519(t);questNavLast=-Infinity;update()
+ };
+ const reveal=()=>{
+  if(worldHandoff8519!==t||t.phase!=='covered')return;
+  t.phase='opening';cover.style.opacity='0';setTimeout(finish,fade+25)
+ };
+ function cross(){
+  if(worldHandoff8519!==t||t.phase!=='closing')return;
+  t.phase='covered';cover.style.transition='none';cover.style.opacity='1';
+  try{swap();lastPaint=-Infinity}catch(e){finish();throw e}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(worldHandoff8519!==t)return;
+   cover.style.transition='opacity '+fade+'ms ease-out';setTimeout(reveal,hold)
+  }));
+  setTimeout(finish,hold+fade+1000)
+ }
+ // Establish the first opacity before starting the fade, including on older WebViews.
+ void cover.offsetWidth;cover.style.opacity='1';
+ if(!short)pic.style.transform=back?'scale(1)':'scale(1.08)';
+ setTimeout(cross,fade+20)
+}
+
 function leave894(){
  const r=trailOn894();if(!r)return;
- close();dungeonActive91=r.previous;
+ passage918(r.d,true,()=>{
+ dungeonActive91=r.previous;
  dungeonWarp91(r.parent.x,r.parent.y);encounterGrace=3;trail827=[];setMusicScene('world');trailRefresh894();
  say(save(true)?'Returned to '+r.d.parent+'.':'Returned to '+r.d.parent+'. Save failed. Please retry.')
+ });
 }
 function enter894(d){
  if(mode!=='world'||parent894()!==d||!trailNear894(d))return;
- const a=position8558();close();arrive894(d,a,...d.nodes[0]);
+ const a=position8558();
+ passage918(d,false,()=>{
+ arrive894(d,a,...d.nodes[0]);
  say(save(true)?d.name+' · Follow the path to '+d.guide+'.':'Save unavailable. Retry before leaving the game.')
+ });
 }
 function guide894(d){
+ scene918(d);
  settlementLoad912();dryRockLoad914();
  const e=questPanel(d.name,d.parent+' · Optional trail');
  pgText(e,d.title+' · Wild creatures from Lv. '+d.lv+'. '+d.guide+' is looking for help.');
@@ -12783,6 +12842,6 @@ bars=function(){
 };
 page915(4);page915(5);
 
-boot826.engineVersion='8.9.17';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.18';boot826.coreReady=true;boot826.step();
 
 })();
