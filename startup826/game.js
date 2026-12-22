@@ -1946,7 +1946,8 @@ resetGame=()=>crBase816.resetGame();
 beginWorld=()=>{crBase816.beginWorld();let v=questState.__crossroadsPosition816;if(v&&crUnlocked816()&&Number.isFinite(v.x)&&Number.isFinite(v.y)){if(crBlocked816(v.x+crOffset816,v.y+crOffset816))crArrive816(20.5,33,false);else crArrive816(v.x,v.y,false);}crGateLabel816();update();drawMap(mg,180,145);};
 const crFountain825=["detailed825/animated_wells_fountains/round_fountain_f00.png", "detailed825/animated_wells_fountains/round_fountain_f01.png", "detailed825/animated_wells_fountains/round_fountain_f02.png", "detailed825/animated_wells_fountains/round_fountain_f03.png"].map(path=>{let im=new Image();im.onload=()=>{crMini816=null;lastPaint=-Infinity;};im.src=path;return im;});
 function crProp816(q,o){if(o.asset==='noticeboard'&&questServiceDraw8512(q,'Adventurers_Guild_Noticeboard',(o.x+crOffset816)*FX94,(o.y+crOffset816)*FY94,o.w*FX94))return;let im=o.asset==='cr18_fountain'?crFountain825[q===g?Math.floor(clock*1000/180)%4:0]:tideImages8[o.asset];if(!im?.complete||!im.naturalWidth)return;let w=o.w*FX94,h=(o.asset.startsWith('aut_tree_')||['cr18_guild','cr18_library','cr18_centre','cr18_market','cr18_training','cr18_east_gate','cr18_south_gate','cr18_inn','cr18_house_blue','cr18_house_red','cr18_smith','cr18_bench','cr18_fountain'].includes(o.asset))?w*im.naturalHeight/im.naturalWidth:o.h?o.h*FY94:w*im.naturalHeight/im.naturalWidth;let x=(o.x+crOffset816)*FX94,y=(o.y+crOffset816)*FY94;q.drawImage(im,x-w/2,y-h,w,h);}
-function crRender816(t,moving){nameplates=[];g.fillStyle='#244735';g.fillRect(0,0,W,H);let [cx,cy]=project(cam.x,cam.y),l=cx-W/Z/2-260,r=cx+W/Z/2+260,u=cy-H*.55/Z-260,v=cy+H*.45/Z+260;g.save();g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;if(crGround816.complete&&crGround816.naturalWidth)g.drawImage(crGround816,(crOffset816-.5)*FX94,(crOffset816-.5)*FY94);if(l<(crOffset816+4)*FX94)fenDrawGround885(g);let visible=(x,y)=>x*FX94>=l&&x*FX94<=r&&y*FY94>=u&&y*FY94<=v;for(let o of crData816.props)if(visible(o.x+crOffset816,o.y+crOffset816)&&groundProp8558(o))crProp816(g,o);let objs=crData816.props.filter(o=>visible(o.x+crOffset816,o.y+crOffset816)&&!groundProp8558(o)).map(o=>({kind:'prop',item:o,y:o.y+crOffset816}));for(let o of crServices816)if(o.person&&visible(o.x,o.y))objs.push({kind:'npc',item:o,y:o.y});for(const o of fenData885.props)if(visible(o.x+crOffset816,o.y+crOffset816))objs.push({kind:'prop',item:o,y:o.y+crOffset816});for(const o of fenActors885)if(fenVisible885(o)&&visible(o.x+crOffset816,o.y+crOffset816))objs.push({kind:'fen',item:o,y:o.y+crOffset816});objs.push({kind:'hero',item:p,y:p.y});if(companionOn||companionFx)objs.push({kind:'pet',item:pet,y:pet.y});objs.sort((a,b)=>a.y-b.y);for(let a of objs){let o=a.item;if(a.kind==='prop'){crProp816(g,o);continue;}if(a.kind==='fen'){fenDrawObject885(g,o);continue;}let [x,y]=project(o.x,o.y);if(a.kind==='hero')hero(g,x,y,moving);else if(a.kind==='pet')paintCompanion84(g,o,x,y);else{shadow(g,x,y,15,5);let pose=casualPose8603(o,p.x,p.y);drawNPCArt(g,{...o,id:'cr_person_'+o.id},x-25,y-59,50,60,pose.dir,pose.frame);}}
+function crRender816(t,moving){nameplates=[];g.fillStyle='#244735';g.fillRect(0,0,W,H);let [cx,cy]=project(cam.x,cam.y),l=cx-W/Z/2-260,r=cx+W/Z/2+260,u=cy-H*.55/Z-260,v=cy+H*.45/Z+260;g.save();g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;if(crGround816.complete&&crGround816.naturalWidth)g.drawImage(crGround816,(crOffset816-.5)*FX94,(crOffset816-.5)*FY94);if(l<(crOffset816+4)*FX94)fenDrawGround885(g,t,l,r,u,v);let visible=(x,y)=>x*FX94>=l&&x*FX94<=r&&y*FY94>=u&&y*FY94<=v;for(let o of crData816.props)if(visible(o.x+crOffset816,o.y+crOffset816)&&groundProp8558(o))crProp816(g,o);let objs=crData816.props.filter(o=>visible(o.x+crOffset816,o.y+crOffset816)&&!groundProp8558(o)).map(o=>({kind:'prop',item:o,y:o.y+crOffset816}));for(let o of crServices816)if(o.person&&visible(o.x,o.y))objs.push({kind:'npc',item:o,y:o.y});if(fenHere885())for(const o of wild)if(o.region8555==='fen'&&visible(o.x,o.y)&&available(o))objs.push({kind:'fenFish',item:o,y:o.y});
+for(const o of fenData885.props)if(visible(o.x+crOffset816,o.y+crOffset816))objs.push({kind:'prop',item:o,y:o.y+crOffset816});for(const o of fenActors885)if(fenVisible885(o)&&visible(o.x+crOffset816,o.y+crOffset816))objs.push({kind:'fen',item:o,y:o.y+crOffset816});objs.push({kind:'hero',item:p,y:p.y});if(companionOn||companionFx)objs.push({kind:'pet',item:pet,y:pet.y});objs.sort((a,b)=>a.y-b.y);for(let a of objs){let o=a.item;if(a.kind==='prop'){crProp816(g,o);continue;}if(a.kind==='fenFish'){fenSwimmer892(g,o,t);continue;}if(a.kind==='fen'){fenDrawObject885(g,o);continue;}let [x,y]=project(o.x,o.y);if(a.kind==='hero')hero(g,x,y,moving);else if(a.kind==='pet')paintCompanion84(g,o,x,y);else{shadow(g,x,y,15,5);let pose=casualPose8603(o,p.x,p.y);drawNPCArt(g,{...o,id:'cr_person_'+o.id},x-25,y-59,50,60,pose.dir,pose.frame);}}
  for(let o of crServices816)if(Math.hypot(o.x-p.x,o.y-p.y)<4.5)nameplate(o.x*FX94,o.y*FY94-(o.person?72:32),o.name,'#ffe8b5',12);g.restore();drawCloudCoverage813(g,t,cx,cy);tideGrade804(g,t);if(solarLamp830()>.005)for(let o of crData816.props.filter(o=>o.asset==='hanging_lantern'&&visible(o.x+crOffset816,o.y+crOffset816))){let x=W/2+((o.x+crOffset816)*FX94-cx)*Z,y=H*.55+((o.y+crOffset816)*FY94-cy-30)*Z,r=44*Z;g.save();g.globalAlpha=.75*solarLamp830();g.drawImage(crWarm818.complete&&crWarm818.naturalWidth?crWarm818:lampGlow87(true),x-r,y-r,r*2,r*2);g.restore();}}
 drawWorld=(t,moving)=>crActive816()?crRender816(t,moving):crBase816.drawWorld(t,moving);
 let crMini816=null;
@@ -3595,15 +3596,17 @@ function waterRegion8534(){
  if(templeActive844())return dungeonActive91.floor===2?'archive':'temple';
  if(caveActive843())return 'cavern';
  if(dungeonActive91)return null;
+ if(fenHere885())return 'fen';
  if(rlActive820())return 'riverlands';
  if(vfActive806())return 'verdant';
  if(coastRegion838())return 'coast';
  return null;
 }
-const waterNames8534={coast:'Tidewake Coast',verdant:'Verdant Fields',riverlands:'Riverlands Road',cavern:'Riftwater Cavern',temple:'Drowned Temple',archive:'Submerged Archive',sanctuary:'Tidal Sanctuary'};
+const waterNames8534={fen:"Briarfen",coast:'Tidewake Coast',verdant:'Verdant Fields',riverlands:'Riverlands Road',cavern:'Riftwater Cavern',temple:'Drowned Temple',archive:'Submerged Archive',sanctuary:'Tidal Sanctuary'};
 const waterFieldSolids8534=vfData806.objects.filter(o=>o.solid);
 function waterCell8534(x,y,r=waterRegion8534()){
  if(!Number.isFinite(x)||!Number.isFinite(y))return false;
+ if(r==='fen')return fenCell885(x-crOffset816,y-crOffset816)==='w';
  if(r==='coast')return seaTile838(x,y)&&!tideBodies804.some(o=>Math.abs(x-o.x)<o.hw+.09&&y>o.y-o.top-.06&&y<o.y+o.bottom+.06);
  if(r==='verdant'){let a=Math.round(x),b=Math.round(y),k=vfData806.overlays[b]?.[a];return !!k&&/^(river|pond)/.test(k)&&!k.includes('|bridge')&&a>0&&a<55&&b>0&&b<43&&!waterFieldSolids8534.some(o=>Math.abs(x-o.x)<.45&&Math.abs(y-o.y)<.45);}
  if(r==='riverlands'){let [a,b]=rlLocal820(x,y);return a>0&&a<rlW820-1&&b>0&&b<rlH820-1&&rlData820.land[b]?.[a]===0&&!rlData820.deck[b]?.[a]&&!rlData820.mountain822[b]?.[a]&&!rlData820.forest822[b]?.[a]&&!rlData820.falls.some(([u,v])=>Math.hypot(x-rlO820-u,y-rlO820-v)<1.15);}
@@ -3612,7 +3615,7 @@ function waterCell8534(x,y,r=waterRegion8534()){
 }
 function waterEnabled8534(){return !!waterRegion8534()&&!storyLocked810()&&!guard811()&&!storyWalking811()&&!area840&&!transport84&&!worldHandoff8519;}
 // Dungeon pools offer fishing but keep puzzle gates and scripted guardian routes intact.
-function waterRideAllowed8534(r=waterRegion8534()){return ['coast','verdant','riverlands'].includes(r);}
+function waterRideAllowed8534(r=waterRegion8534()){return ['coast','verdant','riverlands','fen'].includes(r);}
 function waterSolid8534(x,y){return objectBodies8518().some(o=>objectHit8518(o,x,y))||trainerPeople8533().some(v=>Math.hypot(x-v.o.x-v.offset,y-v.o.y-v.offset)<.52);}
 function waterSwim8534(x,y,r=waterRegion8534()){return waterRideAllowed8534(r)&&waterCell8534(x,y,r)&&!waterSolid8534(x,y);}
 function waterLand8534(x,y,r=waterRegion8534()){return !!r&&!waterCell8534(x,y,r)&&!blocked(x,y)&&!waterSolid8534(x,y);}
@@ -3630,7 +3633,7 @@ paintCompanion84=function(...args){if(mount838&&waterCell8534(p.x,p.y))return;re
 save=function(quiet=false){if(!mount838||!shore838||waterRegion8534()!==waterOrigin8534)return waterBase8534.save(quiet);let x=p.x,y=p.y;try{p.x=shore838.x;p.y=shore838.y;return waterBase8534.save(quiet);}finally{p.x=x;p.y=y;}};
 load=function(){waterReset8534();return waterBase8534.load();};resetGame=function(){waterReset8534();return waterBase8534.resetGame();};
 // Normal wild battles and capture/reward logic; do not inject new creatures into the roster.
-const waterBands8534={coast:[4,7],verdant:[6,11],riverlands:[12,19],cavern:[14,19],temple:[17,23],archive:[19,25],sanctuary:[22,27]};
+const waterBands8534={fen:[14,19],coast:[4,7],verdant:[6,11],riverlands:[12,19],cavern:[14,19],temple:[17,23],archive:[19,25],sanctuary:[22,27]};
 function waterPool8534(r,fish){let ids=r==='coast'?(fish?coastFish838:coastSwim838):null;if(ids)return ids.map(id=>byId[id]).filter(Boolean);let max=waterBands8534[r]?.[1]||10;return Object.values(byId).filter(a=>a&&a.type==='Water'&&!a.myth&&!a.legendary&&!a.ultimate&&!a.rift837&&!a.standalone&&!exclusiveFamilies838.has(a.f)&&(!starterFamilies.has(a.f)||startersUnlocked())&&(!a.s||a.lv?.[a.s-1]<=max)&&testVisible(a));}
 function waterBattle8534(fish=false){let r=waterRegion8534();if(!waterEnabled8534()||!party.some(c=>c.hp>0)||(fish?!waterSpot8534():!mountValid838()||!waterSwim8534(p.x,p.y,r)))return false;let pool=waterPool8534(r,fish);if(!pool.length)return false;let a=pool[Math.floor(Math.random()*pool.length)],band=waterBands8534[r],lv=Math.max(band[0],a.s?a.lv?.[a.s-1]||0:0,band[0]+Math.floor(Math.random()*(band[1]-band[0]+1)));let h={name:waterNames8534[r],type:'Water'},w={water8534:true,fishing838:fish,id:a.id,f:a.f,lv,x:p.x,y:p.y,hx:p.x,hy:p.y,tx:p.x,ty:p.y,phase:0,face:1,respawn:0,myth:false,pool:[a],index:0,slots:1,habitat:h,riverMax8521:band[1]};close();fixParty86();if(!party[lead]?.hp){let i=party.findIndex(c=>c.hp>0);if(i<0)return false;lead=i;}let oldSafe=safe,oldHaven=haven,oldHab=habitat;try{safe=()=>false;haven=()=>null;habitat=()=>h;startEncounter(w);}finally{safe=oldSafe;haven=oldHaven;habitat=oldHab;}if(mode==='enter'||mode==='battle'){encounterGrace=2.5;waterDistance8534=0;waterThreshold8534=5+Math.random()*5;return true;}return false;}
 available=function(o){if(o.water8534)return waterEnabled8534()&&o.respawn<=0;return waterBase8534.available(o);};
@@ -3718,6 +3721,15 @@ function skyLandmark890(q,n,x,y,w,h){
  q.drawImage(i,...f,x,y,w,h);
  return true;
 }
+// Visible bounds in the six-cell village atlas. Anchor thresholds to the existing doorways.
+const skyHomes892={
+ 'tide:sett_cottage_s':[21,24,147,146,184],
+ 'tide:sett_cottage_e':[210,10,153,160,176],
+ 'tide:sett_healer':[401,22,155,148,190],
+ sky890_meadow_house:[20,214,151,150,181],
+ watchtower8546:[208,201,157,163,177],
+ lab_facade8553:[388,205,182,159,309]
+};
 function skyScenery890(q,n,x,y,w,h,t){
  const trees={verdant8562_oak_green:['silver_oak',1.52],verdant8562_oak_lime:['gold_oak',1.47],verdant8562_pine:['cloud_pine',1.55],verdant8562_blossom_pink:['wind_blossom',1.48]};
  const tree=trees[n];
@@ -3727,6 +3739,15 @@ function skyScenery890(q,n,x,y,w,h,t){
    if(!skyLandmark890(q,'sky890_turbine_mast',l,top,w,h))return false;
    skyLandmark890(q,'sky890_turbine_rotor'+String(Math.floor(t*12)%16).padStart(2,'0'),l,top,w,212);
    return true;
+ }
+ const home=skyHomes892[n];
+ if(home){
+  const im=skyImage8536('village892');
+  if(im.complete&&im.naturalWidth){
+   const [sx,sy,sw,sh,dw]=home,dh=Math.round(dw*sh/sw);
+   q.drawImage(im,sx,sy,sw,sh,Math.round(x-dw/2),y+(n==='lab_facade8553'?101:17)-dh,dw,dh);
+   return true;
+  }
  }
  if(n==='lab_facade8553')return skyLandmark890(q,'sky890_blackwind',x-160,y+101-236,320,236);
  const buildings={'tide:sett_cottage_s':'landing_house','tide:sett_cottage_e':'landing_house','tide:sett_healer':'landing_healer',watchtower8546:'gale_station',sky890_meadow_house:'meadow_house'};
@@ -3739,7 +3760,7 @@ function skyLabSolid890(x,y){
  return outpostMapOpen8551 && Math.abs(x-39)<3.05 && y>=34.5 && y<=35.68;
 }
 function skyDraw8536(q,n,x,y,w,h){let i=skyImage8536(n);if(i?.complete&&i.naturalWidth){if(n.startsWith('tide:')){let hh=w*i.naturalHeight/i.naturalWidth;y+=h-hh;h=hh;}q.drawImage(i,x,y,w,h);return true;}return false;}
-function skyPreload8536(){for(let n of ['sky_landmarks890','bridge_approach_west890','bridge_approach_east890','edge8599_terrain','edge8599_terrain8546','edge8599_terrain8551','bridge_base8562','bridge_front8562','verdant8562_oak_green','verdant8562_oak_lime','verdant8562_pine','verdant8562_blossom_pink','terrain8546','watchtower8546','arch8546','column8546','terrain','cloudsea','balloon_arrival','large_island','flight_only_islet','cloud_puff','floating_debris',...skyData8536.props.map(a=>a[0]).filter(n=>n!=='sky890_meadow_house')])skyImage8536(n);for(let n of ['cloud_drift','waterfall','windmill','banner_flutter','wind_current'])for(let f=0;f<4;f++)skyImage8536(n+'_'+String(f).padStart(2,'0'));}
+function skyPreload8536(){for(let n of ['village892','sky_landmarks890','bridge_approach_west890','bridge_approach_east890','edge8599_terrain','edge8599_terrain8546','edge8599_terrain8551','bridge_base8562','bridge_front8562','verdant8562_oak_green','verdant8562_oak_lime','verdant8562_pine','verdant8562_blossom_pink','terrain8546','watchtower8546','arch8546','column8546','terrain','cloudsea','balloon_arrival','large_island','flight_only_islet','cloud_puff','floating_debris',...skyData8536.props.map(a=>a[0]).filter(n=>n!=='sky890_meadow_house')])skyImage8536(n);for(let n of ['cloud_drift','waterfall','windmill','banner_flutter','wind_current'])for(let f=0;f<4;f++)skyImage8536(n+'_'+String(f).padStart(2,'0'));}
 // Air roster only, excludes all starter families and mythical species.
 const skyPool8536=all.filter(a=>a.type==='Air'&&!a.myth&&!starterFamilies.has(a.f)&&byId[a.id]&&a.s<2).map(a=>a.id);
 const skyWild8536=skyData8536.spawns.map(([x,y],slot)=>({x:caveO843+x,y:caveO843+y,lo:32+slot%3,hi:36+slot%3,slot,pool:skyPool8536,index:slot*3,respawn:0,myth:false,riverMax8521:38,skyWild:true}));
@@ -4564,9 +4585,9 @@ paintCompanion84=function(q,o,x,y){if(aquatic8555(byId[party[lead]?.id])&&!water
 const aquaticMaps8555=new Map();
 function aquaticActors8555(r){
  if(aquaticMaps8555.has(r))return aquaticMaps8555.get(r);
- const bounds={coast:[2,45,35,44],verdant:[1,54,1,42],riverlands:[rlO820+1,rlO820+rlW820-2,rlO820+1,rlO820+rlH820-2]}[r];
+ const bounds={fen:[crOffset816-29,crOffset816-14,crOffset816+3,crOffset816+32],coast:[2,45,35,44],verdant:[1,54,1,42],riverlands:[rlO820+1,rlO820+rlW820-2,rlO820+1,rlO820+rlH820-2]}[r];
  if(!bounds)return [];
- let pool=waterPool8534(r,false).filter(aquatic8555);
+ let pool=waterPool8534(r,false).filter(a=>r==='fen'?['Tadlily','Brookip','Ripplekit','Puddcroak'].includes(a.name):aquatic8555(a));
  if(r==='coast')pool=all.filter(a=>aquatic8555(a)&&!a.myth&&!a.rift837&&a.s===0&&(!a.standalone||coastFish838.includes(a.id)||coastSwim838.includes(a.id)));
  if(!pool.length)return [];
  let cells=[];for(let y=bounds[2];y<=bounds[3];y++)for(let x=bounds[0];x<=bounds[1];x++)if(waterCell8534(x,y,r)&&!waterSolid8534(x,y))cells.push({x,y});
@@ -4585,7 +4606,7 @@ wander=function(o,dt){
  if(d>.05){let f=Math.min(d,dt*.8)/d,x=o.x+dx*f,y=o.y+dy*f;if(can(x,y)){o.x=x;o.y=y;o.moving=true;o.face=dx>=0?1:-1;o.worldDir=Math.abs(dx)>Math.abs(dy)?dx>0?2:1:dy>0?0:3;}else{o.tx=o.x;o.ty=o.y;}}
  o.phase+=dt*(o.moving?6:2);
 };
-function aquaticSync8555(){let r=waterRegion8534();for(let i=wild.length-1;i>=0;i--)if(wild[i].aqua8555&&wild[i].region8555!==r)wild.splice(i,1);if(['coast','verdant','riverlands'].includes(r))for(let o of aquaticActors8555(r))if(!wild.includes(o))wild.push(o);}
+function aquaticSync8555(){let r=waterRegion8534();for(let i=wild.length-1;i>=0;i--)if(wild[i].aqua8555&&wild[i].region8555!==r)wild.splice(i,1);if(['coast','verdant','riverlands','fen'].includes(r))for(let o of aquaticActors8555(r))if(!wild.includes(o))wild.push(o);}
 const aquaticReset8555=resetGame;resetGame=function(){aquaticMaps8555.clear();for(let i=wild.length-1;i>=0;i--)if(wild[i].aqua8555)wild.splice(i,1);return aquaticReset8555();};
 const aquaticLoad8555=load;load=function(){aquaticMaps8555.clear();for(let i=wild.length-1;i>=0;i--)if(wild[i].aqua8555)wild.splice(i,1);return aquaticLoad8555();};
 const aquaticTouch8555=touchEncounter;
@@ -7532,6 +7553,7 @@ function doubleMove8621(d,k){if(!d||d.stage!=='plan'||d.selected!=='fight8621'||
 
 // V8.6.25: universal wild approach, landing safety and map cleanup.
 function wildSanctuary8623(x,y){
+ if(crActive816()&&mountValid838()&&waterCell8534(x,y,'fen'))return false;
  if(safe(x,y)||haven(x,y))return true;
  // Treat the actual healer's neighbourhood as a safe rest area, including later maps.
  const region=healerRegion8547();if(region==='tidewake'&&(vfRegion806!=='tidewake'||rbFloor813||dungeonActive91))return false;const site=healerSite8547(region);
@@ -11402,8 +11424,52 @@ function fenBrokenDeck891(q,x,y,scale=1){
  q.fillStyle='#c09966';q.fillRect(-18,18,4,1);q.fillRect(15,-13,5,1);
  q.restore();
 }
-function fenDrawGround885(q){
+// Cache only creek coordinates. Keep both bridge footprints out of the water layer.
+const fenStream892=[];
+fenData885.rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]==='w'){
+ const x=i-fenO885,px=(crOffset816+x)*FX94,py=(crOffset816+j)*FY94;
+ fenStream892.push([px,py,(i*17+j*37)%41,fenCell885(x-1,j)!=='w',fenCell885(x+1,j)!=='w']);
+}});
+// Build a small repeating sheet once, with staggered wavelets and foam at the banks.
+let fenRippleSheet892;
+function fenRipples892(){
+ if(fenRippleSheet892)return fenRippleSheet892;
+ const c=document.createElement('canvas');c.width=48*16;c.height=40*4;
+ const q=c.getContext('2d');
+ for(let bank=0;bank<4;bank++)for(let tick=0;tick<16;tick++){
+  q.save();q.translate(tick*48,bank*40);
+  q.fillStyle='#15598155';q.fillRect(0,0,48,40);
+  const phase=tick*Math.PI/8;
+  for(let j=0;j<5;j++){
+   const a=phase+j*2.41,x=4+j*7+Math.round(Math.sin(a)*3),y=3+((tick*2+j*13)%32);
+   q.globalAlpha=.38+.32*Math.cos(a);
+   q.fillStyle='#58bada';q.fillRect(x,y+2,10,2);
+   q.fillStyle='#b8f6ff';q.fillRect(x,y,6,2);q.fillRect(x+6,y-2,4,2);
+   if(j===2){q.fillStyle='#ffffff';q.fillRect(x+4,y-2,2,6);}
+  }
+  q.globalAlpha=.55;q.fillStyle='#a2eeff';
+  if(bank&1)q.fillRect(3,2+tick*2,2,6);
+  if(bank&2)q.fillRect(43,32-tick*2,2,6);
+  q.restore();
+ }
+ return fenRippleSheet892=c;
+}
+function fenFlow892(q,t,l,r,u,v){
+ const tick=Math.floor(t*8),sheet=fenRipples892();
+ for(const [x,y,k,left,right] of fenStream892){
+  if(x<l||x>r||y<u||y>v)continue;
+  q.drawImage(sheet,((tick+k)%16)*48,(left+right*2)*40,48,40,x-24,y-20,48,40);
+ }
+}
+function fenSwimmer892(q,o,t){
+ const [x,y]=project(o.x,o.y);
+ q.save();q.beginPath();q.rect(x-36,y-64,72,66);q.clip();
+ monster(q,o.id,x,y+7+Math.sin(t*3+o.hx)*2,.7,o.face,o.phase,o.moving,false,o.worldDir);
+ q.restore();q.strokeStyle='#bbf4ffd9';q.lineWidth=1.6;q.beginPath();q.ellipse(x,y,15+Math.sin(t*4),4,0,0,Math.PI*2);q.stroke();
+}
+function fenDrawGround885(q,t,l,r,u,v){
  if(fenGround885.complete&&fenGround885.naturalWidth)q.drawImage(fenGround885,(crOffset816-fenO885-.5)*FX94,(crOffset816-.5)*FY94);
+ fenFlow892(q,t,l,r,u,v);
  if(!fenQState885('bridge').done){fenBrokenDeck891(q,(crOffset816-18.5)*FX94,(crOffset816+8.5)*FY94);return;}
  for(let i=0;i<fenData885.upper.length;i++){
   let [a,b]=fenData885.upper[i],x=(crOffset816+a-.5)*FX94,y=(crOffset816+8+i-.5)*FY94,w=(b-a+1)*FX94;
@@ -11592,6 +11658,6 @@ function releaseCheckpoint888(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseCheckpoint888();});
 window.addEventListener('pagehide',releaseCheckpoint888);
 
-boot826.engineVersion='8.9.1';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.2';boot826.coreReady=true;boot826.step();
 
 })();
