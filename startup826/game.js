@@ -1875,7 +1875,7 @@ let dexFilter831='All',dexStatus831='All',dexPage831=0,dexDetail831=null;
 function dexRecords831(){return questState.__critterdex831??={};}
 function dexState831(id){return caught.has(id)?'Registered':dexRecords831()[id]||id==='m2'&&riftState812()?.seals?.Nature?'Seen':'Unseen';}
 function dexNumber831(id){return Number.isInteger(dexNumbers831[id])?'#'+String(dexNumbers831[id]).padStart(3,'0'):'#---';}
-function dexArea831(){return tiActive809()?'Testing Island':rbFloor813?'Rootbound Ruins · Floor '+rbFloor813:vfActive806()?'Verdant Fields':biome(p.x,p.y);}
+function dexArea831(){if(trailOn894())return p.y-trailO894>=32?south919[trailOn894().d.i].name:trailOn894().d.name;return tiActive809()?'Testing Island':rbFloor813?'Rootbound Ruins · Floor '+rbFloor813:vfActive806()?'Verdant Fields':biome(p.x,p.y);}
 const guardianIds815=['m0','m1','m2','m3','m4','m8','m9'];function guardianSeal815(id){return guardianIds815.includes(id);}
 const dexBars831=bars;
 bars=function(){if(battle?.enemy&&byId[battle.enemy.id]){let id=battle.enemy.id,records=dexRecords831();if(!records[id])records[id]={level:battle.enemy.lv,area:dexArea831(),method:battle.w?.root813==='boss'?'Guardian encounter':battle.w?.trainer?'Trainer battle':'Wild encounter'};}return dexBars831();};
@@ -1885,7 +1885,7 @@ function dexPicture831(parent,a,large=false){let pic=dexEl831(parent,'canvas','d
 function dexMatch831(a){let state=dexState831(a.id);return (dexFilter831==='All'||(dexFilter831==='Guardians'?guardianSeal815(a.id):dexFilter831==='Legendaries'?a.myth&&!guardianSeal815(a.id):(a.type===dexFilter831||a.secondary===dexFilter831)))&&(dexStatus831==='All'||state===dexStatus831);}
 function dexHeader831(){let seen=dexRoster831.filter(a=>dexState831(a.id)!=='Unseen').length,owned=dexRoster831.filter(a=>caught.has(a.id)).length,total=dexRoster831.length;let el=questPanel('Critterdex',`${seen} encountered · ${owned} registered · ${total} known species${tiActive809()?' · Temporary testing records':''}`);modal='critterdex831';$('overlay').style.background='#102b32';let panel=dexEl831(el,'div','dexPanel831');let top=dexEl831(panel,'div','dexTop831');let h=dexEl831(top,'div','dexBrand831','CRITTERDEX');dexEl831(h,'small','','NEW TAURED • FIELD RESEARCH');let stat=dexEl831(top,'div','dexStats831',`${owned} / ${total} registered`);let track=dexEl831(stat,'div','dexTrack831');let fill=dexEl831(track,'i');fill.style.width=100*owned/total+'%';return panel;}
 function dexList831(){if(mode!=='world'||unbonded810())return;dexDetail831=null;let panel=dexHeader831(),tools=dexEl831(panel,'div','dexTools831');for(let type of ['All',...types836,'Guardians','Legendaries'])dexButton831(tools,type,()=>{dexFilter831=type;dexPage831=0;dexList831();},dexFilter831===type);dexButton831(tools,'Type guide',typeGuide836);let status=dexEl831(panel,'div','dexTools831');for(let s of ['All','Unseen','Seen','Registered'])dexButton831(status,s==='All'?'All records':s,()=>{dexStatus831=s;dexPage831=0;dexList831();},dexStatus831===s);let matches=dexRoster831.filter(dexMatch831),size=8,pages=Math.max(1,Math.ceil(matches.length/size));dexPage831=Math.min(dexPage831,pages-1);let grid=dexEl831(panel,'div','dexGrid831');for(let a of matches.slice(dexPage831*size,(dexPage831+1)*size)){let state=dexState831(a.id),known=state!=='Unseen',b=dexEl831(grid,'button','dexTile831 '+(known?'':'dexUnknown831'));b.type='button';if(known)b.style.setProperty('--dexType',C[a.type]||'#c2bb9a');dexEl831(b,'span','dexId831',dexNumber831(a.id)+' · '+state);if(known)dexPicture831(b,a);else dexEl831(b,'span','dexQuestion831','?');dexEl831(b,'strong','',known?a.name:'Undiscovered');dexEl831(b,'small','',known?typeText836(a):'Unknown species');b.onclick=()=>{dexDetail831=a.id;dexProfile831(a);};}if(!matches.length)dexEl831(grid,'p','','No matching entries. Try a different filter.');let foot=dexEl831(panel,'div','dexTools831 dexFoot831');let prev=dexButton831(foot,'◀ Previous',()=>{dexPage831--;dexList831();});prev.disabled=dexPage831===0;dexEl831(foot,'span','',`Page ${dexPage831+1} / ${pages}`);let next=dexButton831(foot,'Next ▶',()=>{dexPage831++;dexList831();});next.disabled=dexPage831===pages-1;dexButton831(foot,'Close',close);panel.insertBefore(foot,grid);tvEnsure();}
-function dexProfile831(a){let panel=dexHeader831(),state=dexState831(a.id),known=state!=='Unseen',registered=state==='Registered',row=dexEl831(panel,'div','dexProfile831'),art=dexEl831(row,'div','dexArt831'),info=dexEl831(row,'div','dexInfo831');dexEl831(art,'small','',dexNumber831(a.id)+' · '+state);if(known)dexPicture831(art,a,true);else dexEl831(art,'span','dexQuestion831','?');dexEl831(info,'h2','',known?a.name:'Undiscovered creature');if(!known){dexEl831(info,'p','','Encounter this species in battle to unlock its identity. Register it by obtaining it.');}else{dexEl831(info,'b','',a.type+(a.secondary?' / '+a.secondary:'')+' · '+(a.myth?'Guardian / Legendary':(a.standalone||a.id==='237-0')?'Standalone':'Evolution stage '+(a.s+1)));let note=dexRecords831()[a.id],entry=creatureNotes[a.id];if(note)dexEl831(info,'p','',`First encounter: Lv. ${note.level} · ${note.area} · ${note.method}`);else dexEl831(info,'p','','Encounter details not recorded in this save.');if(guardianSeal815(a.id)){let restored=!!riftState812()?.seals?.[a.type];dexEl831(info,'p','','Elemental seal: '+(restored?'Restored':'Not restored'));dexEl831(info,'p','','Signature attack: '+a.move);let forms=dexEl831(info,'div','dexGuardianForms815');for(let f of ['normal','rift']){let col=dexEl831(forms,'div','');let im=dexEl831(col,'img','');im.src='guardians815/'+a.name.toLowerCase()+'_'+f+'.png';im.alt=f+' '+a.name;dexEl831(col,'small','',f==='normal'?'Natural form':'Riftbound form');}}if(registered){dexEl831(info,'p','',entry?`First registered: ${entry.method} · Lv. ${entry.level}`:'Registered in an earlier expedition.');dexEl831(info,'p','',`In party: ${party.filter(c=>c.id===a.id).length} · Stored: ${storage.filter(c=>c.id===a.id).length}`);if(a.lore)dexEl831(info,'p','',a.lore);let evo=a.myth||a.standalone||a.id==='237-0'?'No evolution':a.s<a.lv.length?'Next evolution: '+a.names[a.s+1]+' at Lv. '+a.lv[a.s]:'Fully evolved';dexEl831(info,'p','',evo);dexEl831(info,'p','','Level-up moves: '+(learnDB852[a.id]||[]).map(([lv,k])=>'Lv '+lv+' '+moveDB852[k].name).join(' · '));}else dexEl831(info,'p','','Register this species to unlock its evolution, moves and full field record.');}let foot=dexEl831(panel,'div','dexTools831 dexFoot831');if(known)dexButton831(foot,'♪ Hear cry',()=>cryRequest8636(a.id,{preview:true,volume:.68,valid:()=>modal==='critterdex831'&&dexDetail831===a.id}));dexButton831(foot,'◀ Back to index',dexList831);dexButton831(foot,'Close',close);tvEnsure();}
+function dexProfile831(a){let panel=dexHeader831(),state=dexState831(a.id),known=state!=='Unseen',registered=state==='Registered',row=dexEl831(panel,'div','dexProfile831'),art=dexEl831(row,'div','dexArt831'),info=dexEl831(row,'div','dexInfo831');dexEl831(art,'small','',dexNumber831(a.id)+' · '+state);if(known)dexPicture831(art,a,true);else dexEl831(art,'span','dexQuestion831','?');dexEl831(info,'h2','',known?a.name:'Undiscovered creature');if(southHabitat919.has(a.id))dexEl831(info,'p','','Wild habitat · '+southHabitat919.get(a.id));if(!known){dexEl831(info,'p','','Encounter this species in battle to unlock its identity. Register it by obtaining it.');}else{dexEl831(info,'b','',a.type+(a.secondary?' / '+a.secondary:'')+' · '+(a.myth?'Guardian / Legendary':(a.standalone||a.id==='237-0')?'Standalone':'Evolution stage '+(a.s+1)));let note=dexRecords831()[a.id],entry=creatureNotes[a.id];if(note)dexEl831(info,'p','',`First encounter: Lv. ${note.level} · ${note.area} · ${note.method}`);else dexEl831(info,'p','','Encounter details not recorded in this save.');if(guardianSeal815(a.id)){let restored=!!riftState812()?.seals?.[a.type];dexEl831(info,'p','','Elemental seal: '+(restored?'Restored':'Not restored'));dexEl831(info,'p','','Signature attack: '+a.move);let forms=dexEl831(info,'div','dexGuardianForms815');for(let f of ['normal','rift']){let col=dexEl831(forms,'div','');let im=dexEl831(col,'img','');im.src='guardians815/'+a.name.toLowerCase()+'_'+f+'.png';im.alt=f+' '+a.name;dexEl831(col,'small','',f==='normal'?'Natural form':'Riftbound form');}}if(registered){dexEl831(info,'p','',entry?`First registered: ${entry.method} · Lv. ${entry.level}`:'Registered in an earlier expedition.');dexEl831(info,'p','',`In party: ${party.filter(c=>c.id===a.id).length} · Stored: ${storage.filter(c=>c.id===a.id).length}`);if(a.lore)dexEl831(info,'p','',a.lore);let evo=a.myth||a.standalone||a.id==='237-0'?'No evolution':a.s<a.lv.length?'Next evolution: '+a.names[a.s+1]+' at Lv. '+a.lv[a.s]:'Fully evolved';dexEl831(info,'p','',evo);dexEl831(info,'p','','Level-up moves: '+(learnDB852[a.id]||[]).map(([lv,k])=>'Lv '+lv+' '+moveDB852[k].name).join(' · '));}else dexEl831(info,'p','','Register this species to unlock its evolution, moves and full field record.');}let foot=dexEl831(panel,'div','dexTools831 dexFoot831');if(known)dexButton831(foot,'♪ Hear cry',()=>cryRequest8636(a.id,{preview:true,volume:.68,valid:()=>modal==='critterdex831'&&dexDetail831===a.id}));dexButton831(foot,'◀ Back to index',dexList831);dexButton831(foot,'Close',close);tvEnsure();}
 openPedia84=function(){if(unbonded810()){say('The Critterdex becomes available after receiving your companion.');return;}if(mode!=='world')return;dexFilter831='All';dexStatus831='All';dexPage831=0;dexList831();};$('pedia').onclick=()=>openPedia84();$('pedia').textContent='Critterdex';
 const dexClose831=close;close=function(){if(modal==='critterdex831')$('overlay').style.background='';return dexClose831();};$('close').onclick=close;
 const dexTv831=tvAction;tvAction=function(a){if(mode==='world'&&modal==='critterdex831'&&a==='back'&&dexDetail831){dexList831();return;}return dexTv831(a);};
@@ -11918,7 +11918,7 @@ function trailDist894(x,y,a,b){
  const dx=b[0]-a[0],dy=b[1]-a[1],u=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy),0,1);
  return Math.hypot(x-a[0]-dx*u,y-a[1]-dy*u)
 }
-const trailSet894=(s,x,y)=>s.has(Math.round(x)+40*Math.round(y))&&x>=0&&x<39&&y>=0&&y<32;
+const trailSet894=(s,x,y)=>s.has(Math.round(x)+40*Math.round(y))&&x>=0&&x<39&&y>=0&&y<62;
 // Coastlines, roads, plazas and architectural anchors. Coordinates are in local tiles.
 const districts896=[
 { // Saltwind. Breakwater to the west, market on the sheltered eastern wharf.
@@ -12027,12 +12027,204 @@ function inside896(x,y,a){
   if((a[i+1]>y)!==(a[j+1]>y)&&x<a[i]+(a[j]-a[i])*(y-a[i+1])/(a[j+1]-a[i+1]))odd=!odd;
  return odd
 }
+// The south roads extend existing local coordinates so old saves remain valid.
+// Each chapter stores its own flags alongside the original reward and cache.
+const south919=[
+['Gullhook Strand','The Empty Lifeboat','Pebbipeep Brambledillo Ammonyx Bloomwhorl',
+ 'The wreck’s skipper turned up at breakfast. He says the smugglers were carrying people out of the flood. The harbour board wants him arrested. Can you find his passenger list?',
+ 'Search the sail loft|crate|Six names are sewn inside a sail. The first belongs to the harbour master’s daughter. Beneath it someone stitched “White before red.”',
+ 'Salvage the tide book|rowboat|The flood boats kept their lights dark until the last crossing. The final entry reads “Blue means everyone is ashore.”',
+ 'Replay the rescue signal|lantern_post|White|Red|Blue|012',
+ 'A boat slips through the rocks. Six passengers step out with blankets and a signed account of the crossing.',
+ 'The board dropped the charges. Our skipper is taking the morning ferry again. This time his passengers can sit up on deck.'],
+['The Listening Orchard','The Last Duet','Glowpupa Webloom Hivezzle Mantlet',
+ 'The patrol came back, but a little voice still calls from the orchard. My sister and I used to sing there. I think something has been waiting years for the reply.',
+ 'Listen by the hollow|tree_sett_gold|A nest of empty shells hums a low note. The hatchlings used to begin their song here, before they could fly.',
+ 'Read the nursery rhyme|noticeboard|“High above the apple tree, back down low and home to me.” A feather trembles on the last line.',
+ 'Answer the fledgling|tree_blossom_small|High|Low|Rest|101',
+ 'A small chorus answers. The oldest bird leaves its perch and the whole flock follows it through the gap in the canopy.',
+ 'I thought they were copying us. My sister says we learned that tune from them. She wants to bring the school here next spring.'],
+['Reedglass Delta','A River for Two','Fenjaw Lumishroom Glimmerbug Mosswhorl',
+ 'The nursery is full, but the mill wheel has stopped. The miller thinks I stole his water. There used to be enough for both of us.',
+ 'Inspect the mill race|barrel|A rusted latch traps the mill gate shut. Its instructions say to lift the latch before turning the wheel.',
+ 'Trace the overflow|rowboat|A second channel runs under the reeds. The divider must be set last, once the wheel is moving.',
+ 'Balance the channels|gate_small|Turn wheel|Set divider|Lift latch|201',
+ 'The wheel catches. A second stream curls back to the pools, carrying a cloud of tiny silver eggs.',
+ 'The miller sent over a sack of flour and a very awkward apology. Tomorrow we’re baking bread for the nursery crew.'],
+['Whitecap Shelf','The Seventh Cup','Puffgeist Cairndillo Geodegg Shardback',
+ 'Six climbers came down the rope. I counted seven cups in their tent. My father used to leave one out for anyone caught in a whiteout.',
+ 'Open the summit pack|crate|Inside is a rescue flare and Dad’s dented cup. His pencilled note says to raise the shelter flag before striking a flare.',
+ 'Read the avalanche post|noticeboard|“Sound carries under the shelf. Never ring the bell until the flare has died away.” Fresh tracks lead into the snow.',
+ 'Call the missing guide|wall_pillar|Ring bell|Raise flag|Light flare|120',
+ 'The bell answers from beneath the ridge. A guide climbs out with a coil of rope and asks if the kettle is still on.',
+ 'Dad taught her on this very pass. She’s taking over his old shelter. I told her the seventh cup stays.'],
+['The Bellfoundry','The Eighth Hand','Sentrikat Cragjaw Glowcap Gloamshell',
+ 'Seven tools hang in the hall. There’s an eighth hook, worn smooth. Whoever used it was left out of the guild records.',
+ 'Read the apprentice roll|noticeboard|Children signed with fingerprints. Each morning they packed the mould with sand before the smiths poured the metal.',
+ 'Examine the casting pit|ore_stack|A little bronze bell lies in the sand. The inscription warns against breaking the mould before the pour has cooled.',
+ 'Cast the missing bell|anvil|Pour and cool|Break mould|Pack sand|201',
+ 'As the sand falls away, hundreds of tiny fingerprints appear around the rim. They match the names on the roll.',
+ 'The apprentices rang the shift bell. We’ve hung it above the guilds, where everyone can hear who started the working day.'],
+['Kilnside Terrace','The House That Moved','Caldermoth Inferboar Pyrocoil Obsidianox',
+ 'One family refuses to move back. Their roof is sound, but their little girl says the house walks every night. I promised her I’d listen.',
+ 'Check the survey stakes|wall_pillar|The house has shifted a handspan downhill. A steam vent is pushing against the foundations. Brace the wall before digging.',
+ 'Inspect the old flue|barrel|Hot air whistles beneath the bricks. The mason’s sketch shows a trench leading to the flue. Uncap it only after digging the trench.',
+ 'Divert the steam|anvil|Brace wall|Open flue|Dig trench|021',
+ 'Steam rushes up the old chimney. The survey needle settles for the first time since the eruption.',
+ 'She slept in her own bed last night. She made me promise to check every other house on the terrace, too.'],
+['Postmark Heights','Twelve Years Late','Tawngaze Crownfezant Cirrusail Gustwarden',
+ 'That letter was from Mum. She drew a little house on a cloud and wrote “If you ever want to write back.” There’s no address. She was a pilot. Maybe it’s a route.',
+ 'Read the flight ledger|noticeboard|The dawn post launched towards the rising sun. One pilot kept flying the route long after the office closed.',
+ 'Unfold the cloud chart|crate|The pencilled course turns north at the first island and west at the second. A tiny house marks the end.',
+ 'Dispatch Yara’s reply|lantern_post|North|West|East|201',
+ 'The mail balloon vanishes over the cloud bank. A moment later a silver flag rises from a roof you can barely see.',
+ 'The reply was only four words. “Put the kettle on.” I haven’t stopped smiling. Will you watch the counter while I fetch another cup?'],
+['Stormglass Point','The Fourth Watch','Lanternyx Arcwing Hushwing Noctip',
+ 'Both keepers swear someone rang a fourth bell after the rescue. That tower has been empty since the night my brother’s crew went missing.',
+ 'Check the watch book|noticeboard|The cover hides a spring and a message from the crew. “Wind the drum before you release the brake.”',
+ 'Inspect the bell buoy|rowboat|A cable connects the buoy to the tower. The tide winds it each night. The final pin engages the hammer after the brake is released.',
+ 'Restart the warning bell|lantern_post|Release brake|Wind drum|Fit pin|102',
+ 'Four clear notes roll across the bay. The buoy answers on the swell. The crew built a warning that could sound without a keeper.',
+ 'For years I thought they were calling for help. They were warning us away from the rocks. We’ll keep their watch.'],
+['Lantern End','A Name for Tomorrow','Wraithveil Duskovum Nullstar Umbroll',
+ 'I can remember Mara, but the children at school still leave a blank space beside her desk. She made a game to help us remember one another. Can you find it?',
+ 'Read the playground rules|noticeboard|“Start with your own name. Give the next person a memory that belongs to you both.” Two sets of footprints circle the yard.',
+ 'Find the last page|crate|A drawing shows two sisters sharing an umbrella. “Finish by saying the name of the person you want to come home.”',
+ 'Play the name game|anchor_fountain|Mara|Bryn|Our umbrella|120',
+ '“Bryn. Our umbrella. Mara.” A voice behind the school door says, “You always took the dry side.” A second set of lights comes on.',
+ 'She remembers me too. I bought two umbrellas this morning. We still walked home under the same one.']
+].map(([name,title,names,intro,left,right,end,result,ending],i)=>({
+ name,title,intro,result,ending,id:'south919_'+i,sites:[left,right,end].map(v=>v.split('|')),
+ pool:names.split(' ').map(n=>dexRoster831.find(a=>a.name===n).id)
+}));
+const southHabitat919=new Map();
+south919.forEach((c,i)=>c.pool.forEach(id=>southHabitat919.set(id,trails894[i].name+' · '+c.name)));
+// Land outlines, footpaths, crossings, sites and buildings. First two sites can be visited in either order.
+const reaches919=[
+['3 36 14 33 24 38 31 34 37 39 34 47 21 45 20 53 12 58 4 55 8 45|26 52 34 50 37 57 32 60 24 58',
+'18 37 13 39 7 39|13 39 15 46 10 53|18 37 22 42 30 41 34 44|26 55 31 56','30 44 30 55|12 54 26 54','7 39|34 44|31 56|10 53','7 38 farm_shed|27 39 beach_tent|31 55 lighthouse|15 50 harbour_office'],
+['2 33 16 33 18 38 28 34 37 36 35 50 31 59 21 56 12 60 2 52 7 44',
+'9 35 15 40 23 39 30 37 34 43|15 40 11 45 6 50 13 55 20 53 26 49 34 43|26 49 30 56','','6 50|30 37|20 53|30 56','10 37 farm_shed|30 36 sett_cottage_e|13 53 beach_tent|27 46 farm_shed'],
+['14 33 26 33 25 40 20 45 13 39|3 39 10 36 11 47 7 56 2 50|26 43 34 39 37 48 31 53 25 51|14 51 22 48 27 56 19 60 11 57',
+'20 36 17 40 20 42|7 40 6 46 7 52|31 44 32 49|16 55 21 54','7 40 17 40|20 42 20 54|7 52 20 52|20 46 32 46','7 52|31 44|16 55|7 40','7 51 farm_shed|9 42 beach_tent|29 48 harbour_canopy|21 53 sett_cottage_e'],
+['2 34 12 32 18 38 13 44 7 43|21 34 33 32 37 40 32 46 25 44|3 49 10 46 20 52 26 49 36 52 33 59 17 59 6 56',
+'7 36 13 40|23 40 30 37 33 42|9 51 15 55 23 55 30 53','13 40 24 40|30 41 30 54|9 40 9 52','30 37|9 51|23 55|33 42','30 36 beach_tent|7 39 farm_shed|24 54 sett_cottage_s|14 52 beach_tent'],
+['3 36 13 36 16 32 22 32 25 37 35 35 37 44 31 49 36 58 22 58 19 54 15 59 2 56 7 47',
+'19 34 19 41 7 41 8 52 15 55|19 41 31 41 29 49 23 54|8 48 18 48 29 48|19 48 19 56','','8 52|31 41|19 56|29 49','8 51 sett_hall|31 40 blacksmith|19 55 gate_small|13 39 blacksmith|24 46 gate_small'],
+['4 34 16 37 22 33 35 34 36 43 27 45 33 57 18 60 11 54 2 56 3 46 12 43',
+'30 35 29 41 19 39 9 38|19 39 16 46 8 50 5 53|16 46 22 48 27 55 18 56 8 50','','9 38|27 55|8 50|29 41','10 37 sett_red|29 40 farm_shed|8 49 blacksmith|20 54 sett_red|24 46 sett_forge'],
+['13 35 22 32 26 40 17 44 12 41|1 41 7 36 10 42 8 49 3 47|27 38 33 34 37 40 35 48 28 46|12 50 23 48 27 56 20 60 10 57',
+'19 36 19 41|5 42 6 46|31 39 33 44|14 54 22 54','5 41 32 41|19 41 19 54','31 39|6 46|22 54|14 54','31 38 sett_cottage_e|6 45 harbour_canopy|22 53 sett_blue|17 37 harbour_canopy'],
+['2 35 11 33 18 39 23 35 32 34 36 39 27 45 20 44 11 52 4 47|16 53 27 48 37 52 35 59 14 58',
+'8 36 12 41 9 47|12 41 21 41 28 38 33 39|18 55 25 54 33 56','22 41 22 55|33 39 33 56','28 38|9 47|33 56|18 55','28 37 harbour_office|6 41 farm_shed|33 55 lighthouse|23 52 farm_shed'],
+['3 35 12 32 27 35 36 33 37 49 30 59 4 58 2 46',
+'27 36 27 42 32 42 32 51 24 55 16 55 7 51 7 40 18 40 18 47 27 47 27 42|18 47 16 55|7 45 13 45','','7 40|32 51|16 55|13 45','7 39 sett_hall|13 38 sett_blue|24 40 sett_cottage_s|32 50 sett_blue|16 54 sett_cottage_s|10 49 sett_blue']
+];
+function southPlan919(d){
+ const [land,roads,decks,sites,build]=reaches919[d.i],base=districts896[d.i],x=d.nodes[0][0],y=+roads.split(' ')[1];
+ const bridge=[0,2,3,6,7].includes(d.i),conn=x+' 29 '+x+' '+y;
+ const join=(...v)=>v.filter(Boolean).join('|');
+ return {...base,land:join(base.land,land),roads:join(base.roads,roads,!bridge&&conn),decks:join(base.decks,decks,bridge&&conn),build:join(base.build,build),sites:rows896(sites)}
+}
+function southSpawn919(d,seen,wilds,points,land,props){
+ const c=south919[d.i],cells=[...seen].filter(k=>k>=34*40&&land.has(k)).map(k=>[k%40,Math.floor(k/40)]);
+ for(const [i,id] of c.pool.entries()){
+  const a=byId[id],anchor=points[8+i];
+  const choices=cells.filter(([x,y])=>!props.some(o=>o.house&&Math.abs(x-o.x)<2.5&&y<=o.y&&o.y-y<4)&&points.every(o=>Math.hypot(x-o.x,y-o.y)>2.6)&&wilds.every(o=>Math.hypot(x-o.x,y-o.y)>5));
+  const dist=([x,y])=>Math.hypot(x-anchor.x,y-anchor.y);
+  const [x,y]=choices.sort((v,w)=>dist(v)-dist(w))[0];
+  wilds.push({id,f:a.f,lv:Math.max(d.lv+i+2,a.s?a.lv?.[a.s-1]||1:1),x,y,hx:x,hy:y,tx:x,ty:y,phase:i,face:1,respawn:0,wait:i*.6,trail894:true,myth:false,habitat:{name:c.name,type:a.type}})
+ }
+}
+function southTalk919(r,o,s){
+ const d=r.d,c=south919[d.i],j=o.j;
+ const e=questPanel(j===1?d.guide:o.name,c.title+' · '+c.name);
+ const button=(label,fn)=>qButton(e,label,fn);
+ function write(flag){
+  const before=questState.__trails894,prev=trackedQuestId,gold=coins,qty=bag.great;
+  if(trailOn894()!==r||near894(r)!==o||progress894(d)!==s||s[flag])return;
+  const next={...s,[flag]:true};
+  if(flag==='south'){next.prior919=prev;trackedQuestId=c.id}
+  if(flag==='home919'){
+   coins+=300+d.lv*10;bag.great=(qty||0)+4;
+   if(prev===c.id)trackedQuestId=next.prior919===c.id?null:next.prior919||null
+  }
+  if(flag==='stash919'){coins+=100;bag.great=(qty||0)+1}
+  questState.__trails894={...before,[d.i]:next};
+  if(!save(true)){questState.__trails894=before;trackedQuestId=prev;coins=gold;bag.great=qty;say('Save failed. Please retry.');return}
+  if(flag==='stash919')r.solid.delete(o.x+40*o.y);
+  close();trailRefresh894();sfx('success');
+  say(flag==='home919'?c.title+' complete · '+(300+d.lv*10)+' gold and 4 Greater Crystals':flag==='stash919'?'Found 100 gold and a Greater Crystal':'Next · '+target894(r).name)
+ }
+ if(j===11){
+  pgText(e,s.stash919?'The pouch is empty.':'Someone tucked a sealed pouch beneath the stones.');
+  if(!s.stash919)button('Open pouch',()=>write('stash919'))
+ }else if(!s.done||(!s.south&&j!==1)){
+  pgText(e,'The trail continues into '+c.name+'. Speak to '+d.guide+(!s.done?' after finishing “'+d.title+'”.':' to begin “'+c.title+'”.'))
+ }else if(j===1){
+  npcDialoguePortrait(e,{name:d.guide,id:'trail915_'+d.i});
+  pgText(e,s.signal919?c.ending:c.intro);
+  if(!s.south){pgText(e,'Follow the southern path beyond the return gate to '+c.name+'.');button('Begin '+c.title,()=>write('south'))}
+  else if(s.signal919&&!s.home919)button('Collect reward',()=>write('home919'));
+  else if(!s.home919)pgText(e,'Next · '+target894(r).name);
+  button('Rest your party',()=>{close();healParty();say('Your companions are rested.')})
+ }else if(j===8||j===9){
+  const flag=j===8?'west919':'east919';pgText(e,c.sites[j-8][2]);
+  if(!s[flag])button('Keep this clue',()=>write(flag))
+ }else if(s.signal919)pgText(e,c.result);
+ else if(!s.west919||!s.east919)pgText(e,'You need both clues. Next · '+target894(r).name);
+ else{
+  const opts=c.sites[2],seq=opts[5],line=document.createElement('p');e.append(line);
+  function resolve(){
+   line.textContent=c.result;
+   for(const b of e.querySelectorAll('button'))b.hidden=true;
+   button('Return with the news',()=>write('signal919'));tvEnsure()
+  }
+  const clues=()=>{line.textContent=c.sites[0][2]+' '+c.sites[1][2]};
+  if(d.i===2){
+   let latch=true,wheel=false,flow=0;
+   const level=()=>{line.textContent='Water pressure · Mill '+flow+'/6 · Nursery '+(6-flow)+'/6. Both need three marks.'};
+   pgText(e,'Free the mill wheel, then split the flow evenly.');level();
+   button('Lift latch',()=>{latch=false;line.textContent='The gate swings free. The wheel can turn now.'});
+   button('Turn wheel',()=>{if(latch){line.textContent='The latch is holding the wheel.';return}wheel=true;level()});
+   for(const step of [1,-1])button(step>0?'More to mill':'More to nursery',()=>{
+    if(!wheel){line.textContent='The wheel needs to be turning first.';return}
+    flow=clamp(flow+step,0,6);level()
+   });
+   button('Set divider',()=>{if(flow===3)resolve();else line.textContent='Uneven flow. The mill has '+flow+' marks and the nursery has '+(6-flow)+'.'});
+   button('Review clues',clues)
+  }else if(d.i===6){
+   let path=[];
+   pgText(e,'Plot three legs on the mail chart, then release the balloon.');
+   const plot=()=>{line.textContent='Flight plan · '+(path.map(i=>opts[i+2]).join(' → ')||'No bearings set')};
+   plot();
+   for(let i=0;i<3;i++)button(opts[i+2],()=>{if(path.length<3)path.push(i);plot()});
+   button('Undo bearing',()=>{path.pop();plot()});
+   button('Launch',()=>{if(path.join('')===seq)resolve();else{path=[];line.textContent='The tether pulls tight in the headwind. Try again, starting towards sunrise.'}});
+   button('Review clues',clues)
+  }else{
+   let step=0;line.textContent=d.i===1?'Play the three notes of the reply.':'Choose the three actions in order.';
+   for(let i=0;i<3;i++)button(opts[i+2],()=>{
+    if(step===3)return;
+    if(d.i===1&&i!==2){const hz=i?392:587;tone(hz,hz,.31,.06)}
+    if(i!==Number(seq[step])){step=0;line.textContent='That order didn’t work. Try again from the start.';return}
+    step++;
+    line.textContent=step+' / 3 · '+opts[i+2];
+    if(step===3){if(d.i===1)for(let j=0;j<3;j++)tone(j===1?784:523,j===1?784:523,.2,.04,'sine',.45+j*.24);resolve()}
+   });
+   button('Review clues',()=>{clues();step=0})
+  }
+
+ }
+ button('Leave',close);tvEnsure()
+}
+
 function buildTrail894(d){
  const land=new Set(),deck=new Set(),path=new Set(),solid=new Set(),props=[],wilds=[],points=[],court=new Set();
  const salt=d.i*43+9,wet=['sea','marsh','sky','rain'].includes(d.theme),noise=(x,y)=>rand(x*43+y*17+salt,31);
- const pts=d.nodes,plan=districts896[d.i],polys=rows896(plan.land),roads=rows896(plan.roads),yards=rows896(plan.courts);
+ const plan=southPlan919(d),pts=d.nodes.concat(plan.sites),polys=rows896(plan.land),roads=rows896(plan.roads),yards=rows896(plan.courts);
  const lake=(x,y)=>d.i===3&&frostLakeCell913(x,y);
- for(let y=1;y<=30;y++)for(let x=1;x<=37;x++){
+ for(let y=1;y<=60;y++)for(let x=1;x<=37;x++){
   const k=x+40*y;
   if(!polys.some(a=>inside896(x+(noise(x,y)-.5)*.8,y+(noise(y,x)-.5)*.8,a))||lake(x,y))continue;
   land.add(k);
@@ -12068,7 +12260,7 @@ function buildTrail894(d){
   props.push({x,y,asset,w});occupied.add(k);
   if(w>=42&&!/flowers|rope/.test(asset))solid.add(k)
  }
- for(let y=1;y<=30;y++)for(let x=1;x<=37;x++){
+ for(let y=1;y<=60;y++)for(let x=1;x<=37;x++){
   const k=x+40*y,m=noise(x,y);
   if(!land.has(k)||solid.has(k)||path.has(k)||occupied.has(k)||pts.some(([a,b])=>Math.hypot(x-a,y-b)<2.25))continue;
   const edge=[1,-1,40,-40].some(n=>!land.has(k+n)&&!deck.has(k+n));
@@ -12080,13 +12272,16 @@ function buildTrail894(d){
   }
  }
  const walk=(x,y)=>{const k=Math.round(x)+40*Math.round(y);return (trailSet894(land,x,y)||trailSet894(deck,x,y))&&!solid.has(k)};
- const point=(j,name,asset,w)=>{const [x,y]=pts[j];points.push({j,x,y,name,asset,w})};
+ const point=(j,name,asset,w)=>{const [x,y]=pts[j>=8?j-1:j];points.push({j,x,y,name,asset,w})};
  point(0,'Back to '+d.parent,'gate_small',92);point(1,d.guide,'guide',50);
  d.clues.forEach(([name,asset],i)=>point(i+2,name,asset,/gate|tree/.test(asset)?103:asset==='rowboat'?94:62));
  point(5,settlementLandmarks912[d.i],'lantern_post',36);
  point(6,'Hidden cache','crate',42);
  const [lx,ly]=rows896(plan.build)[0];points.push({j:7,x:lx,y:ly+1,name:plan.label,asset:'noticeboard',w:44});
- for(const o of points)if(o.j!==0&&!(o.j===6&&progress894(d).cache))solid.add(o.x+40*o.y);
+  const south=south919[d.i];
+ south.sites.forEach(([name,asset],i)=>point(8+i,name,asset,/tree/.test(asset)?94:asset==='rowboat'?90:58));
+ point(11,'Sealed pouch','crate',40);
+ for(const o of points)if(o.j!==0&&!(o.j===6&&progress894(d).cache)&&!(o.j===11&&progress894(d).stash919))solid.add(o.x+40*o.y);
  for(const [i,j] of [2,3,4,5,6].entries()){
   const [x,y]=pts[j];let tiles=[];
   for(let b=y-3;b<=y+3;b++)for(let a=x-3;a<=x+3;a++)
@@ -12101,6 +12296,7 @@ function buildTrail894(d){
  const start=pts[0][0]+40*pts[0][1],seen=new Set([start]);
  for(const k of seen)for(const n of [k-1,k+1,k-40,k+40])if(!seen.has(n)&&walk(n%40,Math.floor(n/40)))seen.add(n);
  for(const cells of [land,deck])for(const k of cells)if(!seen.has(k))solid.add(k);
+ southSpawn919(d,seen,wilds,points,land,props);
  const route={d,land,deck,path,court,roads,solid,props,points,wilds,walk,wet};
  route.scenery=[...props,...points].sort((a,b)=>a.y-b.y);
  route.actors=[];route.player={hero:true};route.pet={pet:true};
@@ -12132,7 +12328,7 @@ function pine896(r){
 }
 function trailGround894(r){
  if(r.ground)return r.ground;
- const {d,land,deck,path,court,roads}=r,c=ewCanvas8661(39*48,32*40),q=c.getContext('2d');
+ const {d,land,deck,path,court,roads}=r,c=ewCanvas8661(39*48,62*40),q=c.getContext('2d');
  q.imageSmoothingEnabled=false;
  const snow=d.i===3,sky=d.i===6,cliff=sky||snow||d.i===5||d.i===4,water=r.wet&&!sky;
  const rect=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(x,y,w,h)};
@@ -12228,21 +12424,21 @@ function trailGround894(r){
  return r.ground=c
 }
 function trailMap894(q,w,h,full=false){
- const r=trailOn894(),d=r.d,z=Math.min((w-12)/39,(h-22)/32),l=(w-39*z)/2,u=16;
+ const r=trailOn894(),d=r.d,z=Math.min((w-12)/39,(h-22)/62),l=(w-39*z)/2,u=16;
  q.fillStyle='#102839';q.fillRect(0,0,w,h);
  let ground=trailGround894(r);
  if(!full){
-  const mw=Math.ceil(39*z),mh=Math.ceil(32*z);
+  const mw=Math.ceil(39*z),mh=Math.ceil(62*z);
   if(!r.mini||r.mini.width!==mw||r.mini.height!==mh){
    r.mini=ewCanvas8661(mw,mh);r.mini.getContext('2d').drawImage(ground,0,0,mw,mh)
   }
   ground=r.mini
  }
  if(d.i===3){
-  q.fillStyle='#98c1d3';q.fillRect(l,u,39*z,32*z);
+  q.fillStyle='#98c1d3';q.fillRect(l,u,39*z,62*z);
   q.fillStyle='#266582';for(const [x,y] of frostLakeTiles913(r))q.fillRect(l+x*z,u+y*z,z+.15,z+.15);
  }
- q.drawImage(ground,l,u,39*z,32*z);
+ q.drawImage(ground,l,u,39*z,62*z);
  if(full){
   q.fillStyle='#493741';q.strokeStyle='#f4dba1';q.lineWidth=1;
   for(const o of r.props)if(o.house){
@@ -12252,9 +12448,9 @@ function trailMap894(q,w,h,full=false){
  }
  const pin=(x,y,c,size)=>{E(q,l+(x+.5)*z,u+(y+.5)*z,size+1,size+1,'#162c37');E(q,l+(x+.5)*z,u+(y+.5)*z,size,size,c)};
  const target=target894(r);
- for(const o of r.points)if(o.j!==6&&(full||o===target||o.j===0||o.j===1))pin(o.x,o.y,o===target?'#ffd670':o.j===0?'#dfa5ff':'#76e8ca',full?5:2);
+ for(const o of r.points)if(o.j!==6&&o.j!==11&&(full||o===target||o.j===0||o.j===1))pin(o.x,o.y,o===target?'#ffd670':o.j===0?'#dfa5ff':'#76e8ca',full?5:2);
  pin(p.x-trailO894,p.y-trailO894,'white',full?5:2.5);
- q.fillStyle='#ffe8bd';q.font='bold '+(full?14:10)+'px system-ui';q.textAlign='center';q.fillText(d.name.toUpperCase(),w/2,12);
+ q.fillStyle='#ffe8bd';q.font='bold '+(full?14:10)+'px system-ui';q.textAlign='center';q.fillText(d.name.toUpperCase(),w/2,12,w-6);
 }
 // Reuse only the active trail's water frames and translucent sky sprites.
 function sea895(r,t){
@@ -12279,13 +12475,13 @@ function actorOrder895(a,b){return a.y-b.y}
 // Exclude the opaque Saltwind land and docks from the animated water pass.
 function saltWaterMask898(r){
  if(r.saltWater898)return r.saltWater898;
- const mask=new Path2D(),wide=8192,left=-24,top=-20,right=39*48-24,bottom=32*40-20;
+ const mask=new Path2D(),wide=8192,left=-24,top=-20,right=39*48-24,bottom=62*40-20;
  // Leave the open sea outside the map continuous at every camera position.
  mask.rect(-wide,-wide,wide*2,wide+top);
  mask.rect(-wide,bottom,wide*2,wide-bottom);
  mask.rect(-wide,top,wide+left,bottom-top);
  mask.rect(right,top,wide-right,bottom-top);
- for(let y=0;y<32;y++){
+ for(let y=0;y<62;y++){
   for(let x=0;x<39;){
    const k=x+40*y;
    if(r.land.has(k)||r.deck.has(k)){x++;continue;}
@@ -12389,7 +12585,7 @@ function trailDraw894(t,moving){
   else g.fillRect(l-1,u-1,h-l+2,b-u+2)
  }else if(d.theme==='sky'){
   const cloud=haze895(r,true);
-  for(let i=0;i<34;i++){const y=i*167%1470-90;if(y+52<u||y-88>b)continue;
+  for(let i=0;i<64;i++){const y=i*167%2690-90;if(y+52<u||y-88>b)continue;
    const x=(i*375+t*9)%2240-180;if(x+142>=l&&x-140<=h)g.drawImage(cloud,x-140,y-88)}
  }
  const ground=trailGround894(r),sx=Math.max(0,Math.floor(l+24)),sy=Math.max(0,Math.floor(u+20));
@@ -12412,7 +12608,7 @@ function trailDraw894(t,moving){
   if(o.hero){hero(g,x,y,moving);continue}
   if(o.pet){paintCompanion84(g,pet,x,y);continue}
   if(o.trail894){if(o.respawn<=0)monster(g,o.id,x,y,.69,o.face,o.phase,o.moving,false,o.dir||0);continue}
-  if(o.j===6&&s.cache)continue;
+  if(o.j===6&&s.cache||o.j===11&&s.stash919)continue;
   if(o.asset==='pine896'){g.drawImage(pine896(r),x-46,y-122,93,122);continue}
   if(o.asset==='guide'){
    shadow(g,x,y,14,4);const dir=heading8664((player.x-o.x)*48,(player.y-o.y)*40,0);
@@ -12466,13 +12662,14 @@ function trailDraw894(t,moving){
 }
 function target894(r){
  const s=progress894(r.d);
- return r.points[s.done?0:!s.active||s.solved?1:!s.a?2:!s.b?3:4]
+ if(s.done)return r.points[s.home919?0:!s.south||s.signal919?1:!s.west919?8:!s.east919?9:10];
+ return r.points[!s.active||s.solved?1:!s.a?2:!s.b?3:4]
 }
 function near894(r){
  const x=p.x-trailO894,y=p.y-trailO894;
  let best=null,dist=1.72;
  for(const o of r.points){
-  if(Math.abs(x-o.x)>=dist||Math.abs(y-o.y)>=dist||o.j===6&&progress894(r.d).cache)continue;
+  if(Math.abs(x-o.x)>=dist||Math.abs(y-o.y)>=dist||o.j===6&&progress894(r.d).cache||o.j===11&&progress894(r.d).stash919)continue;
   const delta=Math.hypot(x-o.x,y-o.y);
   if(delta<dist&&doorReach8658({x:o.x+trailO894,y:o.y+trailO894},1.72,.62)){best=o;dist=delta}
  }
@@ -12585,13 +12782,14 @@ function commit894(r,o,flag){
  if(!save(true)){questState.__trails894=before;coins=gold;bag.great=qty;trackedQuestId=prev;say('Save failed. Please retry.');return}
  if(flag==='cache')r.solid.delete(o.x+40*o.y);
  close();trailRefresh894();sfx('success');
- say(flag==='cache'?'Hidden cache · 2 Greater Crystals':flag==='done'?d.title+' complete · '+(150+d.lv*10)+' gold and 3 Greater Crystals':flag==='solved'?d.ending:'Next · '+target894(r).name)
+ say(flag==='cache'?'Hidden cache · 2 Greater Crystals':flag==='done'?d.title+' complete · '+(150+d.lv*10)+' gold and 3 Greater Crystals. Speak to '+d.guide+' again for '+south919[d.i].title+'.':flag==='solved'?d.ending:'Next · '+target894(r).name)
 }
 function talk894(r,o){
  const d=r.d,s=progress894(d);
  if(!o&&shore894())return fishingPanel838();
  if(!o)return say('Follow the gold marker or open the map to return.');
  if(o.j===0)return leave894();
+ if(o.j>=8||o.j===1&&s.done)return southTalk919(r,o,s)
  const e=questPanel(o.name,d.title),button=(label,f)=>qButton(e,label,f);
  if(o.j===1){
   npcDialoguePortrait(e,{name:d.guide,id:'trail915_'+d.i});
@@ -12679,7 +12877,7 @@ flyHere8607=()=>trailOn894()?null:trailBase894.flyHere8607();
 exitRoutes8618=()=>trailOn894()?[]:trailBase894.exitRoutes8618();
 mpRegion8614=()=>trailOn894()?'':trailBase894.mpRegion8614();
 touchEncounter=dt=>trailOn894()?tick894(trailOn894(),dt):trailBase894.touchEncounter(dt);
-recordCreature84=function(id,lv,method){const r=trailOn894();if(!r)return trailBase894.recordCreature84(id,lv,method);if(!creatureNotes[id])creatureNotes[id]={level:lv,method,region:r.d.parent,area:r.d.name}};
+recordCreature84=function(id,lv,method){const r=trailOn894();if(!r)return trailBase894.recordCreature84(id,lv,method);if(!creatureNotes[id])creatureNotes[id]={level:lv,method,region:r.d.parent,area:p.y-trailO894>=32?south919[r.d.i].name:r.d.name}};
 nearest=function(){const r=trailOn894();if(!r)return trailBase894.nearest();let o=near894(r);return o?{...o,x:o.x+trailO894,y:o.y+trailO894,service:true}:null};
 interact=function(){
  if(exitWorld8618()){
@@ -12704,8 +12902,10 @@ drawMap=function(q,w,h,full=false){if(trailOn894())return trailMap894(q,w,h,full
 open=function(k){
  const r=trailOn894();if(!r||k!=='map')return trailBase894.open(k);
  const el=questPanel(r.d.name,'White · You     Gold · Objective     Violet · Return'),c=document.createElement('canvas');
- c.width=624;c.height=512;c.style.cssText='display:block;width:min(100%,620px);max-height:50vh;object-fit:contain;margin:auto';
- trailMap894(c.getContext('2d'),624,512,true);el.append(c);
+ c.width=384;c.height=560;c.style.cssText='display:block;width:min(100%,384px);max-height:50vh;object-fit:contain;margin:auto';
+ trailMap894(c.getContext('2d'),384,560,true);el.append(c);
+ const reach=south919[r.d.i];
+ pgText(el,'South of the return gate · '+reach.name+' — '+reach.pool.map(id=>dexState831(id)==='Unseen'?dexNumber831(id):byId[id].name).join(', '));
  qButton(el,'Return to '+r.d.parent,leave894);qButton(el,'Close',close);tvEnsure()
 };
 journalData8593=function(){
@@ -12714,20 +12914,24 @@ journalData8593=function(){
   const s=progress894(d),ready=!!s.solved&&!s.done;
   const objectives=['Speak to '+d.guide,...d.clues.map(c=>c[0]),'Return to '+d.guide].map((text,i)=>({text,done:!!s[['active','a','b','solved','done'][i]]}));
   rows.push({id:d.id,title:d.title,category:'Side quests',status:s.done?'completed':s.active?'active':'available',ready,from:d.guide,location:d.name+' · '+d.parent,description:d.hint+'. '+d.intro,objectives,n:objectives.filter(a=>a.done).length,total:5,rewards:[(150+d.lv*10)+' gold · 3 Greater Crystals'],track:'trail894'})
+  if(s.done){
+   const c=south919[d.i],tasks=['Speak to '+d.guide,...c.sites.map(v=>v[0]),'Return to '+d.guide].map((text,j)=>({text,done:!!s[['south','west919','east919','signal919','home919'][j]]}));
+   rows.push({id:c.id,title:c.title,category:'Side quests',status:s.home919?'completed':s.south?'active':'available',ready:!!s.signal919&&!s.home919,from:d.guide,location:d.name+' · '+c.name,description:'South of the return gate. '+c.intro,objectives:tasks,n:tasks.filter(v=>v.done).length,total:5,rewards:[(300+d.lv*10)+' gold · 4 Greater Crystals'],track:'trail894'})
+  }
  }
  return rows
 };
 journalTrack8593=function(row){
  if(row?.track!=='trail894')return trailBase894.journalTrack8593(row);
- const d=trails894.find(o=>o.id===row.id);if(!d||progress894(d).done)return;
- setQuestTrack(trackedQuestId===d.id?null:{id:d.id});close();say(trackedQuestId?d.parent+' · '+d.hint:'Tracking main story.')
+ const d=trails894.find(o=>o.id===row.id||south919[o.i].id===row.id);if(!d||row.status==='completed')return;
+ setQuestTrack(trackedQuestId===row.id?null:{id:row.id});close();say(trackedQuestId?d.parent+' · '+d.hint:'Tracking main story.')
 };
 questNavTarget=function(){
- const r=trailOn894(),d=r?.d||trails894.find(a=>a.id===trackedQuestId);
+ const r=trailOn894(),d=r?.d||trails894.find(a=>a.id===trackedQuestId||south919[a.i].id===trackedQuestId);
  if(!d)return trailBase894.questNavTarget();
  if(!r&&parent894()!==d)return null;
  const o=r?target894(r):trailGate894(d),x=o.x+(r?trailO894:0),y=o.y+(r?trailO894:0);
- return {x,y,name:o.name,quest:{title:d.title,name:o.name},transfer:false,orderObjective8662:true,orderReady8662:r?near894(r)===o:trailNear894(d)}
+ return {x,y,name:o.name,quest:{title:progress894(d).done?south919[d.i].title:d.title,name:o.name},transfer:false,orderObjective8662:true,orderReady8662:r?near894(r)===o:trailNear894(d)}
 };
 update=function(){
  const r=trailOn894();
@@ -12739,8 +12943,8 @@ update=function(){
  const c=party[lead],o=near894(r),d=r.d;
  hud895('playerTag',profile.name+' · '+d.name);
  if(c)hud895('stats',coins+' gold · '+species(c).name+' Lv. '+c.lv+' · HP '+c.hp+'/'+statsFor(c).hp);
- hud895('zone',d.name.toUpperCase());hud895('weather',d.parent);
- hud895('target',d.title);hud895('quest',target894(r).name);$('mainQuest811').hidden=true;
+ hud895('zone',(p.y-trailO894>=32?south919[d.i].name:d.name).toUpperCase());hud895('weather',d.parent);
+ hud895('target',progress894(d).done?south919[d.i].title:d.title);hud895('quest',target894(r).name);$('mainQuest811').hidden=true;
  $('prompt').hidden=!o&&!shore894();hud895('prompt','Interact · '+(o?o.name:'Fish'));
 };
 
@@ -12842,6 +13046,6 @@ bars=function(){
 };
 page915(4);page915(5);
 
-boot826.engineVersion='8.9.18';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.19';boot826.coreReady=true;boot826.step();
 
 })();
