@@ -11855,6 +11855,13 @@ function buildTrail894(d){
   wilds.push({id,f:byId[id].f,lv:d.lv+i,x:u,y:v,hx:u,hy:v,tx:u,ty:v,phase:i,face:1,respawn:0,wait:i*.4,trail894:true,myth:false,habitat:{name:d.name,type:byId[id].type}})
  }
  const route={d,land,deck,path,solid,props,points,wilds,walk,wet};
+ route.scenery=[...props,...points].sort((a,b)=>a.y-b.y);
+ route.actors=[];route.player={hero:true};route.pet={pet:true};
+ for(const o of route.scenery){
+  const im=tideImages8[o.asset];
+  o.half=o.j===4?155:o.j===5?102:o.house?110:o.w/2+6;
+  o.tall=Math.max(o.j===4||o.house?240:112,im?.naturalWidth?Math.ceil(im.naturalHeight*o.w/im.naturalWidth):260)
+ }
  return route
 }
 function trailGround894(r){
@@ -11887,33 +11894,73 @@ function trailGround894(r){
 function trailMap894(q,w,h,full=false){
  const r=trailOn894(),d=r.d,z=Math.min((w-12)/39,(h-22)/32),l=(w-39*z)/2,u=16;
  q.fillStyle='#102839';q.fillRect(0,0,w,h);
- const ground=trailGround894(r);q.drawImage(ground,l,u,39*z,32*z);
+ let ground=trailGround894(r);
+ if(!full){
+  const mw=Math.ceil(39*z),mh=Math.ceil(32*z);
+  if(!r.mini||r.mini.width!==mw||r.mini.height!==mh){
+   r.mini=ewCanvas8661(mw,mh);r.mini.getContext('2d').drawImage(ground,0,0,mw,mh)
+  }
+  ground=r.mini
+ }
+ q.drawImage(ground,l,u,39*z,32*z);
  const pin=(x,y,c,size)=>{E(q,l+(x+.5)*z,u+(y+.5)*z,size+1,size+1,'#162c37');E(q,l+(x+.5)*z,u+(y+.5)*z,size,size,c)};
  const target=target894(r);
  for(const o of r.points)if(o.j!==6&&(full||o===target||o.j===0||o.j===1))pin(o.x,o.y,o===target?'#ffd670':o.j===0?'#dfa5ff':'#76e8ca',full?5:2);
  pin(p.x-trailO894,p.y-trailO894,'white',full?5:2.5);
  q.fillStyle='#ffe8bd';q.font='bold '+(full?14:10)+'px system-ui';q.textAlign='center';q.fillText(d.name.toUpperCase(),w/2,12);
 }
+// Reuse only the active trail's water frames and translucent sky sprites.
+function sea895(r,t){
+ const tile=ewSeaTile8661(Math.floor(t*5)%4);
+ if(!r.water)r.water=new WeakMap();
+ let pattern=r.water.get(tile);
+ if(!pattern){
+  const c=ewCanvas8661(48,40),q=c.getContext('2d');q.drawImage(tile,0,0);
+  q.fillStyle=r.d.theme==='marsh'?'#336e5170':r.d.theme==='rain'?'#10244188':'#118e921d';q.fillRect(0,0,48,40);
+  pattern=twPattern(g,c);r.water.set(tile,pattern)
+ }
+ return pattern
+}
+function haze895(r,cloud){
+ if(r.haze)return r.haze;
+ const c=ewCanvas8661(cloud?282:490,cloud?140:86),q=c.getContext('2d');
+ if(cloud){E(q,140,88,138,44,'#e5f2ff66');E(q,203,65,66,35,'#f3fbff66')}
+ else E(q,245,43,244,42,'#c9dbe617');
+ return r.haze=c
+}
+function actorOrder895(a,b){return a.y-b.y}
 function trailDraw894(t,moving){
  const r=trailOn894(),d=r.d,s=progress894(d),cx=(cam.x-trailO894)*48,cy=(cam.y-trailO894)*40;
- const l=cx-W/Z/2-170,u=cy-H*.55/Z-100,b=cy+H*.45/Z+260,h=cx+W/Z/2+170;
- nameplates=[];g.save();g.imageSmoothingEnabled=false;
- g.fillStyle=({sky:'#90b8d6',cave:'#1a1421',ash:'#3e252b',wood:'#102d28',mist:'#1c192e',snow:'#778899'})[d.theme]||'#214a59';g.fillRect(0,0,W,H);
+ const l=cx-W/Z/2,u=cy-H*.55/Z,b=cy+H*.45/Z,h=cx+W/Z/2;
+ nameplates.length=0;g.save();g.imageSmoothingEnabled=false;
+ if(!r.wet||d.theme==='sky'){
+  g.fillStyle=({sky:'#90b8d6',cave:'#1a1421',ash:'#3e252b',wood:'#102d28',mist:'#1c192e',snow:'#778899'})[d.theme]||'#214a59';g.fillRect(0,0,W,H)
+ }
  g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);
  if(r.wet&&d.theme!=='sky'){
-  const tile=ewSeaTile8661(Math.floor(t*5)%4);g.fillStyle=twPattern(g,tile);g.fillRect(l,u,h-l,b-u);
-  g.fillStyle=d.theme==='marsh'?'#336e5170':d.theme==='rain'?'#10244188':'#118e921d';g.fillRect(l,u,h-l,b-u)
+  g.fillStyle=sea895(r,t);g.fillRect(l-1,u-1,h-l+2,b-u+2)
  }else if(d.theme==='sky'){
-  for(let i=0;i<34;i++){let x=(i*375+t*9)%2240-180,y=i*167%1470-90;E(g,x,y,138,44,'#e5f2ff66');E(g,x+63,y-23,66,35,'#f3fbff66')}
+  const cloud=haze895(r,true);
+  for(let i=0;i<34;i++){const y=i*167%1470-90;if(y+52<u||y-88>b)continue;
+   const x=(i*375+t*9)%2240-180;if(x+142>=l&&x-140<=h)g.drawImage(cloud,x-140,y-88)}
  }
- g.drawImage(trailGround894(r),-24,-20);
- const player={x:p.x-trailO894,y:p.y-trailO894,hero:true};
- let list=[...r.props,...r.points,...r.wilds,player];
- if(companionOn||companionFx)list.push({x:pet.x-trailO894,y:pet.y-trailO894,pet:true});
+ const ground=trailGround894(r),sx=Math.max(0,Math.floor(l+24)),sy=Math.max(0,Math.floor(u+20));
+ const sw=Math.min(ground.width,Math.ceil(h+24))-sx,sh=Math.min(ground.height,Math.ceil(b+20))-sy;
+ if(sw>0&&sh>0)g.drawImage(ground,sx,sy,sw,sh,sx-24,sy-20,sw,sh);
+ const player=r.player,list=r.actors,sc=r.scenery;
+ player.x=p.x-trailO894;player.y=p.y-trailO894;list.length=0;
+ for(const a of r.wilds)if(a.respawn<=0)list.push(a);
+ list.push(player);
+ if(companionOn||companionFx){r.pet.x=pet.x-trailO894;r.pet.y=pet.y-trailO894;list.push(r.pet)}
+ list.sort(actorOrder895);
  const target=target894(r);
- for(const o of list.sort((a,b)=>a.y-b.y)){
-  const x=o.x*48,y=o.y*40;
-  if(x<l||x>h||y<u||y>b)continue;
+ let k=0,n=0;
+ while(k<sc.length||n<list.length){
+  const fixed=n===list.length||k<sc.length&&sc[k].y<=list[n].y;
+  const o=fixed?sc[k++]:list[n++],x=o.x*48,y=o.y*40;
+  if(y>b+320)break;
+  const half=fixed?o.half:110;
+  if(x+half<l||x-half>h||y+50<u||y-(fixed?o.tall:160)>b)continue;
   if(o.hero){hero(g,x,y,moving);continue}
   if(o.pet){paintCompanion84(g,pet,x,y);continue}
   if(o.trail894){if(o.respawn<=0)monster(g,o.id,x,y,.69,o.face,o.phase,o.moving,false,o.dir||0);continue}
@@ -11960,7 +12007,7 @@ function trailDraw894(t,moving){
   let x=((j*113+t*(rain?-62:11))%W+W)%W,y=(j*71+t*(rain?255:snow?28:8))%H;
   g.fillRect(x,y,rain?1.5:3,rain?13:3)
  }
- if(d.theme==='mist'||d.theme==='snow'){for(let j=0;j<7;j++)E(g,(j*277+t*14)%(W+460)-230,(j*117)%H,244,42,'#c9dbe617')}
+ if(d.theme==='mist'||d.theme==='snow'){const fog=haze895(r,false);for(let j=0;j<7;j++)g.drawImage(fog,(j*277+t*14)%(W+460)-475,(j*117)%H-43)}
  g.restore()
 }
 function target894(r){
@@ -11969,7 +12016,13 @@ function target894(r){
 }
 function near894(r){
  const x=p.x-trailO894,y=p.y-trailO894;
- return r.points.filter(o=>!(o.j===6&&progress894(r.d).cache)&&Math.hypot(x-o.x,y-o.y)<1.72&&doorReach8658({x:o.x+trailO894,y:o.y+trailO894},1.72,.62)).sort((a,b)=>Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0]
+ let best=null,dist=1.72;
+ for(const o of r.points){
+  if(Math.abs(x-o.x)>=dist||Math.abs(y-o.y)>=dist||o.j===6&&progress894(r.d).cache)continue;
+  const delta=Math.hypot(x-o.x,y-o.y);
+  if(delta<dist&&doorReach8658({x:o.x+trailO894,y:o.y+trailO894},1.72,.62)){best=o;dist=delta}
+ }
+ return best
 }
 function trailRefresh894(){
  trail827=[];lastPaint=-Infinity;questNavLast=-Infinity;update();drawMap(mg,180,145);questCompassUpdate(performance.now(),true)
@@ -12167,13 +12220,15 @@ update=function(){
   return result
  }
  const c=party[lead],o=near894(r),d=r.d;
- $('playerTag').textContent=profile.name+' · '+d.name;
- if(c)$('stats').textContent=coins+' gold · '+species(c).name+' Lv. '+c.lv+' · HP '+c.hp+'/'+statsFor(c).hp;
- $('zone').textContent=d.name.toUpperCase();$('weather').textContent=d.parent;
- $('target').textContent=d.title;$('quest').textContent=target894(r).name;$('mainQuest811').hidden=true;
- $('prompt').hidden=!o&&!shore894();$('prompt').textContent='Interact · '+(o?o.name:'Fish');
+ hud895('playerTag',profile.name+' · '+d.name);
+ if(c)hud895('stats',coins+' gold · '+species(c).name+' Lv. '+c.lv+' · HP '+c.hp+'/'+statsFor(c).hp);
+ hud895('zone',d.name.toUpperCase());hud895('weather',d.parent);
+ hud895('target',d.title);hud895('quest',target894(r).name);$('mainQuest811').hidden=true;
+ $('prompt').hidden=!o&&!shore894();hud895('prompt','Interact · '+(o?o.name:'Fish'));
 };
 
-boot826.engineVersion='8.9.4';boot826.coreReady=true;boot826.step();
+function hud895(id,v){const el=$(id);if(el.textContent!==v)el.textContent=v}
+
+boot826.engineVersion='8.9.5';boot826.coreReady=true;boot826.step();
 
 })();
