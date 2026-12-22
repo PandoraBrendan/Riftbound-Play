@@ -12508,7 +12508,7 @@ function talk894(r,o){
  if(o.j===0)return leave894();
  const e=questPanel(o.name,d.title),button=(label,f)=>qButton(e,label,f);
  if(o.j===1){
-  const portrait=document.createElement('img');portrait.src='cast915/guide'+d.i+'.png';portrait.alt=d.guide;portrait.className='npcDialoguePortrait';portrait.style.objectFit='contain';e.prepend(portrait);
+  npcDialoguePortrait(e,{name:d.guide,id:'trail915_'+d.i});
   pgText(e,s.solved?d.ending:d.intro);
   if(!s.active)button('I’ll help',()=>commit894(r,o,'active'));
   else if(s.solved&&!s.done)button('Collect '+(150+d.lv*10)+' gold and 3 Greater Crystals',()=>commit894(r,o,'done'));
@@ -12684,20 +12684,35 @@ function castIndex915(o){
  if(id==='fin_order'||id==='ranger'||['scout','heal','market','sky','keeper','captain','dock'].includes(id)&&name)return -1;
  return castIds915.get(id)??-1
 }
+// Each page holds eight actors with four poses for each of five independent
+// facings. The west facings use the matching east artwork reflected at draw time.
+const used916=new Map();
 function page915(i){
- const n=Math.floor(i/40);
- if(!castPages915[n]){
-  const im=new Image();castPages915[n]=im;
+ const n=i>>3;
+ let im=castPages915[n];
+ if(!im){
+  im=new Image();castPages915[n]=im;
   im.onload=()=>{lastPaint=-Infinity};
-  im.src='cast915/cast915_'+n+'.png'
+  im.src='cast916/page'+n+'.webp'
  }
- return castPages915[n]
+ if(used916.get(n)!==clock){
+  used916.set(n,clock);
+  if(used916.size>8)for(const [k,lastSeen] of used916){
+   if(k!==n&&(clock-lastSeen>4||clock<lastSeen)&&castPages915[k]?.complete){
+    used916.delete(k);castPages915[k]=null
+   }
+  }
+ }
+ return im
 }
 function paint915(q,i,x,y,h,d,f){
  const im=page915(i);if(!im.complete||!im.naturalWidth)return false;
- const size=Math.round(h*1.1),row=(Math.floor(d||0)&7),col=(Math.floor(f||0)&3);
+ const row=Math.floor(d||0)&7,col=Math.floor(f||0)&3,dir=row>4?8-row:row;
+ const scale=h/85,wide=Math.round(80*scale),high=Math.round(96*scale);
  q.save();q.imageSmoothingEnabled=false;
- q.drawImage(im,(i%8*4+col)*48,(Math.floor(i%40/8)*8+row)*48,48,48,Math.round(x-size/2),Math.round(y-size*46/48),size,size);
+ q.translate(Math.round(x),Math.round(y));
+ if(row>4)q.scale(-1,1);
+ q.drawImage(im,320*dir+80*col,(i&7)*96,80,96,-Math.round(wide/2),-Math.round(91*scale),wide,high);
  q.restore();return true
 }
 const oldNPC915=drawNPCArt;
@@ -12712,8 +12727,9 @@ function icon915(i,full=false){
  const im=page915(i);if(!im.complete||!im.naturalWidth)return null;
  const c=document.createElement('canvas');c.width=c.height=192;
  const q=c.getContext('2d');q.imageSmoothingEnabled=false;
- const z=full?48:32;
- q.drawImage(im,i%8*192+(48-z)/2,Math.floor(i%40/8)*384,z,z,0,0,192,192);
+ if(full)q.drawImage(im,0,(i&7)*96,80,96,16,0,160,192);
+ else q.drawImage(im,8,(i&7)*96+4,64,64,0,0,192,192);
+ if(castHeads915.size>=40)castHeads915.delete(castHeads915.keys().next().value);
  castHeads915.set(key,c);return c
 }
 function dialogue915(el,o,previous){
@@ -12738,8 +12754,8 @@ bars=function(){
  }
  return result
 };
-page915(0);page915(1);
+page915(4);page915(5);
 
-boot826.engineVersion='8.9.15';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.16';boot826.coreReady=true;boot826.step();
 
 })();
