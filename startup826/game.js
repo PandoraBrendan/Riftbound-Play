@@ -9675,11 +9675,22 @@ function owMeta8653(im,key,cols,rows){
  catch(_){for(let r=0;r<rows;r++)result.push([Math.max(cw,ch),cw/2,ch,Array.from({length:cols},()=>[0,0,cw,ch])]);}
  const meta=[w,h,cols,rows,result];owAtlasCache8653.set(key,meta);return meta;
 }
+// Choose one scale for every facing and stride, including dynamically loaded sheets.
+// Keep directional anchors for feet and wing motion, without rescaling for tails.
+const owExtent897=new WeakMap();
+function owSheetExtent897(meta){
+ let extent=owExtent897.get(meta);
+ if(extent!==undefined)return extent;
+ extent=1;
+ for(const row of meta[4])if(row)for(const f of row[3])if(f)extent=Math.max(extent,f[2],f[3]);
+ owExtent897.set(meta,extent);
+ return extent;
+}
 function owDraw8653(q,im,key,x,y,size,cols,rows,row,frame,wing){
  if(!im?.complete||!im.naturalWidth||!im.naturalHeight)return false;
  let meta=owMeta8653(im,key,cols,rows),cw=Math.floor(meta[0]/cols),ch=Math.floor(meta[1]/rows),rec=meta[4][row];if(!rec)return false;
- let [dim,cx,base,frames]=rec,chosen=frames[frame]?frame:frames.findIndex(Boolean);if(chosen<0)return false;
- let [rx,ry,rw,rh]=frames[chosen],scale=size/Math.max(1,dim),xx=wing?x+(rx-cx)*scale:x-rw*scale/2,yy=wing?y+(ry-base)*scale:y-rh*scale;
+ let [,cx,base,frames]=rec,chosen=frames[frame]?frame:frames.findIndex(Boolean);if(chosen<0)return false;
+ let [rx,ry,rw,rh]=frames[chosen],scale=size/owSheetExtent897(meta),xx=wing?x+(rx-cx)*scale:x-rw*scale/2,yy=wing?y+(ry-base)*scale:y-rh*scale;
  q.save();q.imageSmoothingEnabled=false;shadow(q,x,y+2,Math.min(size*.3,rw*scale*.43),size*.068);
  q.drawImage(im,chosen*cw+rx,row*ch+ry,rw,rh,Math.round(xx),Math.round(yy),rw*scale,rh*scale);q.restore();return true;
 }
@@ -12337,7 +12348,7 @@ function tick894(r,dt){
   if(o.wait<=0){o.wait=2+Math.random()*2;const a=Math.random()*Math.PI*2;o.tx=o.hx+Math.cos(a)*1.55;o.ty=o.hy+Math.sin(a)*1.55}
   const dx=o.tx-o.x,dy=o.ty-o.y,len=Math.hypot(dx,dy),step=Math.min(dt*.77,len)/(len||1),u=o.x+dx*step,v=o.y+dy*step;
   o.moving=len>.05&&r.walk(u,v)&&Math.hypot(u-r.d.nodes[1][0],v-r.d.nodes[1][1])>2;
-  if(o.moving){o.face=dx>0?1:-1;o.dir=heading8664(dx,dy);o.x=u;o.y=v}
+  if(o.moving){o.face=dx>0?1:-1;o.dir=burrowDir8561(dx,dy,o.dir??8);o.x=u;o.y=v}
  }
 }
 blocked=(x,y)=>trailOn894()?!trailOn894().walk(x-trailO894,y-trailO894):trailBase894.blocked(x,y);
@@ -12429,6 +12440,6 @@ update=function(){
 
 function hud895(id,v){const el=$(id);if(el.textContent!==v)el.textContent=v}
 
-boot826.engineVersion='8.9.6';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.7';boot826.coreReady=true;boot826.step();
 
 })();
