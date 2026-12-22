@@ -3897,7 +3897,7 @@ function flightPadNear8537(x=p.x,y=p.y){return flightPads8537.find(a=>Math.hypot
 function flightWarp8537(a){dungeonWarp91(caveO843+a.x,caveO843+a.y);trail827=[];}
 function flightClear8537(){flight8537=null;flightWild8537=null;flightGrace8537=0;}
 function flightRescue8537(msg){let f=flight8537;if(!f)return;let a=f.safe;flightClear8537();if(skyActive8536()){flightWarp8537(a);encounterGrace=2;lastPaint=-Infinity;save(true);update();}if(msg)say(msg);}
-function flightStart8537(c,a){if(!skyActive8536()||!flightReady8537()||flight8537||!flightEligible8537(c)||flightPadNear8537()!==a||mode!=='world'||area840||transport84)return false;close();unlock();flightWarp8537(a);flight8537={c,kind:flightTemplate8537(c),state:'takeoff',age:0,dir:'S',safe:a,dist:0,phase:0,fast:false,landing:null};flightGrace8537=3;for(let n of flightImageCache8537.keys())if(n.startsWith('creatures/species/')&&!n.startsWith('creatures/species/'+c.id+'/'))flightImageCache8537.delete(n);for(let d of ['N','NE','E','SE','S','SW','W','NW'])for(let k of ['hover','normal','fast','takeoff','landing']){flightImage8537('creatures/'+flight8537.kind+'/'+d+'/'+k+'.png');let n='creatures/species/'+c.id+'/'+d+'/'+k+'.png';if(c.id!=='m9'&&flightManifest8537[n])flightImage8537(n);}flightImage8537('takeoff.png');flightImage8537('landing.png');sfx('success');say('Taking flight with '+species(c).name+' · Move to a landing circle and interact.');update();return true;}
+function flightStart8537(c,a){if(!skyActive8536()||!flightReady8537()||flight8537||!flightEligible8537(c)||flightPadNear8537()!==a||mode!=='world'||area840||transport84)return false;close();unlock();flightWarp8537(a);flight8537={c,kind:flightTemplate8537(c),state:'takeoff',age:0,dir:'S',safe:a,dist:0,phase:0,fast:false,landing:null};flightGrace8537=3;for(let n of flightImageCache8537.keys())if(n.startsWith('creatures/species/')&&!n.startsWith('creatures/species/'+c.id+'/'))flightImageCache8537.delete(n);if(c.id==='m9')flightImage8537('aerovarn917.png');else for(let d of ['N','NE','E','SE','S','SW','W','NW'])for(let k of ['hover','normal','fast','takeoff','landing']){flightImage8537('creatures/'+flight8537.kind+'/'+d+'/'+k+'.png');let n='creatures/species/'+c.id+'/'+d+'/'+k+'.png';if(c.id!=='m9'&&flightManifest8537[n])flightImage8537(n);}flightImage8537('takeoff.png');flightImage8537('landing.png');sfx('success');say('Taking flight with '+species(c).name+' · Move to a landing circle and interact.');update();return true;}
 function flightLand8537(a){let f=flight8537;if(!f||f.state!=='fly'||!a||flightPadNear8537()!==a||!flightEligible8537(f.c))return false;f.state='landing';f.age=0;f.landing=a;flightWarp8537(a);flightGrace8537=3;say('Landing at '+a.name+'…');return true;}
 function flightMenu8537(a){let el=questPanel(a.name,flightTitle8537);let t=document.createElement('p');t.textContent='Choose a healthy, flight-capable Air creature from your party. Interact near a landing circle to land. Hold Run to accelerate.';el.append(t);let cs=party.filter(flightEligible8537);for(let c of cs)qButton(el,'Fly with '+species(c).name+' · Lv. '+c.lv,()=>flightStart8537(c,a));if(!cs.length){let p=document.createElement('p');p.textContent=skyRescueAvailable8554()?'No healthy flying companion. Use the free emergency rescue to return to Elara.':'No suitable healthy Air creature. Catch a bird in Cloud Meadow or rest with Elara first.';el.append(p);if(skyRescueAvailable8554())qButton(el,'Emergency return to Elara',skyRescuePanel8554);}qButton(el,'Leave',close);tvEnsure();}
 function flightCommit8537(key,n,msg){if(flightStage8537()!==n||flight8537)return false;flightState8537()[key]=true;close();sfx('success');roadSave843(msg);return true;}
@@ -3908,7 +3908,7 @@ recordStep=function(x,y){if(!flight8537)return flightBase8537.recordStep(x,y);};
 follow827=function(dt){if(!flight8537)return flightBase8537.follow827(dt);pet.x=p.x-.35;pet.y=p.y+.35;trail827=[];};
 interact=function(){if(skyActive8536()&&mode==='world'&&!modal){if(flight8537){let f=flight8537;if(f.state!=='fly')return;let a=flightPadNear8537();if(a)return flightLand8537(a);say('Land at one of the glowing circles. Follow the local map.');return;}if(flightTalk8537())return;}return flightBase8537.interact();};$('interact').onclick=interact;$('mobileInteract').onclick=interact;
 function flightBattle8537(){let f=flight8537;if(!f||f.state!=='fly'||!flightEligible8537(f.c)||!skyPool8536.length)return false;let pool=skyPool8536.filter(id=>flightTemplate8537({id}));if(!pool.length)pool=skyPool8536;let o={id:pool[Math.floor(Math.random()*pool.length)],lv:37+Math.floor(Math.random()*5),x:p.x,y:p.y,myth:false,air8537:true,respawn:0};flightWild8537=o;let ok=skyBattle8536(o);if(ok){say('A wild '+byId[o.id].name+' emerged from the clouds!');flightGrace8537=4;}return ok;}
-touchEncounter=function(dt){let f=flight8537;if(!f)return flightBase8537.touchEncounter(dt);if(mode!=='world'||modal||area840||tvPaused)return;if(!skyActive8536()||!flightEligible8537(f.c)){flightRescue8537('Your flying companion needs to rest. Returned to the last circle.');return;}f.age+=dt;f.phase+=dt;flightGrace8537=Math.max(0,flightGrace8537-dt);if(f.state==='takeoff'&&f.age>=.8){f.state='fly';f.age=0;say('You are flying · Land at a glowing circle.');}else if(f.state==='landing'&&f.age>=.8){let a=f.landing;flightClear8537();flightWarp8537(a);encounterGrace=2;roadSave843('Landed at '+a.name+'.');return;}if(f.state==='fly'&&flightGrace8537<=0&&f.dist>=5){f.dist=0;if(Math.random()<.48)flightBattle8537();}};
+touchEncounter=function(dt){let f=flight8537;if(!f)return flightBase8537.touchEncounter(dt);if(mode!=='world'||modal||area840||tvPaused)return;if(!skyActive8536()||!flightEligible8537(f.c)){flightRescue8537('Your flying companion needs to rest. Returned to the last circle.');return;}f.age+=dt;f.phase+=dt;if(f.c.id==='m9')f.beat917=((f.beat917||0)+dt*(f.state!=='fly'?1.8:f.fast&&f.moving917?2.1:1.55))%1;flightGrace8537=Math.max(0,flightGrace8537-dt);if(f.state==='takeoff'&&f.age>=.8){f.state='fly';f.age=0;say('You are flying · Land at a glowing circle.');}else if(f.state==='landing'&&f.age>=.8){let a=f.landing;flightClear8537();flightWarp8537(a);encounterGrace=2;roadSave843('Landed at '+a.name+'.');return;}if(f.state==='fly'&&flightGrace8537<=0&&f.dist>=5){f.dist=0;if(Math.random()<.48)flightBattle8537();}};
 exitBattle=function(){if(flight8537){if(!skyActive8536()||p.x<caveO843||p.y<caveO843)flightClear8537();else if(!flightEligible8537(flight8537.c))flightRescue8537('Your flying companion fainted. Returned to the last landing circle.');else{flightGrace8537=4;flight8537.dist=0;}}return flightBase8537.exitBattle();};
 skyEnter8536=function(){flightClear8537();let ok=flightBase8537.skyEnter8536();if(ok)flightPositionRowan8537();return ok;};skyLeave8536=function(){flightClear8537();return flightBase8537.skyLeave8536();};resetGame=function(){flightClear8537();return flightBase8537.resetGame();};load=function(){flightClear8537();return flightBase8537.load();};
 function flightIslandsDraw8537(q,t){for(let a of flightPads8537.slice(1).filter(a=>a.id!=='cloudPad8546'&&a.id!=='outpostPad8551'))flightArt8537(q,'island.png',a.x*48-192,a.y*40-136,384,336);}
@@ -3986,11 +3986,36 @@ function skyPadDraw890(q,a,x,y,ready,t){
 }
 
 function flightGroundDraw8537(q,t){let ready=flightReady8537();for(let a of flightPads8537){let x=a.x*48,y=a.y*40;skyPadDraw890(q,a,x,y,ready,t);if(a.id!=='pad'&&a.id!=='cloudPad8546'&&a.id!=='outpostPad8551'){let isWest=a.id==='isleWest',done=isWest?flightState8537().west:flightState8537().east;let n=isWest?'wind_crystal8539.png':'zephyr_shrine8539.png';flightArt8537(q,n,x-48,y-92,96,64);if(done){q.save();q.globalAlpha=.5+.15*Math.sin(t*3);E(q,x,y-63,9,9,'#b6f9ff');q.restore();}}}if(ready)flightStrip8537(q,'current.png',Math.floor(t*7)%6,35*48-60,25*40-40,120,80);}
+// Aerovarn uses the same wing cycle for Skyreach and overworld flight.
+// Pad each view around the chest so a turn cannot move the attachment point.
+const aeroDirections917=['S','SW','W','NW','N','NE','E','SE'];
+const aeroBeat917=[0,1,2,3,2,1];
+function aeroPaint917(q,x,y,size,d,cycle,ground,rift=false){
+ const im=flightImage8537('aerovarn917.png');
+ if(!im.complete||!im.naturalWidth)return false;
+ const frame=aeroBeat917[Math.floor(cycle*6)%6],row=Math.min(d,8-d);
+ const lift=1.8*Math.cos(2*Math.PI*cycle);
+ q.save();q.imageSmoothingEnabled=false;
+ if(ground)shadow(q,x,y+2,size*.22,size*.05);
+ q.translate(Math.round(x),Math.round(y+lift));
+ if(d>0&&d<4)q.scale(-1,1);
+ q.drawImage(im,frame*96,(row+(rift?5:0))*96,96,96,-Math.round(size/2),-Math.round(size/2),size,size);
+ q.restore();return true;
+}
+function aeroWorld917(q,x,y,size,dir,rift=false){
+ const d=dir>=8&&dir<=15?dir-8:([0,2,6,4][dir]??0);
+ return aeroPaint917(q,x,y-size*.47,size,d,clock*1.55,true,rift);
+}
 function flightMountSize8659(id,kind){
  const nominal=flightSpeciesDisplay8537[id]||(kind==='small_bird'?76:kind==='mythical_air'?150:108);
  return Math.round(nominal*.56);
 }
-function flightCreatureDraw8537(q,t,moving){let f=flight8537;if(!f)return;let x=(p.x-caveO843)*48,y=(p.y-caveO843)*40;let lift=f.state==='takeoff'?clamp(f.age/.8,0,1):f.state==='landing'?1-clamp(f.age/.8,0,1):1;let kind=f.state==='fly'?(moving?(f.fast?'fast':'normal'):'hover'):f.state;let fallback='creatures/'+f.kind+'/'+f.dir+'/'+kind+'.png',candidate='creatures/species/'+f.c.id+'/'+f.dir+'/'+kind+'.png',si=f.c.id!=='m9'&&flightManifest8537[candidate]?flightImage8537(candidate):null,useSpecies=!!(si&&si.complete&&si.naturalWidth),n=useSpecies?candidate:fallback,a=flightManifest8537[n];let fr=f.state==='fly'?Math.floor(f.phase*(f.fast?12:8))%(a?.[2]||4):Math.min(7,Math.floor(f.age*10));let h=flightMountSize8659(f.c.id,f.kind),yy=y-35*lift+Math.sin(t*5)*2*lift;let onLand=skyCells8536.has(Math.round(p.x-caveO843)+','+Math.round(p.y-caveO843));if(onLand){q.save();q.globalAlpha=.38;E(q,x,y+2,12-4*lift,4-1.5*lift,'#233a57');q.restore();}if(f.state!=='fly')flightStrip8537(q,f.state==='takeoff'?'takeoff.png':'landing.png',fr,x-64,y-50,128,100);if(['21-0','21-1','21-2'].includes(f.c.id)){let im=testArt(f.c.id,'walk'),d=['S','SW','W','NW','N','NE','E','SE'].indexOf(f.dir);if(im?.complete&&im.naturalWidth){let j=f.state==='fly'?Math.floor(f.phase*(f.fast?12:8))%4:Math.min(3,Math.floor(f.age*5));q.drawImage(im,j*48,remasterRow8569(8+Math.max(0,d))*48,48,48,x-h/2,yy-h*.60,h,h);return}}let aspect=a&&a[1]?a[0]/a[1]:1,ww=h*Math.min(1,aspect),hh=h*Math.min(1,1/aspect);
+function flightCreatureDraw8537(q,t,moving){let f=flight8537;if(!f)return;let x=(p.x-caveO843)*48,y=(p.y-caveO843)*40;let lift=f.state==='takeoff'?clamp(f.age/.8,0,1):f.state==='landing'?1-clamp(f.age/.8,0,1):1;let kind=f.state==='fly'?(moving?(f.fast?'fast':'normal'):'hover'):f.state;let fallback='creatures/'+f.kind+'/'+f.dir+'/'+kind+'.png',candidate='creatures/species/'+f.c.id+'/'+f.dir+'/'+kind+'.png',si=f.c.id!=='m9'&&flightManifest8537[candidate]?flightImage8537(candidate):null,useSpecies=!!(si&&si.complete&&si.naturalWidth),n=useSpecies?candidate:fallback,a=flightManifest8537[n];let fr=f.state==='fly'?Math.floor(f.phase*(f.fast?12:8))%(a?.[2]||4):Math.min(7,Math.floor(f.age*10));let h=flightMountSize8659(f.c.id,f.kind),yy=y-35*lift+Math.sin(t*5)*2*lift;let onLand=skyCells8536.has(Math.round(p.x-caveO843)+','+Math.round(p.y-caveO843));if(onLand){q.save();q.globalAlpha=.38;E(q,x,y+2,12-4*lift,4-1.5*lift,'#233a57');q.restore();}if(f.state!=='fly')flightStrip8537(q,f.state==='takeoff'?'takeoff.png':'landing.png',fr,x-64,y-50,128,100);if(f.c.id==='m9'){
+ f.moving917=moving;
+ const d=Math.max(0,aeroDirections917.indexOf(f.dir));
+ if(aeroPaint917(q,x,y-35*lift-h*.14,h,d,f.beat917||0,false))return;
+}
+if(['21-0','21-1','21-2'].includes(f.c.id)){let im=testArt(f.c.id,'walk'),d=['S','SW','W','NW','N','NE','E','SE'].indexOf(f.dir);if(im?.complete&&im.naturalWidth){let j=f.state==='fly'?Math.floor(f.phase*(f.fast?12:8))%4:Math.min(3,Math.floor(f.age*5));q.drawImage(im,j*48,remasterRow8569(8+Math.max(0,d))*48,48,48,x-h/2,yy-h*.60,h,h);return}}let aspect=a&&a[1]?a[0]/a[1]:1,ww=h*Math.min(1,aspect),hh=h*Math.min(1,1/aspect);
 if(!flightStrip8537(q,n,fr,x-ww/2,yy-hh*.60,ww,hh))monster(q,f.c.id,x,yy,.8*.56,1,t*2,true,false,0);}
 function flightCloudDraw8537(q,t){q.save();q.globalAlpha=.22;let n=tvPerf?2:3;for(let i=0;i<n;i++){let x=((t*.036+i*.43)%1.4)*W-W*.24;flightStrip8537(q,'cloud.png',Math.floor(t*5+i)%6,x,H*(.58+i*.12),W*.35,H*.28);}q.restore();}
 for(let [k,n] of [['FlightDay','battle_day.png'],['FlightNight','battle_night.png'],['FlightEvening','battle_evening.png']])suppliedBattleArt[k]={src:'flight8537/'+n,img:null};
@@ -9763,6 +9788,7 @@ function owDraw8653(q,im,key,x,y,size,cols,rows,row,frame,wing){
  q.drawImage(im,chosen*cw+rx,row*ch+ry,rw,rh,Math.round(xx),Math.round(yy),rw*scale,rh*scale);q.restore();return true;
 }
 function owGuardian8653(q,id,form,x,y,dir=8,phase=0,walking=false){
+ if(id==='m9'&&aeroWorld917(q,x,y,owGuardianSize8653,dir,form==='rift'))return true;
  let key=form==='rift'&&riftName8651(id)?'guardians815/'+riftName8651(id)+'_rift_walk.png':testArtData[byId[id]?.name.toLowerCase()]?.walk,
  im=form==='rift'&&riftName8651(id)?riftAtlas8651(id):testArt(id,'walk'),wing=owWing8653(id);
  if(key&&owDraw8653(q,im,key,x,y,owGuardianSize8653,4,8,remasterRow8569(dir),owFrame8653(id,phase,walking,4),wing))return true;
@@ -9775,6 +9801,7 @@ const owMonsterBase8653=monster;
 monster=function(q,id,x,y,s,face=1,phase=0,walking=false,rear=false,dir){
  if(q!==g||mode!=='world'||rear||!byId[id])return owMonsterBase8653(q,id,x,y,s,face,phase,walking,rear,dir);
  let key=testArtData[byId[id].name.toLowerCase()]?.walk,im=key&&testArt(id,'walk'),d=dir??(face<0?1:2),size=!owFollower8653&&(/^m[0-9]+$/.test(id))?owGuardianSize8653:owSize8653;
+ if(id==='m9'&&aeroWorld917(q,x,y,size,d))return;
  let [cols,rows,row]=owLayout8653(id,d),wing=owWing8653(id);
  if(key&&owDraw8653(q,im,key,x,y,size,cols,rows,row,owFrame8653(id,phase,walking,cols),wing))return;
  if(im&&!im.complete)return;
@@ -12756,6 +12783,6 @@ bars=function(){
 };
 page915(4);page915(5);
 
-boot826.engineVersion='8.9.16';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.17';boot826.coreReady=true;boot826.step();
 
 })();
