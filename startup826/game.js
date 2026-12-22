@@ -1491,9 +1491,9 @@ const vfData806={"ground":[["terrain/grass_deep","terrain/grass_deep","terrain/g
 // V8.0.6: Verdant Fields, separate local coordinate space; retain Tidewake renderer and state.
 let vfRegion806='tidewake',vfReady806=false,vfLoading806=null,vfGround806=null,vfMini806=null;
 const vfImages806={},vfTideWild806=wild.slice(),vfTideServices806=services.slice(),vfWild806=[];
-const vfGateServices806=[{k:'tideReturn806',x:8,y:43,name:'South path · Tidewake Village'},{k:'crossroadsLocked806',x:15,y:1,name:'North path · Crossroads Rest (closed)'},{k:'riverLocked806',x:54,y:29,name:'East path · Riverlands (closed)'}];
+const vfGateServices806=[{k:'tideReturn806',x:8,y:43,name:'South path · Tidewake Village'},{k:'crossroadsLocked806',x:15,y:1,name:'North path · Crossroads Rest (closed)'},{k:'riverLocked806',x:54,y:29,name:'East path · Wyrmfall Vale'}];
 const vfZones806=vfData806.zones.map((z,i)=>({...z,name:'Verdant Fields',type:'Nature',x:z.center[0],y:z.center[1],r:z.radius+.65,index:i}));
-function vfBlocked806(x,y){let i=Math.round(x),j=Math.round(y);if(i<0||i>=56||j<0||j>=44||!!vfData806.collision[j][i])return true;let trace=!!questState?.__begin810?.beyond811?.rift812?.trace;return (trace&&rootMouthSolid889(x,y))||(Math.abs(x-(trace?30:31))<.39&&Math.abs(y-5)<.38)||(Math.abs(x-31)<.87&&y<4.85&&y>3.8);}
+function vfBlocked806(x,y){let i=Math.round(x),j=Math.round(y);if(i<0||i>=56||j<0||j>=44||!!vfData806.collision[j][i])return true;let trace=!!questState?.__begin810?.beyond811?.rift812?.trace;return (trace&&rootMouthSolid889(x,y))||(Math.abs(x-(trace?30:31))<.39&&Math.abs(y-5)<.38)||(!trace&&Math.abs(x-31)<.87&&y<4.85&&y>3.8);}
 function vfHab806(x,y){if(vfBlocked806(x,y)||Math.hypot(x-8,y-41)<3)return null;return vfZones806.find(z=>Math.hypot(x-z.x,y-z.y)<=z.r)||null;}
 const vfNature831=testRoster.filter(a=>!a.myth&&a.type==='Nature'&&a.s===0&&!starterFamilies.has(a.f));const vfBug831=earlySpecies831.filter(a=>a.type==='Bug'&&a.s===0),vfAir831=earlySpecies831.filter(a=>a.type==='Air'&&a.s===0);
 const vfHabitats831=[['Nature','Bug','Nature'],['Bug','Nature','Air'],['Air','Bug','Nature'],['Nature','Air','Bug'],['Bug','Air','Nature']];
@@ -1516,7 +1516,7 @@ biome=(x,y)=>vfActive806()?'Verdant Fields':vfBase806.biome(x,y);habitat=(x,y)=>
 function vfEnter806(){if(vfReady806){vfSwitch806('verdant',8,41);return;}let panel=questPanel('Verdant Fields','Preparing the forest artwork…');let msg=document.createElement('p');msg.textContent='Loading the next region.';panel.append(msg);qButton(panel,'Cancel',close);vfLoad806().then(()=>{if(modal==='quests'&&$('overlayTitle').textContent==='Verdant Fields'){close();vfSwitch806('verdant',8,41);}}).catch(()=>{msg.textContent='Unable to load Verdant Fields. Return to Tidewake and try again.';});}
 move=(o,dx,dy)=>{let moved=vfBase806.move(o,dx,dy);if(o===p&&mode==='world'&&!modal&&!dungeonActive91){if(vfActive806()&&p.y>=42.85&&Math.abs(p.x-8)<.85&&dy>0){vfSwitch806('tidewake',24,2.4);return true;}if(!vfActive806()&&p.y<=.22&&Math.abs(p.x-24)<.85&&dy<0){vfEnter806();return true;}}return moved;};
 nearest=()=>{if(!vfActive806())return vfBase806.nearest();let near=vfGateServices806.find(o=>Math.hypot(o.x-p.x,o.y-p.y)<1.8);if(near)return {...near,service:true};return wild.filter(o=>available(o)&&habitat(p.x,p.y)===o.habitat&&Math.hypot(o.x-p.x,o.y-p.y)<1.8).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0]||null;};
-interact=()=>{if(mode!=='world'||modal)return;let n=nearest();if(!vfActive806()){if(n?.k==='northExit'){vfEnter806();return;}vfBase806.interact();return;}if(n?.k==='tideReturn806'){vfSwitch806('tidewake',24,2.4);return;}if(n?.k==='crossroadsLocked806'||n?.k==='riverLocked806'){say(n.k==='crossroadsLocked806'?'The trail to Crossroads Rest is closed for now.':'The Riverlands route is closed for now.');return;}if(n&&encounterGrace<=0&&n!==ignoredEncounter)startEncounter(n);else if(!n)say('Explore the forest trails. Walk into wild creatures to battle.');};
+interact=()=>{if(mode!=='world'||modal)return;let n=nearest();if(!vfActive806()){if(n?.k==='northExit'){vfEnter806();return;}vfBase806.interact();return;}if(n?.k==='tideReturn806'){vfSwitch806('tidewake',24,2.4);return;}if(n?.k==='riverLocked806'){if(parent894()===trails894[9]&&trailNear894(trails894[9]))guide894(trails894[9]);else say('Approach the east sign on foot.');return;}if(n?.k==='crossroadsLocked806'){say('The trail to Crossroads Rest is closed for now.');return;}if(n&&encounterGrace<=0&&n!==ignoredEncounter)startEncounter(n);else if(!n)say('Explore the forest trails. Walk into wild creatures to battle.');};
 $('interact').onclick=interact;$('mobileInteract').onclick=interact;
 // Preserve all original save fields. Store regional coordinates separately, with a safe Tidewake fallback in the original coordinate field for older builds.
 save=(quiet=false)=>{if(vfActive806()){questState.__verdant806={x:p.x,y:p.y};let x=p.x,y=p.y;try{p.x=24;p.y=2.4;return vfBase806.save(quiet);}finally{p.x=x;p.y=y;}}delete questState.__verdant806;return vfBase806.save(quiet);};
@@ -1540,10 +1540,13 @@ function vfRender806(t,moving){nameplates=[];g.fillStyle='#254d35';g.fillRect(0,
  for(let b of vfData806.bridges)vfBridge806(g,b);
  
  let near=o=>o.x*vfTX806>l&&o.x*vfTX806<r&&o.y*vfTY806>u&&o.y*vfTY806<v;
- let items=vfData806.objects.filter(near).map(o=>({...o,...(o.asset==='props/maze/rune_stone'&&o.x===31&&o.y===5&&riftState812()?.trace?{x:30,riftStone8658:true}:{}),k:'prop'})).concat(wild.filter(o=>available(o)&&near(o)).map(o=>({...o,k:'wild'})),fieldActors832().concat(nestActors8607()).filter(near).map(o=>({...o,k:'field832'})),questForestActors856().filter(near),questFieldItems8510().filter(near),treasureActors848('verdant').filter(near),vfData806.bridges.map(b=>({k:'bridgeRail847',b,x:b.x,y:b.y+.48})),[{...p,k:'hero'},...(companionOn||companionFx?[{...pet,k:'pet'}]:[])]).sort((a,b)=>a.y-b.y||a.x-b.x);
+ // Composite the cave behind actors and above the trees embedded in its cliff.
+ const cliff920=!!riftState812()?.trace;
+ if(cliff920&&near({x:31,y:5}))rootMouthDraw889(g,31*vfTX806,5.23*vfTY806,t);
+ let items=vfData806.objects.filter(o=>near(o)&&!(cliff920&&o.x>=29&&o.x<=33&&o.y<=4&&o.y>=2)).map(o=>({...o,...(o.asset==='props/maze/rune_stone'&&o.x===31&&o.y===5&&riftState812()?.trace?{x:30,riftStone8658:true}:{}),k:'prop'})).concat(wild.filter(o=>available(o)&&near(o)).map(o=>({...o,k:'wild'})),fieldActors832().concat(nestActors8607()).filter(near).map(o=>({...o,k:'field832'})),questForestActors856().filter(near),questFieldItems8510().filter(near),treasureActors848('verdant').filter(near),vfData806.bridges.map(b=>({k:'bridgeRail847',b,x:b.x,y:b.y+.48})),[{...p,k:'hero'},...(companionOn||companionFx?[{...pet,k:'pet'}]:[])]).sort((a,b)=>a.y-b.y||a.x-b.x);
  for(let o of items){let [x,y]=project(o.x,o.y);if(o.k==='treasure848')drawTreasure848(g,o,x,y,t);else if(o.k==='bridgeRail847')vfBridge806(g,o.b,true);else if(o.k==='hero')hero(g,x,y,moving);else if(o.k==='pet')paintCompanion84(g,o,x,y);else if(o.k==='wild')monster(g,o.id,x,y-bridgeLift847(o.x,o.y),.65,o.face,o.phase,o.moving,false,testDirection(o));else if(o.k==='field832')fieldDraw832(g,o,x,y,t);else if(o.k==='questHerb8510')drawHerb(g,x,y,t);else if(o.k==='questSurvey8510')questCollectDraw8510(g,o.asset,x,y,t);else if(o.k==='questCrystal856')questStone856(g,'Cracked_Purple_Rift_Crystal',o.active,x,y-8);else if(o.riftStone8658){if(!questStone856(g,'Moss_Covered_Runestone',!!riftState812()?.entrance,x,y))vfProp806(g,o,t);}else if(o.asset==='props/maze/rune_stone'&&o.x===31&&o.y===5){if(!questStone856(g,'Moss_Covered_Runestone',false,x,y))vfProp806(g,o,t);}else vfProp806(g,o,t);}
- storyCircleDraw811(g,t);riftDraw812(g,t);if(!crUnlocked816())vfLocked806(g,15,.25,'Crossroads Rest · Closed');else nameplate(15*vfTX806,.25*vfTY806-24,'Crossroads Rest · Open','#ffe8b5',12);vfLocked806(g,54.65,29,'Riverlands · Closed');
- for(let o of vfGateServices806)if(Math.hypot(o.x-p.x,o.y-p.y)<4.5)nameplate(o.x*vfTX806,o.y*vfTY806-40,o.name,'#ffe8b5',12);
+ storyCircleDraw811(g,t);riftDraw812(g,t);if(!crUnlocked816())vfLocked806(g,15,.25,'Crossroads Rest · Closed');else nameplate(15*vfTX806,.25*vfTY806-24,'Crossroads Rest · Open','#ffe8b5',12);
+ for(let o of vfGateServices806)if(o.k!=='riverLocked806'&&Math.hypot(o.x-p.x,o.y-p.y)<4.5)nameplate(o.x*vfTX806,o.y*vfTY806-40,o.name,'#ffe8b5',12);
  // Low-cost ambient fog only at distant boundaries, with the south entrance kept clear.
  g.save();g.globalAlpha=timeOfDay==='Night'?.30:.22;for(let x=0;x<56;x+=7){if(x*vfTX806<l-350||x*vfTX806>r)continue;vfDraw806(g,'fx/mist_strip',x*vfTX806-80+Math.sin(t*.12+x)*25,-54,400,100);if(x>14)vfDraw806(g,'fx/mist_strip',x*vfTX806-80,43*vfTY806-5,400,100);}g.restore();g.restore();drawCloudCoverage813(g,t,cx,cy);tideGrade804(g,t);
  if(solarLamp830()>.005)for(let o of vfData806.objects.filter(o=>o.asset==='props/lighting/lantern_wood'&&near(o))){let x=W/2+(o.x*vfTX806-cx)*Z,y=H*.55+(o.y*vfTY806-cy-18)*Z,r=52*Z;g.save();g.globalAlpha=.8*solarLamp830();g.drawImage(lampGlow87(true),x-r,y-r,r*2,r*2);g.restore();}
@@ -1761,13 +1764,33 @@ function riftHall812(){let s=mainStory811();if(!s||!normalField811())return;let 
 function riftInteract812(s){if(!s||!normalField811()||!vfActive806())return false;let r=s.rift812;if(!r)return false;if(s.step==='riftsearch'&&Math.hypot(p.x-30,p.y-8)<2.4){fieldPanel811('Rowan','A trail of echoes','I came back to take another look. That crystal is still humming. Look at the violet sparks — they’re drifting north towards that old rune stone. I bet there’s something hidden in those trees. I’ll meet you there!',()=>{if(s.step!=='riftsearch')return;r.trace=true;step811('riftseal');close();say('Follow the violet traces north of Mossy Stone Circle.');},'Investigate');return true;}if(['riftseal','riftready'].includes(s.step)&&rootMouthReach889()){if(s.step==='riftready'){fieldPanel811('Rowan','Rootbound Ruins','The seal is still holding. We should not force our way in before we’re ready.',close,'Continue');return true;}fieldPanel811('Rowan','The hidden entrance','Look! The light is revealing a cave in the cliff. There’s a symbol carved into the stone… it looks like the Nature element. Whatever is inside, I’m not letting you have all the fun. We’ll need to be ready before we go in.',()=>{if(s.step!=='riftseal')return;r.entrance=true;step811('riftready');close();sfx('success');say('Rootbound Ruins discovered! Approach the cave entrance to enter.');},'Record discovery','New location · Rootbound Ruins');return true;}return false;}
 function riftJournal812(){if(mode!=='world'||tiActive809()||!riftState812())return;let r=riftState812(),el=questPanel('Rift Journal','Chapter II · Echoes of the Rift · '+riftSealCount812()+' / 7 elemental seals');let note=document.createElement('p');note.textContent=r.seals?.Flame?'Flame Seal restored. Five Rift Fragments now resonate together.':r.seals?.Air?'Air Seal restored. Four Rift Fragments now resonate together.':r.seals?.Stone?'Stone Seal restored. Three Rift Fragments now resonate together.':r.seals?.Water?'Water Seal restored. The second Rift Fragment is recovered.':r.seals?.Nature?'Nature Seal restored. The first Rift Fragment is recovered.':r.entrance?'Rootbound Ruins discovered. Enter the ruins to investigate.':r.trace?'Violet traces lead north of Mossy Stone Circle.':'Alison believes the disturbances are connected to fractures between worlds.';el.append(note);let grid=document.createElement('div');grid.className='cards';for(let [k,color] of riftTypes812){let card=document.createElement('div');card.className='card';let c=document.createElement('canvas');c.width=100;c.height=84;let q=c.getContext('2d');q.save();q.globalAlpha=r.seals?.[k]?1:r.entrance&&k==='Nature'?.72:.25;gem(q,50,38,26,color);q.restore();q.textAlign='center';q.fillStyle='#fff0ce';q.font='bold 17px system-ui';q.fillText(r.seals?.[k]?'✓':'?',50,44);card.append(c);let title=document.createElement('b');title.textContent=k;let status=document.createElement('div');status.className='small';status.textContent=r.seals?.[k]?'Seal restored':r.entrance&&k==='Nature'?'Entrance discovered · Seal intact':'Undiscovered';card.append(title,status);grid.append(card);}el.append(grid);let fragments=document.createElement('p');fragments.textContent='Rift fragments recovered: '+(r.fragments?.length||0);el.append(fragments);let back=qButton(el,'Back to Creature Journal',()=>{close();open('journal')});tvFocus(back);}
 // The cliff is solid, including its shadowed opening. The interact point sits on the path outside.
+function rootOpen920(){
+ const s=mainStory811();
+ return vfActive806()&&!rbFloor813&&!!s?.rift812?.trace&&(s.step==='riftready'||!!s.rift812.root813?.seal);
+}
+function rootWalk920(){
+ if(!rootOpen920()||!exitWorld8618())return false;
+ const el=questPanel('Rootbound Ruins','Entering the Overgrown Halls…');
+ const cancel=qButton(el,'Stay outside',()=>{close();dungeonWarp91(31,5.95)});
+ tvEnsure();
+ const active=()=>mode==='world'&&modal==='quests'&&cancel.isConnected&&rootOpen920();
+ rbLoad813().then(()=>{
+  if(!active())return;
+  close();rbSetFloor813(1)
+ }).catch(()=>{
+  if(!active())return;
+  close();dungeonWarp91(31,5.95);say('Ruins artwork could not load. Approach the doorway to retry.')
+ });
+ return true
+}
 function rootMouthSolid889(x,y){
+ if(Math.abs(x-31)<=.67&&y>=4.64&&rootOpen920())return false;
  if(y<1.45||y>5.26)return false;
  const dx=x-31,a=Math.abs(dx);
  return a<=2.63&&y<=(a<1.38?5.26:a<2.03?5.07:4.83);
 }
 function rootMouthReach889(){
- return p.y>5.26&&Math.abs(p.x-31)<1.13&&doorReach8658({x:31,y:5.82},1.41,.20);
+ return p.y>4.63&&Math.abs(p.x-31)<1.13&&doorReach8658({x:31,y:5.82},1.41,.20);
 }
 let rootMouthArt889;
 function rootMouthDraw889(q,x,y,t){
@@ -1799,7 +1822,7 @@ function rootMouthDraw889(q,x,y,t){
 }
 
 function riftDraw812(q,t){let s=mainStory811(),r=riftState812();if(!r||!normalField811()||!vfActive806())return;let tx=vfTX806,ty=vfTY806;let near=(x,y)=>Math.abs(x*tx-cam.x*tx)<W/Z/2+160&&Math.abs(y*ty-cam.y*ty)<H/Z*.7+160;q.save();if(s.step==='riftsearch'&&near(31,8)){let [x,y]=project(31,8.8);drawNPC(q,{...rowan811,x:31,y:8.8,walking:false},x,y,t);}if(r.trace){for(let i=0;i<11;i++){let u=((t*.24+i/11)%1+1)%1,x=(30+u)*tx+Math.sin(i*2.4+t)*8,y=(8-u*3)*ty-12-Math.sin(u*Math.PI)*14;if(!near(30+u,8-u*3))continue;let a=.38+.28*Math.sin(t*3+i);q.globalAlpha=a;E(q,x,y,3,3,'#dca2ff');q.globalAlpha=a*.22;E(q,x,y,9,9,'#b873ed');}q.globalAlpha=1;if(near(31,5)){// The natural entrance is painted above the same solid cliff footprint.
-let x=31*tx,y=5.23*ty;rootMouthDraw889(q,x,y,t);
+let x=31*tx,y=5.23*ty;
 if(s.step==='riftseal'&&Math.hypot(p.x-31,p.y-5.82)<4)nameplate(x,y-109,'Cave entrance','#ddbefb',12);
 if((s.step==='riftseal'||s.step==='riftready')&&!r.root813?.seal){let [xx,yy]=project(32,5.8);drawNPC(q,{...rowan811,x:32,y:5.8,walking:false},xx,yy,t);}}}q.restore();}
 const riftNavBase812=questNavTarget;questNavTarget=()=>{let n=riftNavBase812();if(n||!normalField811())return n;let s=mainStory811();if(!s||!['chapter2end','riftsearch','riftseal'].includes(s.step))return null;let q={name:s.step==='chapter2end'?'Researcher Alison':s.step==='riftsearch'?'Mossy Stone Circle':'Ancient rune stone',title:'Echoes of the Rift'};if(s.step==='chapter2end')return vfActive806()?{x:8,y:43,name:'South path',destination:'Tidewake Village',quest:q,transfer:true}:{x:24,y:13,name:q.name,quest:q,transfer:false};return vfActive806()?{x:s.step==='riftsearch'?30:31,y:s.step==='riftsearch'?8:5.82,name:q.name,quest:q,transfer:false}:{x:24,y:1,name:'North Gate',destination:'Verdant Fields',quest:q,transfer:true};};
@@ -1824,7 +1847,7 @@ function rbOpenGate813(){let s=rbState813();return !!(s?.plates?.plate_west&&s?.
 function rbBlocked813(x,y){let f=rbLayout813(),a=Math.round(x-rbOffset813),b=Math.round(y-rbOffset813);if(!f||f.collision[b]?.[a]!==0)return true;if(rbFloor813===2&&!rbOpenGate813()&&f.events.find(e=>e.id==='seal_gate').footprint.some(([u,v])=>u===a&&v===b))return true;return false;}
 function rbWarp813(x,y){dungeonWarp91(rbOffset813+x,rbOffset813+y);}
 function rbSetFloor813(n,at){if(n===3){for(let i=0;i<6;i++){rbImage813(rbAttackPath813('rift','front',i));rbImage813(rbAttackPath813('rift','front',i,true));}for(let k of ['nature','rift'])rbImage813('battle_backgrounds/'+k+'_1920x1080.png');}rbFloor813=n;rbState813().checkpoint=Math.max(rbState813().checkpoint||1,n);close();let f=rbLayout813();rbWarp813(...(at||f.spawn));setMusicScene('world');say('Rootbound Ruins · '+f.name);save(true);update();}
-function rbEnter813(){let s=mainStory811();if(!s||s.step!=='riftready'||!vfActive806())return;let el=questPanel('Rootbound Ruins','The entrance is open. Prepare your party.');let note=document.createElement('p');note.textContent='Loading the three ruin floors…';el.append(note);qButton(el,'Cancel',close);rbLoad813().then(()=>{if(mode!=='world'||$('overlayTitle').textContent!=='Rootbound Ruins'||!modal)return;note.textContent='Ancient energy hums beyond the entrance.';let b=qButton(el,'Enter Overgrown Halls',()=>rbSetFloor813(1));tvFocus(b);let cp=rbState813().checkpoint||1;if(cp>1)qButton(el,'Resume floor '+cp,()=>rbSetFloor813(cp));}).catch(e=>{note.textContent='Unable to load ruins artwork: '+e.message;});}
+function rbEnter813(){if(!rootOpen920())return;let el=questPanel('Rootbound Ruins','The entrance is open. Prepare your party.');let note=document.createElement('p');note.textContent='Loading the three ruin floors…';el.append(note);qButton(el,'Cancel',close);rbLoad813().then(()=>{if(mode!=='world'||$('overlayTitle').textContent!=='Rootbound Ruins'||!modal)return;note.textContent='Ancient energy hums beyond the entrance.';let b=qButton(el,'Enter Overgrown Halls',()=>rbSetFloor813(1));tvFocus(b);let cp=rbState813().checkpoint||1;if(cp>1)qButton(el,'Resume floor '+cp,()=>rbSetFloor813(cp));}).catch(e=>{note.textContent='Unable to load ruins artwork: '+e.message;});}
 function rbLeave813(){rbRowan870=null;rbFloor813=0;close();dungeonWarp91(31,5.88);setMusicScene('world');roadSave843('Returned to Verdant Fields. Ruins progress saved.');}
 normalField811=()=>!rbFloor813&&rbBase813.normalField();
 blocked=(x,y)=>rbFloor813?rbBlocked813(x,y):rbBase813.blocked(x,y);land=(x,y)=>rbFloor813?!rbBlocked813(x,y):rbBase813.land(x,y);climbOK=(x,y,nx,ny)=>rbFloor813?!(Math.round(x)!==Math.round(nx)&&Math.round(y)!==Math.round(ny)&&(rbBlocked813(nx,y)||rbBlocked813(x,ny))):rbBase813.climbOK(x,y,nx,ny);elevation=(x,y)=>rbFloor813?0:rbBase813.elevation(x,y);safe=(x,y)=>rbFloor813?false:rbBase813.safe(x,y);village=(x,y)=>rbFloor813?null:rbBase813.village(x,y);haven=(x,y)=>rbFloor813?null:rbBase813.haven(x,y);habitat=(x,y)=>rbFloor813?null:rbBase813.habitat(x,y);biome=(x,y)=>rbFloor813?'Rootbound Ruins':rbBase813.biome(x,y);musicRegion=(x,y)=>rbFloor813?'Rootbound Ruins':rbBase813.musicRegion(x,y);
@@ -1839,7 +1862,7 @@ nearest=()=>{if(!rbFloor813)return rbBase813.nearest();let o=rbEvents813().filte
 function rbTalk813(person,title,text,fn=close,label='Continue',reward=''){fieldPanel811(person,title,text,fn,label,reward);}
 function rbSeal813(){let r=riftState812(),s=rbState813();if(!s.boss||s.seal)return;s.seal=true;rbRowanStart870();questSealStart859('Nature');r.seals=r.seals||{};r.seals.Nature=true;r.fragments=r.fragments||[];if(!r.fragments.includes('Nature'))r.fragments.push('Nature');save(true);update();sfx('success');rbTalk813('Rowan','Nature Seal restored','The energy is gone. Sylvarion is free! That fragment must be what Alison was looking for. Take it back to her. I’ll head south through the ruins. Take the fragment back to Alison; I’ll see you on the road.',close,'Take Rift Fragment','Nature Seal restored · Rift Fragment × 1');}
 function rbUse813(o){let s=rbState813();switch(o.id){case 'arrival':areaRun840('dungeon',rbLeave813);break;case 'stairs_up':rbSetFloor813(rbFloor813-1,rbFloors813[rbFloor813-2].exit);break;case 'stairs_down':if(rbFloor813===1&&!s.guardian){say('The corrupted creature still blocks the descent.');return;}if(rbFloor813===2&&!rbOpenGate813()){say('Activate both pressure plates first.');return;}rbSetFloor813(rbFloor813+1);break;case 'tablet_history':s.lore=true;save(true);rbTalk813('Alison','Ancient inscription','The seven seals bind the fractures between worlds. When the balance breaks, the guardians shall rise. The roots remember what we have forgotten.');break;case 'loot':if(!s.loot){questChestStart8511('rootbound_loot');s.loot=true;bag.potion+=2;bag.basic+=3;save(true);sfx('success');say('Found 2 Healing Tonics and 3 Capture Crystals.');update();}break;case 'plate_west':case 'plate_east':if(!s.plates[o.id]){s.plates[o.id]=true;questMechanismStart857(o.id);sfx('success');save(true);say(rbOpenGate813()?'Both runes awaken! The sanctuary gate opens.':'One rune awakens. Find the other plate.');update();}else say('The plate is already activated.');break;case 'seal_gate':say(rbOpenGate813()?'The gate is open.':'Two ancient plates must be activated.');break;case 'corrupted_encounter':rbTalk813('Rowan','Rift-touched creature','That Mushmote is surrounded by unstable energy. We can’t bind it safely. Defeat it to release the corruption.',()=>{close();rbStartBattle813('guardian',rbMoss813,8);},'Battle');break;case 'wild1':case 'wild2':rbStartBattle813('wild',o.species,7);break;case 'rowan':rbTalk813('Rowan','An injured rival',s.boss?'You did it. I owe you one.':'I thought I could handle it alone… my companion is exhausted. Sylvarion is beyond the shrine. Be careful — that crystal is feeding it energy.');break;case 'boss_sylvarion':rbTalk813('Rowan','Riftbound Sylvarion','The creature is losing control! We need to break the Rift’s hold, not capture it.',()=>{close();cry811();$('world').classList.remove('storyFlash811');void $('world').offsetWidth;$('world').classList.add('storyFlash811');rbStartBattle813('boss',rbSyl813,13);},'Confront Sylvarion');break;case 'nature_seal':if(s.boss)rbSeal813();else say('The Nature Seal is still corrupted.');break;case 'return':if(s.seal)areaRun840('dungeon',rbLeave813);else say('Restore the Nature Seal first.');break;}}
-interact=()=>{if(mode!=='world'||modal)return;if(rbFloor813){let o=nearest();if(o)rbUse813(o);else say('Approach a ruin feature or creature and interact.');return;}let s=mainStory811();if(normalField811()&&s?.step==='riftready'){if(vfActive806()&&rootMouthReach889()){rbEnter813();return;}if(!vfActive806()&&atHall811()&&rbState813()?.seal){let r=rbState813();if(!r.reported){rbTalk813('Alison','The first restored seal','You freed Sylvarion and restored the Nature Seal! The northern path is now open. Take the fragment with you — the researcher at Crossroads Rest may recognise it. We must learn what is trying to cross the Rifts.',()=>{if(!r.reported){r.reported=true;coins+=200;bag.potion+=3;save(true);update();}close();say('Nature investigation complete. Crossroads Rest is the next destination.');},'Continue','200 gold · 3 Healing Tonics');}else rbTalk813('Alison','The road ahead','The northern road is open. Visit Crossroads Rest and speak to Guildmaster Cairn.');return;}}return rbBase813.interact();};$('interact').onclick=interact;$('mobileInteract').onclick=interact;
+interact=()=>{if(mode!=='world'||modal)return;if(rbFloor813){let o=nearest();if(o)rbUse813(o);else say('Approach a ruin feature or creature and interact.');return;}let s=mainStory811();if(normalField811()&&(s?.step==='riftready'||rootOpen920())){if(vfActive806()&&rootMouthReach889()){rbEnter813();return;}if(!vfActive806()&&atHall811()&&rbState813()?.seal){let r=rbState813();if(!r.reported){rbTalk813('Alison','The first restored seal','You freed Sylvarion and restored the Nature Seal! The northern path is now open. Take the fragment with you — the researcher at Crossroads Rest may recognise it. We must learn what is trying to cross the Rifts.',()=>{if(!r.reported){r.reported=true;coins+=200;bag.potion+=3;save(true);update();}close();say('Nature investigation complete. Crossroads Rest is the next destination.');},'Continue','200 gold · 3 Healing Tonics');}else rbTalk813('Alison','The road ahead','The northern road is open. Visit Crossroads Rest and speak to Guildmaster Cairn.');return;}}return rbBase813.interact();};$('interact').onclick=interact;$('mobileInteract').onclick=interact;
 function rbGroundBuildLegacy841(f){let c=document.createElement('canvas');c.width=f.width*48;c.height=f.height*40;let q=c.getContext('2d');q.imageSmoothingEnabled=false;for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++){let k=f.ground[y][x];if(k!=='void'){q.fillStyle='#4d6040';q.fillRect(x*48,y*40,48,40);rbDraw813(q,'tiles/'+k+'.png',x*48,y*40,48,40);}}for(let o of f.walls)rbDraw813(q,'tiles/'+o.asset+'.png',o.x*48,o.y*40,48,40);return c;}
 function rbWorldSprite813(q,form,x,y,t){let im=rbReadyImage813(form+'/walk.png');if(!im)return;let fw=im.naturalWidth/4,fh=im.naturalHeight/4;let sz=108;shadow(q,x,y,35,9);q.drawImage(im,0,0,fw,fh,x-sz/2,y-sz,sz,sz);}
 function rbRender813(t,moving){let f=rbLayout813(),s=rbState813(),[cx,cy]=[cam.x-rbOffset813,cam.y-rbOffset813];nameplates=[];g.fillStyle='#111b19';g.fillRect(0,0,W,H);g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let c=rbGround813[rbFloor813]||(rbGround813[rbFloor813]=rbGroundBuild813(f));g.drawImage(c,-24,-20);let layout=root841[rbFloor813-1];rootPools841(g,layout,t,cx,cy);for(let o of layout.props)if(groundProp8558(o))rootProp841(g,o,t);let items=layout.props.filter(o=>!groundProp8558(o)&&o.layer!=='above').map(o=>({...o,kind:'prop'}));for(let o of rbEvents813()){if(o.kind==='switch'){let x=o.x*48,y=o.y*40;if(!questMechanism857(g,'Stone_Floor_Pressure_Plate',o.id,!!s.plates[o.id],x,y,48,40,true))rbDraw813(g,'pressure_plates/'+(s.plates[o.id]?'pressed':'ready')+'.png',x-24,y-20,48,40);}items.push(o);}if(rbFloor813===1&&s.loot)items.push({id:'loot',x:28,y:14,kind:'loot',visualOnlyChest8511:true});if(s.seal){let seal=f.events.find(o=>o.id==='nature_seal');if(seal)items.push({...seal,visualOnly859:true});}if(rbFloor813===3&&s.boss&&!s.seal)items.push({kind:'restoredGuardian8558',x:15,y:12});items.push({kind:'hero',x:p.x-rbOffset813,y:p.y-rbOffset813});if(companionOn||companionFx)items.push({kind:'pet',x:pet.x-rbOffset813,y:pet.y-rbOffset813});for(let o of items.sort((a,b)=>a.y-b.y)){let x=o.x*48,y=o.y*40;if(Math.abs(x-cx*48)>W/Z/2+180||Math.abs(y-cy*40)>H/Z+180)continue;if(o.kind==='prop'){rootProp841(g,o,t);}else if(o.kind==='hero')hero(g,x,y,moving);else if(o.kind==='pet')paintCompanion84(g,pet,x,y);else if(o.kind==='switch'){continue;/* floor sprite already drawn below actors */}else if(o.kind==='conditional_gate'&&!rbOpenGate813()){g.save();g.fillStyle='rgba(90,33,150,.65)';g.fillRect(x-48,y-66,96,66);for(let i=0;i<5;i++){let px=x-44+i*21;g.fillStyle='#ae75f0';g.fillRect(px,y-66,4,66);gem(g,px+2,y-37,9,'#e0bcff');}g.restore();}else if(o.kind==='restoredGuardian8558')rbWorldSprite813(g,'normal',x,y,t);else if(o.kind==='boss')rbWorldSprite813(g,'rift',x,y,t);else if(o.kind==='seal'){if(!questSealDraw859(g,'Nature',s.seal,x,y))rbDraw813(g,'rift_fragment/shrine.png',x-55,y-75,110,95);if(s.boss&&!s.seal&&!questCollectDraw8510(g,'Nature_Rift_Fragment',x,y-80,t))rbDraw813(g,'rift_fragment/float_0'+Math.floor(t*5.55)%4+'.png',x-20,y-108+Math.sin(t*3)*4,40,40);}else if(o.kind==='dialogue')drawNPC(g,{...rowan811,x:o.x+rbOffset813,y:o.y+rbOffset813,walking:!!o.departing870,walkDir8664:o.walkDir8664??4,walkPhase811:o.walkPhase811??0,walkAlpha811:o.walkAlpha811??1},x,y,t);else if(o.kind==='encounter'||o.kind==='wild'){monster(g,o.species||rbMoss813,x,y,.65,1,o.kind==='wild'?(o.roamPhase8528||0):t*2,!!o.roamMoving8528,false,o.roamDir8528??0);if(o.kind==='encounter')E(g,x,y-22,26,30,'#b26cf338');}else if(o.kind==='lore'){if(!questStone856(g,'Ancient_History_Tablet',s.lore,x,y))rbDraw813(g,'tiles/tablet.png',x-23,y-48,46,48);}else if(o.kind==='loot'){if(!questChestDraw8511(g,'Ancient_Moss_Covered_Stone_Chest','rootbound_loot',!!s.loot,x,y)){g.fillStyle='#b27b42';g.fillRect(x-16,y-18,32,18);g.fillStyle='#ffce7a';g.fillRect(x-3,y-13,6,8);}}if(o.id&&o.kind!=='dialogue'&&!(o.visualOnly859&&!rbRowan870)&&rbDist813(o.x,o.y)<3.5)nameplate(x,y-(o.kind==='seal'?118:o.kind==='lore'?88:52),o.visualOnly859?'Nature Seal · Restored':o.visualOnlyChest8511?'Opened chest':rbLabels813[o.id],'#e8d8a4',12);}
@@ -7414,7 +7437,7 @@ function exitRoutes8618(){
  }return a;}
  if(rlActive820()){obj(rlServices820.find(o=>o.id==='exit'),'Crossroads Rest',rlLeave820,W0);if(ridgeAvailable8523()&&ridgeState8523().brief)obj(ridgeEntry8523,'Cairnstone Ascent',ascentEnter8525,N);obj(temple843,'Temple Basin',null,null,true,'portal');return a;}
  if(crActive816()){obj(crServices816.find(o=>o.id==='east'),'Riverlands Road',rlAllowed820()?rlRequest820:null,E,rlAllowed820());add('Verdant Fields',crOffset816+20.5,crOffset816+34.7,null,S);return a;}
- if(vfActive806()){add('Crossroads Rest',15,1,null,N,crUnlocked816());add('Tidewake Village',8,42.85,null,S);if(mainStory811()?.step==='riftready')add('Rootbound Ruins',31,5.82,null,null,true,'portal');return a;}
+ if(vfActive806()){add('Crossroads Rest',15,1,null,N,crUnlocked816());add('Tidewake Village',8,42.85,null,S);if(rootOpen920())add('Rootbound Ruins',31,5.05,null,null,true,'portal');return a;}
  if(homeTown8567()){obj(homeOutside8567,homeName8658(),homeEnter8567,N,!storyLocked810(),'door');add('Verdant Fields',24,1,null,N,!storyLocked810()&&!guard811());}
  return a;
 }
@@ -11825,7 +11848,49 @@ window.addEventListener('pagehide',releaseCheckpoint888);
 
 // Nine optional trails. Each node list runs from the entry to the guide, two
 // clues, mechanism and landmark. The last node is an unmarked cache.
-const trailO894=9400,trailDef894={id:'trails894',island:0,name:'Side trails',floors:9};
+const trailO894=9400,trailDef894={id:'trails894',island:0,name:'Side trails',floors:10};
+// Wyrmfall uses the same save, weather, return and travel system as the other trails.
+// Keep the temporary Dex roster independent of the story and the trainer teams.
+const valeWild920=['Fluttermoth','Thornettle','Terracrawl','Queenspike','Widowisp','Tempestotter','Prismcarapace','Duskmew','Noctifang'];
+const valeTeam920=[
+ ['Fia',184,12,21,14,['Bramblehop','Glowpupa'],'Ready to try the meadow ring? I trained these two in the orchard.'],
+ ['Jax',187,31,19,17,['Sporecap','Voltad'],'We take turns repairing the fence. Today I’m hoping it holds.'],
+ ['Taran',181,7,9,19,['Pebdillo','Galeasant','Cinderhog'],'Watch their feet. Everyone watches the wings.'],
+ ['Dawn',191,25,37,21,['Lanternyx','Rilliver','Grovepanda'],'The dawn patrol gets the whole ford to ourselves. Fancy a round?'],
+ ['Garran',185,9,47,24,['Grizzlode','Voltaro','Shardback'],'I learnt to battle on the quarry steps. My team still knows every turn.'],
+ ['Aster',188,30,54,27,['Mossmoo','Arcwing','Tawngaze'],'The last ring faces the old nesting cliffs. Sometimes I hear them sing.']
+].map(([name,cast,x,y,lv,names,line],i)=>({name,cast,x,y,lv,line,id:'vale_ring_'+i,j:12+i,w:50,asset:'guide',team:names.map((n,k)=>[dexRoster831.find(a=>a.name===n).id,lv+k])}));
+const valeCount920=()=>valeTeam920.filter(a=>trainerWins.has(a.id)).length;
+function valeTalk920(r,o){
+ const board=o.j===7,count=valeCount920(),won=trainerWins.has(o.id);
+ const e=questPanel(board?'The Six Rings':o.name,'Wyrmfall Vale · '+count+'/6 trainers defeated');
+ if(board){
+  pgText(e,districts896[9].story);
+  pgText(e,valeTeam920.map(v=>(trainerWins.has(v.id)?'✓ ':'')+v.name+' · Lv. '+v.lv).join('   /   '));
+  if(count===6&&!progress894(r.d).rings920)qButton(e,'Claim 600 gold and 5 Greater Crystals',()=>{
+   if(trailOn894()!==r||near894(r)!==o||progress894(r.d).rings920||valeCount920()!==6)return;
+   const old=questState.__trails894,qty=bag.great,track=trackedQuestId;
+   questState.__trails894={...old,9:{...progress894(r.d),rings920:true}};
+   coins+=600;bag.great=(qty||0)+5;if(track==='rings920')trackedQuestId=null;
+   if(!save(true)){questState.__trails894=old;coins-=600;bag.great=qty;trackedQuestId=track;say('Save failed. Please retry.');return}
+   if(trackedQuestId==='rings920')trackedQuestId=null;close();trailRefresh894();say('Six Rings complete · 600 gold and 5 Greater Crystals')
+  })
+ }else{
+  npcDialoguePortrait(e,o);
+  pgText(e,won?'You earned my mark. I’ll be here if you want a rematch.':o.line);
+  pgText(e,o.team.map(([id,lv])=>byId[id].name+' Lv. '+lv).join(' · '));
+  qButton(e,won?'Rematch':'Battle',()=>{
+   if(mode!=='world'||trailOn894()!==r||near894(r)!==o)return;
+   fixParty86();if(!party[lead]?.hp)return say('Rest with Hollis before battling.');
+   close();unlock();keys.clear();touch=[0,0];
+   const [id,lv]=o.team[0],enemy=create(id,lv);
+   battle={w:{trainer:o,team:o.team,id,lv,x:trailO894+o.x,y:trailO894+o.y,myth:false,rematch832:won},enemy,max:enemy.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false};
+   testArt(id,'front');testArt(party[lead].id,'back');mode='enter';transition=0;setMusicScene('battle');say(o.name+' challenges you!')
+  })
+ }
+ qButton(e,'Leave',close);tvEnsure()
+}
+
 const trails894=[
  ['Saltwind Cove','Tidewake Village','Western beach',6,35,6,'The False Light','Jess',9,
  'A wreck on the reef still has its sails up. Someone moved the channel lamps. Help me find the real shipping lane.',
@@ -11898,7 +11963,15 @@ const trails894=[
  'Speak at the silent well|anchor_fountain|Which name belongs in the register?|Mairi|Mara|1',
  'Mara. I remember now. We used to light these lamps together. Her keepsake is in the garden where the last lantern burns.',
  'sett_blue sett_hall sett_cottage_s','tree_dark wall_pillar tree_blossom_small','Mirkit Wisplet Buzzlet','plaza_r1_c1','#403255','#78627f','mist',
- [[27,28],[25,22],[9,19],[30,10],[8,6],[18,12],[34,21]],'01 12 25 53 31 54 24 16']
+ [[27,28],[25,22],[9,19],[30,10],[8,6],[18,12],[34,21]],'01 12 25 53 31 54 24 16'],
+ ['Wyrmfall Vale','Verdant Fields','East path beyond the pond',54,29,12,'The Vanishing Herd','Hollis',28,
+ 'The meadow is empty every dawn. The trainers blame a winged beast, but the tracks all run towards the ridge. Can you check the old grazing posts?',
+ 'Inspect the grazing post|wall_pillar|The hoofprints are evenly spaced. Whatever crossed this field was walking calmly, right past the warning bell.',
+ 'Search the shepherd’s shed|crate|You find a whistle with two holes and a note. “One call brings the herd to water. Two send them uphill.”',
+ 'Call the herd to water|lantern_post|How many calls bring the herd back to the springs?|One call|Two calls|0',
+ 'The herd is drinking at the springs again. Someone was sending them uphill on purpose. I found a little brass tag caught in the lead animal’s wool.',
+ 'sett_cottage_e farm_shed sett_hall','tree_sett_green boundary_rock_mid804 flowers_white','Fluttermoth Thornettle Terracrawl','grass_light','#87ac64','#bd9661','vale',
+ [[5,28],[8,23],[14,8],[32,7],[22,18],[17,15],[34,26]],'01 12 23 34 45']
 ].map(([name,parent,hint,x,y,lv,title,guide,art,intro,a,b,c,ending,houses,props,pool,tile,tint,path,theme,nodes,links],i)=>({
  i,id:'trail894_'+i,name,parent,hint,x,y,lv,title,guide,art,intro,ending,theme,tile,tint,path,nodes,
  clues:[a,b,c].map(v=>v.split('|')),houses:houses.split(' '),props:props.split(' '),pool:pool.split(' ').map(n=>all.find(a=>a.name===n)?.id),
@@ -11906,10 +11979,10 @@ const trails894=[
 }));
 const trailOn894=()=>dungeonActive91?.def===trailDef894?dungeonActive91.trail:null;
 const progress894=d=>questState.__trails894?.[d.i]||{};
-const trailOrigin894=[[0,0],[0,0],[180,180],[400,400],[400,400],[790,460],[400,400],[9000,9000],[7200,7200]];
+const trailOrigin894=[[0,0],[0,0],[180,180],[400,400],[400,400],[790,460],[400,400],[9000,9000],[7200,7200],[0,0]];
 function parent894(){
  if(rbFloor813||tiActive809()||flight8537||mount838||transport84||guReplay814||area840||(worldHandoff8519&&!worldHandoff8519.trail918)||storyWalking811()||storyLocked810())return null;
- let i=homeTown8567()?0:vfActive806()?1:rlActive820()?2:ascentActive8525()?3:ridgeActive8523()&&dungeonActive91.floor===1?4:ashActive8586()?5:orderExterior8662()?6:ewOn8660()?7:dsOn()?8:-1;
+ let i=homeTown8567()?0:vfActive806()?(p.x>=30?9:1):rlActive820()?2:ascentActive8525()?3:ridgeActive8523()&&dungeonActive91.floor===1?4:ashActive8586()?5:orderExterior8662()?6:ewOn8660()?7:dsOn()?8:-1;
  return trails894[i]||null;
 }
 function trailGate894(d){const [ox,oy]=trailOrigin894[d.i];return {x:ox+d.x,y:oy+d.y,name:d.name}}
@@ -11984,7 +12057,15 @@ const districts896=[
  courts:'5 7 11 11|15 12 21 16|24 10 33 13|24 22 29 25',
  build:'14 8 sett_cottage_s|22 7 sett_shop|26 10 sett_red|16 21 sett_cottage_e|6 18 sett_blue|32 16 sett_farm_n|21 26 farm_shed',
  detail:'12 13 lantern_post 45|14 16 bench 72|22 13 lantern_post 45|28 12 bench 72|33 19 garden_flowers 98|35 23 garden_flowers 98|31 23 tree_sett_cherry 105|11 20 bench 74|8 10 garden_flowers 110|10 10 bench 72|6 10 lantern_post 44|26 25 lantern_post 45|19 18 wall_pillar 71',
- label:'The empty music room',story:'Someone has left two seats at the piano. The first music book is signed Bryn. The second has lost its cover.'}
+ label:'The empty music room',story:'Someone has left two seats at the piano. The first music book is signed Bryn. The second has lost its cover.'},
+{
+ land:'1 5 8 2 17 5 26 2 35 4 37 15 34 24 36 30 18 31 11 29 2 31 4 22 1 15',
+ roads:'5 28 5 24 11 23 17 24 23 23 29 19 33 14 32 7|11 23 8 17 7 10 14 8 21 10 29 9 32 7|8 17 17 15 21 10|17 15 22 18 29 19|17 24 17 29 5 29|23 23 31 26',
+ courts:'4 7 10 11|9 19 15 23|28 17 34 21|14 21 20 25|23 35 28 39|6 45 12 49|27 52 33 56',
+ build:'17 22 sett_hall|10 25 sett_red|21 21 farm_shed|28 14 beach_tent|23 6 sett_cottage_e|12 14 farm_shed',
+ detail:'14 22 lantern_post 42|20 22 lantern_post 42|19 25 bench 68|3 10 tree_dark 100|10 12 crate 40|11 12 barrel 39|22 9 wall_pillar 74|24 9 wall_pillar 74|32 13 ore_stack 48|18 19 flowers_white 35|26 24 tree_sett_gold 100|3 20 boundary_rock_mid804 70|34 19 barrel 46|17 38 tree_sett_gold 94|16 39 bench 75|34 50 wall_pillar 72|31 50 wall_pillar 72|6 43 crate 48|8 43 barrel 43|24 57 tree_dark 101|25 57 tree_dark 101',
+ label:'Six Rings board',story:'Six training rings run from the meadow to the nesting cliffs. Challenge their keepers in any order. Return to this board with all six marks for 600 gold and five Greater Crystals.'}
+
 ];
 
 // V8.9.12: Dedicated local landmark atlas. Reuse the original authored map and
@@ -12011,11 +12092,13 @@ function settlementPaint912(q,key,x,y,w){
  q.drawImage(atlas,sx,sy,sw,sh,x-ww/2,y-hh,ww,hh);return true
 }
 function settlementHouseKey912(d,asset,slot,last=false){
+ if(d.i===9)return settlementRegional912[5][asset]||settlementRegional912[1][asset]||settlementRegional912[3][asset];
  return slot===settlementHeroSlot912[d.i]?(last?'heroclosed'+d.i:'hero'+d.i):
  last?'closed'+d.i:settlementRegional912[d.i][asset];
 }
 function settlementObject912(r,o,s){
  if(o.house)return settlementHouseKey912(r.d,o.asset,o.slot912,o.last&&!s.solved);
+ if(r.d.i===9)return null;
  if(o.j>=2&&o.j<=4)return 'p'+r.d.i+'_'+(o.j-2)+(o.j===4&&s.solved?'on':'');
  return null;
 }
@@ -12092,10 +12175,17 @@ const south919=[
  'Find the last page|crate|A drawing shows two sisters sharing an umbrella. “Finish by saying the name of the person you want to come home.”',
  'Play the name game|anchor_fountain|Mara|Bryn|Our umbrella|120',
  '“Bryn. Our umbrella. Mara.” A voice behind the school door says, “You always took the dry side.” A second set of lights comes on.',
- 'She remembers me too. I bought two umbrellas this morning. We still walked home under the same one.']
+ 'She remembers me too. I bought two umbrellas this morning. We still walked home under the same one.'],
+['The Nesting Grounds','The Last Watchkeeper','Tempestotter Prismcarapace Duskmew Noctifang',
+ 'That brass tag belonged to my gran. She kept the nesting grounds warm long after the last dragons left. I think she trained the herd to walk her rounds.',
+ 'Read the watchkeeper’s slate|noticeboard|“Start at the eastern vent. The morning sun warms its cap enough to lift it.” A hoof has worn a groove in the stone.',
+ 'Check the cracked brazier|ore_stack|The vent fed a brazier under the nest. A clay cover once trapped the heat after the coals were lit.',
+ 'Warm the empty nest|anchor_fountain|Light coals|Cover nest|Open vent|201',
+ 'Warm air rolls across the terrace. The herd settles around a single impression in the clay, too large for any of their hooves.',
+ 'Gran knew she might never see a dragon. She kept the place ready anyway. I’ll take the morning watch.']
 ].map(([name,title,names,intro,left,right,end,result,ending],i)=>({
  name,title,intro,result,ending,id:'south919_'+i,sites:[left,right,end].map(v=>v.split('|')),
- pool:names.split(' ').map(n=>dexRoster831.find(a=>a.name===n).id)
+ pool:(i===9?valeWild920.slice(5):names.split(' ')).map(n=>dexRoster831.find(a=>a.name===n).id)
 }));
 const southHabitat919=new Map();
 south919.forEach((c,i)=>c.pool.forEach(id=>southHabitat919.set(id,trails894[i].name+' · '+c.name)));
@@ -12118,8 +12208,12 @@ const reaches919=[
 ['2 35 11 33 18 39 23 35 32 34 36 39 27 45 20 44 11 52 4 47|16 53 27 48 37 52 35 59 14 58',
 '8 36 12 41 9 47|12 41 21 41 28 38 33 39|18 55 25 54 33 56','22 41 22 55|33 39 33 56','28 38|9 47|33 56|18 55','28 37 harbour_office|6 41 farm_shed|33 55 lighthouse|23 52 farm_shed'],
 ['3 35 12 32 27 35 36 33 37 49 30 59 4 58 2 46',
-'27 36 27 42 32 42 32 51 24 55 16 55 7 51 7 40 18 40 18 47 27 47 27 42|18 47 16 55|7 45 13 45','','7 40|32 51|16 55|13 45','7 39 sett_hall|13 38 sett_blue|24 40 sett_cottage_s|32 50 sett_blue|16 54 sett_cottage_s|10 49 sett_blue']
+'27 36 27 42 32 42 32 51 24 55 16 55 7 51 7 40 18 40 18 47 27 47 27 42|18 47 16 55|7 45 13 45','','7 40|32 51|16 55|13 45','7 39 sett_hall|13 38 sett_blue|24 40 sett_cottage_s|32 50 sett_blue|16 54 sett_cottage_s|10 49 sett_blue'],
+['1 33 14 31 22 35 29 32 36 36 33 43 37 48 35 59 22 60 15 56 5 59 2 50 6 43',
+'5 34 10 38 16 36 25 38 31 37 30 43 23 47 19 54 27 56 34 54|10 38 9 48 12 54 19 54|9 48 15 45 23 47|31 37 34 41|19 54 17 57','','31 37|12 54|23 47|34 54','31 36 beach_tent|12 53 blacksmith|7 38 sett_farm_n|21 43 sett_cottage_s|28 58 farm_shed']
+
 ];
+for(const n of valeWild920.slice(0,5))southHabitat919.set(dexRoster831.find(a=>a.name===n).id,'Wyrmfall Vale · Northern pasture');
 function southPlan919(d){
  const [land,roads,decks,sites,build]=reaches919[d.i],base=districts896[d.i],x=d.nodes[0][0],y=+roads.split(' ')[1];
  const bridge=[0,2,3,6,7].includes(d.i),conn=x+' 29 '+x+' '+y;
@@ -12262,6 +12356,7 @@ function buildTrail894(d){
  }
  for(let y=1;y<=60;y++)for(let x=1;x<=37;x++){
   const k=x+40*y,m=noise(x,y);
+  if(d.i===9&&valeTeam920.some(o=>Math.hypot(o.x-x,o.y-y)<2.5))continue;
   if(!land.has(k)||solid.has(k)||path.has(k)||occupied.has(k)||pts.some(([a,b])=>Math.hypot(x-a,y-b)<2.25))continue;
   const edge=[1,-1,40,-40].some(n=>!land.has(k+n)&&!deck.has(k+n));
   if(m>(edge?(d.i===1?.22:wet?.79:.54):d.i===1?.73:.935)){
@@ -12275,12 +12370,15 @@ function buildTrail894(d){
  const point=(j,name,asset,w)=>{const [x,y]=pts[j>=8?j-1:j];points.push({j,x,y,name,asset,w})};
  point(0,'Back to '+d.parent,'gate_small',92);point(1,d.guide,'guide',50);
  d.clues.forEach(([name,asset],i)=>point(i+2,name,asset,/gate|tree/.test(asset)?103:asset==='rowboat'?94:62));
- point(5,settlementLandmarks912[d.i],'lantern_post',36);
+ point(5,d.i===9?'Ridge shelter':settlementLandmarks912[d.i],'lantern_post',36);
  point(6,'Hidden cache','crate',42);
  const [lx,ly]=rows896(plan.build)[0];points.push({j:7,x:lx,y:ly+1,name:plan.label,asset:'noticeboard',w:44});
   const south=south919[d.i];
  south.sites.forEach(([name,asset],i)=>point(8+i,name,asset,/tree/.test(asset)?94:asset==='rowboat'?90:58));
  point(11,'Sealed pouch','crate',40);
+ if(d.i===9)for(const trainer of valeTeam920){
+  const k=trainer.x+40*trainer.y;land.add(k);solid.delete(k);points.push({...trainer})
+ }
  for(const o of points)if(o.j!==0&&!(o.j===6&&progress894(d).cache)&&!(o.j===11&&progress894(d).stash919))solid.add(o.x+40*o.y);
  for(const [i,j] of [2,3,4,5,6].entries()){
   const [x,y]=pts[j];let tiles=[];
@@ -12289,8 +12387,8 @@ function buildTrail894(d){
   if(!tiles.length)for(let b=y-3;b<=y+3;b++)for(let a=x-3;a<=x+3;a++)
    if(walk(a,b)&&land.has(a+40*b)&&Math.hypot(a-x,b-y)>2)tiles.push([a,b]);
   if(!tiles.length)continue;
-  const [u,v]=tiles[Math.floor(tiles.length/2)],id=d.pool[i%3];
-  wilds.push({id,f:byId[id].f,lv:d.lv+i,x:u,y:v,hx:u,hy:v,tx:u,ty:v,phase:i,face:1,respawn:0,wait:i*.4,trail894:true,myth:false,habitat:{name:d.name,type:byId[id].type}})
+  const [u,v]=tiles[Math.floor(tiles.length/2)],id=d.i===9?dexRoster831.find(a=>a.name===valeWild920[i]).id:d.pool[i%3];
+  wilds.push({id,f:byId[id].f,lv:d.i===9?Math.max(d.lv+i,byId[id].lv?.[byId[id].s-1]||1):d.lv+i,x:u,y:v,hx:u,hy:v,tx:u,ty:v,phase:i,face:1,respawn:0,wait:i*.4,trail894:true,myth:false,habitat:{name:d.name,type:byId[id].type}})
  }
  // Old saves can land on a cut-off tile after a route is rebuilt.
  const start=pts[0][0]+40*pts[0][1],seen=new Set([start]);
@@ -12349,7 +12447,7 @@ function trailGround894(r){
  const stone=ewArt8661('cobblestone');
  for(const k of land){
   const a=k%40,b=Math.floor(k/40),x=a*48,y=b*40;
-  const field=d.i===0&&(b>19||a>19),im=ewArt8661(field?'grass_light':d.tile);
+  const field=d.i===0&&(b>19||a>19),im=ewArt8661(d.i===9&&b>=32?'grass_dark':field?'grass_light':d.tile);
   rect(x,y,48,40,field?'#9ca75c':d.tint);
   if(im){q.globalAlpha=snow?.06:d.i===8?.22:d.i===5?.21:d.i===7?.27:.7;q.drawImage(im,x,y,48,40);q.globalAlpha=1}
   if(court.has(k)){
@@ -12421,6 +12519,27 @@ function trailGround894(r){
   }
   rect(-72,-6,70,8,'#593321');rect(-72,-6,70,2,'#cc8951');q.restore()
  }
+ // Paint rings into the cached terrain, off the per-frame actor path.
+ if(d.i===9)for(const o of valeTeam920){
+  const x=o.x*48+24,y=o.y*40+20;
+  q.save();q.translate(x,y);
+  for(const [w,h,color] of [[96,67,'#644628'],[91,63,'#e1ae67'],[84,57,'#ae7141'],[80,54,'#ca9557'],[75,50,'#d8a965']])E(q,0,0,w,h,color);
+  q.strokeStyle='#ffe7ad';q.lineWidth=3;q.beginPath();q.ellipse(0,0,64,43,0,0,7);q.stroke();
+  for(let i=0;i<16;i++){
+   const a=i*Math.PI/8;
+   rect(Math.round(69*Math.cos(a))-2,Math.round(47*Math.sin(a))-2,5,4,'#fff0bd')
+  }
+  for(const side of [-1,1]){
+   const a=side*75;
+   rect(a-4,-83,8,52,'#503627');rect(a-2,-80,3,47,'#bd925f');
+   rect(a-5,-87,10,8,'#ffdf8e');
+   for(let i=0;i<21;i+=3){
+    const u=side===1?a+i+3:a-i-6;
+    rect(u,-77,3,26-i,'#903422');rect(u,-76,3,22-i,'#ec712b');rect(u,-75,3,3,'#ffd369')
+   }
+  }
+  q.restore()
+ }
  return r.ground=c
 }
 function trailMap894(q,w,h,full=false){
@@ -12448,7 +12567,7 @@ function trailMap894(q,w,h,full=false){
  }
  const pin=(x,y,c,size)=>{E(q,l+(x+.5)*z,u+(y+.5)*z,size+1,size+1,'#162c37');E(q,l+(x+.5)*z,u+(y+.5)*z,size,size,c)};
  const target=target894(r);
- for(const o of r.points)if(o.j!==6&&o.j!==11&&(full||o===target||o.j===0||o.j===1))pin(o.x,o.y,o===target?'#ffd670':o.j===0?'#dfa5ff':'#76e8ca',full?5:2);
+ for(const o of r.points)if(o.j!==6&&o.j!==11&&(full||o===target||o.j===0||o.j===1))pin(o.x,o.y,o===target?'#ffd670':o.j===0?'#dfa5ff':o.j>=12&&!trainerWins.has(o.id)?'#ff9848':'#76e8ca',full?5:2);
  pin(p.x-trailO894,p.y-trailO894,'white',full?5:2.5);
  q.fillStyle='#ffe8bd';q.font='bold '+(full?14:10)+'px system-ui';q.textAlign='center';q.fillText(d.name.toUpperCase(),w/2,12,w-6);
 }
@@ -12610,9 +12729,14 @@ function trailDraw894(t,moving){
   if(o.trail894){if(o.respawn<=0)monster(g,o.id,x,y,.69,o.face,o.phase,o.moving,false,o.dir||0);continue}
   if(o.j===6&&s.cache||o.j===11&&s.stash919)continue;
   if(o.asset==='pine896'){g.drawImage(pine896(r),x-46,y-122,93,122);continue}
+  if(d.i===9&&o.j>=12){
+   const won=trainerWins.has(o.id);g.strokeStyle=won?'#99e9cc':'#ffb45c';g.lineWidth=2;
+   g.beginPath();g.ellipse(x,y,23,10,0,0,7);g.stroke();
+   if(!won)gem(g,x,y-72,7,'#ffb35b')
+  }
   if(o.asset==='guide'){
    shadow(g,x,y,14,4);const dir=heading8664((player.x-o.x)*48,(player.y-o.y)*40,0);
-   if(paint915(g,146+d.i,x,y,60,dir,0)){}else if(npcSheet837.naturalWidth)g.drawImage(npcSheet837,[4,3,2,1,0,7,6,5][dir]*48,d.art*48,48,48,x-33,y-63,67,67);
+   if(paint915(g,o.cast??(d.i===9?186:146+d.i),x,y,60,dir,0)){}else if(npcSheet837.naturalWidth)g.drawImage(npcSheet837,[4,3,2,1,0,7,6,5][dir]*48,d.art*48,48,48,x-33,y-63,67,67);
    else drawNPCArt(g,{id:'ranger',name:d.guide},x-25,y-60,50,60)
   }else if(dryTrailRock914(r,o)){
    dryRockPaint914(g,dryTrailRock914(r,o),o.asset,x,y,o.w);
@@ -12625,7 +12749,7 @@ function trailDraw894(t,moving){
    tideSprite8(g,o.asset,x,y,o.w);
    if(o.house&&s.solved){g.save();g.globalAlpha=.68;g.drawImage(lampGlow87(true),x-64,y-115,128,128);g.restore()}
   }
-  if(o.j===5&&s.solved){for(let j=-1;j<=1;j+=2)tideSprite8(g,d.theme==='wood'?'sett_flower':'lantern_post',x+j*76,y,42)}
+  if(o.j===5&&(s.solved||d.i===9)){for(let j=-1;j<=1;j+=2)tideSprite8(g,d.theme==='wood'?'sett_flower':'lantern_post',x+j*76,y,42)}
   if(s.solved&&o.j===4){
    if(d.theme==='snow'){
     tideSprite8(g,'wall_pillar',x+114,y-8,62);
@@ -12643,7 +12767,7 @@ function trailDraw894(t,moving){
    }else{g.drawImage(lampGlow87(true),x-75,y-119,150,150)}
   }
   if(o===target){const yy=y-Math.min(105,o.w)-17+Math.sin(t*3)*3;gem(g,x,yy,9,'#ffdb70')}
-  if(o.j!==undefined&&(o.j===0||o===target||o.j===1||Math.hypot(player.x-o.x,player.y-o.y)<2.4))nameplate(x+trailO894*48,y+trailO894*40-Math.min(110,o.w)-24,o.j===6?'Hidden cache':o.name,'#ffe9a8',12)
+  if(o.j!==undefined&&(o.j===0||o===target||o.j===1||o.j>=12||Math.hypot(player.x-o.x,player.y-o.y)<2.4))nameplate(x+trailO894*48,y+trailO894*40-Math.min(110,o.w)-24,o.j===6?'Hidden cache':o.name,'#ffe9a8',12)
  }
  g.restore();g.save();
  if(['mist','rain','cave'].includes(d.theme)){g.fillStyle=d.theme==='mist'?'#2e21475e':'#18214636';g.fillRect(0,0,W,H)}
@@ -12660,8 +12784,9 @@ function trailDraw894(t,moving){
  if(d.theme==='mist'||d.theme==='snow'){const fog=haze895(r,false);for(let j=0;j<7;j++)g.drawImage(fog,(j*277+t*14)%(W+460)-475,(j*117)%H-43)}
  g.restore()
 }
-function target894(r){
+function target894(r,storyOnly=false){
  const s=progress894(r.d);
+ if(!storyOnly&&r.d.i===9&&trackedQuestId==='rings920'&&!s.rings920)return r.points.find(o=>o.j>=12&&!trainerWins.has(o.id))||r.points[7];
  if(s.done)return r.points[s.home919?0:!s.south||s.signal919?1:!s.west919?8:!s.east919?9:10];
  return r.points[!s.active||s.solved?1:!s.a?2:!s.b?3:4]
 }
@@ -12767,13 +12892,14 @@ function guide894(d){
  scene918(d);
  settlementLoad912();dryRockLoad914();
  const e=questPanel(d.name,d.parent+' · Optional trail');
+ if(d.i===9)pgText(e,'The Six Rings · Six optional trainer battles, Lv. 14–29. Visit the board outside the hall for the circuit prize. Hollis can heal your party.')
  pgText(e,d.title+' · Wild creatures from Lv. '+d.lv+'. '+d.guide+' is looking for help.');
  qButton(e,'Enter '+d.name,()=>enter894(d));qButton(e,'Stay here',close);tvEnsure()
 }
 function commit894(r,o,flag){
  if(trailOn894()!==r||near894(r)!==o||mode!=='world')return;
  const d=r.d,s=progress894(d);
- if(s[flag]||flag!=='cache'&&(s.done||target894(r)!==o))return;
+ if(s[flag]||flag!=='cache'&&(s.done||target894(r,true)!==o))return;
  const before=questState.__trails894,gold=coins,qty=bag.great,prev=trackedQuestId;
  questState.__trails894={...before,[d.i]:{...s,[flag]:true}};
  if(flag==='active'){questState.__trails894[d.i].prior=prev;trackedQuestId=d.id}
@@ -12789,11 +12915,13 @@ function talk894(r,o){
  if(!o&&shore894())return fishingPanel838();
  if(!o)return say('Follow the gold marker or open the map to return.');
  if(o.j===0)return leave894();
+ if(d.i===9&&(o.j===7||o.j>=12))return valeTalk920(r,o);
  if(o.j>=8||o.j===1&&s.done)return southTalk919(r,o,s)
  const e=questPanel(o.name,d.title),button=(label,f)=>qButton(e,label,f);
  if(o.j===1){
   npcDialoguePortrait(e,{name:d.guide,id:'trail915_'+d.i});
   pgText(e,s.solved?d.ending:d.intro);
+  if(d.i===9&&!s.done)button('Rest your party',()=>{close();healParty();say('Your companions are rested.')});
   if(!s.active)button('I’ll help',()=>commit894(r,o,'active'));
   else if(s.solved&&!s.done)button('Collect '+(150+d.lv*10)+' gold and 3 Greater Crystals',()=>commit894(r,o,'done'));
   else if(!s.done)pgText(e,'Next · '+target894(r).name);
@@ -12860,7 +12988,11 @@ land=(x,y)=>trailOn894()?!blocked(x,y):trailBase894.land(x,y);
 project=(x,y)=>trailOn894()?[x*48,y*40]:trailBase894.project(x,y);
 climbOK=(x,y,a,b)=>trailOn894()?!blocked(a,b):trailBase894.climbOK(x,y,a,b);
 move=function(o,dx,dy){
- if(!trailOn894())return trailBase894.move(o,dx,dy);
+ if(!trailOn894()){
+  const before=p.y,moved=trailBase894.move(o,dx,dy);
+  if(o===p&&dy<0&&before>=p.y&&p.y<=5.08&&p.y>=4.63&&Math.abs(p.x-31)<=.67&&rootOpen920()&&exitWorld8618())rootWalk920();
+  return moved
+ }
  if(o!==p||modal||area840)return false;
  const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.11)),x=p.x,y=p.y;
  for(let j=0;j<n;j++){if(!blocked(p.x+dx/n,p.y))p.x+=dx/n;if(!blocked(p.x,p.y+dy/n))p.y+=dy/n}
@@ -12876,7 +13008,11 @@ worldMusicKey=()=>trailOn894()?(regionKeys[trailOn894().d.parent]||(['cave','mis
 flyHere8607=()=>trailOn894()?null:trailBase894.flyHere8607();
 exitRoutes8618=()=>trailOn894()?[]:trailBase894.exitRoutes8618();
 mpRegion8614=()=>trailOn894()?'':trailBase894.mpRegion8614();
-touchEncounter=dt=>trailOn894()?tick894(trailOn894(),dt):trailBase894.touchEncounter(dt);
+touchEncounter=dt=>{
+ if(trailOn894())return tick894(trailOn894(),dt);
+ if(vfActive806()&&Math.abs(p.x-31)<1.45&&p.y<6.55&&riftState812()?.trace)encounterGrace=Math.max(encounterGrace,.45);
+ return trailBase894.touchEncounter(dt)
+};
 recordCreature84=function(id,lv,method){const r=trailOn894();if(!r)return trailBase894.recordCreature84(id,lv,method);if(!creatureNotes[id])creatureNotes[id]={level:lv,method,region:r.d.parent,area:p.y-trailO894>=32?south919[r.d.i].name:r.d.name}};
 nearest=function(){const r=trailOn894();if(!r)return trailBase894.nearest();let o=near894(r);return o?{...o,x:o.x+trailO894,y:o.y+trailO894,service:true}:null};
 interact=function(){
@@ -12905,6 +13041,7 @@ open=function(k){
  c.width=384;c.height=560;c.style.cssText='display:block;width:min(100%,384px);max-height:50vh;object-fit:contain;margin:auto';
  trailMap894(c.getContext('2d'),384,560,true);el.append(c);
  const reach=south919[r.d.i];
+ if(r.d.i===9)pgText(el,'Orange · Unbeaten trainer · '+valeCount920()+'/6 marks. Visit the board outside the hall. North · '+r.wilds.slice(0,5).map(o=>dexState831(o.id)==='Unseen'?dexNumber831(o.id):byId[o.id].name).join(', '));
  pgText(el,'South of the return gate · '+reach.name+' — '+reach.pool.map(id=>dexState831(id)==='Unseen'?dexNumber831(id):byId[id].name).join(', '));
  qButton(el,'Return to '+r.d.parent,leave894);qButton(el,'Close',close);tvEnsure()
 };
@@ -12912,6 +13049,10 @@ journalData8593=function(){
  const rows=trailBase894.journalData8593();
  for(const d of trails894){
   const s=progress894(d),ready=!!s.solved&&!s.done;
+  if(d.i===9){
+   const n=valeCount920(),paid=!!s.rings920;
+   rows.push({id:'rings920',title:'The Six Rings',category:'Side quests',status:paid?'completed':n?'active':'available',ready:n===6&&!paid,from:'Six Rings board',location:'Wyrmfall Vale · Verdant east path',description:districts896[9].story,objectives:[...valeTeam920.map(o=>({text:'Defeat '+o.name,done:trainerWins.has(o.id)})),{text:'Claim the prize at the hall board',done:paid}],n:n+Number(paid),total:7,rewards:['600 gold · 5 Greater Crystals'],track:'trail894'})
+  }
   const objectives=['Speak to '+d.guide,...d.clues.map(c=>c[0]),'Return to '+d.guide].map((text,i)=>({text,done:!!s[['active','a','b','solved','done'][i]]}));
   rows.push({id:d.id,title:d.title,category:'Side quests',status:s.done?'completed':s.active?'active':'available',ready,from:d.guide,location:d.name+' · '+d.parent,description:d.hint+'. '+d.intro,objectives,n:objectives.filter(a=>a.done).length,total:5,rewards:[(150+d.lv*10)+' gold · 3 Greater Crystals'],track:'trail894'})
   if(s.done){
@@ -12923,15 +13064,15 @@ journalData8593=function(){
 };
 journalTrack8593=function(row){
  if(row?.track!=='trail894')return trailBase894.journalTrack8593(row);
- const d=trails894.find(o=>o.id===row.id||south919[o.i].id===row.id);if(!d||row.status==='completed')return;
+ const d=row.id==='rings920'?trails894[9]:trails894.find(o=>o.id===row.id||south919[o.i].id===row.id);if(!d||row.status==='completed')return;
  setQuestTrack(trackedQuestId===row.id?null:{id:row.id});close();say(trackedQuestId?d.parent+' · '+d.hint:'Tracking main story.')
 };
 questNavTarget=function(){
- const r=trailOn894(),d=r?.d||trails894.find(a=>a.id===trackedQuestId||south919[a.i].id===trackedQuestId);
+ const r=trailOn894(),d=r?.d||(trackedQuestId==='rings920'?trails894[9]:null)||trails894.find(a=>a.id===trackedQuestId||south919[a.i].id===trackedQuestId);
  if(!d)return trailBase894.questNavTarget();
- if(!r&&parent894()!==d)return null;
+ if(!r&&parent894()!==d&&!([1,9].includes(d.i)&&[1,9].includes(parent894()?.i)))return null;
  const o=r?target894(r):trailGate894(d),x=o.x+(r?trailO894:0),y=o.y+(r?trailO894:0);
- return {x,y,name:o.name,quest:{title:progress894(d).done?south919[d.i].title:d.title,name:o.name},transfer:false,orderObjective8662:true,orderReady8662:r?near894(r)===o:trailNear894(d)}
+ return {x,y,name:o.name,quest:{title:d.i===9&&trackedQuestId==='rings920'?'The Six Rings':progress894(d).done?south919[d.i].title:d.title,name:o.name},transfer:false,orderObjective8662:true,orderReady8662:r?near894(r)===o:trailNear894(d)}
 };
 update=function(){
  const r=trailOn894();
@@ -12944,7 +13085,7 @@ update=function(){
  hud895('playerTag',profile.name+' · '+d.name);
  if(c)hud895('stats',coins+' gold · '+species(c).name+' Lv. '+c.lv+' · HP '+c.hp+'/'+statsFor(c).hp);
  hud895('zone',(p.y-trailO894>=32?south919[d.i].name:d.name).toUpperCase());hud895('weather',d.parent);
- hud895('target',progress894(d).done?south919[d.i].title:d.title);hud895('quest',target894(r).name);$('mainQuest811').hidden=true;
+ hud895('target',d.i===9&&trackedQuestId==='rings920'?'The Six Rings':progress894(d).done?south919[d.i].title:d.title);hud895('quest',target894(r).name);$('mainQuest811').hidden=true;
  $('prompt').hidden=!o&&!shore894();hud895('prompt','Interact · '+(o?o.name:'Fish'));
 };
 
@@ -12960,6 +13101,8 @@ for(const [i,[name,ids,labels,kind]] of castRows915.entries()){
 function castIndex915(o){
  if(!o)return -1;
  const id=String(o.id||''),name=String(o.name||'').trim();
+ if(id==='trail915_9')return 186;
+ if(id.startsWith('vale_ring_'))return valeTeam920.find(v=>v.id===id)?.cast??-1;
  if(o.orderRole==='case'||o.peopleRowan8591||id==='research'||/^Rowan\b|^Alison\b|^Lewis\b/.test(name)||id==='ranger'&&!name)return -1;
  if(id.startsWith('extra_')||id.startsWith('trail915_'))return castIds915.get(id)??-1;
  if(id==='order_handler8540')return 145;
@@ -13046,6 +13189,6 @@ bars=function(){
 };
 page915(4);page915(5);
 
-boot826.engineVersion='8.9.19';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.20';boot826.coreReady=true;boot826.step();
 
 })();
