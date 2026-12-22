@@ -12439,7 +12439,7 @@ function weatherSprite924(key,rgb){
 }
 function trailAtmos924(r,t,cx,cy){
  const theme=r.d.theme;
- const cfg={sky:['232,247,255',.78,6,24],sea:['208,232,224',.20,4,14],wood:['237,236,171',.19,4,10],marsh:['182,216,194',.35,5,11],snow:['226,242,255',.43,5,25],cave:['159,147,182',.18,3,6],ash:['103,76,79',.44,5,17],rain:['180,205,222',.30,5,25],mist:['166,152,202',.55,5,10],vale:['220,231,194',.27,4,10]}[theme];
+ const cfg={sky:['232,247,255',.78,6,24],sea:['208,232,224',.20,4,14],wood:['237,236,171',.19,4,10],marsh:['182,216,194',.35,5,11],snow:['226,242,255',.43,5,25],cave:['159,147,182',.18,3,6],ash:['103,76,79',.44,5,17],rain:['180,205,222',.30,5,25],mist:['166,152,202',.55,5,10]}[theme];
  if(!cfg)return;
  const [rgb,alpha,num,speed]=cfg,cloud=weatherSprite924(theme,rgb);
  const ww=Math.min(W*1.16,Math.max(260,W*.58)),hh=ww*(theme==='sky'?.45:.30),spaceX=W+ww*1.7,spaceY=H+hh*.8;
@@ -12571,7 +12571,18 @@ function trailGround894(r){
  q.imageSmoothingEnabled=false;
  const snow=d.i===3,sky=d.i===6,vale=d.i===9,cliff=sky||snow||d.i===5||d.i===4,water=r.wet&&!sky;
  const rect=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(x,y,w,h)};
- if(vale){rect(0,0,c.width,c.height,'#8eaa8c');const forest=ewArt8661('grass_dark');if(forest){q.save();q.globalAlpha=.0;for(let y=0;y<c.height;y+=40)for(let x=0;x<c.width;x+=48)q.drawImage(forest,x,y,48,40);q.restore()}}
+ if(vale){
+  const light=ewArt8661('grass_light'),dark=ewArt8661('grass_dark');
+  for(let b=0;b<62;b++)for(let a=0;a<39;a++){
+   const k=a+40*b,x=a*48,y=b*40;
+   rect(x,y,48,40,d.tint);
+   const tile=valeGroundTile924(q,'grass'+Math.floor(rand(k,924)*3),x,y);
+   const z=clamp((b-28)/8,0,1),blend=z*z*(3-2*z),alpha=tile?.31:.7;
+   if(light&&blend<1){q.globalAlpha=alpha*(1-blend);q.drawImage(light,x,y,48,40)}
+   if(dark&&blend>0){q.globalAlpha=alpha*blend;q.drawImage(dark,x,y,48,40)}
+   q.globalAlpha=1;
+  }
+ }
  if(cliff)for(const k of land)if(!land.has(k+40)){
   const x=k%40*48,y=Math.floor(k/40)*40+34;
   const colors=snow?['#293552','#4d6484','#7084a1']:sky?['#263649','#43556a','#556d72']:['#2b1e2a','#493440','#69504a'];
@@ -12589,10 +12600,11 @@ function trailGround894(r){
  const stone=ewArt8661('cobblestone');
  for(const k of land){
   const a=k%40,b=Math.floor(k/40),x=a*48,y=b*40;
-  const field=d.i===0&&(b>19||a>19),im=ewArt8661(d.i===9&&b>=32?'grass_dark':field?'grass_light':d.tile);
-  rect(x,y,48,40,field?'#9ca75c':d.tint);
-  const valeTile=vale&&valeGroundTile924(q,'grass'+Math.floor(rand(k,924)*3),x,y);
-  if(im){q.globalAlpha=valeTile?.31:snow?.06:d.i===8?.22:d.i===5?.21:d.i===7?.27:.7;q.drawImage(im,x,y,48,40);q.globalAlpha=1}
+  if(!vale){
+   const field=d.i===0&&(b>19||a>19),im=ewArt8661(field?'grass_light':d.tile);
+   rect(x,y,48,40,field?'#9ca75c':d.tint);
+   if(im){q.globalAlpha=snow?.06:d.i===8?.22:d.i===5?.21:d.i===7?.27:.7;q.drawImage(im,x,y,48,40);q.globalAlpha=1}
+  }
   if(court.has(k)){
    rect(x,y,48,40,snow?'#bdccdb':d.path);
    if(vale&&valeGroundTile924(q,'paving'+Math.floor(rand(k,921)*3),x,y)){}else if(stone){q.globalAlpha=snow?.18:.58;q.drawImage(stone,x,y,48,40);q.globalAlpha=1}
@@ -12618,7 +12630,7 @@ function trailGround894(r){
    q.lineTo(line.at(-2)*48+24,line.at(-1)*40+20)
   }q.stroke()
  }
- for(const k of land){
+ for(const k of vale?Array.from({length:39*62},(_,i)=>Math.floor(i/39)*40+i%39):land){
   const x=k%40*48,y=Math.floor(k/40)*40;
   for(let i=0;i<5;i++)rect(x+Math.floor(rand(k,i+3)*44),y+Math.floor(rand(k+23,i)*37),i%3+2,2,i%2?'#fff8bf44':'#34162622')
  }
@@ -12842,38 +12854,45 @@ function edgeFogField926(cols,rows,tx,ty,theme,inside=null,shift=0){
  const step=10,pad=1700,l=-tx/2,top=-ty/2,right=l+cols*tx,bottom=top+rows*ty,
    left=l-pad,upper=top-pad,nx=Math.ceil((right-l+2*pad)/step),ny=Math.ceil((bottom-top+2*pad)/step);
  const c=ewCanvas8661(nx,ny),q=c.getContext('2d'),img=q.createImageData(nx,ny),pixels=img.data;
- let source=null,insideD=null,outsideD=null;
+ // Build one broad exterior envelope, not a fog hole around every
+ // missing walkable cell. The internal groves of Wyrmfall remain clear.
+ const edges=[];
  if(inside){
-  source=new Uint8Array(nx*ny);insideD=new Float32Array(nx*ny);outsideD=new Float32Array(nx*ny);
-  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
-   let px=left+(x+.5)*step,py=upper+(y+.5)*step,k=x+y*nx,v=inside(Math.round(px/tx),Math.round(py/ty));
-   source[k]=v?1:0;insideD[k]=v?0:1e6;outsideD[k]=v?1e6:0;
+  const points=[];
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(inside(x,y)&&[[-1,0],[1,0],[0,-1],[0,1]].some(([dx,dy])=>!inside(x+dx,y+dy))){
+   for(const [dx,dy] of [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]])points.push([(x+dx)*tx,(y+dy)*ty]);
   }
-  function distance(a){
-   const diag=Math.SQRT2*step;
-   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
-    const k=x+y*nx;let v=a[k];
-    if(x)v=Math.min(v,a[k-1]+step);
-    if(y){v=Math.min(v,a[k-nx]+step);if(x)v=Math.min(v,a[k-nx-1]+diag);if(x<nx-1)v=Math.min(v,a[k-nx+1]+diag)}
-    a[k]=v
-   }
-   for(let y=ny-1;y>=0;y--)for(let x=nx-1;x>=0;x--){
-    const k=x+y*nx;let v=a[k];
-    if(x<nx-1)v=Math.min(v,a[k+1]+step);
-    if(y<ny-1){v=Math.min(v,a[k+nx]+step);if(x)v=Math.min(v,a[k+nx-1]+diag);if(x<nx-1)v=Math.min(v,a[k+nx+1]+diag)}
-    a[k]=v
-   }
+  points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  const half=ps=>{let h=[];for(const p of ps){while(h.length>=2&&cross(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)}return h};
+  if(points.length>2){
+   const lo=half(points),hi=half(points.slice().reverse()),hull=lo.slice(0,-1).concat(hi.slice(0,-1));
+   for(let i=0;i<hull.length;i++){const [x,y]=hull[i],[u,v]=hull[(i+1)%hull.length],dx=u-x,dy=v-y,ll=dx*dx+dy*dy;if(ll>0)edges.push([x,y,dx,dy,1/Math.sqrt(ll),1/ll])}
   }
-  distance(insideD);distance(outsideD)
  }
+ const mx=(l+right)/2,my=(top+bottom)/2,hx=(right-l)/2,hy=(bottom-top)/2,rad=Math.min(132,hx*.18,hy*.18);
  const [rr,gg,bb,variation]=edgePalette926[theme]||edgePalette926.wood;
  // Fade over the outer ~1.75 tiles. A player on the last full tile retains
  // a readable sprite while the unpainted area beyond the map is opaque.
- const inner=68,outer=18;
+ const inner=106,outer=25;
  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
   const px=left+(x+.5)*step,py=upper+(y+.5)*step,k=x+y*nx,j=k*4;
-  let d=Math.min(px-l,right-px,py-top,bottom-py);
-  if(source){let shape=source[k]?outsideD[k]-step/2:-insideD[k]+step/2;d=Math.min(d,shape+shift)}
+  // True rounded-rectangle signed distance removes square technical
+  // corners. Polygon distance is Euclidean at the rounded outer turns.
+  const ax=Math.abs(px-mx)-(hx-rad),ay=Math.abs(py-my)-(hy-rad);
+  let d=rad-Math.hypot(Math.max(ax,0),Math.max(ay,0))-Math.min(Math.max(ax,ay),0);
+  if(edges.length&&d>-outer-100){
+   let signed=Infinity,near=Infinity;
+   for(const [x,y,dx,dy,il,ill] of edges){
+    const ux=px-x,uy=py-y,side=(dx*uy-dy*ux)*il;
+    signed=Math.min(signed,side);
+    const t=Math.max(0,Math.min(1,(ux*dx+uy*dy)*ill));
+    const ex=ux-dx*t,ey=uy-dy*t;near=Math.min(near,ex*ex+ey*ey);
+   }
+   const shape=signed>=0?signed:-Math.sqrt(near);
+   const lobes=18*Math.sin(px*.012+Math.sin(py*.007)*1.7)+11*Math.sin(py*.016-px*.0054);
+   d=Math.min(d,shape+shift+lobes);
+  }
   let a=Math.max(0,Math.min(1,(inner-d)/(inner+outer)));
   if(a<=0)continue;
   // Broad rounded clouds with softly changing luminance, avoiding a flat
@@ -12914,7 +12933,7 @@ function paintEdgeFog926(m,cx,cy,t){
  for(let j=0;j<(tvPerf?2:3);j++){
   const sx=((t*12+j*W*.61)%(W+cw)+W+cw)%(W+cw)-cw*.36,sy=(j*.34*H+Math.sin(t*.19+j)*16)-ch*.15;
   const px=cx+(sx+cw*.5-W/2)/Z,py=cy+(sy+ch*.5-H*.55)/Z;
-  if(fogOpacity926(m,px,py)>.3)g.drawImage(wisp,sx,sy,cw,ch)
+  if(fogOpacity926(m,px,py)>.85&&fogOpacity926(m,px-cw*.28/Z,py)>.28&&fogOpacity926(m,px+cw*.28/Z,py)>.28)g.drawImage(wisp,sx,sy,cw,ch)
  }
  g.restore()
 }
@@ -12926,7 +12945,7 @@ function trailEdgeFog926(r,cx,cy,t,moving){
  const shape=['vale','wood','ash','cave','mist'].includes(d.theme);
  if(!r.edgeFog926){
   const inside=shape?(x,y)=>x>=0&&x<39&&y>=0&&y<62&&(r.land.has(x+40*y)||r.deck.has(x+40*y)):null;
-  r.edgeFog926=edgeFogField926(39,62,48,40,d.theme,inside,d.theme==='vale'?24:shape?15:0);
+  r.edgeFog926=edgeFogField926(39,62,48,40,d.theme,inside,d.theme==='vale'?65:shape?47:0);
  }
  paintEdgeFog926(r.edgeFog926,cx,cy,t);
  // Show soft tree silhouettes in the mist instead of forcing the new
@@ -13476,6 +13495,6 @@ page915(4);page915(5);
 
 const worldBeforeEdge926=drawWorld;
 drawWorld=function(t,moving){worldBeforeEdge926(t,moving);if(mode==='world'&&!trailOn894()&&!flight8537&&!transport84&&!tiActive809()&&!area840&&!worldHandoff8519)mainEdgeFog926(t,moving)};
-boot826.engineVersion='8.9.26';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.27';boot826.coreReady=true;boot826.step();
 
 })();
