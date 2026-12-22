@@ -735,7 +735,7 @@ function drawBattleCreature(q,id,x,y,s,face,phase,ally){
  q.scale(flip,1);q.drawImage(art,sx,sy,sw,sh,-w/2,-h-bob+(direct&&!a.wildlife846&&a.type==='Stone'?h/16:0),w,h);q.restore();
 }
 // Shared 640px pose canvas: keep the torso and bottom anchored when commanding.
-function drawHeroBattle8166(t,boss=false){let pair=trainerBattleFrames[profile.gender]||trainerBattleFrames.male,a=battle?.anim,command=a&&['attack','capture','focus'].includes(a.kind)&&a.elapsed<.30,img=pair[command?1:0];let portrait=W<H;let visible=H*(boss?.45:portrait?.71:.89),bottom=boss?H*.76:H+4+Math.sin(t*1.7)*.65,left=boss?W*.015:W*(portrait?-.10:-.065);g.save();g.imageSmoothingEnabled=true;if(img.complete&&img.naturalWidth===640&&img.naturalHeight===640){let scale=visible/526;g.drawImage(tint24(img,"back"),left-54*scale,bottom-600*scale,640*scale,640*scale)}else{img=battleTrainerArt[profile.gender]||battleTrainerArt.male;if(img.complete&&img.naturalWidth)g.drawImage(img,left,bottom-visible,visible*img.naturalWidth/img.naturalHeight,visible);else g.drawImage(walk24(4,0),left,bottom-visible,visible*2/3,visible)}g.restore()}
+function drawHeroBattle8166(t,boss=false){let pair=trainerBattleFrames[profile.gender]||trainerBattleFrames.male,a=battle?.anim,command=a&&['attack','capture','focus'].includes(a.kind)&&a.elapsed<.30,img=back893(command)||pair[command?1:0];let portrait=W<H;let visible=H*(boss?.45:portrait?.71:.89),bottom=boss?H*.76:H+4+Math.sin(t*1.7)*.65,left=boss?W*.015:W*(portrait?-.10:-.065);g.save();g.imageSmoothingEnabled=true;if(img.complete&&img.naturalWidth===640&&img.naturalHeight===640){let scale=visible/526;g.drawImage(tint24(img,"back"),left-54*scale,bottom-600*scale,640*scale,640*scale)}else{img=battleTrainerArt[profile.gender]||battleTrainerArt.male;if(img.complete&&img.naturalWidth)g.drawImage(img,left,bottom-visible,visible*img.naturalWidth/img.naturalHeight,visible);else g.drawImage(walk24(4,0),left,bottom-visible,visible*2/3,visible)}g.restore()}
 function drawForegroundTrainer(t){drawHeroBattle8166(t,false)}
 
 function bolt(x,y,t,c){let pts=[[x-24,y-H*.65]];for(let i=1;i<=7;i++)pts.push([x+(i===7?0:(rand(i,Math.floor(t*14))-.5)*60),y-H*.65+i*H*.65/7]);L(g,pts,c,10);L(g,pts,'#fffbe7',3)}
@@ -1572,7 +1572,7 @@ function pauseSettings811(){pausePanel811('settings','Settings','Choose an optio
 function pauseExit811(){let entries=[];if(tiActive809())entries.push(['Return to Tidewake',()=>pauseRoute811(tiLeave809),'home']);entries.push(
  ['Save & exit to title',()=>pauseRoute811(()=>$('toTitle').click()),'exit'],
  ['Save expedition',()=>pauseRoute811(()=>save()),'save'],
- ['Multiplayer',mpPanel8614,'more'],['Settings',pauseSettings811,'settings'],['Back',pauseMain811,'back']);pausePanel811('exit','More options','Save, settings and return to title · Back to menu',entries);}
+ ['Multiplayer',mpPanel8614,'more'],['Wardrobe',()=>pauseRoute811(wardrobe24),'idcard'],['Settings',pauseSettings811,'settings'],['Back',pauseMain811,'back']);pausePanel811('exit','More options','Save, settings and return to title · Back to menu',entries);}
 function pauseMain811(){pausePanel811('main','Paused',tiActive809()?'Testing island · D-pad / confirm':'D-pad / confirm · Back to resume',[
  ['Resume',close,'play'],['Creature Journal',()=>pauseRoute811(()=>open('journal')),'journal'],['Quest Journal',()=>pauseRoute811(openQuests),'journal'],['Critterdex',()=>pauseRoute811(()=>openPedia84()),'dex'],['Map',()=>pauseRoute811(()=>open('map')),'map'],['Bag',()=>pauseRoute811(()=>open('supplies')),'bag'],['ID Card',()=>idCardOpen8631('pause'),'idcard'],['Egg Nursery',()=>pauseRoute811(eggPanel8558),'journal'],...(skyRescueAvailable8554()?[['Emergency return to Elara',skyRescuePanel8554,'home']]:[]),['More ›',pauseExit811,'more']
  ]);}
@@ -7630,7 +7630,35 @@ const coats24=['Original','Ocean blue','Emerald','Crimson','Amethyst','Amber','T
 const dyes24=[[null,[212,.6],[150,.55],[354,.63],[272,.53],[39,.72],[179,.65],[216,.16],[225,.35,.63]],[null,[235,.12,.55],[43,.57,1.15,.17],[19,.7,1.1],[220,.09,1,.21],[22,.36,.79],[335,.53,1,.1],[267,.48,1,.07],[211,.52,1,.06]]];
 const portraits24={},cache24=new WeakMap();
 for(let gender of ['male','female']){let im=portraits24[gender]=new Image();im.src=dyeSources26['heroes8166/'+gender+'/Quest_Portrait.png'];im.onload=()=>{if(mode==='world')update()};}
-function look24(){return questState.__look24||[0,0]}
+const wardrobeNames893=['Original','Woodland Ranger','Rift Explorer'],sets893=new Map();
+function look24(){let a=questState.__look24||[];return [coats24[a[0]]?a[0]:0,hair24[a[1]]?a[1]:0,wardrobeNames893[a[2]]?a[2]:0]}
+window.wardrobeArt893=(key,sources)=>{
+ const set=sets893.get(key);if(!set)return;
+ let remaining=4;
+ set.art=sources.map((url,i)=>{
+  const im=new Image();
+  im.onerror=set.fail;
+  im.onload=()=>{
+   if(im.naturalWidth!==[512,256,640,640][i]||im.naturalHeight!==[1536,256,640,640][i])return set.fail();
+   if(--remaining)return;
+   set.ready=true;lastPaint=-Infinity;set.render?.();set.render=null;
+   if(mode==='world'&&profile.gender+look24()[2]===key)update();
+  };
+  im.src=url;return im;
+ });
+};
+function wear893(style=look24()){
+ const id=style[2];if(!id)return null;
+ const key=profile.gender+id;
+ let set=sets893.get(key);if(set)return set;
+ set={ready:false,cache:new Map(),fail(){set.error=true;set.render?.();set.render=null}};
+ sets893.set(key,set);
+ const script=document.createElement('script');script.src='wardrobe893/'+key+'.js';script.onerror=set.fail;
+ document.head.append(script);return set;
+}
+function face893(style=look24()){const set=wear893(style);return set?.ready?set.art[1]:portraits24[profile.gender]||portraits24.male}
+function back893(command){const set=wear893();return set?.ready?set.art[command?3:2]:null}
+
 function tint24(im,kind,style=look24(),row=0){
  if(!im||!style.some(Boolean)||!im.width||im.tagName==='IMG'&&!im.naturalWidth)return im;
  let cache=cache24.get(im);if(!cache)cache24.set(im,cache=new Map());
@@ -7642,12 +7670,21 @@ function tint24(im,kind,style=look24(),row=0){
  for(let i=0;i<d.length;i+=4){
  if(d[i+3]<12)continue;
  let r=d[i],g=d[i+1],b=d[i+2],x=i/4%w,y=Math.floor(i/4/w),hi=Math.max(r,g,b),lo=Math.min(r,g,b),v=hi-lo,l=(hi+lo)/510;
- if(v<7||l<.09||l>.68||b!==lo)continue;
+ if(v<7||l<.09||l>.68)continue;
+ if(style[2]===2&&b>=r&&b>=g*.9&&l<.61){
+  const top=kind==='walk'?y>68:kind==='face'?y>h*.54:y>h*.32;
+  const opt=top&&dyes24[0][style[0]];
+  if(opt){let [angle,sat,m=1]=opt;let light=clamp(l*m,.04,.88),amp=Math.min(light,1-light)*sat;
+   for(let j=0;j<3;j++){let k=(angle/30+12-4*j)%12;d[i+j]=255*(light-amp*clamp(Math.min(k-3,9-k),-1,1))}}
+  continue;
+ }
+ if(b!==lo)continue;
+ if(kind==='face'&&style[2]){x*=512/w;y*=512/h}
  let hue=60*(g===hi?2-(r-b)/v:(g-b)/v);
  let head=kind==='walk'?(row===3?y<102:y<77||y<(female?116:94)&&(row===1?x>68:row===2?x<60:x<46||x>83)):
  kind==='back'?(x>60&&x<350&&(y<197||y<244&&x<268||female&&x<135&&y<350)):
  (y<156||y<195&&x<302||y<242&&x<220||female&&(x<194&&y<290||x<130&&y<375||x>348&&y<280||x>207&&x<245&&y<282));
- let jacket=hue>=(female?31:43)&&hue<100&&l<.61&&g>b*1.12&&(!female||!head&&(kind==='walk'?y<136:kind==='back'?y<490:y>315));
+ let jacket=style[2]!==2&&hue>=(female?31:43)&&hue<100&&l<.61&&g>b*1.12&&(!female||!head&&(kind==='walk'?y<136:kind==='back'?y<490:y>315));
  let opt=jacket?dyes24[0][style[0]]:head&&hue>=4&&hue<40&&l<.59&&r>g*1.1?dyes24[1][style[1]]:null;
  if(!opt)continue;
  let [angle,s,m=1,a=0]=opt;l=clamp(l*m+a,.04,.88);let amp=Math.min(l,1-l)*s;
@@ -7655,22 +7692,41 @@ function tint24(im,kind,style=look24(),row=0){
  }
  q.putImageData(data,0,0);if(cache.size>=5)cache.delete(cache.keys().next().value);cache.set(key,c);return c;
 }
-function walk24(dir,f,style){const row=[0,2,2,3,3,3,1,1][((dir%8)+8)%8];return tint24(cachedPlayerArt(profile.gender,dir,f),'walk',style,row)}
-function portrait24(){let im=portraits24[profile.gender]||portraits24.male,c=tint24(im,'face');return c===im?im.src:(c.url24??=c.toDataURL())}
+function walk24(dir,f,style=look24()){
+ const set=wear893(style);
+ if(set?.ready){
+  const d=((dir%8)+8)%8,col=f?((f-1)%4):1,key=d*4+col;
+  if(!set.cache.has(key)){
+   const c=document.createElement('canvas');c.width=128;c.height=192;
+   c.getContext('2d').drawImage(set.art[0],col*128,d*192,128,192,0,0,128,192);
+   set.cache.set(key,c);
+  }
+  return tint24(set.cache.get(key),'walk',style,[0,2,2,3,3,3,1,1][d]);
+ }
+const row=[0,2,2,3,3,3,1,1][((dir%8)+8)%8];return tint24(cachedPlayerArt(profile.gender,dir,f),'walk',style,row)}
+function portrait24(){let im=face893(),c=tint24(im,'face');return c===im?im.src:(c.url24??=c.toDataURL())}
 function wardrobe24(){
  let el=questPanel('Wardrobe','Tidewake · Your bedroom'),draft=[...look24()];modal='wardrobe24';
  el.innerHTML='<div style="display:flex;align-items:center;gap:3%;max-width:640px;margin:auto"><div style="width:37%;background:#162636;border:1px solid #56727a;border-radius:12px"><canvas width="512" height="512" style="display:block;width:100%;height:min(24vh,210px);object-fit:contain"></canvas><canvas width="384" height="192" style="display:block;width:100%;height:min(12vh,80px);object-fit:contain"></canvas></div><div style="width:60%;display:grid;gap:5px;color:#ffe3a1"></div></div>';
  let [face,walk]=el.querySelectorAll('canvas'),form=el.firstChild.lastChild;
- function render(){let im=portraits24[profile.gender],q=face.getContext('2d');q.clearRect(0,0,512,512);if(im.naturalWidth)q.drawImage(tint24(im,'face',draft),0,0);let t=walk.getContext('2d');t.clearRect(0,0,384,192);[0,2,4].forEach((dir,i)=>t.drawImage(walk24(dir,0,draft),128*i,0,128,192))}
+ function render(){
+ if(modal!=='wardrobe24'||!face.isConnected)return;
+ const set=wear893(draft);
+ if(set&&!set.ready)set.render=render;
+ $('overlaySub').textContent=set?.error?'Outfit unavailable · choose another or reopen to retry':set&&!set.ready?'Loading outfit…':'Tidewake · Your wardrobe';
+ let im=face893(draft),q=face.getContext('2d');q.clearRect(0,0,512,512);if(im.naturalWidth)q.drawImage(tint24(im,'face',draft),0,0,512,512);let t=walk.getContext('2d');t.clearRect(0,0,384,192);[0,2,4].forEach((dir,i)=>t.drawImage(walk24(dir,0,draft),128*i,0,128,192))}
  function field(label,tag){let lab=document.createElement('label'),input=document.createElement(tag);lab.textContent=label;lab.style.fontSize='13px';input.style.cssText='display:block;width:100%;box-sizing:border-box;background:#142132;color:#fff2db;border:1px solid #798b98;border-radius:6px;font-size:16px;padding:6px;margin:2px 0';lab.append(input);form.append(lab);input.onkeydown=e=>e.stopPropagation();return input}
  let name=field('Player name','input');name.id='wardrobeName25';name.maxLength=20;name.value=profile.name;
+ for(const [key,v] of sets893)if(v.error)sets893.delete(key);
+ const outfit=field('Outfit','select');wardrobeNames893.forEach(v=>outfit.add(new Option(v)));outfit.selectedIndex=draft[2];
+ outfit.onchange=()=>{draft[2]=outfit.selectedIndex;render()};
  let selects=[coats24,hair24].map((list,i)=>{let s=field(i?'Hair colour':'Outfit colour','select');list.forEach(v=>s.add(new Option(v)));s.selectedIndex=draft[i];s.oninput=s.onchange=()=>{draft[i]=s.selectedIndex;render()};return s});
  let bar=document.createElement('div');bar.style.cssText='display:flex;justify-content:center;flex-wrap:wrap';el.append(bar);
- qButton(bar,'Save changes',()=>{draft=selects.map(s=>s.selectedIndex);let n=name.value.trim().slice(0,20);if(!n){$('overlaySub').textContent='Enter a name to save.';name.focus();return}
+ qButton(bar,'Save changes',()=>{draft=[...selects.map(s=>s.selectedIndex),outfit.selectedIndex];if(draft[2]&&!wear893(draft).ready){render();return}let n=name.value.trim().slice(0,20);if(!n){$('overlaySub').textContent='Enter a name to save.';name.focus();return}
  let old=profile.name,prev=questState.__look24;profile.name=n;questState.__look24=draft;
  if(!save(true)){profile.name=old;questState.__look24=prev;$('overlaySub').textContent='Save failed. Please try again.';return}
  close();update();lastPaint=-Infinity;say('Wardrobe changes saved.');});
- qButton(bar,'Original colours',()=>{draft=[0,0];selects.forEach(s=>s.selectedIndex=0);render()});qButton(bar,'Cancel',close);
+ qButton(bar,'Original colours',()=>{draft=[0,0,outfit.selectedIndex];selects.forEach(s=>s.selectedIndex=0);render()});qButton(bar,'Cancel',close);
  render();for(const image of [portraits24[profile.gender],heroSheets8166[profile.gender]])if(!image.complete)image.addEventListener('load',render,{once:true});tvEnsure();
 }
 const title24='The Seventh Shadow',goal24='Speak to Alison at Tidewake Village Hall';
@@ -11658,6 +11714,6 @@ function releaseCheckpoint888(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseCheckpoint888();});
 window.addEventListener('pagehide',releaseCheckpoint888);
 
-boot826.engineVersion='8.9.2';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.3';boot826.coreReady=true;boot826.step();
 
 })();
