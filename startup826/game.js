@@ -2460,7 +2460,7 @@ glitch=function(f){
 };
 fishingPanel838=function(){
  if(!dockWater838()||!party.some(c=>c.hp>0)){say('Return to the shore with a healthy creature before fishing.');return;}
- let el=questPanel('Fishing', (waterNames8534[waterRegion8534()]||'Water')+' · Basic rod');say('Fishing…');
+ let el=questPanel('Fishing', (trailOn894()?.d.name||waterNames8534[waterRegion8534()]||'Water')+' · Basic rod');say('Fishing…');
  let scene=document.createElement('canvas');scene.width=640;scene.height=360;scene.style.cssText='display:block;width:100%;max-width:500px;aspect-ratio:16/9;border-radius:9px;border:1px solid #6b9db0;margin:8px auto;image-rendering:pixelated';el.append(scene);
  let q=scene.getContext('2d'),info=document.createElement('p');info.textContent='Getting your rod ready…';info.setAttribute('aria-live','polite');el.append(info);
  let ticket=++fishSession838,raf=0,elapsed=0,last=performance.now(),state='loading',bite=fishBite838(),wait=1800+Math.floor(Math.random()*2000),unused839=0;
@@ -11714,6 +11714,466 @@ function releaseCheckpoint888(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseCheckpoint888();});
 window.addEventListener('pagehide',releaseCheckpoint888);
 
-boot826.engineVersion='8.9.3';boot826.coreReady=true;boot826.step();
+// Nine optional trails. Each node list runs from the entry to the guide, two
+// clues, mechanism and landmark. The last node is an unmarked cache.
+const trailO894=9400,trailDef894={id:'trails894',island:0,name:'Side trails',floors:9};
+const trails894=[
+ ['Saltwind Cove','Tidewake Village','Western beach',6,35,6,'The False Light','Jess',9,
+ 'A wreck on the reef still has its sails up. Someone moved the channel lamps. Help me find the real shipping lane.',
+ 'Read the wreck log|rowboat|The skipper kept the red buoy to port. The final page smells of lamp oil.',
+ 'Search the smugglers’ crates|barrel|Under a false bottom you find a green lens stamped with a starboard arrow. The red lens is still in the left bracket.',
+ 'Reset the channel lamp|lantern_post|Which side gets the green lens?|Left · port|Right · starboard|1',
+ 'The channel shines green again. A fishing boat has made it through the reef. The smugglers left their cargo behind the palms.',
+ 'sett_blue harbour_office lighthouse','palm_medium coastal_rock_medium palm_small','Brookip Ripplekit Tidebloom','sand','#d6b070','#a86b39','sea',
+ [[18,28],[14,23],[5,15],[27,20],[31,7],[14,8],[5,6]],'01 12 13 34 45 25 26'],
+ ['Whisperwood','Verdant Fields','Western tree line',6,24,10,'A Voice in the Bark','Una',10,
+ 'My patrol heard a ranger calling from three directions at once. I left a brass whistle by the trail. Find out who is answering.',
+ 'Find the ranger’s whistle|crate|Two short notches mark the mouthpiece. Someone has left a trail of berries beside it.',
+ 'Read the bark carvings|noticeboard|The ranger carved two small leaves and one long stem. A tiny creature copies the sound when you tap the tree.',
+ 'Call into the hollow oak|tree_sett_gold|Finish the ranger’s call.|Two short, one long|One long, two short|0',
+ 'The lost patrol followed the answering call home. The grove is flowering again. Their old supply box is beyond the blossom trees.',
+ 'farm_shed beach_tent sett_cottage_e','tree_dark tree_sett_green tree_blossom_small','Skitterbud Acornip Mushmote','grass_dark','#366445','#b29659','wood',
+ [[9,28],[10,21],[29,23],[7,8],[23,6],[19,15],[34,11]],'01 12 15 13 35 54 42 46'],
+ ['Willowbank Marsh','Riverlands Road','South of Willowbank Fishing Camp',19,53,16,'Where the River Went','Reed',28,
+ 'The nursery pools dried up overnight. The old waterworks can feed them again if you can work out which sluice is jammed.',
+ 'Inspect the upstream gauge|ore_stack|The upstream gauge is above the brass line. There is enough water to feed both pools.',
+ 'Check the nursery nets|rowboat|The nursery is on the eastern bank. A bundle of cut reeds has blocked the east channel.',
+ 'Open the marsh sluice|gate_small|Which channel feeds the nursery?|West|East|1',
+ 'The nursery has filled. The first tadpoles are already swimming under the landing. Look for the keeper’s box on the smallest island.',
+ 'farm_shed harbour_canopy sett_cottage_e','sett_shrub tree_lime flowers_white','Tadlily Brookip Zaptad','grass_light','#648962','#977447','marsh',
+ [[20,28],[23,23],[9,8],[32,16],[20,12],[6,21],[31,5]],'01 15 52 24 43 31 46'],
+ ['Frostveil Pass','Cairnstone Ascent','West of the lower trail',8,40,25,'The Last Rope','Nolan',30,
+ 'A climbing team is sheltering above the snow line. Their return rope snapped in the night. We have one spare reel.',
+ 'Recover the rescue reel|crate|The drum holds thirty lengths of rope. A brass hook is still attached.',
+ 'Read the survey board|noticeboard|The western span measures forty lengths. The eastern span measures twenty-six.',
+ 'Rig the rescue line|wall_pillar|Where can the rope safely reach?|Eastern span|Western span|0',
+ 'The last climber is down. The rescue camp has reopened and the south wall shields it from the wind. Their spare kit is tucked above the high turn.',
+ 'beach_tent sett_cottage_s farm_shed','boundary_pines804 boundary_rock_mid804 coastal_rock_medium','Frosthorn Granipup Quartzkit','grass_light','#d5edf4','#9da7aa','snow',
+ [[7,28],[9,23],[29,22],[10,12],[31,6],[21,15],[5,5]],'01 12 25 53 34 36'],
+ ['The Buried Kingdom','Hollow Ridge','West alcove inside the entrance',21,39,31,'The Nameless Crown','Rhea',37,
+ 'The king’s tomb is empty. People say a thief took the crown. The two surviving tablets tell a different story.',
+ 'Read the mason’s tablet|wall_pillar|“We built the hall, each stone paid for in bread. No gold crossed its doors.”',
+ 'Examine the foundry|anvil|You find a crown mould cut into seven pieces. Each fragment matches a tool used by the workers.',
+ 'Answer the stone gate|gate_large|Who inherited the crown?|The eldest prince|The seven guilds|1',
+ 'The hall of guilds is open. The crown became seven tools, and the people kept their city. One coffer lies outside the old walls.',
+ 'blacksmith gate_small sett_hall','boundary_rock804 wall_pillar ore_stack','Quarrik Slateling Pebdillo','cobblestone','#62516c','#ab8c76','cave',
+ [[19,28],[19,22],[6,14],[32,14],[19,6],[19,14],[33,5]],'01 12 13 25 53 54 24 34 36'],
+ ['Cinderfall Village','Ashfall','West edge of the village',4,23,48,'A Hearth for Everyone','Catrin',18,
+ 'The eruption spared our well, but the last kiln went cold. We need fresh bricks before the families can move back.',
+ 'Salvage the firebricks|ore_stack|The bricks are intact. Their maker scratched a water drop beside three sparks.',
+ 'Inspect the old well|anchor_fountain|A slate reads “Cool the mould once for every three turns of heat.” The pump still works.',
+ 'Restart the village kiln|anvil|Choose the firing cycle.|Three heat, one cool|One heat, three cool|0',
+ 'The first roof is up. The smiths have reopened the forge and the families are coming home. We left a crate at the old quarry.',
+ 'sett_red sett_forge sett_hall','coastal_rock_medium ore_stack boundary_rock_small804','Cinderbug Sootwing Magmawisp','cobblestone','#965442','#c58456','ash',
+ [[30,28],[28,22],[7,23],[12,7],[29,9],[19,16],[4,12]],'01 15 52 23 35 54 41 36'],
+ ['The Forgotten Isles','Skyreach Landing','West rim of the landing',5,18,34,'Letters on the Wind','Yara',14,
+ 'Three mail balloons went missing on this route. A return address washed up in a cloud net this morning.',
+ 'Recover the mailbag|crate|The flight book gives a course of north, then east. The compass rose was printed upside down.',
+ 'Read the landing pennants|noticeboard|Both pennants point south. The old pilots always launched into the wind.',
+ 'Set the launch vane|lantern_post|Which direction starts the return trip?|South|North|1',
+ 'The mail balloons have returned. One carried a letter for me, twelve years late. Check the farthest outcrop for a parcel.',
+ 'sett_cottage_e harbour_canopy sett_blue','tree_sett_cherry flowers_white boundary_rock_small804','Owlet Skyrill Fledgeant','grass_light','#95c8a7','#dbb585','sky',
+ [[19,28],[18,23],[6,17],[30,16],[22,5],[10,6],[34,7]],'01 12 25 54 43 31 36'],
+ ['Blackwater Coast','Eastwatch Village','Eastern headland',25,14,15,'The Third Bell','Gordon',6,
+ 'A bell rings in the fog every night. Two keepers went looking for it. Yesterday their empty boat came back.',
+ 'Check the abandoned skiff|rowboat|The rowlocks are tied off. The keepers went ashore on purpose. A signal flag lies under the seat.',
+ 'Read the signal book|noticeboard|Two bells mean safe passage. Three bells mean survivors are waiting on the outer rocks.',
+ 'Signal the lighthouse|lantern_post|How many bells call for rescue?|Three|Two|0',
+ 'Both keepers are safe. The lantern now sweeps the rocks every night. Their emergency supplies are by the northern inlet.',
+ 'harbour_office farm_shed lighthouse','coastal_rock_large boundary_rock_mid804 tree_dark','Sparkwisp Stormlet Zaptad','sand','#506779','#877967','rain',
+ [[8,28],[9,22],[31,23],[11,11],[30,6],[22,14],[5,5]],'01 12 13 35 25 54 36'],
+ ['The Silent Quarter','Duskshore','Eastern backstreet',39,23,67,'The Unspoken Name','Bryn',36,
+ 'Every window went dark when the bell stopped. I can remember my sister’s voice, but even her name has vanished from the register.',
+ 'Find the torn register|noticeboard|The last line reads “To my little sister, Ma…” The rest is burned away.',
+ 'Search the empty schoolhouse|crate|A child has stitched “...ra” into a scarf. Four empty stitches mark the length of the name.',
+ 'Speak at the silent well|anchor_fountain|Which name belongs in the register?|Mairi|Mara|1',
+ 'Mara. I remember now. We used to light these lamps together. Her keepsake is in the garden where the last lantern burns.',
+ 'sett_blue sett_hall sett_cottage_s','tree_dark wall_pillar tree_blossom_small','Mirkit Wisplet Buzzlet','plaza_r1_c1','#403255','#78627f','mist',
+ [[27,28],[25,22],[9,19],[30,10],[8,6],[18,12],[34,21]],'01 12 25 53 31 54 24 16']
+].map(([name,parent,hint,x,y,lv,title,guide,art,intro,a,b,c,ending,houses,props,pool,tile,tint,path,theme,nodes,links],i)=>({
+ i,id:'trail894_'+i,name,parent,hint,x,y,lv,title,guide,art,intro,ending,theme,tile,tint,path,nodes,
+ clues:[a,b,c].map(v=>v.split('|')),houses:houses.split(' '),props:props.split(' '),pool:pool.split(' ').map(n=>all.find(a=>a.name===n)?.id),
+ links:links.split(' ').map(k=>[+k[0],+k[1]])
+}));
+const trailOn894=()=>dungeonActive91?.def===trailDef894?dungeonActive91.trail:null;
+const progress894=d=>questState.__trails894?.[d.i]||{};
+const trailOrigin894=[[0,0],[0,0],[180,180],[400,400],[400,400],[790,460],[400,400],[9000,9000],[7200,7200]];
+function parent894(){
+ if(rbFloor813||tiActive809()||flight8537||mount838||transport84||guReplay814||area840||worldHandoff8519||storyWalking811()||storyLocked810())return null;
+ let i=homeTown8567()?0:vfActive806()?1:rlActive820()?2:ascentActive8525()?3:ridgeActive8523()&&dungeonActive91.floor===1?4:ashActive8586()?5:orderExterior8662()?6:ewOn8660()?7:dsOn()?8:-1;
+ return trails894[i]||null;
+}
+function trailGate894(d){const [ox,oy]=trailOrigin894[d.i];return {x:ox+d.x,y:oy+d.y,name:d.name}}
+function trailNear894(d){const o=trailGate894(d);return Math.hypot(p.x-o.x,p.y-o.y)<1.65&&doorReach8658(o,1.65,.12)}
+function trailDist894(x,y,a,b){
+ const dx=b[0]-a[0],dy=b[1]-a[1],u=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy),0,1);
+ return Math.hypot(x-a[0]-dx*u,y-a[1]-dy*u)
+}
+const trailSet894=(s,x,y)=>s.has(Math.round(x)+40*Math.round(y))&&x>=0&&x<39&&y>=0&&y<32;
+function buildTrail894(d){
+ const land=new Set(),deck=new Set(),path=new Set(),solid=new Set(),props=[],wilds=[],points=[];
+ const salt=d.i*43+9,wet=['sea','marsh','sky','rain'].includes(d.theme),noise=(x,y)=>rand(x*43+y*17+salt,31);
+ const pts=d.nodes,lines=d.links.map(([a,b])=>[pts[a],pts[b]]);
+ for(let y=1;y<=30;y++)for(let x=1;x<=37;x++){
+  const k=x+40*y,m=noise(x,y),r=Math.min(...lines.map(([a,b])=>trailDist894(x,y,a,b)));
+  const hub=pts.some(([a,b],j)=>Math.hypot(x-a,(y-b)*1.08)<[2.6,5.5,4.4,4.5,4.2,4.4,2.4][j]+m*.74);
+  if(hub||(!wet&&r<3.7+m*1.4))land.add(k);
+  if(r<1.17||hub&&r<1.48&&m>.5)path.add(k);
+  if(r<1.25&&!land.has(k))deck.add(k);
+ }
+ // Place facades on solid ground behind a clear front apron.
+ for(const [j,ix] of [1,3,5].entries()){
+  const [x,y]=pts[ix],w=d.houses[j]==='lighthouse'?132:186;
+  for(let a=x-2;a<=x+2;a++)for(let b=y-3;b<=y-1;b++){
+   const k=a+40*b;land.add(k);deck.delete(k);
+   if(Math.abs(a-x)<=1&&b>=y-2)solid.add(k)
+  }
+  props.push({x,y:y-1,asset:d.houses[j],w,house:true,last:j===2});
+ }
+ for(let y=1;y<=30;y++)for(let x=1;x<=37;x++){
+  const k=x+40*y,m=noise(x,y);
+  if(!land.has(k)||solid.has(k)||path.has(k)||pts.some(([a,b])=>Math.hypot(x-a,y-b)<2.25))continue;
+  const border=[1,-1,40,-40].some(n=>!land.has(k+n));
+  if(m>(border&&!wet?.31:.86)){
+   let asset=d.props[Math.floor(noise(y+1,x)*3)%3],w=/tree|palm|pines/.test(asset)?96:/flower|shrub/.test(asset)?40:62;
+   props.push({x,y,asset,w});if(w>46)solid.add(k)
+  }
+ }
+ const walk=(x,y)=>{const k=Math.round(x)+40*Math.round(y);return (trailSet894(land,x,y)||trailSet894(deck,x,y))&&!solid.has(k)};
+ const point=(j,name,asset,w)=>{const [x,y]=pts[j];points.push({j,x,y,name,asset,w})};
+ point(0,'Back to '+d.parent,'gate_small',92);point(1,d.guide,'guide',50);
+ d.clues.forEach(([name,asset],i)=>point(i+2,name,asset,/gate|tree/.test(asset)?103:asset==='rowboat'?94:62));
+ point(5,d.theme==='sky'?'Airmail station':d.theme==='cave'?'Guild hall':'Shelter','lantern_post',36);
+ point(6,'Hidden cache','crate',42);
+ for(const o of points)if(o.j!==0&&!(o.j===6&&progress894(d).cache))solid.add(o.x+40*o.y);
+ for(const [i,j] of [2,3,4,5,6].entries()){
+  const [x,y]=pts[j];let tiles=[];
+  for(let b=y-3;b<=y+3;b++)for(let a=x-3;a<=x+3;a++)
+   if(walk(a,b)&&land.has(a+40*b)&&!path.has(a+40*b)&&Math.hypot(a-x,b-y)>1.45&&Math.hypot(a-x,b-y)<3.8)tiles.push([a,b]);
+  if(!tiles.length)continue;
+  const [u,v]=tiles[Math.floor(tiles.length/2)],id=d.pool[i%3];
+  wilds.push({id,f:byId[id].f,lv:d.lv+i,x:u,y:v,hx:u,hy:v,tx:u,ty:v,phase:i,face:1,respawn:0,wait:i*.4,trail894:true,myth:false,habitat:{name:d.name,type:byId[id].type}})
+ }
+ const route={d,land,deck,path,solid,props,points,wilds,walk,wet};
+ return route
+}
+function trailGround894(r){
+ if(r.ground)return r.ground;
+ const {d,land,deck,path}=r,c=ewCanvas8661(39*48,32*40),q=c.getContext('2d');
+ q.imageSmoothingEnabled=false;const im=ewArt8661(d.tile);
+ for(const k of land){
+  const x=k%40*48,y=Math.floor(k/40)*40;
+  q.fillStyle=d.tint;q.fillRect(x,y,48,40);
+  if(im){q.globalAlpha=d.theme==='snow'?.23:d.theme==='mist'?.2:.64;q.drawImage(im,x,y,48,40);q.globalAlpha=1}
+  if(!land.has(k+40)){q.fillStyle=r.wet?'#594532':'#272731';q.fillRect(x,y+33,48,7);q.fillStyle='#ffffff40';q.fillRect(x,y+31,48,2)}
+  for(const [n,dx,dy,w,h] of [[1,45,0,3,40],[-1,0,0,3,40],[-40,0,0,48,3]])if(!land.has(k+n)){q.fillStyle='#172c385e';q.fillRect(x+dx,y+dy,w,h)}
+ }
+ q.lineCap='round';q.lineJoin='round';
+ for(const [width,col] of [[54,'#3d302f65'],[48,d.path],[40,'#fff9cb2a']]){
+  q.strokeStyle=col;q.lineWidth=width;q.beginPath();
+  for(const [a,b] of d.links){let [x,y]=d.nodes[a],[u,v]=d.nodes[b];q.moveTo(x*48+24,y*40+20);q.lineTo(u*48+24,v*40+20)}q.stroke()
+ }
+ for(const k of land){
+  let x=k%40*48,y=Math.floor(k/40)*40;
+  for(let i=0;i<6;i++){q.fillStyle=i%2?'#fff8bf33':'#3416262d';q.fillRect(x+Math.floor(rand(k,i+3)*44),y+Math.floor(rand(k+23,i)*37),i%3+2,2)}
+ }
+ for(const k of deck){
+  const x=k%40*48,y=Math.floor(k/40)*40;
+  q.fillStyle='#4d372d';q.fillRect(x,y,48,40);
+  for(let j=0;j<40;j+=8){q.fillStyle=d.theme==='sky'?'#b88c61':'#996d47';q.fillRect(x+1,y+j,46,7);q.fillStyle='#e5bd85';q.fillRect(x+1,y+j,46,1);q.fillStyle='#533832';q.fillRect(x+5,y+j+3,2,2);q.fillRect(x+41,y+j+3,2,2)}
+ }
+ return r.ground=c
+}
+function trailMap894(q,w,h,full=false){
+ const r=trailOn894(),d=r.d,z=Math.min((w-12)/39,(h-22)/32),l=(w-39*z)/2,u=16;
+ q.fillStyle='#102839';q.fillRect(0,0,w,h);
+ const ground=trailGround894(r);q.drawImage(ground,l,u,39*z,32*z);
+ const pin=(x,y,c,size)=>{E(q,l+(x+.5)*z,u+(y+.5)*z,size+1,size+1,'#162c37');E(q,l+(x+.5)*z,u+(y+.5)*z,size,size,c)};
+ const target=target894(r);
+ for(const o of r.points)if(o.j!==6&&(full||o===target||o.j===0||o.j===1))pin(o.x,o.y,o===target?'#ffd670':o.j===0?'#dfa5ff':'#76e8ca',full?5:2);
+ pin(p.x-trailO894,p.y-trailO894,'white',full?5:2.5);
+ q.fillStyle='#ffe8bd';q.font='bold '+(full?14:10)+'px system-ui';q.textAlign='center';q.fillText(d.name.toUpperCase(),w/2,12);
+}
+function trailDraw894(t,moving){
+ const r=trailOn894(),d=r.d,s=progress894(d),cx=(cam.x-trailO894)*48,cy=(cam.y-trailO894)*40;
+ const l=cx-W/Z/2-170,u=cy-H*.55/Z-100,b=cy+H*.45/Z+260,h=cx+W/Z/2+170;
+ nameplates=[];g.save();g.imageSmoothingEnabled=false;
+ g.fillStyle=({sky:'#90b8d6',cave:'#1a1421',ash:'#3e252b',wood:'#102d28',mist:'#1c192e',snow:'#778899'})[d.theme]||'#214a59';g.fillRect(0,0,W,H);
+ g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);
+ if(r.wet&&d.theme!=='sky'){
+  const tile=ewSeaTile8661(Math.floor(t*5)%4);g.fillStyle=twPattern(g,tile);g.fillRect(l,u,h-l,b-u);
+  g.fillStyle=d.theme==='marsh'?'#336e5170':d.theme==='rain'?'#10244188':'#118e921d';g.fillRect(l,u,h-l,b-u)
+ }else if(d.theme==='sky'){
+  for(let i=0;i<34;i++){let x=(i*375+t*9)%2240-180,y=i*167%1470-90;E(g,x,y,138,44,'#e5f2ff66');E(g,x+63,y-23,66,35,'#f3fbff66')}
+ }
+ g.drawImage(trailGround894(r),-24,-20);
+ const player={x:p.x-trailO894,y:p.y-trailO894,hero:true};
+ let list=[...r.props,...r.points,...r.wilds,player];
+ if(companionOn||companionFx)list.push({x:pet.x-trailO894,y:pet.y-trailO894,pet:true});
+ const target=target894(r);
+ for(const o of list.sort((a,b)=>a.y-b.y)){
+  const x=o.x*48,y=o.y*40;
+  if(x<l||x>h||y<u||y>b)continue;
+  if(o.hero){hero(g,x,y,moving);continue}
+  if(o.pet){paintCompanion84(g,pet,x,y);continue}
+  if(o.trail894){if(o.respawn<=0)monster(g,o.id,x,y,.69,o.face,o.phase,o.moving,false,o.dir||0);continue}
+  if(o.j===6&&s.cache)continue;
+  if(o.asset==='guide'){
+   shadow(g,x,y,14,4);const dir=heading8664((player.x-o.x)*48,(player.y-o.y)*40,0);
+   if(npcSheet837.naturalWidth)g.drawImage(npcSheet837,[4,3,2,1,0,7,6,5][dir]*48,d.art*48,48,48,x-33,y-63,67,67);
+   else drawNPCArt(g,{id:'ranger',name:d.guide},x-25,y-60,50,60)
+  }else if(o.last&&!s.solved){
+   tideSprite8(g,'farm_shed',x,y,139);tideSprite8(g,'crate',x-55,y+1,41);tideSprite8(g,'barrel',x+55,y,36)
+  }else{
+   tideSprite8(g,o.asset,x,y,o.w);
+   if(o.house&&s.solved){g.save();g.globalAlpha=.68;g.drawImage(lampGlow87(true),x-64,y-115,128,128);g.restore()}
+  }
+  if(o.j===5&&s.solved){for(let j=-1;j<=1;j+=2)tideSprite8(g,d.theme==='wood'?'sett_flower':'lantern_post',x+j*76,y,42)}
+  if(s.solved&&o.j===4){
+   if(d.theme==='snow'){
+    tideSprite8(g,'wall_pillar',x+114,y-8,62);
+    g.strokeStyle='#4a3027';g.lineWidth=5;g.beginPath();g.moveTo(x,y-36);g.quadraticCurveTo(x+57,y-10,x+114,y-44);g.stroke();g.strokeStyle='#ebbe76';g.lineWidth=2;g.stroke()
+   }else if(d.theme==='wood'){
+    for(let j=0;j<8;j++)tideSprite8(g,'sett_flower',x+Math.cos(j*.78)*73,y+Math.sin(j*.78)*31,31)
+   }else if(d.theme==='cave'){
+    for(let j=-3;j<=3;j++)gem(g,x+j*22,y-87+j*j*3,6,'#ffda79')
+   }else if(d.theme==='sky'){
+    skyDraw8536(g,'balloon_arrival',x-130,y-161+Math.sin(t*1.6)*6,104,126)
+   }else if(d.theme==='marsh'){
+    E(g,x,y+7,65,16,'#4c9f9b');for(let j=0;j<5;j++)E(g,x+44*Math.sin(t+j*3),y+8+7*Math.cos(t+j),5,2,'#163e53')
+   }else if(d.theme==='ash'){
+    for(let j=0;j<9;j++)g.fillStyle=j%2?'#ffdd7c':'#f87038',g.fillRect(x+Math.sin(j*42+t*2)*18,y-20-(t*35+j*8)%51,4,5)
+   }else{g.drawImage(lampGlow87(true),x-75,y-119,150,150)}
+  }
+  if(o===target){const yy=y-Math.min(105,o.w)-17+Math.sin(t*3)*3;gem(g,x,yy,9,'#ffdb70')}
+  if(o.j!==undefined&&(o.j===0||o===target||o.j===1||Math.hypot(player.x-o.x,player.y-o.y)<2.4))nameplate(x+trailO894*48,y+trailO894*40-Math.min(110,o.w)-24,o.j===6?'Hidden cache':o.name,'#ffe9a8',12)
+ }
+ g.restore();g.save();
+ if(['mist','rain','cave'].includes(d.theme)){g.fillStyle=d.theme==='mist'?'#2e21475e':'#18214636';g.fillRect(0,0,W,H)}
+ if(s.solved&&['sea','rain'].includes(d.theme)){
+  const [x,y]=d.nodes[5],px=W/2+(x*48-cx)*Z,py=H*.55+((y-1)*40-134-cy)*Z;
+  g.save();g.translate(px,py);g.rotate(Math.sin(t*.58)*1.25);g.fillStyle='#ffe39135';g.beginPath();g.moveTo(0,0);g.lineTo(440,-49);g.lineTo(440,49);g.fill();g.restore()
+ }
+ const rain=d.theme==='rain',snow=d.theme==='snow';
+ g.fillStyle=rain?'#b9d6f67a':snow?'#ffffffe0':d.theme==='ash'?'#ffb354ad':'#fbeea47d';
+ for(let j=0;j<(rain?68:snow?52:17);j++){
+  let x=((j*113+t*(rain?-62:11))%W+W)%W,y=(j*71+t*(rain?255:snow?28:8))%H;
+  g.fillRect(x,y,rain?1.5:3,rain?13:3)
+ }
+ if(d.theme==='mist'||d.theme==='snow'){for(let j=0;j<7;j++)E(g,(j*277+t*14)%(W+460)-230,(j*117)%H,244,42,'#c9dbe617')}
+ g.restore()
+}
+function target894(r){
+ const s=progress894(r.d);
+ return r.points[s.done?0:!s.active||s.solved?1:!s.a?2:!s.b?3:4]
+}
+function near894(r){
+ const x=p.x-trailO894,y=p.y-trailO894;
+ return r.points.filter(o=>!(o.j===6&&progress894(r.d).cache)&&Math.hypot(x-o.x,y-o.y)<1.72&&doorReach8658({x:o.x+trailO894,y:o.y+trailO894},1.72,.62)).sort((a,b)=>Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0]
+}
+function trailRefresh894(){
+ trail827=[];lastPaint=-Infinity;questNavLast=-Infinity;update();drawMap(mg,180,145);questCompassUpdate(performance.now(),true)
+}
+const trailBase894={position8558,restorePosition8558,blocked,land,climbOK,project,move,safe,village,haven,habitat,biome,weatherOutdoor829,worldMusicKey,flyHere8607,exitRoutes8618,mpRegion8614,drawWorld,drawMap,open,nearest,interact,touchEncounter,recordCreature84,questNavTarget,update,journalData8593,journalTrack8593,waterRegion8534,waterCell8534,waterPool8534};
+function arrive894(d,parent,x,y){
+ const r=buildTrail894(d),v=r.walk(x,y)?[x,y]:d.nodes[0];
+ r.parent=parent;r.previous=dungeonActive91;
+ dungeonActive91={def:trailDef894,trail:r,floor:d.i+1,returnPoint:{x:24,y:21},layout:{cells:new Set(),enemies:[],treasure:{x:-999,y:-999}}};
+ dungeonWarp91(trailO894+v[0],trailO894+v[1]);trail827=[];encounterGrace=3;setMusicScene('world');trailRefresh894();return true
+}
+position8558=function(){let v=trailBase894.position8558(),r=trailOn894();if(r)v.from894=r.parent;return v};
+restorePosition8558=function(v){
+ if(v?.def!==trailDef894.id)return trailBase894.restorePosition8558(v);
+ const d=trails894[v.floor-1],a=v.from894;
+ if(!d||!validPosition8558(v)||!validPosition8558(a)||a.def===trailDef894.id||!trailBase894.restorePosition8558(a))return false;
+ if(parent894()!==d)return true;
+ return arrive894(d,a,v.x-trailO894,v.y-trailO894)
+};
+function leave894(){
+ const r=trailOn894();if(!r)return;
+ close();dungeonActive91=r.previous;
+ dungeonWarp91(r.parent.x,r.parent.y);encounterGrace=3;trail827=[];setMusicScene('world');trailRefresh894();
+ say(save(true)?'Returned to '+r.d.parent+'.':'Returned to '+r.d.parent+'. Save failed. Please retry.')
+}
+function enter894(d){
+ if(mode!=='world'||parent894()!==d||!trailNear894(d))return;
+ const a=position8558();close();arrive894(d,a,...d.nodes[0]);
+ say(save(true)?d.name+' · Follow the path to '+d.guide+'.':'Save unavailable. Retry before leaving the game.')
+}
+function guide894(d){
+ const e=questPanel(d.name,d.parent+' · Optional trail');
+ pgText(e,d.title+' · Wild creatures from Lv. '+d.lv+'. '+d.guide+' is looking for help.');
+ qButton(e,'Enter '+d.name,()=>enter894(d));qButton(e,'Stay here',close);tvEnsure()
+}
+function commit894(r,o,flag){
+ if(trailOn894()!==r||near894(r)!==o||mode!=='world')return;
+ const d=r.d,s=progress894(d);
+ if(s[flag]||flag!=='cache'&&(s.done||target894(r)!==o))return;
+ const before=questState.__trails894,gold=coins,qty=bag.great,prev=trackedQuestId;
+ questState.__trails894={...before,[d.i]:{...s,[flag]:true}};
+ if(flag==='active'){questState.__trails894[d.i].prior=prev;trackedQuestId=d.id}
+ if(flag==='done'){coins+=150+d.lv*10;bag.great=(qty||0)+3;if(prev===d.id)trackedQuestId=trails894.some(a=>a.id===s.prior&&progress894(a).done)?null:s.prior||null}
+ if(flag==='cache')bag.great=(qty||0)+2;
+ if(!save(true)){questState.__trails894=before;coins=gold;bag.great=qty;trackedQuestId=prev;say('Save failed. Please retry.');return}
+ if(flag==='cache')r.solid.delete(o.x+40*o.y);
+ close();trailRefresh894();sfx('success');
+ say(flag==='cache'?'Hidden cache · 2 Greater Crystals':flag==='done'?d.title+' complete · '+(150+d.lv*10)+' gold and 3 Greater Crystals':flag==='solved'?d.ending:'Next · '+target894(r).name)
+}
+function talk894(r,o){
+ const d=r.d,s=progress894(d);
+ if(!o&&shore894())return fishingPanel838();
+ if(!o)return say('Follow the gold marker or open the map to return.');
+ if(o.j===0)return leave894();
+ const e=questPanel(o.name,d.title),button=(label,f)=>qButton(e,label,f);
+ if(o.j===1){
+  pgText(e,s.solved?d.ending:d.intro);
+  if(!s.active)button('I’ll help',()=>commit894(r,o,'active'));
+  else if(s.solved&&!s.done)button('Collect '+(150+d.lv*10)+' gold and 3 Greater Crystals',()=>commit894(r,o,'done'));
+  else if(!s.done)pgText(e,'Next · '+target894(r).name);
+  if(s.solved)button('Rest your party',()=>{close();healParty();say('Your companions are rested.')})
+ }else if(o.j===5){
+  pgText(e,s.solved?d.ending:'The shelter is closed. Speak to '+d.guide+' to help reopen it.');
+  if(s.solved)button('Rest your party',()=>{close();healParty();say('Your companions are rested.')})
+ }else if(o.j===6){
+  pgText(e,'A dry pouch holds two Greater Crystals.');button('Take the crystals',()=>commit894(r,o,'cache'))
+ }else if(!s.active)pgText(e,'Speak to '+d.guide+' before investigating.');
+ else if(o.j<4){
+  const key=o.j===2?'a':'b';
+  if(o.j===3&&!s.a)pgText(e,'First · '+d.clues[0][0]);
+  else{pgText(e,d.clues[o.j-2][2]);if(!s[key])button('Record clue',()=>commit894(r,o,key))}
+ }else if(s.solved)pgText(e,d.ending);
+ else if(!s.a||!s.b)pgText(e,'First · '+target894(r).name);
+ else{
+  const c=d.clues[2];pgText(e,d.clues[0][2]+' '+d.clues[1][2]);pgText(e,c[2]);
+  for(let i=0;i<2;i++)button(c[i+3],()=>{if(i===+c[5])commit894(r,o,'solved');else{close();say('That didn’t work. Check both clues and try again.')}})
+ }
+ button('Leave',close);tvEnsure()
+}
+function fight894(o){
+   unlock();keys.clear();touch=[0,0];const enemy=create(o.id,o.lv);
+   battle={w:o,enemy,max:enemy.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false};
+   testArt(o.id,'front');testArt(party[lead].id,'back');suppliedArenaImage();mode='enter';transition=0;setMusicScene('battle');say('A wild '+species(enemy).name+' appeared!');return true
+}
+function shore894(){
+ const r=trailOn894();if(!r||!r.wet||r.d.theme==='sky')return false;
+ const x=Math.round(p.x-trailO894),y=Math.round(p.y-trailO894);
+ return [1,-1,40,-40].some(n=>!r.land.has(x+40*y+n)&&!r.deck.has(x+40*y+n))
+}
+const dockBefore894=dockWater838,castBefore894=fishingBattle838;
+dockWater838=()=>trailOn894()?shore894():dockBefore894();
+fishingBattle838=function(){
+ const r=trailOn894();if(!r)return castBefore894();
+ if(!shore894()||!party.some(c=>c.hp>0))return false;
+ const names=['Brookip','Ripplekit',r.d.theme==='marsh'?'Tadlily':'Tidebloom'];
+ const name=names[Math.floor(Math.random()*names.length)],id=all.find(a=>a.name===name).id;
+ close();if(!party[lead]?.hp)lead=party.findIndex(c=>c.hp>0);
+ return fight894({id,f:byId[id].f,lv:r.d.lv+Math.floor(Math.random()*5),x:p.x,y:p.y,respawn:0,fishing838:true,trail894:true,habitat:{name:r.d.name,type:'Water'}})
+};
+function tick894(r,dt){
+ if(!exitWorld8618()||tvPaused)return;
+ encounterGrace=Math.max(0,encounterGrace-dt);
+ const x=p.x-trailO894,y=p.y-trailO894;
+ for(let o of r.wilds){
+  if(o.respawn>0){o.respawn=Math.max(0,o.respawn-dt);continue}
+  let distance=Math.hypot(o.x-x,o.y-y);
+  if(o===ignoredEncounter&&distance>1.75)ignoredEncounter=null;
+  if(distance<.74&&o!==ignoredEncounter&&!encounterGrace&&party[lead]?.hp>0){
+   fight894(o);return
+  }
+  o.wait-=dt;o.phase+=dt*(o.moving?7:2);
+  if(o.wait<=0){o.wait=2+Math.random()*2;const a=Math.random()*Math.PI*2;o.tx=o.hx+Math.cos(a)*1.55;o.ty=o.hy+Math.sin(a)*1.55}
+  const dx=o.tx-o.x,dy=o.ty-o.y,len=Math.hypot(dx,dy),step=Math.min(dt*.77,len)/(len||1),u=o.x+dx*step,v=o.y+dy*step;
+  o.moving=len>.05&&r.walk(u,v)&&Math.hypot(u-r.d.nodes[1][0],v-r.d.nodes[1][1])>2;
+  if(o.moving){o.face=dx>0?1:-1;o.dir=heading8664(dx,dy);o.x=u;o.y=v}
+ }
+}
+blocked=(x,y)=>trailOn894()?!trailOn894().walk(x-trailO894,y-trailO894):trailBase894.blocked(x,y);
+land=(x,y)=>trailOn894()?!blocked(x,y):trailBase894.land(x,y);
+project=(x,y)=>trailOn894()?[x*48,y*40]:trailBase894.project(x,y);
+climbOK=(x,y,a,b)=>trailOn894()?!blocked(a,b):trailBase894.climbOK(x,y,a,b);
+move=function(o,dx,dy){
+ if(!trailOn894())return trailBase894.move(o,dx,dy);
+ if(o!==p||modal||area840)return false;
+ const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.11)),x=p.x,y=p.y;
+ for(let j=0;j<n;j++){if(!blocked(p.x+dx/n,p.y))p.x+=dx/n;if(!blocked(p.x,p.y+dy/n))p.y+=dy/n}
+ return p.x!==x||p.y!==y
+};
+safe=(x,y)=>trailOn894()?false:trailBase894.safe(x,y);
+haven=(x,y)=>trailOn894()?null:trailBase894.haven(x,y);
+village=(x,y)=>trailOn894()?null:trailBase894.village(x,y);
+habitat=(x,y)=>trailOn894()?null:trailBase894.habitat(x,y);
+biome=(x,y)=>trailOn894()?.d.name||trailBase894.biome(x,y);
+weatherOutdoor829=()=>trailOn894()?false:trailBase894.weatherOutdoor829();
+worldMusicKey=()=>trailOn894()?(regionKeys[trailOn894().d.parent]||(['cave','mist'].includes(trailOn894().d.theme)?'rb813':'world')):trailBase894.worldMusicKey();
+flyHere8607=()=>trailOn894()?null:trailBase894.flyHere8607();
+exitRoutes8618=()=>trailOn894()?[]:trailBase894.exitRoutes8618();
+mpRegion8614=()=>trailOn894()?'':trailBase894.mpRegion8614();
+touchEncounter=dt=>trailOn894()?tick894(trailOn894(),dt):trailBase894.touchEncounter(dt);
+recordCreature84=function(id,lv,method){const r=trailOn894();if(!r)return trailBase894.recordCreature84(id,lv,method);if(!creatureNotes[id])creatureNotes[id]={level:lv,method,region:r.d.parent,area:r.d.name}};
+nearest=function(){const r=trailOn894();if(!r)return trailBase894.nearest();let o=near894(r);return o?{...o,x:o.x+trailO894,y:o.y+trailO894,service:true}:null};
+interact=function(){
+ if(exitWorld8618()){
+  const r=trailOn894();if(r)return talk894(r,near894(r));
+  const d=parent894();if(d&&trailNear894(d))return guide894(d)
+ }
+ return trailBase894.interact()
+};
+$('interact').onclick=$('mobileInteract').onclick=interact;
+drawWorld=function(t,moving){
+ if(trailOn894())return trailDraw894(t,moving);
+ trailBase894.drawWorld(t,moving);
+ const d=parent894();if(!d)return;
+ const o=trailGate894(d),x=W/2+(o.x-cam.x)*48*Z,y=H*.55+(o.y-cam.y)*40*Z;
+ if(x<-120||x>W+120||y<-100||y>H+100)return;
+ g.save();g.translate(x,y);g.scale(Z,Z);g.imageSmoothingEnabled=false;
+ g.strokeStyle='#ffe49b';g.lineWidth=2;g.beginPath();g.ellipse(0,3,17,7,0,0,7);g.stroke();
+ questServiceDraw8512(g,'Wooden_Directional_Signpost',0,-2,44);g.restore();
+ nameplate(o.x*48,o.y*40-64,d.name+' · Trail','#ffe3a2',12)
+};
+drawMap=function(q,w,h,full=false){if(trailOn894())return trailMap894(q,w,h,full);return trailBase894.drawMap(q,w,h,full)};
+open=function(k){
+ const r=trailOn894();if(!r||k!=='map')return trailBase894.open(k);
+ const el=questPanel(r.d.name,'White · You     Gold · Objective     Violet · Return'),c=document.createElement('canvas');
+ c.width=624;c.height=512;c.style.cssText='display:block;width:min(100%,620px);max-height:50vh;object-fit:contain;margin:auto';
+ trailMap894(c.getContext('2d'),624,512,true);el.append(c);
+ qButton(el,'Return to '+r.d.parent,leave894);qButton(el,'Close',close);tvEnsure()
+};
+journalData8593=function(){
+ const rows=trailBase894.journalData8593();
+ for(const d of trails894){
+  const s=progress894(d),ready=!!s.solved&&!s.done;
+  const objectives=['Speak to '+d.guide,...d.clues.map(c=>c[0]),'Return to '+d.guide].map((text,i)=>({text,done:!!s[['active','a','b','solved','done'][i]]}));
+  rows.push({id:d.id,title:d.title,category:'Side quests',status:s.done?'completed':s.active?'active':'available',ready,from:d.guide,location:d.name+' · '+d.parent,description:d.hint+'. '+d.intro,objectives,n:objectives.filter(a=>a.done).length,total:5,rewards:[(150+d.lv*10)+' gold · 3 Greater Crystals'],track:'trail894'})
+ }
+ return rows
+};
+journalTrack8593=function(row){
+ if(row?.track!=='trail894')return trailBase894.journalTrack8593(row);
+ const d=trails894.find(o=>o.id===row.id);if(!d||progress894(d).done)return;
+ setQuestTrack(trackedQuestId===d.id?null:{id:d.id});close();say(trackedQuestId?d.parent+' · '+d.hint:'Tracking main story.')
+};
+questNavTarget=function(){
+ const r=trailOn894(),d=r?.d||trails894.find(a=>a.id===trackedQuestId);
+ if(!d)return trailBase894.questNavTarget();
+ if(!r&&parent894()!==d)return null;
+ const o=r?target894(r):trailGate894(d),x=o.x+(r?trailO894:0),y=o.y+(r?trailO894:0);
+ return {x,y,name:o.name,quest:{title:d.title,name:o.name},transfer:false,orderObjective8662:true,orderReady8662:r?near894(r)===o:trailNear894(d)}
+};
+update=function(){
+ const r=trailOn894();
+ if(!r){
+  const result=trailBase894.update(),d=mode==='world'&&!modal&&parent894();
+  if(d&&trailNear894(d)){$('prompt').hidden=false;$('prompt').textContent='Interact · '+d.name}
+  return result
+ }
+ const c=party[lead],o=near894(r),d=r.d;
+ $('playerTag').textContent=profile.name+' · '+d.name;
+ if(c)$('stats').textContent=coins+' gold · '+species(c).name+' Lv. '+c.lv+' · HP '+c.hp+'/'+statsFor(c).hp;
+ $('zone').textContent=d.name.toUpperCase();$('weather').textContent=d.parent;
+ $('target').textContent=d.title;$('quest').textContent=target894(r).name;$('mainQuest811').hidden=true;
+ $('prompt').hidden=!o&&!shore894();$('prompt').textContent='Interact · '+(o?o.name:'Fish');
+};
+
+boot826.engineVersion='8.9.4';boot826.coreReady=true;boot826.step();
 
 })();
