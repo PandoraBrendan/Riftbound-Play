@@ -12571,7 +12571,7 @@ function trailGround894(r){
  q.imageSmoothingEnabled=false;
  const snow=d.i===3,sky=d.i===6,vale=d.i===9,cliff=sky||snow||d.i===5||d.i===4,water=r.wet&&!sky;
  const rect=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(x,y,w,h)};
- if(vale){rect(0,0,c.width,c.height,'#244533');const forest=ewArt8661('grass_dark');if(forest){q.save();q.globalAlpha=.30;for(let y=0;y<c.height;y+=40)for(let x=0;x<c.width;x+=48)q.drawImage(forest,x,y,48,40);q.restore()}}
+ if(vale){rect(0,0,c.width,c.height,'#8eaa8c');const forest=ewArt8661('grass_dark');if(forest){q.save();q.globalAlpha=.0;for(let y=0;y<c.height;y+=40)for(let x=0;x<c.width;x+=48)q.drawImage(forest,x,y,48,40);q.restore()}}
  if(cliff)for(const k of land)if(!land.has(k+40)){
   const x=k%40*48,y=Math.floor(k/40)*40+34;
   const colors=snow?['#293552','#4d6484','#7084a1']:sky?['#263649','#43556a','#556d72']:['#2b1e2a','#493440','#69504a'];
@@ -12599,7 +12599,7 @@ function trailGround894(r){
   }
   for(const [n,dx,dy,w,h] of [[1,45,0,3,40],[-1,0,0,3,40],[-40,0,0,48,3],[40,0,37,48,3]]){
    if(!land.has(k+n)&&!deck.has(k+n)){
-    rect(x+dx,y+dy,w,h,water?'#ffe4aa':snow?'#f7fdff':'#1c202b80');
+    if(!vale)rect(x+dx,y+dy,w,h,water?'#ffe4aa':snow?'#f7fdff':'#1c202b80');
     if(water)rect(x+dx+Math.sign(n%40)*4,y+dy+Math.trunc(n/40)*4,w,h,'#b6fff887')
    }else if(court.has(k)&&!court.has(k+n))rect(x+dx,y+dy,w,h,'#38212366')
   }
@@ -12828,12 +12828,151 @@ function frostLakeDraw913(r,t){
  }else for(const [x,y] of cells)g.fillRect(x*48-24,y*40-20,48,40)
 }
 
+
+// V8.9.26: world-space soft edge fog. Continuous opaque mist covers the
+// technical map boundary, not the player-facing screen edge. Interior
+// water and sky remain visible; collision and saved locations are untouched.
+const edgePalette926={
+ vale:[131,154,126,57],wood:[120,147,122,52],marsh:[139,167,151,51],sea:[155,180,185,55],
+ sky:[190,215,230,39],snow:[173,195,209,49],cave:[42,42,54,33],ash:[89,73,80,49],
+ mist:[76,74,99,54],rain:[123,147,167,54],river:[127,161,157,54],mountain:[123,151,157,56]
+};
+const edgeFogCache926=new Map();
+function edgeFogField926(cols,rows,tx,ty,theme,inside=null,shift=0){
+ const step=10,pad=1700,l=-tx/2,top=-ty/2,right=l+cols*tx,bottom=top+rows*ty,
+   left=l-pad,upper=top-pad,nx=Math.ceil((right-l+2*pad)/step),ny=Math.ceil((bottom-top+2*pad)/step);
+ const c=ewCanvas8661(nx,ny),q=c.getContext('2d'),img=q.createImageData(nx,ny),pixels=img.data;
+ let source=null,insideD=null,outsideD=null;
+ if(inside){
+  source=new Uint8Array(nx*ny);insideD=new Float32Array(nx*ny);outsideD=new Float32Array(nx*ny);
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+   let px=left+(x+.5)*step,py=upper+(y+.5)*step,k=x+y*nx,v=inside(Math.round(px/tx),Math.round(py/ty));
+   source[k]=v?1:0;insideD[k]=v?0:1e6;outsideD[k]=v?1e6:0;
+  }
+  function distance(a){
+   const diag=Math.SQRT2*step;
+   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+    const k=x+y*nx;let v=a[k];
+    if(x)v=Math.min(v,a[k-1]+step);
+    if(y){v=Math.min(v,a[k-nx]+step);if(x)v=Math.min(v,a[k-nx-1]+diag);if(x<nx-1)v=Math.min(v,a[k-nx+1]+diag)}
+    a[k]=v
+   }
+   for(let y=ny-1;y>=0;y--)for(let x=nx-1;x>=0;x--){
+    const k=x+y*nx;let v=a[k];
+    if(x<nx-1)v=Math.min(v,a[k+1]+step);
+    if(y<ny-1){v=Math.min(v,a[k+nx]+step);if(x)v=Math.min(v,a[k+nx-1]+diag);if(x<nx-1)v=Math.min(v,a[k+nx+1]+diag)}
+    a[k]=v
+   }
+  }
+  distance(insideD);distance(outsideD)
+ }
+ const [rr,gg,bb,variation]=edgePalette926[theme]||edgePalette926.wood;
+ // Fade over the outer ~1.75 tiles. A player on the last full tile retains
+ // a readable sprite while the unpainted area beyond the map is opaque.
+ const inner=68,outer=18;
+ for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+  const px=left+(x+.5)*step,py=upper+(y+.5)*step,k=x+y*nx,j=k*4;
+  let d=Math.min(px-l,right-px,py-top,bottom-py);
+  if(source){let shape=source[k]?outsideD[k]-step/2:-insideD[k]+step/2;d=Math.min(d,shape+shift)}
+  let a=Math.max(0,Math.min(1,(inner-d)/(inner+outer)));
+  if(a<=0)continue;
+  // Broad rounded clouds with softly changing luminance, avoiding a flat
+  // fill or a repeated line along the edges of the world.
+  let wave=.49+.21*Math.sin(px*.0063+Math.sin(py*.0043)*1.75)+.17*Math.sin(py*.0109-px*.0045)+.095*Math.sin(px*.0161+py*.0202);
+  let v=Math.max(0,Math.min(1,wave))*variation;
+  pixels[j]=Math.min(255,rr+v);pixels[j+1]=Math.min(255,gg+v);pixels[j+2]=Math.min(255,bb+v);
+  pixels[j+3]=Math.round(255*a*a*(3-2*a))
+ }
+ q.putImageData(img,0,0);return {c,pixels,left,upper,w:nx*step,h:ny*step,l,top,right,bottom,theme}
+}
+function fogOpacity926(m,px,py){
+ const ix=Math.floor((px-m.left)/m.w*m.c.width),iy=Math.floor((py-m.upper)/m.h*m.c.height);
+ return ix<0||iy<0||ix>=m.c.width||iy>=m.c.height?1:m.pixels[(ix+iy*m.c.width)*4+3]/255
+}
+function edgeActorReadability926(m,cx,cy,tx,ty,moving){
+ const px=cx+(p.x-cam.x)*tx,py=cy+(p.y-cam.y)*ty;
+ // The player remains readable in the mist near the last walkable tiles.
+ if(Math.max(fogOpacity926(m,px,py),fogOpacity926(m,px,py-25))>.27){
+  g.save();g.translate(W/2,H*.55);g.scale(Z,Z);
+  g.globalAlpha=.94;hero(g,(p.x-cam.x)*tx,(p.y-cam.y)*ty,moving);g.restore()
+ }
+}
+function paintEdgeFog926(m,cx,cy,t){
+ const x=W/2+(m.left-cx)*Z,y=H*.55+(m.upper-cy)*Z,w=m.w*Z,h=m.h*Z;
+ // Crop to the visible world rectangle. One texture draw per frame with
+ // no per-frame gradient or path construction.
+ const sx=Math.max(0,Math.floor(-x/w*m.c.width)),sy=Math.max(0,Math.floor(-y/h*m.c.height));
+ const ex=Math.min(m.c.width,Math.ceil((W-x)/w*m.c.width)),ey=Math.min(m.c.height,Math.ceil((H-y)/h*m.c.height));
+ g.save();g.imageSmoothingEnabled=true;
+ const [r,b,c,v]=edgePalette926[m.theme]||edgePalette926.wood;g.fillStyle='rgb('+Math.min(255,r+v*.5)+','+Math.min(255,b+v*.5)+','+Math.min(255,c+v*.5)+')';
+ // Extreme wide aspect ratios may exceed the padded fog raster.
+ if(x>0)g.fillRect(0,0,x,H);if(x+w<W)g.fillRect(x+w,0,W-x-w,H);if(y>0)g.fillRect(0,0,W,y);if(y+h<H)g.fillRect(0,y+h,W,H-y-h);
+ if(ex>sx&&ey>sy)g.drawImage(m.c,sx,sy,ex-sx,ey-sy,x+sx*w/m.c.width,y+sy*h/m.c.height,(ex-sx)*w/m.c.width,(ey-sy)*h/m.c.height);
+ // Soft moving tendrils remain visible over the opaque exterior fog.
+ const rgb=[r,b,c].map(z=>Math.min(255,z+v)).join(','),wisp=weatherSprite924('edge-'+m.theme,rgb);
+ g.globalAlpha=.21;const cw=Math.max(210,W*.48),ch=cw*.34;
+ for(let j=0;j<(tvPerf?2:3);j++){
+  const sx=((t*12+j*W*.61)%(W+cw)+W+cw)%(W+cw)-cw*.36,sy=(j*.34*H+Math.sin(t*.19+j)*16)-ch*.15;
+  const px=cx+(sx+cw*.5-W/2)/Z,py=cy+(sy+ch*.5-H*.55)/Z;
+  if(fogOpacity926(m,px,py)>.3)g.drawImage(wisp,sx,sy,cw,ch)
+ }
+ g.restore()
+}
+function trailEdgeFog926(r,cx,cy,t,moving){
+ const d=r.d;
+ // Coastlines, marsh channels, ice tarns and floating-island gaps are
+ // authored terrain, not missing map. Only dry fields use a land-shaped
+ // fog boundary; all ten routes also get the technical rectangle veil.
+ const shape=['vale','wood','ash','cave','mist'].includes(d.theme);
+ if(!r.edgeFog926){
+  const inside=shape?(x,y)=>x>=0&&x<39&&y>=0&&y<62&&(r.land.has(x+40*y)||r.deck.has(x+40*y)):null;
+  r.edgeFog926=edgeFogField926(39,62,48,40,d.theme,inside,d.theme==='vale'?24:shape?15:0);
+ }
+ paintEdgeFog926(r.edgeFog926,cx,cy,t);
+ // Show soft tree silhouettes in the mist instead of forcing the new
+ // forest to disappear behind a wall of opaque fog.
+ if(r.d.i===9){
+  g.save();g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;
+  for(const o of r.scenery){if(!o.forest924)continue;const x=o.x*48,y=o.y*40;
+   if(Math.abs(x-cx)>W/Z/2+120||y<cy-H*.55/Z-50||y>cy+H*.45/Z+250)continue;
+   let a=fogOpacity926(r.edgeFog926,x,y-35);
+   g.globalAlpha=.44*a*(Math.hypot(o.x-(p.x-trailO894),o.y-(p.y-trailO894))<2.3?.28:1);if(g.globalAlpha>.035)tideSprite8(g,o.asset,x,y,o.w)
+  }
+  g.restore()
+ }
+ edgeActorReadability926(r.edgeFog926,cx,cy,48,40,moving)
+}
+function mainEdgeFog926(t,moving){
+ // Existing outdoor maps render in differing local coordinate systems.
+ // Apply the same world-boundary veil only where the dimensions are known.
+ let key,cols,rows,tx=48,ty=40,cx,cy,theme,inside=null;
+ if(ashActive8586()){key='ash';cols=ashW8586;rows=ashH8586;cx=(cam.x-caveO843-ashX8586)*48;cy=(cam.y-caveO843-ashY8586)*40;theme='ash'}
+ else if(orderExterior8662()){key='sky';cols=skyData8536.width;rows=skyData8536.height;cx=(cam.x-caveO843)*48;cy=(cam.y-caveO843)*40;theme='sky'}
+ else if(ascentActive8525()){key='ascent';cols=ascentW8525;rows=ascentH8525;cx=(cam.x-caveO843)*48;cy=(cam.y-caveO843)*40;theme='mountain'}
+ else if(crystalActive8535()){key='crystal';cols=crystalW8535;rows=crystalH8535;cx=(cam.x-caveO843)*48;cy=(cam.y-caveO843)*40;theme='cave'}
+ else if(ridgeActive8523()){key='ridge';cols=ridgeW8523;rows=ridgeH8523;cx=(cam.x-caveO843)*48;cy=(cam.y-caveO843)*40;theme='cave'}
+ else if(emberActive8527()){key='ember';cols=emberData8527.width;rows=emberData8527.height;cx=(cam.x-caveO843)*48;cy=(cam.y-caveO843)*40;theme='ash'}
+ else if(ewOn8660()){key='eastwatch';cols=ewW8660;rows=ewH8660;cx=(cam.x-ewO8660)*48;cy=(cam.y-ewO8660)*40;theme='rain'}
+ else if(dsOn()){key='duskshore';cols=tide8.layout.width;rows=tide8.layout.height;cx=(cam.x-dsO)*48;cy=(cam.y-dsO)*40;theme='mist'}
+ else if(crActive816()){key='crossroads-fen';tx=FX94;ty=FY94;cols=fenO885+crData816.width;rows=Math.max(crData816.height,fenData885.rows.length);cx=(cam.x-crOffset816+fenO885)*tx;cy=(cam.y-crOffset816)*ty;theme='wood';inside=(x,y)=>y>=0&&((x>=0&&x<fenData885.rows[0].length&&y<fenData885.rows.length)||(x>=fenO885&&x<cols&&y<crData816.height))}
+ else if(rlActive820()){key='riverlands';cols=rlW820;rows=rlH820;tx=FX94;ty=FY94;[cx,cy]=project(cam.x-rlO820,cam.y-rlO820);theme='river'}
+ else if(vfActive806()){key='verdant';cols=56;rows=44;tx=vfTX806;ty=vfTY806;[cx,cy]=project(cam.x,cam.y);theme='wood'}
+ else return; // Tidewake's sea and forest already extend indefinitely.
+ if(!Number.isFinite(cx)||!Number.isFinite(cy)||!Number.isFinite(cols)||!Number.isFinite(rows))return;
+ // Avoid both the cache allocation and the texture draw when the whole
+ // frame is well inside a rectangular map.
+ if(!inside&&cx-W/(2*Z)>-tx/2+80&&cx+W/(2*Z)<(cols-.5)*tx-80&&cy-H*.55/Z>-ty/2+80&&cy+H*.45/Z<(rows-.5)*ty-80)return;
+ let m=edgeFogCache926.get(key);
+ if(!m){if(edgeFogCache926.size>=4)edgeFogCache926.delete(edgeFogCache926.keys().next().value);m=edgeFogField926(cols,rows,tx,ty,theme,inside,12);edgeFogCache926.set(key,m)}
+ paintEdgeFog926(m,cx,cy,t);edgeActorReadability926(m,cx,cy,tx,ty,moving)
+}
+
 function trailDraw894(t,moving){
  const r=trailOn894(),d=r.d,s=progress894(d),cx=(cam.x-trailO894)*48,cy=(cam.y-trailO894)*40;
  const l=cx-W/Z/2,u=cy-H*.55/Z,b=cy+H*.45/Z,h=cx+W/Z/2;
  nameplates.length=0;g.save();g.imageSmoothingEnabled=false;
  if(!r.wet||d.theme==='sky'){
-  g.fillStyle=({sky:'#90b8d6',cave:'#1a1421',ash:'#3e252b',wood:'#102d28',mist:'#1c192e',snow:'#778899',vale:'#244533'})[d.theme]||'#214a59';g.fillRect(0,0,W,H)
+  g.fillStyle=({sky:'#90b8d6',cave:'#1a1421',ash:'#3e252b',wood:'#102d28',mist:'#1c192e',snow:'#778899',vale:'#8eaa8c'})[d.theme]||'#214a59';g.fillRect(0,0,W,H)
  }
  g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);
  if(d.i===3){
@@ -12874,7 +13013,7 @@ function trailDraw894(t,moving){
   if(o.trail894){if(o.respawn<=0)monster(g,o.id,x,y,.69,o.face,o.phase,o.moving,false,o.dir||0);continue}
   if(o.j===6&&s.cache||o.j===11&&s.stash919)continue;
   if(o.asset==='pine896'){g.drawImage(pine896(r),x-46,y-122,93,122);continue}
-  if(o.forest924){tideSprite8(g,o.asset,x,y,o.w);continue}
+  if(o.forest924){g.save();if(Math.abs(player.x-o.x)<1.45&&player.y<=o.y&&o.y-player.y<2.3)g.globalAlpha=.45;tideSprite8(g,o.asset,x,y,o.w);g.restore();continue}
   if(d.i===9&&o.j>=12){
    const won=trainerWins.has(o.id);if(!won)gem(g,x,y-72,7,'#ffb35b')
   }
@@ -12928,7 +13067,8 @@ function trailDraw894(t,moving){
   g.fillRect(x,y,rain?1.5:3,rain?13:3)
  }
  trailAtmos924(r,t,cx,cy);
- g.restore()
+ g.restore();
+ trailEdgeFog926(r,cx,cy,t,moving)
 }
 function target894(r,storyOnly=false){
  const s=progress894(r.d);
@@ -13334,6 +13474,8 @@ bars=function(){
 };
 page915(4);page915(5);
 
-boot826.engineVersion='8.9.25';boot826.coreReady=true;boot826.step();
+const worldBeforeEdge926=drawWorld;
+drawWorld=function(t,moving){worldBeforeEdge926(t,moving);if(mode==='world'&&!trailOn894()&&!flight8537&&!transport84&&!tiActive809()&&!area840&&!worldHandoff8519)mainEdgeFog926(t,moving)};
+boot826.engineVersion='8.9.26';boot826.coreReady=true;boot826.step();
 
 })();
