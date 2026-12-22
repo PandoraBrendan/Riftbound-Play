@@ -4255,7 +4255,8 @@ function drawOrderIntro8545(q,f,w,h,art,trainer,teamSize,low){
  const r=portrait?Math.min(w*.43,h*.27):h*.36,glow=q.createRadialGradient(0,0,r*.1,0,0,r*1.4);glow.addColorStop(0,'#c34cff65');glow.addColorStop(1,'#8b2eff00');q.fillStyle=glow;q.fillRect(-r*1.5,-r*1.5,r*3,r*3);
  // Broken ring faction emblem behind the trainer.
  q.strokeStyle='#c99af978';q.lineWidth=3;for(let i=0;i<4;i++){q.beginPath();q.arc(0,0,r,i*Math.PI/2+.11,(i+1)*Math.PI/2-.11);q.stroke();}
- let im=art?.full;if(im?.complete&&im.naturalWidth){let scale=Math.min(w*(portrait?.76:.44)/im.naturalWidth,h*(portrait?.56:.77)/im.naturalHeight),iw=im.naturalWidth*scale,ih=im.naturalHeight*scale;q.imageSmoothingEnabled=false;q.drawImage(im,-iw/2,h*(portrait?.26:.36)-ih,iw,ih);}
+ const index915=castIndex915(battle?.w?.trainer),sprite915=index915>=0?icon915(index915,true):null;
+ let im=sprite915||art?.full;if(sprite915||im?.complete&&(im.naturalWidth||im.width)){let scale=Math.min(w*(portrait?.76:.44)/(im.naturalWidth||im.width),h*(portrait?.56:.77)/(im.naturalHeight||im.height)),iw=(im.naturalWidth||im.width)*scale,ih=(im.naturalHeight||im.height)*scale;q.imageSmoothingEnabled=false;q.drawImage(im,-iw/2,h*(portrait?.26:.36)-ih,iw,ih);}
  else {q.fillStyle='#221331';q.beginPath();q.arc(0,-r*.4,r*.25,0,Math.PI*2);q.fill();q.fillRect(-r*.27,-r*.17,r*.54,r*.8);}
  q.restore();
  q.globalAlpha=alpha*reveal;q.fillStyle='#e1bbff';q.font='bold 9px system-ui,sans-serif';q.textAlign=portrait?'center':'left';let tx=portrait?w/2:20;
@@ -12388,7 +12389,7 @@ function trailDraw894(t,moving){
   if(o.asset==='pine896'){g.drawImage(pine896(r),x-46,y-122,93,122);continue}
   if(o.asset==='guide'){
    shadow(g,x,y,14,4);const dir=heading8664((player.x-o.x)*48,(player.y-o.y)*40,0);
-   if(npcSheet837.naturalWidth)g.drawImage(npcSheet837,[4,3,2,1,0,7,6,5][dir]*48,d.art*48,48,48,x-33,y-63,67,67);
+   if(paint915(g,146+d.i,x,y,60,dir,0)){}else if(npcSheet837.naturalWidth)g.drawImage(npcSheet837,[4,3,2,1,0,7,6,5][dir]*48,d.art*48,48,48,x-33,y-63,67,67);
    else drawNPCArt(g,{id:'ranger',name:d.guide},x-25,y-60,50,60)
   }else if(dryTrailRock914(r,o)){
    dryRockPaint914(g,dryTrailRock914(r,o),o.asset,x,y,o.w);
@@ -12507,6 +12508,7 @@ function talk894(r,o){
  if(o.j===0)return leave894();
  const e=questPanel(o.name,d.title),button=(label,f)=>qButton(e,label,f);
  if(o.j===1){
+  const portrait=document.createElement('img');portrait.src='cast915/guide'+d.i+'.png';portrait.alt=d.guide;portrait.className='npcDialoguePortrait';portrait.style.objectFit='contain';e.prepend(portrait);
   pgText(e,s.solved?d.ending:d.intro);
   if(!s.active)button('I’ll help',()=>commit894(r,o,'active'));
   else if(s.solved&&!s.done)button('Collect '+(150+d.lv*10)+' gold and 3 Greater Crystals',()=>commit894(r,o,'done'));
@@ -12658,6 +12660,86 @@ update=function(){
 
 function hud895(id,v){const el=$(id);if(el.textContent!==v)el.textContent=v}
 
-boot826.engineVersion='8.9.14';boot826.coreReady=true;boot826.step();
+// V8.9.15. Match identity before choosing a costume. Some unrelated people share a legacy id.
+const castRows915=[["Ailsa", ["rl_person_r843_lookout", "fi_watcher8566"], ["Ailsa", "Ailsa · Weather observer"], "Town"], ["Alistair", ["gate_south835"], ["Alistair"], "Town"], ["Bram", ["tide_market8602", "ash_smith8586"], ["Bram · Market", "Bram · Blacksmith"], "Town"], ["Brodie", ["cr_person_market", "rl_person_r843_traveller", "sh_quarter8616"], ["Brodie", "Brodie · Quartermaster"], "Town"], ["Cairn", ["cr_person_guild", "rl_person_r844_porter", "cairn"], ["Cairn", "Cairn · Expedition leader"], "Town"], ["Callum", ["field_rookie832", "rl_person_r843_callum", "fi_porter8566", "ws_porter8572", "tp_porter8574", "cd_nest8596", "sh_res2"], ["Callum", "Callum · Balloon porter", "Callum · Creature watcher"], "Town"], ["Catriona", ["rl_person_ambient8558_catriona", "cs_res3", "tr_res3"], ["Catriona"], "Town"], ["Daniel", ["courier"], ["Daniel"], "Town"], ["Dougal", ["rl_person_ambient8558_dougal"], ["Dougal"], "Town"], ["Duncan", ["field_missing832", "storm_sailor8608", "sh_res6"], ["Ranger Duncan", "Duncan · Sailor", "Duncan"], "Town"], ["Effie", ["cr_person_healer"], ["Effie"], "Town"], ["Eilsa", ["cr_person_ambient8558_eilsa"], ["Eilsa"], "Town"], ["Ellis", ["ranger"], ["Ellis · Lantern Keeper"], "Town"], ["Elspeth", ["nest_keeper8607", "ea_witness8601"], ["Ranger Elspeth", "Elspeth · Detained engineer"], "Town"], ["Euan", ["trainer", "rl_person_ambient8558_euan"], ["Euan · Fen Carpenter", "Euan"], "Town"], ["Ewan", ["field_nature832", "rl_person_r844_ewan", "ash_miner8586", "aw_key8592", "storm_engineer8608", "r843_ewan"], ["Ewan", "Ewan · Missing miner", "Ewan · Injured survey guide", "Ewan · Beacon technician"], "Town"], ["Fergus", ["cr_person_training", "fi_assistant8566", "ed_porter8587", "ca_porter8588", "hv_porter8590", "ea_worker8601", "cs_quarter8617"], ["Fergus", "Fergus · Survey assistant", "Fergus · Mine porter", "Fergus · Survey porter", "Fergus · Pilgrim guide", "Fergus · Freight worker", "Fergus · Relic researcher"], "Town"], ["Finlay", ["cr_person_ambient8558_finlay", "t3"], ["Finlay", "Finlay · Ridge climber"], "Town"], ["Fiona", ["cr_person_ambient8558_fiona", "ed_rescue8587", "storm_courier8608", "sh_res1"], ["Fiona", "Fiona · Rescue engineer", "Fiona · Missing courier"], "Town"], ["Freya", ["rl_person_r843_freya", "sh_guard8616"], ["Freya", "Captain Freya · Town guard"], "Town"], ["Greer", ["rl_person_r844_trainer_greer"], ["Greer"], "Town"], ["Gregor", ["cr_person_ambient8558_gregor"], ["Gregor"], "Town"], ["Hamish", ["cr_person_east", "rl_person_r843_hamish", "ash_cook85918586", "sh_res4"], ["Hamish", "Hamish · Cook"], "Town"], ["Iona", ["cr_person_library", "rl_person_r844_trainer_iona", "ws_pilgrim8572", "tp_reader8574", "trial_courageBattle8604", "sh_res3", "tr_quarter8618"], ["Iona", "Iona · Seal researcher", "Iona · Flame Keeper", "Iona · Sanctum historian"], "Town"], ["Isla", ["rl_person_r843_isla", "side_isla", "storm_isla8608", "cs_archive8617"], ["Isla", "Isla · Archivist", "Isla · Harbourmaster", "Isla · Storm archivist"], "Town"], ["James", ["trainer"], ["James · Harbour guard"], "Town"], ["Jory", ["rl_person_r844_courier"], ["Jory"], "Town"], ["Kellan", ["rl_person_r844_trainer_kellan"], ["Kellan"], "Town"], ["Lorna", ["cr_person_inn"], ["Lorna"], "Town"], ["Mairi", ["field_air832", "herbalist", "t1", "fi_keeper8566", "tp_tender8574", "ash_weaver85918586", "sh_shelter8616"], ["Mairi", "Mairi · Postkeeper", "Mairi · Trail scout", "Mairi · Shelter keeper", "Mairi · Temple attendant", "Mairi · Weaver"], "Town"], ["Maisie", ["rl_person_ambient8558_maisie", "cs_res2", "tr_res2"], ["Maisie"], "Town"], ["Mara", ["side_mara", "ash_mara8586"], ["Mara", "Mara · Village elder"], "Town"], ["Merchant’s Crossing", ["rl_person_merchant"], ["Merchant’s Crossing · Supplies"], "Town"], ["Mira", ["tide_healer8602"], ["Mira · Healer"], "Town"], ["Mira’s Eastwatch assistant", ["herbalist"], ["Mira’s Eastwatch assistant"], "Town"], ["Morna", ["cr_person_ambient8558_morna", "aw_records8592"], ["Morna", "Morna · Survey keeper"], "Town"], ["Murray", ["cr_person_smith", "rl_person_r843_murray"], ["Murray"], "Town"], ["Nessa", ["cr_person_house_blue", "rl_person_r843_nessa", "ash_farmer8586"], ["Nessa", "Nessa · Grower"], "Town"], ["Orla", ["field_explorer832", "ws_apprentice8572", "aw_watch8592"], ["Orla", "Orla · Sanctuary apprentice", "Orla · Lookout"], "Town"], ["Owen", ["rl_person_r844_angler"], ["Owen"], "Town"], ["Pippa", ["cr_person_house_red", "rl_person_r844_runner"], ["Pippa"], "Town"], ["Ruaridh", ["rl_person_ambient8558_ruaridh"], ["Ruaridh"], "Town"], ["Ryan", ["herbalist"], ["Ryan"], "Town"], ["Skye", ["rl_person_ambient8558_skye", "sh_res5"], ["Skye"], "Town"], ["Steven", ["captain"], ["Captain Steven"], "Town"], ["Tess", ["field_bug832"], ["Tess"], "Town"], ["Vaila", ["rl_person_r844_trainer_fergus"], ["Vaila"], "Town"], ["Willowbank Fishing Camp", ["rl_person_camp"], ["Willowbank Fishing Camp · Rest"], "Town"], ["Aeron", ["tp_sentinel8574"], ["Aeron · Temple sentinel"], "Town"], ["Ailidh", ["ash_pilgrim85918586", "storm_resident8608"], ["Ailidh · Pilgrim", "Ailidh · Resident"], "Town"], ["Alastair", ["ash_trainer85918586"], ["Alastair · Trail trainer"], "Town"], ["Aster", ["market"], ["Aster · Skyreach supplies"], "Town"], ["Balloon pilot", ["dock"], ["Balloon pilot · Return to Cascading Heights"], "Town"], ["Callen", ["ash_minerTalk8586"], ["Callen · Retired miner"], "Town"], ["Calum", ["ed_worker8587", "ca_worker8588", "hv_worker8590"], ["Calum · Mine worker", "Calum · Forge worker", "Calum · Sanctuary caretaker"], "Town"], ["Ciaran", ["aw_pilgrim8592"], ["Ciaran · Pilgrim"], "Town"], ["Darragh", ["ed_foreman8587", "ca_guide8588"], ["Darragh · Mine foreman"], "Town"], ["Eamon", ["ws_tender8572", "hv_witness8590", "trial_guide8604"], ["Eamon · Wind bell tender", "Eamon · Sanctuary keeper", "Eamon · Keeper of the Flame"], "Town"], ["Eilidh", ["fi_surveyor8566", "cd_miner8596", "lc_tech8615"], ["Eilidh · Expedition leader", "Eilidh · Mineral collector", "Eilidh · Maintenance technician"], "Town"], ["Eira", ["tp_keeper8574", "cs_report8617", "tr_brief8618"], ["Eira · Keeper of the Covenant", "Keeper · Eira"], "Town"], ["Elara", ["heal"], ["Elara · Expedition healer"], "Town"], ["Elsie", ["aw_traveller8592"], ["Elsie · Traveller"], "Town"], ["Fara", ["cd_historian8596"], ["Fara · Historian"], "Town"], ["Fintan", ["aw_trader8592"], ["Fintan · Caravan merchant"], "Town"], ["Fraser", ["ash_porter8586"], ["Fraser · Airship porter"], "Town"], ["Freight worker", ["hc_worker8560"], ["Freight worker"], "Town"], ["Iain", ["ash_courier85918586"], ["Iain · Courier"], "Town"], ["Ishbel", ["moor_guide8613"], ["Ishbel · Moorland ranger"], "Town"], ["Kerr", ["aw_patrol8592"], ["Kerr · Caravan guard"], "Town"], ["Lachlan", ["cs_res1", "tr_res1"], ["Lachlan"], "Town"], ["Lena", ["aw_handler8592"], ["Lena · Wastes ranger"], "Town"], ["Lottie", ["ash_child8586"], ["Lottie · Villager"], "Town"], ["Maelin", ["ws_keeper8572"], ["Maelin · Sanctuary keeper"], "Town"], ["Maintenance technician", ["hc_tech8560"], ["Maintenance technician"], "Town"], ["Morag", ["fi_resident8566"], ["Morag · Island resident"], "Town"], ["Muir", ["cd_handler8596"], ["Muir · Relic researcher"], "Town"], ["Niall", ["fi_engineer8566", "cd_patrol8596"], ["Niall · Survey engineer", "Niall · Crystal prospector"], "Town"], ["Niamh", ["tp_pilgrims8574", "ed_medic8587", "ca_medic8588", "hv_medic8590", "ea_medic8601"], ["Niamh · Pilgrim", "Niamh · Rescue medic", "Niamh · Volunteer medic"], "Town"], ["Recovery assistant", ["hc_nurse8560"], ["Recovery assistant"], "Town"], ["Ronan", ["ash_ranger8586", "ed_ronan8587"], ["Ronan · Ashfall ranger", "Ronan · Rescue ranger"], "Town"], ["Saira", ["ca_witness8588", "hv_guide8590"], ["Saira · Forge apprentice"], "Town"], ["Sorcha", ["ws_watcher8572", "cd_witness8596"], ["Sorcha · Sanctuary attendant", "Sorcha · Cave caretaker"], "Town"], ["Tavish", ["tp_priest8574"], ["Tavish · Wind keeper"], "Town"], ["Tomas", ["ed_miner18587"], ["Tomas · Trapped miner"], "Town"], ["Torren", ["t2"], ["Torren · Mountain ranger"], "Town"], ["Una", ["aw_witness8592"], ["Una · Stranded herbalist"], "Town"], ["Caelan", ["tr_warden8618"], ["Veiled Order Captain · Caelan"], "Order"], ["Circuit Gatekeeper", ["hc_guard8560"], ["Circuit Gatekeeper"], "Order"], ["Circuit Handler", ["hc_handler8560"], ["Circuit Handler"], "Order"], ["Commander Caelus", ["ea_sentinel8601"], ["Commander Caelus"], "Order"], ["Commander Sable", ["sh_sable8616", "sf_sable8620", "fin_order"], ["Veiled Order Commander · Sable", "Commander Sable"], "Order"], ["Commander Veyra", ["hc_commander8560", "ws_veyra8572", "tp_veyra8574"], ["Commander Veyra"], "Order"], ["Conduit Warden", ["hc_warden8560"], ["Conduit Warden"], "Order"], ["Extraction Captain", ["hc_captain8560"], ["Extraction Captain"], "Order"], ["Kellan", ["moor_scout8613"], ["Veiled Order Handler · Kellan"], "Order"], ["Kestrel", ["tr_scout8618"], ["Veiled Order Handler · Kestrel"], "Order"], ["Mael", ["lc_captain8615"], ["Veiled Order Captain · Mael"], "Order"], ["Masked scout", ["order_scout8540"], ["Masked scout"], "Order"], ["Morven", ["cs_warden8617"], ["Veiled Order Handler · Morven"], "Order"], ["Neris", ["sh_east8616"], ["Veiled Order Handler · Neris"], "Order"], ["Order Anchor Handler", ["ws_handler8572"], ["Order Anchor Handler"], "Order"], ["Order Archive Warden", ["fi_warden8566"], ["Order Archive Warden"], "Order"], ["Order Conduit Captain", ["ws_captain8572"], ["Order Conduit Captain"], "Order"], ["Order Enforcer", ["hc_enforcer8560"], ["Order Enforcer"], "Order"], ["Order High Warden", ["tp_warden8574"], ["Order High Warden"], "Order"], ["Order Loyalist Warden", ["ws_warden8572"], ["Order Loyalist Warden"], "Order"], ["Order Salvage Scout", ["fi_patrol8566"], ["Order Salvage Scout"], "Order"], ["Order Sanctuary Scout", ["ws_patrol8572"], ["Order Sanctuary Scout"], "Order"], ["Order Siege Handler", ["tp_handler8574"], ["Order Siege Handler"], "Order"], ["Order Siege Scout", ["tp_scout8574"], ["Order Siege Scout"], "Order"], ["Order Signal Captain", ["fi_captain8566"], ["Order Signal Captain"], "Order"], ["Order Survey Handler", ["fi_handler8566"], ["Order Survey Handler"], "Order"], ["Order Temple Captain", ["tp_captain8574"], ["Order Temple Captain"], "Order"], ["Riven", ["sh_west8616"], ["Veiled Order Handler · Riven"], "Order"], ["Security Commander", ["fin_order"], ["Security Commander"], "Order"], ["The Architect", ["fin_order"], ["The Architect · Veiled Order Leader", "The Architect"], "Order"], ["The Scientist", ["order_scientist8551", "lab_scientist8556", "hc_scientist8560", "fi_scientist8566", "ws_scientist8572", "tp_scientist8574", "fin_order"], ["Veiled Order Scientist", "The Scientist"], "Order"], ["Torran", ["lc_guard8615"], ["Veiled Order Handler · Torran"], "Order"], ["Varric", ["cs_scout8617"], ["Veiled Order Handler · Varric"], "Order"], ["Varrick", ["storm_scout8608"], ["Veiled Order Scout · Varrick"], "Order"], ["Veiled Order Ashen Scout", ["hv_patrol8590"], ["Veiled Order Ashen Scout"], "Order"], ["Veiled Order Caldera Scout", ["ca_patrol8588"], ["Veiled Order Caldera Scout"], "Order"], ["Veiled Order Cinder Scout", ["ash_scout8586"], ["Veiled Order Cinder Scout"], "Order"], ["Veiled Order Containment Handler", ["ea_handler8601"], ["Veiled Order Containment Handler"], "Order"], ["Veiled Order Courier", ["order_grunt_f8544"], ["Veiled Order Courier"], "Order"], ["Veiled Order Crown Warden", ["hv_captain8590"], ["Veiled Order Crown Warden"], "Order"], ["Veiled Order Dock Guard", ["order_dock_guard8551"], ["Veiled Order Dock Guard"], "Order"], ["Veiled Order Ember Handler", ["hv_handler8590"], ["Veiled Order Ember Handler"], "Order"], ["Veiled Order Excavation Handler", ["ed_handler8587"], ["Veiled Order Excavation Handler"], "Order"], ["Veiled Order Extraction Warden", ["order_warden8551"], ["Veiled Order Extraction Warden"], "Order"], ["Veiled Order Forge Captain", ["ca_captain8588"], ["Veiled Order Forge Captain"], "Order"], ["Veiled Order Forge Handler", ["ash_handler8586"], ["Veiled Order Forge Handler"], "Order"], ["Veiled Order Freight Scout", ["ea_patrol8601"], ["Veiled Order Freight Scout"], "Order"], ["Veiled Order Furnace Warden", ["ed_warden8587"], ["Veiled Order Furnace Warden"], "Order"], ["Veiled Order Grunt", ["order_grunt_m8544"], ["Veiled Order Grunt"], "Order"], ["Veiled Order Handler", ["fin_order"], ["Veiled Order Handler"], "Order"], ["Veiled Order Holding Handler", ["order_yard_handler8551"], ["Veiled Order Holding Handler"], "Order"], ["Veiled Order Key Custodian", ["order_key_custodian8555"], ["Veiled Order Key Custodian"], "Order"], ["Veiled Order Lookout", ["order_lookout8546"], ["Veiled Order Lookout"], "Order"], ["Veiled Order Mine Scout", ["ed_guard8587"], ["Veiled Order Mine Scout"], "Order"], ["Veiled Order Research Captain", ["order_research_captain8555"], ["Veiled Order Research Captain"], "Order"], ["Veiled Order Security Guard", ["order_lab_guard8556"], ["Veiled Order Security Guard"], "Order"], ["Veiled Order Signal Handler", ["order_signal_handler8546"], ["Veiled Order Signal Handler"], "Order"], ["Veiled Order Sluice Handler", ["ca_handler8588"], ["Veiled Order Sluice Handler"], "Order"], ["Veiled Order Trial Overseer", ["order_lab_director8556"], ["Veiled Order Trial Overseer"], "Order"], ["Veiled Order handler", ["order_handler8540"], ["Veiled Order handler"], "Order"], ["Jess", ["trail915_0"], ["Jess"], "Guide"], ["Una", ["trail915_1"], ["Una"], "Guide"], ["Reed", ["trail915_2"], ["Reed"], "Guide"], ["Nolan", ["trail915_3"], ["Nolan"], "Guide"], ["Rhea", ["trail915_4"], ["Rhea"], "Guide"], ["Catrin", ["trail915_5"], ["Catrin"], "Guide"], ["Yara", ["trail915_6"], ["Yara"], "Guide"], ["Gordon", ["trail915_7"], ["Gordon"], "Guide"], ["Bryn", ["trail915_8"], ["Bryn"], "Guide"], ["Marc", ["scout"], ["Marc"], "Field"], ["Orin", ["keeper"], ["Orin"], "Field"], ["Finn", ["side_finn"], ["Finn"], "Field"], ["Cora", ["side_cora"], ["Cora"], "Field"], ["Dax", ["side_dax"], ["Dax"], "Field"], ["Mysterious Man", ["sky"], ["Mysterious Man"], "Field"], ["Captain Neris", ["violet"], ["Captain Neris"], "Field"], ["Aileen", ["sh_heal8616"], ["Aileen"], "Field"], ["Expedition rest camp", ["heal"], ["Expedition rest camp"], "Field"], ["Ailsa", ["extra_0_0"], ["Ailsa"], "Survey"], ["Brodie", ["extra_0_1"], ["Brodie"], "Survey"], ["Cairn", ["extra_0_2"], ["Cairn"], "Survey"], ["Duncan", ["extra_0_3"], ["Duncan"], "Survey"], ["Effie", ["extra_0_4"], ["Effie"], "Survey"], ["Fergus", ["extra_0_5"], ["Fergus"], "Survey"], ["Greer", ["extra_0_6"], ["Greer"], "Survey"], ["Hamish", ["extra_0_7"], ["Hamish"], "Survey"], ["Iona", ["extra_0_8"], ["Iona"], "Survey"], ["Jory", ["extra_0_9"], ["Jory"], "Survey"], ["Kellan", ["extra_0_10"], ["Kellan"], "Survey"], ["Lorna", ["extra_0_11"], ["Lorna"], "Survey"], ["Murray", ["extra_0_12"], ["Murray"], "Survey"], ["Nessa", ["extra_0_13"], ["Nessa"], "Survey"], ["Owen", ["extra_0_14"], ["Owen"], "Survey"], ["Pippa", ["extra_0_15"], ["Pippa"], "Survey"], ["Rhea", ["extra_1_0"], ["Rhea"], "Survey"], ["Taran", ["extra_1_1"], ["Taran"], "Survey"], ["Bryn", ["extra_1_2"], ["Bryn"], "Survey"], ["Ember", ["extra_1_3"], ["Ember"], "Survey"], ["Fia", ["extra_1_4"], ["Fia"], "Survey"], ["Garran", ["extra_1_5"], ["Garran"], "Survey"], ["Hollis", ["extra_1_6"], ["Hollis"], "Survey"], ["Jax", ["extra_1_7"], ["Jax"], "Survey"], ["Aster", ["extra_2_0"], ["Aster"], "Survey"], ["Briar", ["extra_2_1"], ["Briar"], "Survey"], ["Ciel", ["extra_2_2"], ["Ciel"], "Survey"], ["Dawn", ["extra_2_3"], ["Dawn"], "Survey"], ["Elara", ["extra_2_4"], ["Elara"], "Survey"], ["Flint", ["extra_2_5"], ["Flint"], "Survey"], ["Maris", ["extra_3_0"], ["Maris"], "Survey"], ["Naut", ["extra_3_1"], ["Naut"], "Survey"], ["Pearl", ["extra_3_2"], ["Pearl"], "Survey"], ["Reef", ["extra_3_3"], ["Reef"], "Survey"], ["Sable", ["extra_3_4"], ["Sable"], "Survey"], ["Tessa", ["extra_3_5"], ["Tessa"], "Survey"], ["Urchin", ["extra_3_6"], ["Urchin"], "Survey"], ["Vela", ["extra_3_7"], ["Vela"], "Survey"], ["Wren", ["extra_3_8"], ["Wren"], "Survey"], ["Yara", ["extra_3_9"], ["Yara"], "Survey"]],castIds915=new Map(),castNames915=new Map(),castPages915=[],castHeads915=new Map();
+for(const [i,[name,ids,labels,kind]] of castRows915.entries()){
+ for(const id of ids)if(!castIds915.has(id))castIds915.set(id,i);
+ if(kind==='Guide'||kind==='Survey')continue;
+ for(const key of [...labels,name])if(!castNames915.has(key))castNames915.set(key,i)
+}
+function castIndex915(o){
+ if(!o)return -1;
+ const id=String(o.id||''),name=String(o.name||'').trim();
+ if(o.orderRole==='case'||o.peopleRowan8591||id==='research'||/^Rowan\b|^Alison\b|^Lewis\b/.test(name)||id==='ranger'&&!name)return -1;
+ if(id.startsWith('extra_')||id.startsWith('trail915_'))return castIds915.get(id)??-1;
+ if(id==='order_handler8540')return 145;
+ if(id==='fin_order'&&name==='Veiled Order Handler')return 135;
+ if(id==='moor_scout8613')return 94;
+ if(id==='violet')return 161;
+ if(castNames915.has(name))return castNames915.get(name);
+ if(name.includes(' · ')){
+  const parts=name.split(' · ');
+  for(const n of parts)if(castNames915.has(n))return castNames915.get(n)
+ }
+ if(id==='fin_order'||id==='ranger'||['scout','heal','market','sky','keeper','captain','dock'].includes(id)&&name)return -1;
+ return castIds915.get(id)??-1
+}
+function page915(i){
+ const n=Math.floor(i/40);
+ if(!castPages915[n]){
+  const im=new Image();castPages915[n]=im;
+  im.onload=()=>{lastPaint=-Infinity};
+  im.src='cast915/cast915_'+n+'.png'
+ }
+ return castPages915[n]
+}
+function paint915(q,i,x,y,h,d,f){
+ const im=page915(i);if(!im.complete||!im.naturalWidth)return false;
+ const size=Math.round(h*1.1),row=(Math.floor(d||0)&7),col=(Math.floor(f||0)&3);
+ q.save();q.imageSmoothingEnabled=false;
+ q.drawImage(im,(i%8*4+col)*48,(Math.floor(i%40/8)*8+row)*48,48,48,Math.round(x-size/2),Math.round(y-size*46/48),size,size);
+ q.restore();return true
+}
+const oldNPC915=drawNPCArt;
+drawNPCArt=function(q,o,x,y,w=50,h=60,dir=0,frame=0){
+ const i=castIndex915(o);
+ if(i>=0&&paint915(q,i,x+w/2,y+h,h,dir,frame))return;
+ return oldNPC915(q,o,x,y,w,h,dir,frame)
+};
+function icon915(i,full=false){
+ const key=i*2+Number(full);
+ if(castHeads915.has(key))return castHeads915.get(key);
+ const im=page915(i);if(!im.complete||!im.naturalWidth)return null;
+ const c=document.createElement('canvas');c.width=c.height=192;
+ const q=c.getContext('2d');q.imageSmoothingEnabled=false;
+ const z=full?48:32;
+ q.drawImage(im,i%8*192+(48-z)/2,Math.floor(i%40/8)*384,z,z,0,0,192,192);
+ castHeads915.set(key,c);return c
+}
+function dialogue915(el,o,previous){
+ const i=castIndex915(o);if(i<0)return previous(el,o);
+ const im=page915(i);
+ const append=()=>{const c=icon915(i);if(!c)return previous(el,o);
+ const copy=document.createElement('canvas');copy.width=copy.height=192;copy.getContext('2d').drawImage(c,0,0);
+ copy.className='npcDialoguePortrait';copy.setAttribute('aria-label',o.name||castRows915[i][0]);el.prepend(copy)};
+ if(im.complete)return append();
+ im.addEventListener('load',append,{once:true})
+}
+const priorTalk915=npcDialoguePortrait,priorOrder915=orderPortrait8541;
+npcDialoguePortrait=(el,o)=>dialogue915(el,o,priorTalk915);
+orderPortrait8541=(el,o)=>dialogue915(el,o,priorOrder915);
+const priorBars915=bars,headURLs915=new Map();
+bars=function(){
+ const result=priorBars915(),trainer=battle?.w?.trainer,i=castIndex915(trainer);
+ if(i>=0){
+  const c=icon915(i),img=$('opponentPortrait');
+  if(c&&img){if(!headURLs915.has(i))try{headURLs915.set(i,c.toDataURL())}catch(_){headURLs915.set(i,'')}
+   const src=headURLs915.get(i);if(src&&img.getAttribute('src')!==src)img.src=src}
+ }
+ return result
+};
+page915(0);page915(1);
+
+boot826.engineVersion='8.9.15';boot826.coreReady=true;boot826.step();
 
 })();
