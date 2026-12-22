@@ -1333,7 +1333,58 @@ for(let [id,x,y,w] of [['boundary_rock804',1.2,9,3.8],['boundary_rock_mid804',2,
 // Replace freestanding lamps in the pack placement list with hanging lanterns used at deliberate locations.
 for(let [id,x,y,w] of [["boundary_rock_mid804",1.4,12.8,2.4],["boundary_rock_small804",0.8,15,1.1],["boundary_rock_small804",2.2,20.4,1.4],["boundary_rock_mid804",1.4,28.8,2.6],["boundary_rock_small804",3.2,30,1.2],["boundary_rock_mid804",45.8,15.4,2.4],["boundary_rock_small804",44.8,17.2,1.3],["boundary_rock_mid804",46.4,24,2.4],["boundary_rock_small804",46.4,30.1,1.3],["boundary_rock_small804",1.3,38,1.4],["boundary_rock_mid804",46,39.6,2.4],["sett_shrub",7.5,28.8,0.95],["flowers_white",9,29.4,0.75],["flowers_pink",11.9,28.8,0.75],["sett_shrub",13,29.7,0.95],["flowers_white",15,28.1,0.75],["flowers_pink",17.7,29.5,0.75],["sett_shrub",19,28.2,0.95],["flowers_white",29.6,28.4,0.75],["flowers_pink",31,29.5,0.75],["sett_shrub",32.3,28.1,0.95],["flowers_white",35.5,29.4,0.75],["flowers_pink",37,28.3,0.75],["sett_shrub",38.2,29.6,0.95],["flowers_white",41,28.4,0.75],["flowers_pink",12.8,27.4,0.75],["sett_shrub",35.7,27.4,0.95]])addTide8(id,x,y,w,1);
 const tideVisual8=tideObjects8.filter(o=>!o.id.startsWith('lantern')&&!o.id.startsWith('stairs')).concat(tideDecor8);
-function tideProp8(q,o){let w=(o.w||1)*TX8;if(o.asset.startsWith('tree_')||o.asset.startsWith('palm_'))w=TX8*1.65;if(o.asset.startsWith('flowers_'))w=TX8*.75;if(o.asset==='gate_large')w=TX8*5.25;if(o.asset==='gate_small')w=TX8*3.75;if(o.asset==='village_boat')w=TX8*3.5;let [x,y]=[(o.x+.5)*TX8,(o.y+1)*TY8];if(o.asset==='fountain824_0'){let frame=q===g?Math.floor(clock*1000/180)%4:0;tideSprite8(q,'fountain824_'+frame,x,y,w);return;}if(o.asset==='wall_run803'){drawWall803(q,o);return;}if(o.asset==='tide_hanging_lantern803'){tideSprite8(q,o.asset,Math.round(x),Math.round(y),Math.round(w));return;}if(o.asset==='hanging_lantern'){let post=tideImages8.fence_wood_vertical;if(post?.naturalWidth)q.drawImage(post,0,0,post.naturalWidth,post.naturalHeight,x-15,y-52,20,52);q.fillStyle='#684127';q.fillRect(x-6,y-53,23,5);tideSprite8(q,o.asset,x+13,y-16,w);return;}tideSprite8(q,o.asset,x,y,w)}
+// Coastal rock sprites include ocean foam. Keep them in water, and render
+// a dedicated dry variant at the same ground contact and authored width
+// when the exact source sprite is reused as a land obstacle.
+const wetRockIDs914=new Set(['coastal_rock_medium','coastal_rock_large','boundary_rock_small804','boundary_rock_mid804','boundary_rock804']);
+const dryRockFrames914={"snow_small":[10,42,108,80],"snow_medium":[138,58,108,64],"snow_cluster":[266,37,108,85],"moss":[10,177,108,73],"sand":[138,178,108,72],"basalt":[266,183,108,67],"cave":[10,308,108,70],"sky":[138,307,108,71],"slate":[266,310,108,68]};
+let dryRockAtlas914=null;
+function dryRockLoad914(){
+ if(!dryRockAtlas914){dryRockAtlas914=new Image();dryRockAtlas914.src='rocks914/dry-rocks.webp'}
+ return dryRockAtlas914
+}
+function dryRockKey914(theme,asset,x,y){
+ if(theme==='snow')return asset==='boundary_rock804'||asset==='coastal_rock_large'?'snow_cluster':asset==='boundary_rock_small804'?'snow_small':((Math.round(x)+Math.round(y))%3===0?'snow_small':'snow_medium');
+ return ({wood:'moss',marsh:'moss',sea:'sand',ash:'basalt',cave:'cave',sky:'sky',rain:'slate',mist:'slate',grass:'moss',sand:'sand'})[theme]||'moss'
+}
+function dryTideRock914(o){
+ if(!wetRockIDs914.has(o.asset))return null;
+ const role=tideRole8(o.x,o.y);
+ // Reef blockers and the genuine waterline assets retain their foam.
+ if(['deep_water','shallow_water','shore'].includes(role))return null;
+ return dryRockKey914(role==='sand'?'sand':'grass',o.asset,o.x,o.y)
+}
+function dryTrailRock914(r,o){
+ if(!wetRockIDs914.has(o.asset))return null;
+ const k=Math.round(o.x)+40*Math.round(o.y);
+ // A prop on an island/deck uses a land sprite, an actual water prop does not.
+ if(!r.land.has(k)&&!r.deck.has(k))return null;
+ return dryRockKey914(r.d.theme,o.asset,o.x,o.y)
+}
+function dryRockWidth914(asset,w){
+ // Match the original detail crop, rather than stretching the dry artwork to
+ // fill the transparent margins of the old coastal image.
+ if(asset==='boundary_rock804')return w*.9;
+ if(asset==='coastal_rock_large')return w*.49;
+ return w*.55
+}
+function dryRockPaint914(q,key,asset,x,y,w){
+ const atlas=dryRockLoad914(),f=dryRockFrames914[key],ww=dryRockWidth914(asset,w);
+ // Most coastal PNGs had five transparent pixels under the rock. Keep that
+ // same contact offset; the large boundary PNG was already bottom-aligned.
+ const foot=y-(asset==='boundary_rock804'?0:w*5/96);
+ if(atlas.complete&&atlas.naturalWidth&&f){
+  const [sx,sy,sw,sh]=f,hh=ww*sh/sw;
+  q.drawImage(atlas,sx,sy,sw,sh,x-ww/2,foot-hh,ww,hh);return
+ }
+ // A solid dry shape while the atlas is loading, never a temporary water ring.
+ q.save();q.translate(x,foot);q.scale(ww/20,ww/20);
+ const colors=key.startsWith('snow')?['#566679','#a5c2d1','#e7f5f9']:key==='basalt'?['#332d34','#564550','#97725f']:['#4f463f','#847568','#b3a392'];
+ q.fillStyle=colors[0];q.beginPath();q.moveTo(-10,-1);q.lineTo(-8,-8);q.lineTo(-3,-13);q.lineTo(4,-12);q.lineTo(9,-6);q.lineTo(10,0);q.closePath();q.fill();
+ q.fillStyle=colors[1];q.beginPath();q.moveTo(-8,-2);q.lineTo(-6,-8);q.lineTo(-2,-11);q.lineTo(4,-10);q.lineTo(7,-5);q.lineTo(3,-1);q.closePath();q.fill();q.fillStyle=colors[2];q.fillRect(-4,-10,7,2);q.restore()
+}
+
+function tideProp8(q,o){let w=(o.w||1)*TX8;if(o.asset.startsWith('tree_')||o.asset.startsWith('palm_'))w=TX8*1.65;if(o.asset.startsWith('flowers_'))w=TX8*.75;if(o.asset==='gate_large')w=TX8*5.25;if(o.asset==='gate_small')w=TX8*3.75;if(o.asset==='village_boat')w=TX8*3.5;let [x,y]=[(o.x+.5)*TX8,(o.y+1)*TY8];if(o.asset==='fountain824_0'){let frame=q===g?Math.floor(clock*1000/180)%4:0;tideSprite8(q,'fountain824_'+frame,x,y,w);return;}if(o.asset==='wall_run803'){drawWall803(q,o);return;}if(o.asset==='tide_hanging_lantern803'){tideSprite8(q,o.asset,Math.round(x),Math.round(y),Math.round(w));return;}if(o.asset==='hanging_lantern'){let post=tideImages8.fence_wood_vertical;if(post?.naturalWidth)q.drawImage(post,0,0,post.naturalWidth,post.naturalHeight,x-15,y-52,20,52);q.fillStyle='#684127';q.fillRect(x-6,y-53,23,5);tideSprite8(q,o.asset,x+13,y-16,w);return;}const dry=dryTideRock914(o);if(dry)dryRockPaint914(q,dry,o.asset,x,y,w);else tideSprite8(q,o.asset,x,y,w)}
 // V8.0.7: north of Tidewake is mainland woodland, not ocean. Visual-only continuation.
 function tideNorthTile807(i,j,deep){if(j<0||((i<0||i>=48)&&j<=3)){return j<0&&j>=-4&&i>=23&&i<=25?'cobblestone':'grass_dark';}return 'deep_0'+deep;}
 function tideNorthForest807(q,cx,cy,atlas=false){
@@ -12339,6 +12390,8 @@ function trailDraw894(t,moving){
    shadow(g,x,y,14,4);const dir=heading8664((player.x-o.x)*48,(player.y-o.y)*40,0);
    if(npcSheet837.naturalWidth)g.drawImage(npcSheet837,[4,3,2,1,0,7,6,5][dir]*48,d.art*48,48,48,x-33,y-63,67,67);
    else drawNPCArt(g,{id:'ranger',name:d.guide},x-25,y-60,50,60)
+  }else if(dryTrailRock914(r,o)){
+   dryRockPaint914(g,dryTrailRock914(r,o),o.asset,x,y,o.w);
   }else if(settlementPaint912(g,settlementObject912(r,o,s),x,y,o.w)){
    if(o.house&&s.solved&&o.last){g.save();g.globalAlpha=.54;g.drawImage(lampGlow87(true),x-64,y-115,128,128);g.restore()}
   }else if(o.last&&!s.solved){
@@ -12402,7 +12455,7 @@ function trailRefresh894(){
 }
 const trailBase894={position8558,restorePosition8558,blocked,land,climbOK,project,move,safe,village,haven,habitat,biome,weatherOutdoor829,worldMusicKey,flyHere8607,exitRoutes8618,mpRegion8614,drawWorld,drawMap,open,nearest,interact,touchEncounter,recordCreature84,questNavTarget,update,journalData8593,journalTrack8593,waterRegion8534,waterCell8534,waterPool8534};
 function arrive894(d,parent,x,y){
- settlementLoad912();
+ settlementLoad912();dryRockLoad914();
  const r=buildTrail894(d),v=r.walk(x,y)?[x,y]:d.nodes[0];
  r.parent=parent;r.previous=dungeonActive91;
  dungeonActive91={def:trailDef894,trail:r,floor:d.i+1,returnPoint:{x:24,y:21},layout:{cells:new Set(),enemies:[],treasure:{x:-999,y:-999}}};
@@ -12428,7 +12481,7 @@ function enter894(d){
  say(save(true)?d.name+' · Follow the path to '+d.guide+'.':'Save unavailable. Retry before leaving the game.')
 }
 function guide894(d){
- settlementLoad912();
+ settlementLoad912();dryRockLoad914();
  const e=questPanel(d.name,d.parent+' · Optional trail');
  pgText(e,d.title+' · Wild creatures from Lv. '+d.lv+'. '+d.guide+' is looking for help.');
  qButton(e,'Enter '+d.name,()=>enter894(d));qButton(e,'Stay here',close);tvEnsure()
@@ -12605,6 +12658,6 @@ update=function(){
 
 function hud895(id,v){const el=$(id);if(el.textContent!==v)el.textContent=v}
 
-boot826.engineVersion='8.9.13';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.14';boot826.coreReady=true;boot826.step();
 
 })();
