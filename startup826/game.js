@@ -3892,7 +3892,7 @@ function skyScenery890(q,n,x,y,w,h,t){
  return false;
 }
 function skyLabSolid890(x,y){
- return outpostMapOpen8551 && Math.abs(x-39)<3.05 && y>=34.5 && y<=35.68;
+ return outpostMapOpen8551 && Math.abs(x-blackwindLabX932)<3.05 && y>=34.5 && y<=35.68;
 }
 function skyDraw8536(q,n,x,y,w,h){let i=skyImage8536(n);if(i?.complete&&i.naturalWidth){if(n.startsWith('tide:')){let hh=w*i.naturalHeight/i.naturalWidth;y+=h-hh;h=hh;}q.drawImage(i,x,y,w,h);return true;}return false;}
 function skyPreload8536(){for(let n of ['village892','sky_landmarks890','bridge_approach_west890','bridge_approach_east890','edge8599_terrain','edge8599_terrain8546','edge8599_terrain8551','bridge_base8562','bridge_front8562','verdant8562_oak_green','verdant8562_oak_lime','verdant8562_pine','verdant8562_blossom_pink','terrain8546','watchtower8546','arch8546','column8546','terrain','cloudsea','balloon_arrival','large_island','flight_only_islet','cloud_puff','floating_debris',...skyData8536.props.map(a=>a[0]).filter(n=>n!=='sky890_meadow_house')])skyImage8536(n);for(let n of ['cloud_drift','waterfall','windmill','banner_flutter','wind_current'])for(let f=0;f<4;f++)skyImage8536(n+'_'+String(f).padStart(2,'0'));}
@@ -4563,7 +4563,8 @@ const outpostWarden8551={id:'order_warden8551',name:'Veiled Order Extraction War
 const outpostRecords8551={id:'outpost_records8551',name:'Laboratory access records',x:37,y:42,npc:true,cloudObject8546:'case',dungeonAction:'sky8536'};
 const outpostActors8551=[outpostGuard8551,outpostConsole8551,outpostHandler8551,outpostScientist8551,outpostCageA8551,outpostCageB8551,outpostWarden8551,outpostRecords8551];
 const outpostRows8551={"35":[32,40],"36":[29,43],"37":[27,44],"38":[26,44],"39":[26,44],"40":[26,44],"41":[26,44],"42":[27,44],"43":[28,43],"44":[29,42],"45":[32,39]};
-const outpostProps8551=[["lab_facade8553",39,35,240,144,1.35],["lab_wall8553",27,37,48,48,0.48],["lab_wall8553",28,37,48,48,0.48],["lab_wall8553",29,37,48,48,0.48],["lab_wall8553",30,37,48,48,0.48],["lab_extractor8553",28,39,96,96,0.7],["lab_tanks8553",28,41,96,96,0.7],["lab_desk8553",30,43,96,96,0.6],["lab_desk8553",38,39,96,96,0.6],["lab_tanks8553",43,41,96,96,0.65],["column8546",43,38,40,55,0.3]];
+const blackwindLabX932=41;
+const outpostProps8551=[["lab_facade8553",blackwindLabX932,35,240,144,1.35],["lab_wall8553",27,37,48,48,0.48],["lab_wall8553",28,37,48,48,0.48],["lab_wall8553",29,37,48,48,0.48],["lab_wall8553",30,37,48,48,0.48],["lab_extractor8553",28,39,96,96,0.7],["lab_tanks8553",28,41,96,96,0.7],["lab_desk8553",30,43,96,96,0.6],["lab_desk8553",38,39,96,96,0.6],["lab_tanks8553",43,41,96,96,0.65],["column8546",43,38,40,55,0.3]];
 const outpostTeams8551={"order_dock_guard8551":[["Redcrest",42],["Obsidrill",42],["Torrentail",43]],"order_yard_handler8551":[["Songcrest",43],["Mycorune",43],["Inferboar",44],["Noctifang",44]],"order_warden8551":[["Crownfezant",44],["Glacihart",44],["Voltitan",45],["Basalisk",45]]};
 function outpostState8551(){return skyState8536().outpost8551??={};}
 function outpostStage8551(){if(cloudStage8546()!==6)return -1;const a=outpostState8551();return !a.brief?0:!trainerWins.has(outpostGuard8551.id)?1:!a.console?2:!trainerWins.has(outpostHandler8551.id)?3:!a.scientist?4:!a.cageA?5:!a.cageB?6:!trainerWins.has(outpostWarden8551.id)?7:!a.records?8:!a.reported?9:10;}
@@ -4781,7 +4782,7 @@ const eclipseKey8555={id:'eclipse_key8555',name:'Laboratory key case',x:16,y:41,
 const eclipseCaptain8555={id:'order_research_captain8555',name:'Veiled Order Research Captain',x:31,y:40,npc:true,cloudRole8546:'handlerM',dungeonAction:'sky8536'};
 const eclipseRelay8555={id:'eclipse_relay8555',name:'Experimental power relay',x:29,y:38,npc:true,cloudObject8546:'signal',dungeonAction:'sky8536'};
 const eclipseCage8555={id:'eclipse_captive8555',name:'Captive Cloudskip',x:30,y:41,npc:true,cloudObject8546:'eclipse_cage',dungeonAction:'sky8536'};
-const eclipseDoor8555={id:'eclipse_door8555',name:'Laboratory entrance',x:39,y:37,npc:true,cloudObject8546:'eclipse_door',dungeonAction:'sky8536'};
+const eclipseDoor8555={id:'eclipse_door8555',name:'Laboratory entrance',x:blackwindLabX932,y:37,npc:true,cloudObject8546:'eclipse_door',dungeonAction:'sky8536'};
 const eclipseActors8555=[eclipseCustodian8555,eclipseKey8555,eclipseCaptain8555,eclipseRelay8555,eclipseCage8555,eclipseDoor8555];
 const eclipseTeams8555={"order_key_custodian8555":[["Skydart",45],["Canopace",45],["Pyrocoil",46]],"order_research_captain8555":[["Gustwarden",46],["Tiderogue",46],["Prismcarapace",47],["Umbraze",47]]};
 const eclipseGoals8555=['Speak to Cairn about the second laboratory key','Fly to Galeveil Watch and defeat the Key Custodian','Recover the second key from the sealed case','Return to Blackwind and speak to the Scientist','Defeat the Research Captain','Disable the experimental power relay','Release the captive Cloudskip','Investigate the laboratory entrance','Report Project Eclipse to Cairn','The laboratory access route is ready · Await the next expedition'];
@@ -13781,6 +13782,6 @@ wander=function(o,dt){
  }
  return ret
 };
-boot826.engineVersion='8.9.31';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='8.9.32';boot826.coreReady=true;boot826.step();
 
 })();
