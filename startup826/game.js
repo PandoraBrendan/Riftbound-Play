@@ -12266,16 +12266,25 @@ function fenSwimmer892(q,o,t){
  monster(q,o.id,x,y+7+Math.sin(t*3+o.hx)*2,.7,o.face,o.phase,o.moving,false,testDirection(o));
  q.restore();q.strokeStyle='#bbf4ffd9';q.lineWidth=1.6;q.beginPath();q.ellipse(x,y,15+Math.sin(t*4),4,0,0,Math.PI*2);q.stroke();
 }
+// One straight span covers both existing collision rows and meets the two banks.
+function fenNorthDeck9032(){
+ const left=Math.min(...fenData885.upper.map(v=>v[0]))-.5;
+ const right=Math.max(...fenData885.upper.map(v=>v[1]))+.5;
+ return {left,top:7.5,w:(right-left)*FX94,h:fenData885.upper.length*FY94};
+}
 function fenDrawGround885(q,t,l,r,u,v){
  if(fenGround885.complete&&fenGround885.naturalWidth){const [cx,cy]=project(cam.x,cam.y);regionalRaster926(q,fenGround885,(crOffset816-fenO885-.5)*FX94,(crOffset816-.5)*FY94,cx,cy);}
  fenFlow892(q,t,l,r,u,v);
  if(!fenQState885('bridge').done){fenBrokenDeck891(q,(crOffset816-18.5)*FX94,(crOffset816+8.5)*FY94);return;}
- for(let i=0;i<fenData885.upper.length;i++){
-  let [a,b]=fenData885.upper[i],x=(crOffset816+a-.5)*FX94,y=(crOffset816+8+i-.5)*FY94,w=(b-a+1)*FX94;
-  q.fillStyle='#523c2a';q.fillRect(x,y,w,FY94);
-  for(let j=2;j<w-2;j+=8){q.fillStyle=['#a9865d','#b49368','#98744f'][Math.floor(j/8)%3];q.fillRect(x+j,y+2,6,FY94-3);}
-  q.fillStyle='#735136';q.fillRect(x,y+(i?FY94-4:1),w,4);
+ const {left,top,w,h}=fenNorthDeck9032();
+ const x=(crOffset816+left)*FX94,y=(crOffset816+top)*FY94;
+ q.fillStyle='#523c2a';q.fillRect(x,y,w,h);
+ for(let j=2;j<w-2;j+=8){
+  q.fillStyle=['#a9865d','#b49368','#98744f'][Math.floor(j/8)%3];
+  q.fillRect(x+j,y+2,6,h-4);
  }
+ q.fillStyle='#735136';q.fillRect(x,y+1,w,4);q.fillRect(x,y+h-4,w,4);
+ q.fillStyle='#b38859';q.fillRect(x,y+1,w,1);q.fillRect(x,y+h-4,w,1);
 }
 function fenDrawObject885(q,a){
  const [x,y]=project(a.x+crOffset816,a.y+crOffset816);
@@ -12308,8 +12317,9 @@ drawMap=function(q,w,h,full=false){
  q.drawImage(crGround816,ox+fenO885*FX94*s,oy,crGround816.width*s,mapH*s);
  q.drawImage(fenGround885,ox,oy,fenGround885.width*s,mapH*s);
  if(!fenQState885('bridge').done)fenBrokenDeck891(q,X(-18.5),Y(8.5),s);
- if(fenQState885('bridge').done)for(let j=0;j<2;j++){
-  const [a,b]=fenData885.upper[j];q.fillStyle='#bd925e';q.fillRect(X(a-.5),Y(7.5+j),(b-a+1)*FX94*s,FY94*s);
+ else{
+  const {left,top,w,h}=fenNorthDeck9032();
+  q.fillStyle='#bd925e';q.fillRect(X(left),Y(top),w*s,h*s);
  }
  if(full){
   q.save();q.translate(X(0),Y(0));q.scale(s,s);q.translate(-crOffset816*FX94,-crOffset816*FY94);
@@ -17407,12 +17417,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.31',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.32',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -17488,7 +17498,7 @@ $('backupFile929').addEventListener('change',async()=>{
  }catch(e){if(epoch===backupEpoch929){backupClear929();backupStatus929(e.message||'Invalid backup. No data changed.')}}
 });
 
-boot826.engineVersion='9.0.31';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.32';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
