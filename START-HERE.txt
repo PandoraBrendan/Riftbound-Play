@@ -1,3 +1,6 @@
+TAUREWILD V9.0.24 — DUSKSHORE NATIVE TV PERFORMANCE
+Cumulative V9.0.23 intro and all previous updates preserved. Reduces native-TV terrain and scenery draw dispatches using bounded cached static depth slices, preserving live actors and lighting; TV haze is softly composited at a lower update frequency. Existing save namespace, map and gameplay unchanged. Install OVER the existing project; never uninstall or clear data. Physical Fire TV validation remains necessary.
+
 TAUREWILD V9.0.23 — A NEW EXPEDITION
 Five-page original Researcher Alison field briefing after identity, with typewriter/reveal, continue, skip and edit, dedicated user-supplied looping soundtrack (with MP3 compatibility fallback), and original Tidewake handoff/Continue preserved. No map or save schema changes. Includes all previous performance updates. Fire TV: extract over existing project, replace matching files, run Install-Latest.bat; never uninstall or clear data. Physical testing still required.
 

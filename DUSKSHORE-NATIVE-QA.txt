@@ -1,0 +1,63 @@
+TAUREWILD V9.0.24 — DUSKSHORE NATIVE-TV PERFORMANCE
+Cumulative V9.0.23 intro, supplied music files and all earlier updates retained.
+Not a physical Fire TV certification; native device retest required.
+
+Problem: V9.0.22 solved terrain rebuilds, but physical Fire TV still lagged. In
+software-only Chromium the prior release could still deliver only 7.5–12.3 RAF
+callbacks/second in fixed HD Duskshore. Individual canvas texture dispatches,
+large translucent atmospheric layer updates and transparent label composites
+still dominated. The native code now:
+- Batches static scenery into authored-pixel depth slices, capped at 5 MiB.
+  Animated lights and actors still render independently. If an actor depth
+  interleaves or hero occlusion applies, draw the original scenery instead.
+- Native terrain now uses 16x16 blocks (9 maximum) instead of 36 8x8 blocks.
+  Art and water phase are unaltered; separate blocks can differ in nearest
+  neighbour raster rounding at fractional camera/scale.
+- Native soft fog backing limited to 320px wide and recomposed at 8 Hz or
+  meaningful camera movement. Original rounded fog colours, drifting wisps,
+  opacity, shading, story lights and full-rate live particles preserved.
+- Native transparent label layer is hidden only when no label/context marker
+  exists; visible markers use normal drawing; label backing is limited to HD
+  960x540 in Duskshore.
+- Measured severe stalls (5 of at least 6 paint intervals >60ms and average
+  >65ms) temporarily limit native Duskshore scene backing to 640x360, even
+  if HD/Full HD chosen. The artistic world and camera zoom are unaffected.
+  Existing quality preference is not changed in storage; restore on leaving
+  Duskshore. Ordinary phone/browser rendering remains original.
+
+Actual game engine, GPU-disabled Chromium 159 headless, 1920x1080 native-TV
+analogue, fixed HD baseline, adaptive candidate. All 45 Duskshore PNGs and
+all required Tidewake graphics loaded. Same locations/stages:
+                       .22             .24
+Harbour renderer ms    22.83            3.30
+Square renderer ms     19.27            4.79
+West lamps renderer ms 12.63            4.09
+North gate renderer ms 11.51            4.83
+Harbour draw calls     155              97
+Square draw calls      257              184
+West draw calls        245              171
+North draw calls       183              151
+Harbour RAF Hz/p95 ms  9.02 / 183.4     13.83 / 83.4
+Square RAF Hz/p95 ms   7.55 / 266.6     12.47 / 116.7
+West RAF Hz/p95 ms     9.75 / 233.3     15.65 / 83.4
+North RAF Hz/p95 ms    12.25 / 100.1    15.05 / 100.1
+RAF callback Hz is not guaranteed rendered FPS. In software-only simulation
+the candidate remains slower than desired, despite 58–86% CPU improvement
+and meaningful static-scene cadence improvement. Hardware-accelerated native
+Fire TV may behave differently; no claim of a fully solved physical lag.
+Severe measured stalls activated the temporary 640x360 fallback.
+Native D-pad right press ~700ms moved from (19,9) to (20.95,9) candidate vs
+(21.14,9) baseline. Movement is not accelerated/slowed intentionally. Software
+movement RAF sample varied (14.63 baseline vs 13.28 candidate).
+
+Visual regression at same fixed HD backing: compare four locations, four water
+phases, 16 comparisons. Terrain mean max-channel delta 0.14–0.26/255 and
+0.21–0.40% pixels had >20 channel difference (fractional texture block sampling).
+For complete scene mean delta 0.92–1.15/255 and 0.23–0.56% pixels >20 channel
+difference. No change to source artwork, geometry, collision or quest logic.
+Actual folded note interaction saved quest step 2, reload restored correct
+Duskshore state. Return to Tidewake completed and Duskshore terrain/slice
+caches released (0 chunks, 0 slice bytes). No JavaScript errors. Combined .24
+engine reached ready/title and progressed to actual Duskshore fixture.
+Android native activity/source not in cumulative updater; no global native
+wrapper changes based on assumptions.

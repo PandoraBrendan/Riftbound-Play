@@ -8409,7 +8409,8 @@ function dsRender(t,moving){
  items.push({hero:true,x:p.x-dsO,y:p.y-dsO});
  if((companionOn||companionFx)&&party[lead])items.push({pet:true,x:pet.x-dsO,y:pet.y-dsO});
  for(let o of dsWild)if(o.respawn<=0&&Math.abs(o.x-dsO-cx)<rx&&Math.abs(o.y-dsO-cy)<ry)items.push({wild:o,x:o.x-dsO,y:o.y-dsO});
- for(let o of items.sort((a,b)=>a.y-b.y)){
+ for(let o of duskBatches924(items.sort((a,b)=>a.y-b.y),view922)){
+  if(o.duskSlice924){const a=o.duskSlice924;q.drawImage(a.canvas,a.l,a.t);continue}
   let x=Math.round(o.x*48),y=Math.round(o.y*40);
   if(o.pet){paintCompanion84(q,pet,x,y);continue}
   if(o.hero){if(n===6)dsShade(q,x-26,y-5,t,.83);hero(q,x,y,moving);continue}
@@ -14971,15 +14972,17 @@ function duskGround908(q,t,cx,cy){
  if(!dsWater908[tick]){const c=livingCanvas900(48,40),z=c.getContext('2d');z.drawImage(im,0,0,48,40);z.fillStyle='#070a1eb0';z.fillRect(0,0,48,40);dsWater908[tick]=c}
  const l=cx*48-W/(2*Z)-10,u=cy*40-H*.55/Z-10,r=cx*48+W/(2*Z)+10,b=cy*40+H*.45/Z+10;
  q.save();q.imageSmoothingEnabled=false;q.translate(-24,-20);q.fillStyle=twPattern(q,dsWater908[tick]);q.fillRect(l+24,u+20,r-l,b-u);q.restore();
- const x0=Math.max(0,Math.floor((l+24)/(8*48))),x1=Math.min(5,Math.floor((r+24)/(8*48))),
- y0=Math.max(0,Math.floor((u+20)/(8*40))),y1=Math.min(5,Math.floor((b+20)/(8*40)));
+ const block=tvPerf?16:8,limit=Math.ceil(48/block)*Math.ceil(46/block);
+ if(duskBlock924!==block){duskBlock924=block;for(const c of dsChunks908.values())c.width=c.height=1;dsChunks908.clear()}
+ const x0=Math.max(0,Math.floor((l+24)/(block*48))),x1=Math.min(Math.ceil(48/block)-1,Math.floor((r+24)/(block*48))),
+ y0=Math.max(0,Math.floor((u+20)/(block*40))),y1=Math.min(Math.ceil(46/block)-1,Math.floor((b+20)/(block*40)));
  for(let by=y0;by<=y1;by++)for(let bx=x0;bx<=x1;bx++){
   const k=bx+','+by;let c=dsChunks908.get(k);
   if(c){dsChunks908.delete(k);dsChunks908.set(k,c)}
   else{
-   c=livingCanvas900(8*48,8*40);const z=c.getContext('2d');z.imageSmoothingEnabled=false;
-   for(let j=0;j<8;j++)for(let i=0;i<8;i++){
-    let x=bx*8+i,y=by*8+j,ty=dsTile(x,y);if(!ty)continue;
+   c=livingCanvas900(block*48,block*40);const z=c.getContext('2d');z.imageSmoothingEnabled=false;
+   for(let j=0;j<block;j++)for(let i=0;i<block;i++){
+    let x=bx*block+i,y=by*block+j,ty=dsTile(x,y);if(!ty)continue;
     let seed=Math.abs((x*8713^y*17389^x*y*3943)>>3),v=seed%4,tex=ty;
     if(v&&['dead_grass','black_sand','forest_litter'].includes(ty))tex+='_variant_'+v;
     const variant=dsImages['terrain/'+tex],art=variant?.naturalWidth?variant:dsImages['terrain/'+ty];if(art?.naturalWidth)z.drawImage(art,i*48,j*40,48,40);
@@ -14990,10 +14993,10 @@ function duskGround908(q,t,cx,cy){
      z.save();z.translate(i*48+17,j*40+18);z.scale(2,2);z.globalAlpha=.72;regionMark908(z,'mist',0,0,livingHash900(x,y,909));z.restore()
     }
    }
-   if(dsChunks908.size>=duskChunkLimit922){const first=dsChunks908.keys().next().value,old=dsChunks908.get(first);old.width=0;dsChunks908.delete(first)}
+   if(dsChunks908.size>=limit){const first=dsChunks908.keys().next().value,old=dsChunks908.get(first);old.width=0;dsChunks908.delete(first)}
    dsChunks908.set(k,c)
   }
-  q.drawImage(c,bx*8*48-24,by*8*40-20)
+  q.drawImage(c,bx*block*48-24,by*block*40-20)
  }
  // Thin, broken surf just offshore; no luminous circle under the actor.
  const tt=weatherReduced829.matches?0:t;
@@ -16814,6 +16817,129 @@ document.addEventListener('visibilitychange',()=>{
  const s=welcomeSession923;if(s&&document.hidden)stopTrack(s.track);
 });
 
-boot826.engineVersion='9.0.23';boot826.coreReady=true;boot826.step();
+// V9.0.24: Duskshore native WebView composition. Static scenery is cached
+// at its authored dimensions, with original depth/occlusion fallback.
+let duskBlock924=0,duskSlices924=null,duskSliceSignature924='',duskSliceBytes924=0,duskHazeStamp924=null;
+const duskSliceMax924=5*1024*1024;
+function duskSliceClear924(){
+ if(duskSlices924)for(const o of duskSlices924.groups)if(o.canvas){o.canvas.width=o.canvas.height=1;o.canvas=null}
+ duskSlices924=null;duskSliceSignature924='';duskSliceBytes924=0;duskHazeStamp924=null
+}
+function duskSlicesReady924(){
+ const sig=dsProps.length+'|'+dsTideTreesGone912.size+'|'+Object.keys(dsImages).map(k=>dsImages[k]?.naturalWidth||0).join(',')+'|'+dsProps.filter(o=>o.id.startsWith('@')).map(o=>tideImages8[o.id.slice(1)]?.naturalWidth||0).join(',');
+ if(duskSlices924&&sig===duskSliceSignature924)return duskSlices924;
+ duskSliceClear924();duskSliceSignature924=sig;
+ let groups=[],lookup=new Map(),group=null;
+ for(const o of dsProps.slice().sort((a,b)=>a.y-b.y)){
+  if(['violet_lantern','cyan_flame_brazier','rune_standing_stone','@sett_red'].includes(o.id)){group=null;continue}
+  const im=dsSprite(o);if(!im?.width){group=null;continue}
+  const x=Math.round(o.x*48),y=Math.round(o.y*40),h=Math.round(o.w*im.height/im.width),l=x-Math.round(o.w/2),r=l+o.w,t=y-h,b=y;
+  const gl=group?Math.min(group.l,l):l,gr=group?Math.max(group.r,r):r,gt=group?Math.min(group.t,t):t,gb=group?Math.max(group.b,b):b;
+  if(!group||group.rows.length>=10||gr-gl>1024||gb-gt>432||(gr-gl)*(gb-gt)>200000||o.y-group.minY>3){group={rows:[],l,r,t,b,minY:o.y,maxY:o.y,canvas:null};groups.push(group)}
+  else Object.assign(group,{l:gl,r:gr,t:gt,b:gb,maxY:o.y});
+  group.rows.push({o,im,l,t,h,w:o.w});lookup.set(o,group)
+ }
+ return duskSlices924={groups,lookup}
+}
+function duskBatches924(items,view){
+ if(!tvPerf)return items;
+ const {lookup}=duskSlicesReady924(),seen=new Set(),allowed=new Set(items),actors=items.filter(o=>o.hero||o.pet||o.wild),out=[];
+ for(const o of items){
+  const a=lookup.get(o);
+  if(!a||a.rows.length<2){out.push(o);continue}
+  if(seen.has(a))continue;
+  const valid=!actors.some(v=>v.y>=a.minY&&v.y<=a.maxY)&&
+   !a.rows.some(({o,l,t,h,w})=>!allowed.has(o)&&duskVisible922(l,t,w,h,view)||
+    (p.y-dsO<o.y&&p.y-dsO>o.y-h/40&&Math.abs(p.x-dsO-o.x)<o.w/96));
+  if(!valid){out.push(o);continue}
+  seen.add(a);
+  if(!duskVisible922(a.l,a.t,a.r-a.l,a.b-a.t,view))continue;
+  if(!a.canvas){const w=a.r-a.l,h=a.b-a.t,bytes=w*h*4;
+   if(duskSliceBytes924+bytes>duskSliceMax924){seen.delete(a);out.push(o);continue}
+   const c=livingCanvas900(w,h),q=c.getContext('2d');q.imageSmoothingEnabled=false;
+   for(const v of a.rows)q.drawImage(v.im,v.l-a.l,v.t-a.t,v.w,v.h);
+   a.canvas=c;duskSliceBytes924+=bytes
+  }
+  out.push({duskSlice924:a,y:a.minY})
+ }
+ return out
+}
+// TV haze retains original broad rounded layers, opacity, positions and drift.
+// Regenerate the small translucent backing at 8 Hz and upon camera motion;
+// particles, sprites and controls retain original full frame cadence.
+const duskHazePrev924=duskHaze908;
+duskHaze908=function(q,t,cx,cy){
+ if(!tvPerf||q!==g)return duskHazePrev924(q,t,cx,cy);
+ const width=Math.min(cv.width,320),height=Math.max(1,Math.round(cv.height*width/cv.width)),tt=weatherReduced829.matches?0:t;
+ if(!duskHazeLayer922||duskHazeLayer922.width!==width||duskHazeLayer922.height!==height){
+  if(duskHazeLayer922)duskHazeLayer922.width=duskHazeLayer922.height=1;
+  duskHazeLayer922=livingCanvas900(width,height);duskHazeStamp924=null
+ }
+ const stamp=duskHazeStamp924;
+ if(!stamp||Math.abs(tt-stamp.t)>=.125||Math.abs(cx-stamp.x)>.18||Math.abs(cy-stamp.y)>.18){
+  const z=duskHazeLayer922.getContext('2d');z.setTransform(1,0,0,1,0,0);z.clearRect(0,0,width,height);z.setTransform(width/W,0,0,height/H,0,0);
+  duskHazeBase922(z,tt,cx,cy,true);duskHazeStamp924={t:tt,x:cx,y:cy}
+ }
+ q.save();q.imageSmoothingEnabled=true;q.drawImage(duskHazeLayer922,0,0,W,H);
+ q.globalAlpha=.54;q.fillStyle='#b0c2ef';
+ for(let j=0;j<8;j++){let x=((j*137+tt*6)%W+W)%W,y=H-((j*83+tt*(4+j%6))%H+H)%H;q.fillRect(x,y,2,2)}q.restore()
+};
+const duskTrimPrev924=regionalTrim908;
+regionalTrim908=function(){duskTrimPrev924();if(!dsOn()&&duskSlices924)duskSliceClear924()};
+// Isolated temporary scene-backing safeguard for severely stalled TVs.
+// Manual/Auto quality preferences, camera scale and controls remain unchanged;
+// only after sustained slow paints does Duskshore use a smaller backing.
+let duskCap924=false,duskSlowSamples924=[],duskPrevPaint924=0,duskLabelHidden924=false;
+const duskScalePrev924=worldRenderScale, duskMeasurePrev924=worldPerfSample, duskResizePrev924=resize;
+worldRenderScale=function(){
+ const scale=duskScalePrev924();
+ return tvPerf&&dsOn()&&duskCap924?Math.min(scale,640/Math.max(W,1),360/Math.max(H,1)):scale
+};
+resize=function(){
+ duskResizePrev924();
+ if(tvPerf&&dsOn()){
+  LD=Math.min(LD,960/Math.max(W,1),540/Math.max(H,1));
+  const lw=Math.max(1,Math.round(W*LD)),lh=Math.max(1,Math.round(H*LD));
+  if(labelCanvas.width!==lw||labelCanvas.height!==lh){labelCanvas.width=lw;labelCanvas.height=lh;tvLabelsEmpty8656=false}
+ }
+};
+worldPerfSample=function(now,cpu,moving){
+ duskMeasurePrev924(now,cpu,moving);
+ if(!tvPerf||!dsOn()||mode!=='world'||modal||document.hidden){
+  duskPrevPaint924=0;duskSlowSamples924.length=0;return
+ }
+ if(duskPrevPaint924&&now-duskPrevPaint924<1500){
+  duskSlowSamples924.push(now-duskPrevPaint924);
+  if(duskSlowSamples924.length>8)duskSlowSamples924.shift();
+  if(!duskCap924&&duskSlowSamples924.length>=6&&duskSlowSamples924.filter(x=>x>60).length>=5&&
+     duskSlowSamples924.reduce((a,b)=>a+b,0)/duskSlowSamples924.length>65){
+   duskCap924=true;duskSlowSamples924.length=0;resize();lastPaint=-Infinity
+  }
+ }else duskSlowSamples924.length=0;
+ duskPrevPaint924=now
+};
+// Duskshore's own diamond remains visible on the main canvas. On native TV,
+// don't upload/composite a transparent high-DPI canvas when no extra label or
+// context marker exists. When one is present it is rendered normally.
+const duskLabelsPrev924=renderLabels;
+renderLabels=function(world){
+ if(tvPerf&&dsOn()&&world&&!nameplates.length&&!questMarkerCandidates8513(questNavTarget()).length){
+  if(!duskLabelHidden924){duskLabelsPrev924(false);labelCanvas.style.visibility='hidden';duskLabelHidden924=true}
+  return
+ }
+ if(duskLabelHidden924){labelCanvas.style.visibility='';duskLabelHidden924=false;tvLabelsEmpty8656=false}
+ return duskLabelsPrev924(world)
+};
+const duskTrimAdaptivePrev924=regionalTrim908;
+regionalTrim908=function(){
+ duskTrimAdaptivePrev924();
+ if(!dsOn()&&(duskCap924||duskLabelHidden924)){
+  const restore=duskCap924;duskCap924=false;duskPrevPaint924=0;duskSlowSamples924.length=0;
+  if(duskLabelHidden924){labelCanvas.style.visibility='';duskLabelHidden924=false;tvLabelsEmpty8656=false}
+  if(restore)requestAnimationFrame(()=>{resize();lastPaint=-Infinity})
+ }
+};
+
+boot826.engineVersion='9.0.24';boot826.coreReady=true;boot826.step();
 
 })();
