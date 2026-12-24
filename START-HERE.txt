@@ -1,3 +1,6 @@
+TAUREWILD V9.0.28 — RELEASE POLISH
+System menus respond instantly while narrative dialogue retains paced text; ordinary encounters have broader existing-creature variety across nine volcanic and storm zones. Earlier 9.0.27 Listening Orchard, handoff performance, audio and all cumulative fixes unchanged. Test build, not full release certification.
+
 TAUREWILD V9.0.27 — LISTENING ORCHARD RESTORATION
 The forest backdrop now covers the exposed voids with cached natural terrain and tree canopies; the obstructing shed is relocated off the road. Existing area extent, quests and creature locations unchanged. Cumulative V9.0.26 performance and handoff fixes preserved.
 
