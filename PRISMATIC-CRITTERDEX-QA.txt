@@ -1,0 +1,17 @@
+TAUREWILD V9.0.21 — PRISMATIC CRITTERDEX
+Cumulative V9.0.20 balance + V9.0.19 performance + Prismatic Dex update.
+
+Actual browser-engine fixture and acquisition tests (Chromium; no physical Fire TV/phone).
+- Normal-only registered Fizzlefin: standard palette in compact index and profile, no unavailable variant switch.
+- Prismatic-only registered Fizzlefin: original game Prismatic hue, matched entrance sparkle and ✦ name/badge; no normal form switch without evidence.
+- Both variants: index/profile default Prismatic, normal and Prismatic buttons switch front artwork and label immediately. Captured species count stays 2 registered in the fixture independent of how many variants.
+- TV-style native D-pad Right / Confirm moved from Normal to Prismatic and retained focus. Actual 390×844 portrait touch-emulated index and profile passed tap switching; both form controls fit beside the sprite. Mobile uses its original paginated detail layout.
+- Seen/unowned species displays standard preview without Prism badge; legacy registered species lacking variant evidence displays standard preview with variant history unavailable, rather than falsely unlocking a form. Existing party, storage and Merrin's training-lodge creature recover exact known variants.
+- Real capture animation/logic consumed one Great crystal each. Prismatic Caldrake first saved history bit 2; subsequent ordinary capture saved mask 3. Load recovered the same mask; removing the current Prismatic copy and saving again did not remove registered variant history.
+- Real evolve() of Prismatic Fizzlefin into Caldrake preserved Prismatic evidence for both species. Simulated write failure returned false and reverted inferred history, keeping acquisition rollback safe. Existing unbonded starter save does not falsely register placeholder creatures.
+- Prismatic Ignivar profile retains both original Guardian natural/Rift form images; evolution/move/habitat details and existing art scale unchanged.
+- Zero JavaScript page errors in desktop, simulated TV and touch portrait tests. Optional unrelated media/audio were deliberately unavailable in the isolated fixture; no music was fetched. Physical-device testing still required.
+
+Persistent variant history is inside each existing questState/save slot, with no key migration or save identity change. Both original variants are supported and never change game stats/creature ownership. Historical variant information that was never saved and is no longer represented by an existing creature cannot be inferred safely.
+
+Release: Android project versionCode 417 / 9.0.21-tv, original com.riftbound.tv application ID; browser origin and save keys unchanged. Browser/native engine and index files are byte-identical. All 188 Fire TV source manifest integrity hashes and both archive CRC checks verified by pack921.py. Install over your current project; do not uninstall or clear data.
