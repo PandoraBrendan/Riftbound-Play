@@ -1,7 +1,6 @@
-# Taurewild — Test browser build 9.0.30
-Original creature-collecting adventure set in New Taured, developed by Brendan McAleer.
-This is a cumulative rebrand of the existing project. Keep the same hosting origin and project directory to preserve the browser save slots. The selected working title is preliminary and not formally trademark-cleared.
+# Taurewild — Test browser build 9.0.31
+Original creature-collecting adventure set in New Taured, developed by Brendan McAleer. Keep the same hosting origin and project directory to preserve browser saves. Working title not formally trademark-cleared.
 
-V9.0.30: Optional local expedition backup exports and empty-slot restore on supported browsers, plus Twinwake late-loaded battle sprite repaint. Native external file transfer remains disabled. Existing saves, hosting origin and multiplayer mechanisms unchanged.
+V9.0.31: time-aware directional tree/building/grounded actor shadows, warm night light pools, improved natural exterior depth and softly blended sky panorama. Dry-route fog remains behind roofs and characters; paths, maps, encounters, saves and prior fixes unchanged. Native severe adaptive tier retains the existing lightweight fallback. Physical TV testing still required.
 
-Local save backups are intended for supported phone/desktop browsers only, not cloud sync. Restore is only offered for unused slots; occupied and unreadable raw saves are never replaced. Native Fire TV external file export/import requires a separate wrapper feature. Existing schema Taurewild-local-expedition-v1 accepts 9.0.29/9.0.30 compatible exports; future updates must retain reviewed compatibility for existing exported schema versions, adding explicit migrations if required.
+Local save backups are for supported browser/phone only. Restore is only offered for unused slots; occupied and unreadable raw saves never replaced. Compatible .29/.30/.31 Taurewild-local-expedition-v1 envelopes accepted. Future updates must retain reviewed compatibility or explicit migrations. Native Fire TV external file transfer remains unavailable.

@@ -1,3 +1,6 @@
+TAUREWILD V9.0.31 — DYNAMIC LIGHTING AND LANDSCAPE DEPTH
+Directional shadows from actual trees, buildings and grounded actors, time-aware atmospheric light, warm lamp pools, and improved natural fog/depth borders. Paths and original bridges remain unchanged. Dry-route haze sits behind scenery/actors. Native severe tier retains lightweight fallback. Compatible .29/.30 local save backups remain supported. Fire TV .31 compact project update applies over exact .30; do not uninstall or clear saves. Physical device testing required.
+
 TAUREWILD V9.0.30 — LOCAL SAVE BACKUPS AND TWINWAKE BATTLE POLISH
 Supported browser title Settings → Save backups exports an existing saved expedition and restores a compatible JSON backup only to a genuinely unused slot. Corruption/occupied slots are protected; file controls disabled on native Fire TV because its current wrapper does not support external file transfer. Twinwake paired battle art refreshes when delayed sprites finish loading, including safe room departure. No new land, save namespace, gameplay rules or server changes; all earlier V9.0.29 updates preserved.
 
