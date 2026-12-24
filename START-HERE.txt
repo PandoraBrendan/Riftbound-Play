@@ -1,3 +1,19 @@
+TAUREWILD V9.0.20 — EXPEDITION BALANCE
+Includes all V9.0.19 Fire TV/mobile/browser performance improvements.
+No new land, map changes, story gates, XP-cap changes, save-key changes, new creature assets or real-money purchases.
+• Mid/late trainers use type/accuracy-aware attacks more often. Tutorial, wild, practice, doubles, and PvP behaviour is unchanged.
+• Under-levelled participating companions earn extra XP, plus a first-species capture bonus once per existing Critterdex history.
+• Existing optional quests/requests and sealed caches grant small additional Training Charm rewards. Previously completed quests remain completed.
+• Charms scale from 80 XP to a capped 440 XP. Earn with gameplay gold or optional activities, never real money.
+• Endgame scaling accounts modestly for the stronger half of an uneven party; all original floors/caps remain.
+See BALANCE-QA.txt for measured checks.
+Fire TV: extract into the existing project folder, replacing matching files, and use Install-Latest.bat. Do not uninstall/clear app data; this installer preserves the existing application ID and uses install -r.
+Browser: extract into the existing deployed project/browser directory, replacing matching files. Existing origin/localStorage remains unchanged. This is a test build until explicitly published.
+
+--- Prior update notes (historical, superseded version numbers) ---
+TAUREWILD V9.0.19 — SMOOTHER TRAVEL & COMBAT
+Performance-only cumulative test update. Animated water and terrain use bounded cached draws with original artwork and wave timing; native controller edge polling stays independent from deadline-paced rendering. Auto world rendering can use 60Hz where measured headroom permits, otherwise stays at a stable 30Hz target. New Auto battle quality adapts only after measured sustained slow frames; explicit Full/HD/Performance settings stay untouched. Collision, story, save slots and app identity are unchanged. Includes all V9.0.18 content. Install over the existing Fire TV project; NEVER uninstall or clear game data. Physical-device testing is still required.
+
 TAUREWILD V9.0.18 — RESTORED WORLD CREATURE SCALE
 Creature world sizes are now assigned by evolution stage and species, instead of a fixed 58px extent for every creature. Glimmergrub and Mushmote have 27px bounds; Swiflet/Swail/Skydart are 31/38/46px, guardians 66 world / 53 follower. All facings and stride frames share one scale, footsteps remain grounded, and battles/Dex/normal ride art retain original size. Includes all V9.0.17 updates, cosmetic test shop and online lobby client. Install over the existing project without uninstalling or clearing saves.
 

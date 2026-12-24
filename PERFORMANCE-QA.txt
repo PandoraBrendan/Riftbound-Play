@@ -1,0 +1,17 @@
+Taurewild V9.0.19 PERFORMANCE PASS
+Native TV-style Chromium benchmark of original V9.0.18 at Tidewake harbour, 1280x720 viewport, Auto world quality:
+- Entire actual drawWorld mean 14.60 ms -> 7.05 ms (52% reduction).
+- Actual tide terrain mean 11.24 ms -> 3.71 ms (67% reduction).
+- Original auto framebuffer downshifted to 576x324 while the candidate retained 960x540.
+- Controlled fixed HD terrain test: 1,403 drawImage calls -> 3 at harbour; 10.45 ms -> 3.78 ms.
+- Shoreline equivalent test: 985 -> 3 draws; 7.47 -> 4.29 ms.
+Simulation/collision, camera coordinates, sprite art, and all save IDs are unchanged.
+TV-style native D-pad moved across an open road while the patched engine rendered. No actual JS page errors in the benchmark. No physical Fire TV, phone or Play Store validation; optional nonessential media and audio unavailable in isolated test fixture.
+
+Final source-resolution terrain validation (same camera, fixed HD, 40 paints per variant):
+Harbour: 14.715 -> 7.205 ms per terrain draw, 1,403 -> 3 drawImage calls. Mean maximum RGB channel difference 0.145/255, only 0.253% differed by >20 levels (sampling edges).
+West shore: 6.7975 -> 3.2825 ms, 985 -> 3 drawImage calls, mean difference 0.136/255, 0.225% differed by >20 levels.
+Tidewake plaza: 5.4375 -> 3.100 ms, 152 -> 40 draws.
+North gate: 5.4425 -> 5.3375 ms, 726 -> 682 draws.
+Saltwind Cove and Frostveil original-vs-visible water masks were pixel-identical in four sampled wave phases each. Visually inspected actual rendered Saltwind, Frostveil, Riverlands, Verdant, 1080p battle, mobile portrait and desktop layouts. Native-style Confirm -> Down -> Confirm selected index 2 from index 0 and began combat, with no page errors. All 320 current dual-dragon walk frames now use pre-measured exact alpha-component/foot data (avoiding runtime pixel readback). Core map artwork loaded, no sound requested or fetched in QA; some optional unrelated media was deliberately unavailable in the isolated fixture. Comparative timing is machine-dependent and not a physical Fire TV benchmark. Existing game artwork, wave animation frame intervals, collision and battle gameplay timing are retained. 
+Engine syntax passed; browser and Fire TV engine bytes identical. Fire TV versionCode 415, versionName 9.0.19-tv; original com.riftbound.tv application ID and existing browser origin maintained.
