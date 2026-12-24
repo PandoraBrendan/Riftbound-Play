@@ -1,0 +1,20 @@
+TAUREWILD 9.0.22 — DUSKSHORE PERFORMANCE
+Cumulative test update, based on 9.0.21. Earlier changes retained.
+
+Cause: Duskshore's terrain-cache limit was 16 chunks, but the wide television viewport needed 18–30 chunks in a single render. LRU eviction repeatedly rebuilt the same terrain every frame. The minimap also rescanned 2,208 terrain cells and collision/decoration data on each refresh, and lamp gradients were repeatedly rasterized.
+
+Fix: bounded 36-chunk cache sized for the viewport, exact decoration exclusion mask reused, static minimap terrain cached separately from the dynamic markers, cached Duskshore lamp glows, offscreen prop culling with light extent checked separately. Native TV soft atmospheric haze/vignette only is composed into a small auxiliary backing and then blended, with the same art, rounding, timing, colors and opacity. Foreground sprites, particles, world pixels and controls retain their normal rendering. Missing optional terrain art no longer clears core chunk rendering; source texture readiness invalidates once as needed. Regional trim clears chunks when leaving. No save-format or story changes.
+
+Actual engine in headless Chromium using 1920x1080 native TV-style viewport, fixed HD 1280x720 backing and same zoom. Four busy Duskshore places and quest stages. Mean renderer CPU ms / terrain ms / repeated chunk misses per paint / RAF callback Hz:
+Harbour: 18.54 -> 4.17 / 16.95 -> .31 / 24 -> 0 / 20.6 -> 43.3
+Square: 33.23 -> 4.32 / 31.35 -> .25 / 30 -> 0 / 15.2 -> 33.7
+West lamp: 26.16 -> 4.22 / 24.06 -> .24 / 24 -> 0 / 17.1 -> 37.7
+North gate: 24.93 -> 3.87 / 23.33 -> .21 / 18 -> 0 / 15.9 -> 44.5
+RAF callback frequency is not actual rendered FPS; scheduler may skip draws. Performance timings are representative browser simulation, not a physical Fire TV guarantee.
+Native-TV auto quality held right for ~700ms: 2.05 vs 2.09 tile movement, renderer CPU 19.38 -> 4.36ms, RAF 26.2 -> 55.7Hz, p95 callback interval 66.6 -> 33.4ms; zero repeated misses vs 768 before.
+Mobile 390x844 renderer 1.88 -> 1.13ms, RAF 53.0 -> 58.6Hz.
+Desktop 1280x720 renderer 1.83 -> 1.70ms, RAF 46.1 -> 45.3Hz (ordinary normal run-to-run variation). All 45 Duskshore source assets loaded; unrelated optional audio/video disabled in fixture.
+
+Visual regression: 16 pixel-exact terrain comparisons across four Duskshore locations and four animated water phases; minimap pixel-exact. 2,208 original decoration exclusions identical. Full TV image fog-composite max channel difference only 4/255; no pixel differed by more than this. Optional terrain fallback passed. Actual Dusk folded note interaction advances quest stage 1->2 and saves; reload resumes correct location, stage persists, return to Tidewake clears all Duskshore terrain chunks. No JavaScript errors during these tests. Existing save namespace preserved. Physical Fire TV, Android and iOS hardware remain untested.
+
+Install over existing project, never uninstall/clear data. Fire TV installer update ZIP, not a signed store APK/AAB.

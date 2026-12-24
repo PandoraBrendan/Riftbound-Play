@@ -8395,7 +8395,7 @@ function dsShade(q,x,y,t,scale=1){
 function dsRender(t,moving){
  nameplates=[];let cx=cam.x-dsO,cy=cam.y-dsO,n=dsN(),q=g,rx=W/(96*Z)+4,ry=H/(65*Z)+6;
  q.save();q.fillStyle='#080e1c';q.fillRect(0,0,W,H);q.translate(Math.round(W/2-cx*48*Z),Math.round(H*.55-cy*40*Z));q.scale(Z,Z);q.imageSmoothingEnabled=false;
- let tick=Math.floor(t*4);
+ let tick=Math.floor(t*4),view922={l:cx*48-W/(2*Z)-3,r:cx*48+W/(2*Z)+3,t:cy*40-H*.55/Z-3,b:cy*40+H*.45/Z+3};
  if(!duskGround908(q,t,cx,cy))for(let j=Math.floor(cy-ry);j<=cy+ry;j++)for(let i=Math.floor(cx-rx);i<=cx+rx;i++){
   let k=dsTile(i,j),seed=Math.abs((i*8713^j*17389^i*j*3943)>>3),variant=seed%4;
   if(variant&&['dead_grass','black_sand','forest_litter'].includes(k))k+='_variant_'+variant;
@@ -8416,14 +8416,14 @@ function dsRender(t,moving){
   if(o.wild){let f=o.wild;monster(q,f.id,x,y,.75,1,f.roamPhase8528||t*2,!!f.roamMoving8528,false,f.roamDir8528||0);continue}
   let im=dsSprite(o);if(!im?.width)continue;
   let h=Math.round(o.w*im.height/im.width),lamp=o.id==='violet_lantern',out=lamp&&o.y===14&&n>=(o.x===18?5:6);
-  q.save();if(out)q.globalAlpha=.28;
+  if(duskVisible922(x-Math.round(o.w/2),y-h,o.w,h,view922)){q.save();if(out)q.globalAlpha=.28;
   if(p.y-dsO<o.y&&p.y-dsO>o.y-h/40&&Math.abs(p.x-dsO-o.x)<o.w/96)q.globalAlpha=.45;
-  q.drawImage(im,x-Math.round(o.w/2),y-h,o.w,h);q.restore();
-  if(lamp&&!out||o.id==='cyan_flame_brazier'||o.id==='rune_standing_stone'){
+  q.drawImage(im,x-Math.round(o.w/2),y-h,o.w,h);q.restore();}
+  if((lamp&&!out||o.id==='cyan_flame_brazier'||o.id==='rune_standing_stone')&&duskVisible922(x-104,y-h*.71-104,208,208,view922)){
    let pulse=.32+.08*Math.sin(t*3+x)+.045*Math.sin(t*9+y);
    dsGlow(q,x,y-h*.71,104,lamp?'#ae60fc':'#4fe0e3',pulse);
   }
-  if(o.id==='@sett_red'){
+  if(o.id==='@sett_red'&&duskVisible922(x-110,y-200,220,220,view922)){
    let light=.68+.1*Math.sin(t*4)+.06*Math.cos(t*9);
    dsGlow(q,x-13,y-98,91,'#ffac50',light);
    q.fillStyle='#ffe0a2';for(let a of [-20,-11])for(let b of [-104,-95])q.fillRect(x+a,y+b,6,5);
@@ -14963,8 +14963,7 @@ function trailAtmos908(r,t,cx,cy){
  }g.restore()
 }
 function duskGround908(q,t,cx,cy){
- const needed=Object.keys(dsImages).filter(k=>k.startsWith('terrain/'));
- if(!needed.length||needed.some(k=>!dsImages[k]?.complete||!dsImages[k].naturalWidth))return false;
+ const tick922=Math.floor(Math.max(0,t)*4)%4;if(!duskTerrainReady922(tick922))return false;
  // Single repeated animated water layer; original terrain/pixel detail
  // is cached in 8x8 tile chunks, not one enormous full-map canvas.
  const tick=Math.floor(Math.max(0,t)*4)%4,im=dsImages['animations/brackish_water_0'+tick];
@@ -14983,15 +14982,15 @@ function duskGround908(q,t,cx,cy){
     let x=bx*8+i,y=by*8+j,ty=dsTile(x,y);if(!ty)continue;
     let seed=Math.abs((x*8713^y*17389^x*y*3943)>>3),v=seed%4,tex=ty;
     if(v&&['dead_grass','black_sand','forest_litter'].includes(ty))tex+='_variant_'+v;
-    const art=dsImages['terrain/'+tex];if(art?.naturalWidth)z.drawImage(art,i*48,j*40,48,40);
+    const variant=dsImages['terrain/'+tex],art=variant?.naturalWidth?variant:dsImages['terrain/'+ty];if(art?.naturalWidth)z.drawImage(art,i*48,j*40,48,40);
     if(ty==='dark_pavers'&&y>26){z.fillStyle='#0d0a21aa';z.fillRect(i*48,j*40,48,6);z.fillStyle='#9a96ab';z.fillRect(i*48,j*40+6,48,2)}
     // Fallen fragments in the graveyard/woods, never on cobble or pavers.
     if(['dead_grass','forest_litter','graveyard_soil'].includes(ty)&&livingHash900(x,y,908)<.27&&
-     dsProps.every(o=>Math.hypot(o.x-x,o.y-y)>1.15)&&dsSteps.every(o=>Math.hypot(o[0]-x,o[1]-y)>1.5)){
+     duskDecor922(x,y)){
      z.save();z.translate(i*48+17,j*40+18);z.scale(2,2);z.globalAlpha=.72;regionMark908(z,'mist',0,0,livingHash900(x,y,909));z.restore()
     }
    }
-   if(dsChunks908.size>=16){const first=dsChunks908.keys().next().value,old=dsChunks908.get(first);old.width=0;dsChunks908.delete(first)}
+   if(dsChunks908.size>=duskChunkLimit922){const first=dsChunks908.keys().next().value,old=dsChunks908.get(first);old.width=0;dsChunks908.delete(first)}
    dsChunks908.set(k,c)
   }
   q.drawImage(c,bx*8*48-24,by*8*40-20)
@@ -15001,7 +15000,7 @@ function duskGround908(q,t,cx,cy){
  q.fillStyle='#78a6b466';for(let x=5;x<=43;x++)if(x*48>l-48&&x*48<r+48&&!dsTile(x,38))q.fillRect(x*48-24,38*40-20,48,2+Math.round(Math.sin(tt*2+x)*1.6));
  return true
 }
-function duskHaze908(q,t,cx,cy){
+function duskHaze908(q,t,cx,cy,fogOnly922=false){
  const low=tvPerf||worldQuality==='performance'||worldTier===0,tt=weatherReduced829.matches?0:t;
  if(!dsShade908.canvas){
   const c=livingCanvas900(320,180),z=c.getContext('2d'),v=z.createRadialGradient(160,99,0,160,99,205);
@@ -15016,7 +15015,7 @@ function duskHaze908(q,t,cx,cy){
    y=(j===0?.03:j===1?.72:j===2?.36:j===3?-.19:.55)*H-h*.35+Math.sin(tt*.23+j-cy*.05)*H*.035;
   q.globalAlpha=j===2?.21:j===0||j===1?.55:.27;q.drawImage(im,x,y,w,h)
  }
- q.globalAlpha=.54;q.fillStyle='#b0c2ef';for(let j=0;j<(low?8:18);j++){let x=((j*137+tt*6)%W+W)%W,y=H-((j*83+tt*(4+j%6))%H+H)%H;q.fillRect(x,y,2,2)}
+ q.globalAlpha=.54;q.fillStyle='#b0c2ef';if(!fogOnly922)for(let j=0;j<(low?8:18);j++){let x=((j*137+tt*6)%W+W)%W,y=H-((j*83+tt*(4+j%6))%H+H)%H;q.fillRect(x,y,2,2)}
  q.restore()
 }
 function eastSurface908(q){
@@ -16544,6 +16543,101 @@ function dexVariantArt920(art,a,state,title){
 const dexListBase920=dexList831;dexList831=function(...args){dexVariantChoice920=null;return dexListBase920(...args)};
 const dexCloseBase920=close;close=function(...args){if(modal==='critterdex831')dexVariantChoice920=null;return dexCloseBase920(...args)};$('close').onclick=close;
 
-boot826.engineVersion='9.0.21';boot826.coreReady=true;boot826.step();
+// V9.0.22 Duskshore performance. The authored terrain, weather, time, actors,
+// story lights, camera scale and all collision/quest/save logic are unchanged.
+// Every Duskshore terrain chunk has a stable map coordinate. At a real 1920px
+// TV viewport, 18–30 chunks can be visible at once; the old 16-chunk LRU was
+// rebuilding every visible chunk each paint. 6×6 is the absolute map maximum.
+const duskChunkLimit922=Math.ceil(48/8)*Math.ceil(46/8);
+// Precompute the exact existing small-debris eligibility once, instead of
+// repeatedly running a full scenery/quest-point distance scan for every tile
+// in a newly visible chunk. This is render-only; never touches collision.
+let duskDecorMask922=null,duskDecorKey922='';
+function duskDecor922(x,y){
+ if(x<0||x>=48||y<0||y>=46)return false;
+ const key=dsProps.length+'|'+dsSteps.length+'|'+dsTideTreesGone912.size;
+ if(duskDecorKey922!==key||!duskDecorMask922){
+  duskDecorKey922=key;const mask=duskDecorMask922=new Uint8Array(48*46);
+  const exclude=(px,py,r)=>{
+   for(let j=Math.max(0,Math.ceil(py-r));j<=Math.min(45,Math.floor(py+r));j++)
+    for(let i=Math.max(0,Math.ceil(px-r));i<=Math.min(47,Math.floor(px+r));i++)
+     if(Math.hypot(i-px,j-py)<=r)mask[i+j*48]=1;
+  };
+  for(const o of dsProps)exclude(o.x,o.y,1.15);
+  for(const o of dsSteps)exclude(o[0],o[1],1.5)
+ }
+ return !duskDecorMask922[x+y*48]
+}
+// Duskshore terrain variants are artwork enhancements, not mandatory assets.
+// Only core tile art gates the cached renderer. Late arriving image variants
+// invalidate the affected cached terrain (once), never trigger permanent
+// full-grid redraw just because a non-used texture is missing.
+const duskCoreTiles922=['dead_grass','forest_litter','black_sand','dark_pavers','old_cobblestone','weathered_dock','cliff_stone','cracked_earth','graveyard_soil'];
+let duskAssetSignature922='';
+function duskTerrainReady922(tick){
+ if(!duskCoreTiles922.every(k=>dsImages['terrain/'+k]?.complete&&dsImages['terrain/'+k]?.naturalWidth))return false;
+ if(!dsImages['animations/brackish_water_0'+tick]?.naturalWidth)return false;
+ const sig=Object.keys(dsImages).filter(k=>k.startsWith('terrain/')).map(k=>dsImages[k]?.naturalWidth?'1':'0').join('');
+ if(sig!==duskAssetSignature922){duskAssetSignature922=sig;for(const c of dsChunks908.values())c.width=c.height=1;dsChunks908.clear()}
+ return true
+}
+// Lamp illumination: cache the exact radial falloff texture at its authored
+// size. Blend it in place at its original pulse opacity, no hard rectangular
+// edge, no new light source. The separate drifting rounded fog stays original.
+const duskGlows922=new Map(),duskGlowBase922=dsGlow;
+dsGlow=function(q,x,y,r,col,alpha){
+ if(!tvPerf||!dsOn())return duskGlowBase922(q,x,y,r,col,alpha);
+ const key=r+'|'+col;let c=duskGlows922.get(key);
+ if(!c){const size=Math.ceil(r*2);c=livingCanvas900(size,size);let z=c.getContext('2d'),gr=z.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
+  gr.addColorStop(0,col);gr.addColorStop(1,'transparent');z.fillStyle=gr;z.fillRect(0,0,size,size);
+  duskGlows922.set(key,c);if(duskGlows922.size>8){const k=duskGlows922.keys().next().value;duskGlows922.delete(k)}
+ }
+ q.save();q.globalAlpha=alpha;q.globalCompositeOperation='lighter';q.imageSmoothingEnabled=true;q.drawImage(c,x-r,y-r,r*2,r*2);q.restore()
+};
+// Static minimap base uses original dsFree() for every tile once. Dynamic
+// player, healer, exit and quest markers remain drawn from live state.
+const duskMini922=new Map(),duskMapBase922=dsMap;
+dsMap=function(q,w,h){
+ const key=w+','+h+'|'+dsProps.length+'|'+tideBodies804.length+'|'+dsTideTreesGone912.size;
+ let c=duskMini922.get(key),k=Math.min((w-12)/48,(h-18)/46),x=(w-48*k)/2,y=9;
+ if(!c){
+  c=livingCanvas900(w,h);const z=c.getContext('2d');z.fillStyle='#090e1d';z.fillRect(0,0,w,h);
+  for(let j=0;j<46;j++)for(let i=0;i<48;i++)if(dsTile(i,j)){
+   z.fillStyle=dsFree(i,j)?'#56526b':'#27253a';z.fillRect(x+i*k,y+j*k,k+.5,k+.5)
+  }
+  duskMini922.set(key,c);if(duskMini922.size>3){let old=duskMini922.keys().next().value,im=duskMini922.get(old);im.width=im.height=1;duskMini922.delete(old)}
+ }
+ q.drawImage(c,0,0,w,h);
+ function mark(a,col,r){if(a)E(q,x+(a[0]+.5)*k,y+(a[1]+.5)*k,r,r,col)}
+ mark(dsExit,'#bb91ff',4);mark(dsHeal,'#68e6d2',4);mark(dsPoint(),'#ffcb62',5);mark([p.x-dsO,p.y-dsO],'#ffffff',3)
+};
+
+// Cull only proven offscreen destination rectangles; the margin covers
+// subpixel camera rounding, and lights are tested separately from their props.
+function duskVisible922(l,t,w,h,v){return l+w>=v.l&&l<=v.r&&t+h>=v.t&&t<=v.b}
+// On native large displays, composite the very soft original vignette and
+// moving fog into one translucent layer before blending into the main scene.
+// No terrain/actor artwork is rescaled, and particles still use original
+// full-resolution screen coordinates. The original fade and animation formulas
+// are called unchanged; only the number of large destination blends changes.
+let duskHazeLayer922=null;
+const duskHazeBase922=duskHaze908;
+duskHaze908=function(q,t,cx,cy){
+ if(!tvPerf||q!==g||cv.width<700)return duskHazeBase922(q,t,cx,cy);
+ const width=Math.min(cv.width,640),height=Math.max(1,Math.round(cv.height*width/cv.width));
+ if(!duskHazeLayer922||duskHazeLayer922.width!==width||duskHazeLayer922.height!==height){
+  if(duskHazeLayer922)duskHazeLayer922.width=duskHazeLayer922.height=1;
+  duskHazeLayer922=livingCanvas900(width,height)
+ }
+ const z=duskHazeLayer922.getContext('2d');z.setTransform(1,0,0,1,0,0);z.clearRect(0,0,width,height);z.setTransform(width/W,0,0,height/H,0,0);
+ duskHazeBase922(z,t,cx,cy,true);
+ q.save();q.imageSmoothingEnabled=true;q.drawImage(duskHazeLayer922,0,0,W,H);
+ const tt=weatherReduced829.matches?0:t,low=tvPerf||worldQuality==='performance'||worldTier===0;
+ q.globalAlpha=.54;q.fillStyle='#b0c2ef';
+ for(let j=0;j<(low?8:18);j++){let x=((j*137+tt*6)%W+W)%W,y=H-((j*83+tt*(4+j%6))%H+H)%H;q.fillRect(x,y,2,2)}
+ q.restore()
+};
+
+boot826.engineVersion='9.0.22';boot826.coreReady=true;boot826.step();
 
 })();

@@ -1,3 +1,6 @@
+TAUREWILD V9.0.22 — DUSKSHORE PERFORMANCE
+Fixes Duskshore terrain cache thrashing, repeated minimap geometry and lighting work with native-TV soft haze composition. Rendering, map layout, story, existing saves and controls are preserved. Includes all previous cumulative changes. Install OVER the existing project and NEVER uninstall or clear data. Test build, not a store release.
+
 TAUREWILD V9.0.21 — PRISMATIC CRITTERDEX
 Registered Prismatic creatures now appear in their actual alternate colour in the index and details. If both normal and Prismatic forms have genuinely been obtained, switch between them with the form buttons. An unowned encounter never unlocks a colour variant. Established pre-update saves recover variant evidence from real party, storage and training-lodge creatures; older species without surviving variant evidence retain the standard preview and indicate unavailable variant history. The existing Critterdex species counts, evolution data, guardian/Rift forms and all existing saves remain unchanged. Includes V9.0.20 balance and V9.0.19 performance improvements. Install OVER the existing project and NEVER uninstall or clear data. Test build, not a store release.
 
