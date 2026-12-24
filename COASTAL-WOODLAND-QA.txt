@@ -1,0 +1,5 @@
+RIFTBOUND V9.0.1 — TIDEWAKE & VERDANT ENVIRONMENT ART (TEST RELEASE)
+Cumulative V9.0.0 world renderer plus 16 new transparent coastal and woodland assets.
+44 existing Tidewake decorations and 248 existing Verdant props are eligible for replacement at their original anchor/size. 24 Tidewake and 19 Verdant new ground patches on clear grass. Grass-side path edging at 124 Tidewake and 515 Verdant tiles. No collision, story, species, map links or save format changed.
+Two cached half-resolution ground overlays, lazy art load and original sprite fallback. Only visible ground portions drawn each frame. Existing animated grass, water, bridges, pines, willows, guardian landmarks and NPC navigation preserved.
+QA: JavaScript syntax; mock engine boot; 16 non-overlapping alpha-bounded source rectangles; actual placement/cache draw counts; 2 cached regions; 11 V9.0.0 ambient palettes; all ten trails; unchanged original collision arrays; 216 Critterdex entries and guardian order. Physical Fire TV and full browser playtesting still required. Not a full redraw of building artwork or a change to walkable map topology.

@@ -1,0 +1,304 @@
+V9.0.11 — Expedition discoveries
+10 coffer discoveries and 10 local nesting hollows. All 10 maps checked in Chromium; only 2 new occupied cells per map, no loss of other reachable tiles or existing quest/encounter objects. Every coffer tested with matching, wrong and fainted companion, failed save, actual button activation, one-time claim and reward rollback. All 10 nest battles entered via interact UI, normal local wild encounter, save record and active exploration timer verified. Supporter shop preview: 4 distinct coat previews; keyboard/TV back navigation and restore information tested, no payments or changes to existing wardrobe/save. Physical Fire TV hardware not tested.
+LAYOUT [{"name":"Saltwind Cove","points":[{"kind":"cache","x":28,"y":25,"reachable":true},{"kind":"nest","x":18,"y":44,"reachable":true}],"lost":2,"original":true,"wilds":true},{"name":"Whisperwood","points":[{"kind":"cache","x":23,"y":11,"reachable":true},{"kind":"nest","x":18,"y":44,"reachable":true}],"lost":2,"original":true,"wilds":true},{"name":"Willowbank Marsh","points":[{"kind":"cache","x":14,"y":6,"reachable":true},{"kind":"nest","x":3,"y":48,"reachable":true}],"lost":2,"original":true,"wilds":true},{"name":"Frostveil Pass","points":[{"kind":"cache","x":27,"y":3,"reachable":true},{"kind":"nest","x":27,"y":58,"reachable":true}],"lost":2,"original":true,"wilds":true},{"name":"The Buried Kingdom","points":[{"kind":"cache","x":15,"y":6,"reachable":true},{"kind":"nest","x":18,"y":44,"reachable":true}],"lost":2,"original":true,"wilds":true},{"name":"Cinderfall Village","points":[{"kind":"cache","x":27,"y":5,"reachable":true},{"kind":"nest","x":16,"y":50,"reachable":true}],"lost":2,"original":true,"wilds":true},{"name":"The Forgotten Isles","points":[{"kind":"cache","x":14,"y":4,"reachable":true},{"kind":"nest","x":22,"y":38,"reachable":true}],"lost":2,"original":true,"wilds":true},{"name":"Blackwater Coast","points":[{"kind":"cache","x":4,"y":25,"reachable":true},{"kind":"nest","x":14,"y":47,"reachable":true}],"lost":2,"original":true,"wilds":true},{"name":"The Silent Quarter","points":[{"kind":"cache","x":5,"y":20,"reachable":true},{"kind":"nest","x":20,"y":52,"reachable":true}],"lost":2,"original":true,"wilds":true},{"name":"Wyrmfall Vale","points":[{"kind":"cache","x":21,"y":27,"reachable":true},{"kind":"nest","x":18,"y":49,"reachable":true}],"lost":2,"original":true,"wilds":true}]
+PANEL {
+  kind: 'cache',
+  near: 'Smuggler’s tide coffer',
+  id: '3-0',
+  name: 'Saltwind Cove'
+} {
+  status: {
+    exit: true,
+    mode: 'world',
+    modal: '',
+    area: false,
+    transport: false,
+    handoff: false,
+    walking: false,
+    trainer: false,
+    mount: false,
+    flight: false,
+    lewis: false,
+    dungeon: true,
+    near: 'Smuggler’s tide coffer'
+  },
+  modal: 'quests',
+  html: 'Salt-stained rock conceals a brass coffer.\n' +
+    '\n' +
+    'Requires Rockbreak · healthy Stone companion. Reward: 108 gold, 1 Greater Crystals and 2 Healing Tonics.\n' +
+    '\n' +
+    'Use Rockbreak · PebblorLeave',
+  buttons: [ 'Use Rockbreak · Pebblor', 'Leave' ]
+}
+PASS Saltwind Cove Smuggler’s tide coffer Reef burrow 108 s-bloomwhorl 13
+PANEL {
+  kind: 'cache',
+  near: 'Rootwoven reliquary',
+  id: '10-0',
+  name: 'Whisperwood'
+} {
+  status: {
+    exit: true,
+    mode: 'world',
+    modal: '',
+    area: false,
+    transport: false,
+    handoff: false,
+    walking: false,
+    trainer: false,
+    mount: false,
+    flight: false,
+    lewis: false,
+    dungeon: true,
+    near: 'Rootwoven reliquary'
+  },
+  modal: 'quests',
+  html: 'A dense weave of roots hides a narrow opening.\n' +
+    '\n' +
+    'Requires Trail Sense · healthy Bug companion. Reward: 120 gold, 1 Greater Crystals and 2 Healing Tonics.\n' +
+    '\n' +
+    'Use Trail Sense · GlimmerbugLeave',
+  buttons: [ 'Use Trail Sense · Glimmerbug', 'Leave' ]
+}
+PASS Whisperwood Rootwoven reliquary Blossom hollow 120 207-1 17
+PANEL {
+  kind: 'cache',
+  near: 'Sluice keeper’s chest',
+  id: '2-0',
+  name: 'Willowbank Marsh'
+} {
+  status: {
+    exit: true,
+    mode: 'world',
+    modal: '',
+    area: false,
+    transport: false,
+    handoff: false,
+    walking: false,
+    trainer: false,
+    mount: false,
+    flight: false,
+    lewis: false,
+    dungeon: true,
+    near: 'Sluice keeper’s chest'
+  },
+  modal: 'quests',
+  html: 'A submerged lock needs a current from within.\n' +
+    '\n' +
+    'Requires Tidewalk · healthy Water companion. Reward: 138 gold, 1 Greater Crystals and 2 Healing Tonics.\n' +
+    '\n' +
+    'Use Tidewalk · RiplashLeave',
+  buttons: [ 'Use Tidewalk · Riplash', 'Leave' ]
+}
+PASS Willowbank Marsh Sluice keeper’s chest Reed nursery 138 s-mosswhorl 23
+PANEL {
+  kind: 'cache',
+  near: 'Snowbound survey chest',
+  id: '3-0',
+  name: 'Frostveil Pass'
+} {
+  status: {
+    exit: true,
+    mode: 'world',
+    modal: '',
+    area: false,
+    transport: false,
+    handoff: false,
+    walking: false,
+    trainer: false,
+    mount: false,
+    flight: false,
+    lewis: false,
+    dungeon: true,
+    near: 'Snowbound survey chest'
+  },
+  modal: 'quests',
+  html: 'Ice has wedged a slab against the old survey chest.\n' +
+    '\n' +
+    'Requires Rockbreak · healthy Stone companion. Reward: 165 gold, 2 Greater Crystals and 2 Healing Tonics.\n' +
+    '\n' +
+    'Use Rockbreak · PebblorLeave',
+  buttons: [ 'Use Rockbreak · Pebblor', 'Leave' ]
+}
+PASS Frostveil Pass Snowbound survey chest Snowdrift den 165 29-1 32
+PANEL {
+  kind: 'cache',
+  near: 'Guildsmen’s reliquary',
+  id: '0-0',
+  name: 'The Buried Kingdom'
+} {
+  status: {
+    exit: true,
+    mode: 'world',
+    modal: '',
+    area: false,
+    transport: false,
+    handoff: false,
+    walking: false,
+    trainer: false,
+    mount: false,
+    flight: false,
+    lewis: false,
+    dungeon: true,
+    near: 'Guildsmen’s reliquary'
+  },
+  modal: 'quests',
+  html: 'The frozen bronze seal needs gentle warmth.\n' +
+    '\n' +
+    'Requires Thaw · healthy Flame companion. Reward: 183 gold, 2 Greater Crystals and 2 Healing Tonics.\n' +
+    '\n' +
+    'Use Thaw · LumiflareLeave',
+  buttons: [ 'Use Thaw · Lumiflare', 'Leave' ]
+}
+PASS The Buried Kingdom Guildsmen’s reliquary Crystal burrow 183 229-2 38
+PANEL {
+  kind: 'cache',
+  near: 'Kilnmaster’s coffer',
+  id: '2-0',
+  name: 'Cinderfall Village'
+} {
+  status: {
+    exit: true,
+    mode: 'world',
+    modal: '',
+    area: false,
+    transport: false,
+    handoff: false,
+    walking: false,
+    trainer: false,
+    mount: false,
+    flight: false,
+    lewis: false,
+    dungeon: true,
+    near: 'Kilnmaster’s coffer'
+  },
+  modal: 'quests',
+  html: 'The old latch is too hot to touch until cooled.\n' +
+    '\n' +
+    'Requires Tidewalk · healthy Water companion. Reward: 234 gold, 2 Greater Crystals and 2 Healing Tonics.\n' +
+    '\n' +
+    'Use Tidewalk · RiplashLeave',
+  buttons: [ 'Use Tidewalk · Riplash', 'Leave' ]
+}
+PASS Cinderfall Village Kilnmaster’s coffer Ember hollow 234 29-2 55
+PANEL {
+  kind: 'cache',
+  near: 'Cloud courier’s chest',
+  id: '5-0',
+  name: 'The Forgotten Isles'
+} {
+  status: {
+    exit: true,
+    mode: 'world',
+    modal: '',
+    area: false,
+    transport: false,
+    handoff: false,
+    walking: false,
+    trainer: false,
+    mount: false,
+    flight: false,
+    lewis: false,
+    dungeon: true,
+    near: 'Cloud courier’s chest'
+  },
+  modal: 'quests',
+  html: 'A dead circuit seals the courier’s parcel.\n' +
+    '\n' +
+    'Requires Beacon Spark · healthy Storm companion. Reward: 192 gold, 2 Greater Crystals and 2 Healing Tonics.\n' +
+    '\n' +
+    'Use Beacon Spark · VolthogLeave',
+  buttons: [ 'Use Beacon Spark · Volthog', 'Leave' ]
+}
+PASS The Forgotten Isles Cloud courier’s chest Windward roost 192 14-2 41
+PANEL {
+  kind: 'cache',
+  near: 'Stormkeeper’s salvage',
+  id: '4-0',
+  name: 'Blackwater Coast'
+} {
+  status: {
+    exit: true,
+    mode: 'world',
+    modal: '',
+    area: false,
+    transport: false,
+    handoff: false,
+    walking: false,
+    trainer: false,
+    mount: false,
+    flight: false,
+    lewis: false,
+    dungeon: true,
+    near: 'Stormkeeper’s salvage'
+  },
+  modal: 'quests',
+  html: 'The salt-bound mechanism needs a strong gust.\n' +
+    '\n' +
+    'Requires Updraft · healthy Air companion. Reward: 135 gold, 1 Greater Crystals and 2 Healing Tonics.\n' +
+    '\n' +
+    'Use Updraft · PetalwingLeave',
+  buttons: [ 'Use Updraft · Petalwing', 'Leave' ]
+}
+PASS Blackwater Coast Stormkeeper’s salvage Tidal roost 135 26-1 22
+PANEL {
+  kind: 'cache',
+  near: 'Forgotten keepsake',
+  id: '1-0',
+  name: 'The Silent Quarter'
+} {
+  status: {
+    exit: true,
+    mode: 'world',
+    modal: '',
+    area: false,
+    transport: false,
+    handoff: false,
+    walking: false,
+    trainer: false,
+    mount: false,
+    flight: false,
+    lewis: false,
+    dungeon: true,
+    near: 'Forgotten keepsake'
+  },
+  modal: 'quests',
+  html: 'Bramble has swallowed the old keepsake.\n' +
+    '\n' +
+    'Requires Bramble Cut · healthy Nature companion. Reward: 291 gold, 2 Greater Crystals and 2 Healing Tonics.\n' +
+    '\n' +
+    'Use Bramble Cut · VerdantleLeave',
+  buttons: [ 'Use Bramble Cut · Verdantle', 'Leave' ]
+}
+PASS The Silent Quarter Forgotten keepsake Twilight hollow 291 s-umbroll 74
+PANEL {
+  kind: 'cache',
+  near: 'Ancient wyrm offering',
+  id: '307-0',
+  name: 'Wyrmfall Vale'
+} {
+  status: {
+    exit: true,
+    mode: 'world',
+    modal: '',
+    area: false,
+    transport: false,
+    handoff: false,
+    walking: false,
+    trainer: false,
+    mount: false,
+    flight: false,
+    lewis: false,
+    dungeon: true,
+    near: 'Ancient wyrm offering'
+  },
+  modal: 'quests',
+  html: 'A carved dragon crest waits for a matching call.\n' +
+    '\n' +
+    'Requires Wyrm Resonance · healthy Dragon companion. Reward: 126 gold, 1 Greater Crystals and 2 Healing Tonics.\n' +
+    '\n' +
+    'Use Wyrm Resonance · RillipLeave',
+  buttons: [ 'Use Wyrm Resonance · Rillip', 'Leave' ]
+}
+PASS Wyrmfall Vale Ancient wyrm offering Wyrm nesting hollow 126 308-1 21
+ERRORS []

@@ -1,0 +1,14 @@
+Actual game renderer measured 219 species and 7008 facing/stride combinations with no bound/grounding failures; isolated Verdant fixtures; physical Fire TV not tested.
+RENDERED 219 creatures 7008 world poses
+ISSUES []
+Sample [
+  { id: '206-0', name: 'Glimmergrub', cap: 27, follow: 27 },
+  { id: '7-0', name: 'Mushmote', cap: 27, follow: 27 },
+  { id: '202-0', name: 'Swiflet', cap: 31, follow: 31 },
+  { id: '202-1', name: 'Swail', cap: 38, follow: 38 },
+  { id: '202-2', name: 'Skydart', cap: 46, follow: 46 },
+  { id: '1-2', name: 'Briarhart', cap: 51, follow: 50 },
+  { id: 'm2', name: 'Sylvarion', cap: 66, follow: 53 },
+  { id: '301-0', name: 'Cindertail', cap: 29, follow: 29 }
+]
+PAGE ERRORS []

@@ -1,0 +1,10 @@
+RIFTBOUND V9.0.4 - TRAINING LODGE AND ART FIXES
+Base: V9.0.3 Riverlands & Crossroads test (cumulative over 8.9.33 live).
+- New original detailed Northbank lodge in Riverlands Road north-east clearing; new 30-tile path using existing terrain texture, all cells walkable, 15 solid building footprint cells, no authored plant sprite overlaps on path. Trainer interaction via standard Interact.
+- Merrin: one companion, 150 gold upfront; six active minutes away per level, partial XP, cap five levels/level 100. No charge to collect. No training at lodge or when paused/hidden; saved with slot. Last healthy creature cannot be deposited. Full party returns trained creature to storage. Existing creature IDs, Prismatic variant and moves preserved; normal XP/evolution logic applied on collection.
+- Browser QA: started fresh slot, tested low gold and last-party refusal and forced save failure rollback, deposited Lv10 Prismatic Water companion, simulated twelve active minutes away, verified +567 XP/Lv12; title Continue restored same creature and progress, filled party, collected to storage, reloaded again with no duplicate/lost creature or fee. No runtime errors on final test. Fixed pre-existing negative time edge on waterfall rendering seen during reload.
+- Willowbank Marsh: relocated original sign/rope (19,53) -> (15,52), clear grass; actual Interact, locked menu, successful Trail Sense and entry tested without page errors.
+- Nectarix: regenerated front/back pixel art with clean alpha and existing identity, retained established walk art.
+- Skyreach wind turbine: detailed slate/brass/ivory sprite, original mast bounds, hub pivot, sixteen animated 3-blade phases, all other pixels unchanged; collision and placement unchanged.
+- Critterdex: separate stage-aware pixel scaling and alpha crop; all 216 creatures rendered in both large and list formats; 432 raster checks passed, zero clipping/blank; 63 evolution families, 226 adjacent-stage longest-axis and opaque pixel area checks passed. Battle/overworld sizes unaffected.
+- Physical Fire TV/Android hardware not tested. Test build not yet promoted to GitHub Pages.

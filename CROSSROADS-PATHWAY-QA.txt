@@ -1,0 +1,19 @@
+Riftbound 9.0.12 — Crossroads settlement and road hygiene
+Four original Tidewake-style settlement facades replace the legacy large scene illustrations: Research Library, Creature Centre, Crystal Market, Training Grounds. Existing service IDs, door positions and interaction access preserved. Original pixel-art assets used, dedicated code-native training arena, correct windows/night lighting. The legacy postgame champion ground rings are removed; name, patch icon and interaction remain.
+Road sweep uses original raster/path masks and semantic route cells, suppressing vegetation rooted on authored paving. Crossroads' tan pavement now correctly detected, and four isolated tree collision cells are removed rather than hidden. Boundary terrain and unrelated collision retained. All ten side trails maintain existing quest/discovery coordinates, encounters and accessible cells.
+This is a browser-verified cumulative update, not a separately compiled or hardware-tested APK. Existing Fire TV project needed; no uninstall or clear-data.
+after cr18_library {"active":true,"x":332,"y":310.05,"service":"library","passable":true}
+after cr18_centre {"active":true,"x":307,"y":312.05,"service":"healer","passable":true}
+after cr18_market {"active":true,"x":308,"y":326.05,"service":"market","passable":true}
+after cr18_training {"active":true,"x":307,"y":306.05,"service":"training","passable":true}
+after errors []
+PASS: identical props, collision, service metadata; four rendered locations and map
+SERVICE cr18_library { active: true, service: 'library', passable: true }
+SERVICE cr18_centre { active: true, service: 'healer', passable: true }
+SERVICE cr18_market { active: true, service: 'market', passable: true }
+SERVICE cr18_training { active: true, service: 'training', passable: true }
+PATHS [{"x":15,"y":15,"tree":false,"collision":0,"walkable":true},{"x":26,"y":15,"tree":false,"collision":0,"walkable":true},{"x":15,"y":22,"tree":false,"collision":0,"walkable":true},{"x":26,"y":22,"tree":false,"collision":0,"walkable":true}]
+CHAMPION {"ringEllipses":0,"pixels":2263}
+TRAILS [{"name":"Saltwind Cove","points":2,"unchanged":true,"wilds":true,"reach":true},{"name":"Whisperwood","points":2,"unchanged":true,"wilds":true,"reach":true},{"name":"Willowbank Marsh","points":2,"unchanged":true,"wilds":true,"reach":true},{"name":"Frostveil Pass","points":2,"unchanged":true,"wilds":true,"reach":true},{"name":"The Buried Kingdom","points":2,"unchanged":true,"wilds":true,"reach":true},{"name":"Cinderfall Village","points":2,"unchanged":true,"wilds":true,"reach":true},{"name":"The Forgotten Isles","points":2,"unchanged":true,"wilds":true,"reach":true},{"name":"Blackwater Coast","points":2,"unchanged":true,"wilds":true,"reach":true},{"name":"The Silent Quarter","points":2,"unchanged":true,"wilds":true,"reach":true},{"name":"Wyrmfall Vale","points":2,"unchanged":true,"wilds":true,"reach":true}]
+AUDIT {"Crossroads":[["garden_flowers",13,22],["garden_flowers",36,27],["aut_tree_3",26,22],["aut_tree_3",15,22],["aut_tree_5",26,15],["aut_tree_5",15,15]],"Briarfen":[["aut_tree_9",-30,15]],"Tidewake":[["tree_sett_cherry",32.8,16.2],["tree_sett_cherry",15.2,16.2]],"Riverlands":[["flowerpatch",19,9]],"Eastwatch":[["tree_sett_gold",26,15],["tree_sett_green",4,17]],"Stormhold":[["windswept_trees_1",49,27]],"Sanctum Road":[["windswept_trees_1",16,27],["windswept_trees_1",41,37]]}
+ERRORS []

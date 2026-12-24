@@ -1,0 +1,17 @@
+Riftbound V9.0.11 — Supporter Shop (preview only)
+
+In Pause > More > Supporter shop, players can preview four original jacket colourways. These previews do not equip or persist; existing free wardrobe options are unchanged. All visual concepts are purely cosmetic. No price, buy action, receipt, transaction, real payment or entitlement is implemented in this test build. Restore Purchases explains why billing is unavailable. No automatic payment prompts or external links.
+
+Release integration (not implemented)
+- Choose free or low-priced base game separately from these optional, non-consumable cosmetics. Product IDs shown in source are proposals, not registered products.
+- Create matching one-time product IDs and localized listings in each relevant store console. Source the actual localized price and availability directly from its SDK, not hard-coded or translated test prices. Keep the buy action disabled if data is missing.
+- Use an official native billing adapter per distribution: Google Play Billing for Google Play, StoreKit for iOS, Amazon In-App Purchasing on supported Fire TV builds. Keep the browser/sideload test shop non-transactional unless a compliant distribution-specific path is designed.
+- Implement authenticated, server-verified transaction validation/entitlement synchronization with platform purchase tokens/receipts. Grant only verified non-consumables, idempotently. Handle declined, cancelled, pending, refunded and revoked transactions. Do not trust JS localStorage, the ordinary quest save or a client-supplied success signal as proof of purchase.
+- Add a Restore purchases flow (query verified existing purchases), and ensure purchased cosmetics can be used across save slots without modifying story progress. Complete acknowledgement/transaction finishing only after entitlement delivery.
+- Wire verified ownership into an actual cosmetic equip/unequip route with proper character rendering, preserve free wardrobe and unchanged combat stats, and test new and old saves, offline errors, network/relaunch interruption, shared devices, controller and touch accessibility, refunds and duplicate callbacks in official store sandboxes.
+- Activate billing only after storefront listing, legal/disclosure requirements, product registration, entitlement backend, platform SDK integration, and real hardware sandbox validation. No live sales are possible from this patch.
+
+Policy references:
+Google Play Payments policy: https://support.google.com/googleplay/android-developer/answer/9858738
+Apple App Store Review Guidelines 3.1: https://developer.apple.com/app-store/review/guidelines/
+Apple Restore Purchases: https://developer.apple.com/documentation/storekit/restoring-purchased-products

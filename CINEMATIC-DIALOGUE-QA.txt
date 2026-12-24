@@ -1,0 +1,7 @@
+Tested actual dialogue paths in Chromium with initial welcome, starter screen, Rowan reward and quest progress, NPC portrait canvas, healing, quest journal, phone portrait, and Fire TV-style controller input. Original dialogue callback and save logic unchanged. No physical Fire TV test or production deployment.
+PASS three actual welcome pages, starter selection and welcome flag
+PASS Fire TV-style confirm across Rowan pages: rewards once, quest progression preserved
+PASS cast portrait canvas, healer action and unaffected quest journal
+PASS portrait phone viewport and touch-style click
+PAGE ERRORS []
+PASS 960x540 Fire TV-style portrait and controller confirmation

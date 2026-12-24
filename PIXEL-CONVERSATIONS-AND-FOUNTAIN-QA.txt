@@ -1,0 +1,8 @@
+Chromium simulation, screenshot matching conversations, actual Mara acceptance, controller input, phone touch, original fountain collision and eight cached animation frames; no physical Fire TV test.
+PASS Alison exact reported conversation, real-time reveal, first confirm only completes text, second triggers reward once
+PASS Mara actual quest, all text reveals sequentially, acceptance protected, Back exits immediately
+PASS three Rowan pages and reward, no duplicated progress
+PASS quest journal not affected
+PASS portrait touch layout, reveal and exit
+PASS eight distinct fountain frames, original solid collision retained { x: 24, y: 18.5, w: 3.8, solid: true, unique: 8 }
+PAGE ERRORS []

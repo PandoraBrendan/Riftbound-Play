@@ -1,0 +1,30 @@
+Taurewild 9.0.13 rebrand
+Title, loading screen, HUD, pause menus, credits, Atlas, Guild ID, Rift-affliction names and preview SKU namespace updated. The original artwork and sound files are unchanged. Existing internal save keys, settings keys, PWA identity/scope, network endpoints/protocol and Android applicationId/namespace preserved. Installer updates launcher resources and manifest labels only, preserving build/install -r flow and legacy APK filename. Old updater can recognise the non-visible compatibility marker.
+Browser QA: V9.0.12 synthetic save slots created and reopened with V9.0.13 at the same origin. Browser desktop, TV-size and portrait title UI tested. Native resource hashes and 188 web asset hashes verified. Windows/physical Fire TV installation not run.
+OLD [
+  { name: 'Test Explorer 1', coins: 611, discovery: { '0': [Object] } },
+  { name: 'Test Explorer 2', coins: 722, discovery: { '0': [Object] } },
+  { name: 'Test Explorer 3', coins: 833, discovery: { '0': [Object] } }
+]
+TITLE {
+  word: 'TAUREWILD',
+  document: 'Taurewild V9.0.13',
+  brand: 'TAUREWILD',
+  foot: 'V9.0.13 · ASCENDANT EXPEDITION · DEVELOPED BY BRENDAN McALEER',
+  visible: true,
+  slotCount: 3
+}
+COMPAT [
+  'riftbound-v800-tidewake-foundation',
+  'wss://riftbound-server-9i5h.onrender.com/riftbound',
+  '9.0.13'
+]
+SLOTS [
+  'Slot 1 · Test Explorer 1 · Lv 11 · 2 creatures',
+  'Slot 2 · Test Explorer 2 · Lv 12 · 2 creatures',
+  'Slot 3 · Test Explorer 3 · Lv 13 · 2 creatures'
+]
+CONTINUED Test Explorer 2 722 [ '0-0', '1-0' ] riftbound-v800-tidewake-foundation-slot-2
+VIEW FireTV { x: 67.1875, y: 141.9296875, width: 326.390625, height: 47.96875 }
+VIEW Phone { x: 31.203125, y: 511.6875, width: 327.59375, height: 39.75 }
+ERRORS []

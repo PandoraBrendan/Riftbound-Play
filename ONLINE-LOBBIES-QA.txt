@@ -1,0 +1,10 @@
+Server integration: real local aiohttp WebSocket connections tested for room assignment, per-room roster, custom/generated invites, full-room overflow, version-2 compatibility, invalid/missing/duplicate codes, cross-room rejection, same-room duel invites, Twinwake isolation, origin validation and teardown. Actual browser UI with two independent clients verified Quick Join, private keypad creation/join and generated room creation/join. Browser used a fixture local server, not the production Render deployment. Physical Fire TV untested. No live server update or public launch performed.
+PASS public quick join, fill eight, overflow private isolation
+PASS custom/private auto-code, room collision, missing/invalid code, legacy retained
+PASS cross-room social rejection and same-room duel invite/cancel
+PASS Twinwake pairing and session teardown stays in each room
+PASS origin restriction, disconnect cleanup and empty private-room expiration
+PASS public Quick Join, both clients see each other
+PASS custom room created and joined via actual keypad
+PASS auto-generated private room and friend joins
+ERRORS []

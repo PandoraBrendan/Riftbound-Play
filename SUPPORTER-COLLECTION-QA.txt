@@ -1,0 +1,10 @@
+Local Chromium test with isolated saves and fake test unlocks; no physical Fire TV, official billing, cloud or production deployment.
+PASS actual pause menu, coat preview and equip, free wardrobe unaffected
+PASS all 8 equipment slots have permanent test ownership; coins, items, party, XP, stats, quests unchanged
+PASS bundle unlock is explicit, adds only listed cosmetic entitlements
+PASS home rug render, profile banner and capture flourish
+PASS reload, save-slot equip, entitlement persistence, unequip retains ownership and free wardrobe
+PASS real battle renderer and capture action with equipped effects, exactly one crystal used
+PASS phone touch unlock and equip
+PASS TV-style navigation into category
+PAGE ERRORS []

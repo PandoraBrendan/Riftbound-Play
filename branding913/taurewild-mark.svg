@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#173f43"/><stop offset=".52" stop-color="#101d36"/><stop offset="1" stop-color="#281c48"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff5c5"/><stop offset=".45" stop-color="#f4cf82"/><stop offset="1" stop-color="#bc7d47"/></linearGradient>
+ <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3aafa4"/><stop offset=".47" stop-color="#2b6f83"/><stop offset="1" stop-color="#52438b"/></linearGradient>
+</defs>
+<rect x="5" y="5" width="190" height="190" rx="32" fill="url(#bg)" stroke="#d8bd88" stroke-width="2"/>
+<rect x="12" y="12" width="176" height="176" rx="26" fill="none" stroke="#d2d5a3" stroke-opacity=".23"/>
+<path d="M100 22 161 56 168 124 100 177 32 124 39 56Z" fill="#071626" stroke="#5e9d97" stroke-width="2.5"/>
+<path d="M100 30 154 61 160 120 100 167 40 120 46 61Z" fill="none" stroke="#e5c481" stroke-width="2"/>
+<path d="M100 34 150 63 156 119 100 161 44 119 50 63Z" fill="url(#gem)"/>
+<path d="M100 34 100 161 44 119 50 63Z" fill="#102b49" opacity=".53"/>
+<path d="M100 34 150 63 100 87 50 63Z" fill="#b9ece0" opacity=".23"/>
+<path d="M100 161 156 119 150 63 136 99Z" fill="#b99beb" opacity=".21"/>
+<!-- gold T, offset outline, and twin leaf-shaped creature-bond motifs. -->
+<path d="M61 62H139V79H126L123 75H110V134L118 141H82L90 134V75H77L74 79H61Z" fill="#081825" stroke="#081825" stroke-width="5" stroke-linejoin="round"/>
+<path d="M61 59H139V76H126L123 72H110V131L118 138H82L90 131V72H77L74 76H61Z" fill="url(#gold)" stroke="#fbe6af" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M58 104Q56 91 73 92Q83 101 81 114Q67 102 58 104Z M142 104Q144 91 127 92Q117 101 119 114Q133 102 142 104Z" fill="#a9e3b0" stroke="#183c50" stroke-width="1.2"/>
+<path d="M100 144 104 150 100 156 96 150Z" fill="#f9ebbb"/>
+<path d="M35 43h11m-5-5v11M154 43h11m-5-5v11M29 150h10m-5-5v10M161 150h10m-5-5v10" stroke="#d6b56e" stroke-width="1.8" opacity=".62"/>
+</svg>

@@ -1,0 +1,5 @@
+RIFTBOUND V9.0.0 - THE LIVING WORLD (TEST RELEASE)
+Based on the V8.9.33 game. Cosmetic render changes only; original save data, collision, story, quests, species IDs and progression remain unchanged.
+Ground detail: Tidewake, Verdant Fields, Riverlands, Skyreach, Ashfall, Eastwatch, Duskshore and ten expedition trails. Visible portion only; three half-resolution terrain caches, deterministic detail. Eleven regional atmospheric palettes; sparse motes, drifting woodland petals and extra coastal shallow-water ripples; reduced-motion and Fire TV limits; ordinary interiors retain original lighting.
+This is an initial environmental pass, not a full repaint of all buildings, terrain artwork or dungeons. Existing weather, shoreline fog, character rendering and water animations retained.
+QA: JavaScript syntax, instrumented mock engine boot, 10 trails + 3 main ground maps, 11 lighting palettes, bounded caches, collision unchanged, Critterdex 216 with seven guardians last. Actual browser and Fire TV visual/performance tests are outstanding. Existing browser executable unavailable in environment.

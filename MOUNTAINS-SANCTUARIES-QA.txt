@@ -1,0 +1,8 @@
+RIFTBOUND V9.0.5 — MOUNTAINS & GUARDIAN SANCTUARIES (TEST RELEASE)
+Built on V9.0.4 Training Lodge, retaining its features.
+New original pixel-art atlas: rock formations, cairns, crystals, ruined columns, rune monoliths, carved reliefs, brazier, shrine and lantern.
+Cairnstone Ascent, Hollow Ridge, Crystalheart Caverns, water temple/deep/sanctuary, Emberthorn Hollow, three Rootbound floors and eight postgame guardian/champion layouts receive decorative back-wall architecture and elemental lights.
+Only permanent blocked back-wall cells adjoining traversable floor are decorated; water/lava, dynamic gates, puzzle routes and walkable ground remain unmodified. Cache limited to two maps, viewport cropping, minimal animated gleams, reduced-motion and Fire TV particle limits.
+Mock-engine QA: syntax passed; validated decorations across 18 layouts (53 ascent, 47 ridge, 21 crystal, 26 temple, 28 deep, 21 sanctuary, 125 ember, 348 postgame, 63 rootbound); all footprint tiles checked against permanent collision and excluded terrain, no overlap; atlas bounds, cache eviction, draw calls and Training Lodge function checked. Actual browser display, device performance and physical Fire TV installation remain untested.
+Fire TV installer: fixed V9.0.4 stale 153-record comparison, despite its 157 records; now validates the actual current 158 assets, each with SHA-256, and expected versionCode 401/versionName 9.0.5-tv.
+This is an update ZIP, not a standalone APK. Extract over existing full project and run the included installer.
