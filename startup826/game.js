@@ -13044,6 +13044,7 @@ function buildTrail894(d){
  if(d.i===9)spawnDragons921(seen,wilds,points,land,props);
  const route={d,land,deck,path,court,roads,solid,props,points,wilds,walk,wet};
  if(d.i===9)valeProtectWild910(route,seen);
+ if(d.i===1)orchardShed927(route);
  route.scenery=[...props,...points,...(d.i===9?valeForest924(route):[])].sort((a,b)=>a.y-b.y);
  route.actors=[];route.player={hero:true};route.pet={pet:true};
  for(const o of route.scenery){
@@ -13071,6 +13072,46 @@ function pine896(r){
   }
  }
  return r.pine=c
+}
+// Listening Orchard: adjoining woodland scenery is not an open void.
+function orchardShed927(r){
+ const shed=r.props.find(o=>o.house&&o.asset==='farm_shed'&&o.x===10&&o.y===37);
+ if(!shed)return;
+ const old=[],next=[];
+ for(let y=36;y<=37;y++)for(let x=9;x<=11;x++)old.push(x+40*y);
+ for(let y=36;y<=37;y++)for(let x=5;x<=7;x++)next.push(x+40*y);
+ if(!old.every(k=>r.path.has(k)&&r.solid.has(k))||!next.every(k=>r.land.has(k)&&!r.path.has(k))||
+    r.points.some(o=>next.includes(o.x+40*o.y))||r.wilds.some(o=>next.includes(o.hx+40*o.hy)))return;
+ for(const k of old)r.solid.delete(k);
+ for(let i=r.props.length-1;i>=0;i--){
+  const o=r.props[i];if(o!==shed&&!o.house&&next.includes(o.x+40*o.y))r.props.splice(i,1)
+ }
+ shed.x=6;shed.y=37;for(const k of next)r.solid.add(k);
+ const approach=6+40*39,tree=r.props.find(o=>!o.house&&o.x===6&&o.y===39&&/tree/.test(o.asset));
+ if(tree&&r.land.has(approach)&&!r.path.has(approach)&&!r.points.some(o=>o.x===6&&o.y===39)&&!r.wilds.some(o=>o.hx===6&&o.hy===39)){
+  r.props.splice(r.props.indexOf(tree),1);r.solid.delete(approach)
+ }
+}
+function orchardBackdrop927(r,q,trees=false){
+ const im=ewArt8661(r.d.tile);
+ if(!trees){for(let y=0;y<62;y++)for(let x=0;x<39;x++){
+  const k=x+40*y;if(r.land.has(k)||r.deck.has(k))continue;
+  q.fillStyle=r.d.tint;q.fillRect(x*48,y*40,48,40);
+  if(im){q.globalAlpha=.7;q.drawImage(im,x*48,y*40,48,40);q.globalAlpha=1}
+ }return}
+ const treeIds=['tree_dark','tree_sett_green','tree_blossom_small'];
+ for(let y=0;y<63;y++)for(let x=0;x<39;x++){
+  if((x+y)%2||r.land.has(x+40*y)||r.deck.has(x+40*y))continue;
+  const seed=rand(x+927,y+37),id=treeIds[Math.floor(seed*3)%3],art=tideImages8[id];
+  if(!art?.complete||!art.naturalWidth)continue;
+  const w=82+Math.round(seed*22),h=w*art.naturalHeight/art.naturalWidth,
+   px=x*48+24+Math.round((rand(x+29,y+927)-.5)*18),py=y*40+20+Math.round((rand(y+13,x+27)-.5)*14);
+  let clear=true;
+  for(let b=Math.floor((py-h)/40);b<=Math.floor(py/40)&&clear;b++)for(let a=Math.floor((px-w/2)/48);a<=Math.floor((px+w/2)/48);a++){
+   if(a>=0&&a<39&&b>=0&&b<62&&(r.path.has(a+40*b)||r.walk(a,b))){clear=false;break}
+  }
+  if(clear)tideSprite8(q,id,px,py,w,h)
+ }
 }
 function trailGround894(r){
  if(r.ground)return r.ground;
@@ -13105,6 +13146,7 @@ function trailGround894(r){
   }
  }
  const stone=ewArt8661('cobblestone');
+ if(d.i===1)orchardBackdrop927(r,q);
  for(const k of land){
   const a=k%40,b=Math.floor(k/40),x=a*48,y=b*40;
   if(!vale){
@@ -13118,11 +13160,12 @@ function trailGround894(r){
   }
   for(const [n,dx,dy,w,h] of [[1,45,0,3,40],[-1,0,0,3,40],[-40,0,0,48,3],[40,0,37,48,3]]){
    if(!land.has(k+n)&&!deck.has(k+n)){
-    if(!vale)rect(x+dx,y+dy,w,h,water?'#ffe4aa':snow?'#f7fdff':'#1c202b80');
+    if(!vale&&d.i!==1)rect(x+dx,y+dy,w,h,water?'#ffe4aa':snow?'#f7fdff':'#1c202b80');
     if(water)rect(x+dx+Math.sign(n%40)*4,y+dy+Math.trunc(n/40)*4,w,h,'#b6fff887')
    }else if(court.has(k)&&!court.has(k+n))rect(x+dx,y+dy,w,h,'#38212366')
   }
  }
+ if(d.i===1)orchardBackdrop927(r,q,true);
  q.lineCap='round';q.lineJoin='round';
  for(const [width,col] of [[78,'#2d242637'],[70,snow?'#c0d7eb':vale?valeRoad924(q,r):d.path],[58,'#fff5ce23']]){
   q.strokeStyle=col;q.lineWidth=width;q.beginPath();
@@ -13622,7 +13665,7 @@ function arrive894(d,parent,x,y){
  fieldMark928(fieldBy928[d.id]);
  scene918(d);
  settlementLoad912();dryRockLoad914();
- const r=buildTrail894(d),near=!r.walk(x,y)&&(d.i===9||r.points.some(o=>o.discovery911&&Math.hypot(x-o.x,y-o.y)<1))?safePosition8558(x,y,r.walk):null,v=r.walk(x,y)?[x,y]:near?[near.x,near.y]:d.nodes[0];
+ const r=buildTrail894(d),near=!r.walk(x,y)&&(d.i===9||d.i===1&&x>=4.5&&x<7.5&&y>=35.5&&y<37.5||r.points.some(o=>o.discovery911&&Math.hypot(x-o.x,y-o.y)<1))?safePosition8558(x,y,r.walk):null,v=r.walk(x,y)?[x,y]:near?[near.x,near.y]:d.nodes[0];
  r.parent=parent;r.previous=dungeonActive91;
  dungeonActive91={def:trailDef894,trail:r,floor:d.i+1,returnPoint:{x:24,y:21},layout:{cells:new Set(),enemies:[],treasure:{x:-999,y:-999}}};
  dungeonWarp91(trailO894+v[0],trailO894+v[1]);trail827=[];encounterGrace=3;setMusicScene('world');trailRefresh894();return true
@@ -17121,6 +17164,6 @@ regionalTrim908=function(){
  return handoffRegionTrimBase926()
 };
 
-boot826.engineVersion='9.0.26';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.27';boot826.coreReady=true;boot826.step();
 
 })();

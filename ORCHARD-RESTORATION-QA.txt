@@ -1,0 +1,13 @@
+TAUREWILD V9.0.27 — LISTENING ORCHARD RESTORATION
+Scope: Whisperwood / Listening Orchard only, atop V9.0.26 handoff and render diagnostics.
+Root cause: the northern and southern land polygons leave non-walkable concave spaces; the convex-hull edge fog deliberately avoids interior gaps, exposing the dark canvas. The farm shed at (10,37) blocked six authored road tiles.
+
+Changes:
+- Fill non-playable spaces with existing matching woodland grass and cached existing-tree canopy, leaving all land/deck/path data intact. No live extra scenery draw loop, no new map areas, no new world-space fog or artwork. True edges retain the original softened cached fog.
+- Shed moved to existing plot (6,37); its former six collision tiles are now clear, new six-tile footprint is outside paths; only two decorative trees intersecting the footprint/front approach removed. The shed is scenery; all actual interactions remain in the existing point list. Save restored on the new building footprint selects a nearby safe tile rather than the distant return gate.
+- V9.0.26 performance handoffs, controller/diagnostics, earlier music and lava updates retained.
+
+Verified actual game renderer in headless Chromium at simulated TV 1920×1080 auto native scene backing and phone portrait 390×844. Both before/after screenshots captured in actual renderer, visually inspected original dark gaps removed and road clear, no runtime page errors. Target grass and tree assets loaded; some unrelated older Crossroads artwork unavailable in local layered fixture (not removed from package). Physical TV/mobile not tested.
+- Exact unchanged sets: 1,614 land cells, 707 road/path cells, 0 deck cells, all 14 quest points and all 9 wild spawn species/coordinates. All 14 quest approach points and all 9 creature spawn anchors still reachable from gate. The only previously reachable tiles lost are the five now occupied by the relocated shed (one already solid); six road cells and one decorative foreground tree cell reopened; no additional stranded cells. Front door approach (6,38/39) reachable; shed remains decorative with no separate interaction.
+- Save-position test at old walkable (6,36) now occupied by shed: actual arrive/load entry restored at (5.70,35.48), walkable and only 0.60 tiles away, all six former road cells passable. No progress changes.
+- 9.0.27 source syntax verified. TV versionCode 423, name 9.0.27-tv, original application ID, installer 190 asset manifest with unchanged originals and updated engine/index. Browser and native same engine/index; cumulative update validated over full 9.0.24 and over .26 overlay; previous .25 overlay changes already included in cumulative engine/index. No uninstall or clearing saves.
