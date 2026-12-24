@@ -14819,15 +14819,18 @@ function ashMap907(){
  }
  lava907.map=c;if(lava907.glow)lava907.glow.width=0;lava907.glow=glow;lava907.clip=clip;lava907.rocks=rockCount;lava907.edges=edges;return c
 }
+// V9.0.25: viscosity timing is local to molten lava artwork only. Do not
+// scale the world clock, weather, player movement, hazard or quest timing.
+function lavaVisualTime925(t){return Math.max(0,t)*.32}
 function lavaPattern907(q,t){
- const low=tvPerf||ashLowEffects8598(),frame=weatherReduced829.matches?0:low?(Math.floor(Math.max(0,t)*4)%4)*2:Math.floor(Math.max(0,t)*7)%8;
+ const low=tvPerf||ashLowEffects8598(),tt=lavaVisualTime925(t),frame=weatherReduced829.matches?0:low?(Math.floor(tt*4)%4)*2:Math.floor(tt*7)%8;
  const im=lavaTexture907(frame);let patterns=lava907.patterns.get(q);if(!patterns){patterns=[];lava907.patterns.set(q,patterns)}
  return patterns[frame]||(patterns[frame]=q.createPattern(im,'repeat'));
 }
 // All other Ashfall region lava tiles use the same texture, anchored to
 // each local map; original tile renderer is retained if patterns fail.
 const ashOldLava907=ashLava8597;
-ashLava8597=function(t,x,y){const p=lavaPattern907(g,t);if(!p)return ashOldLava907(t,x,y);g.fillStyle=p;g.fillRect(x,y,48,40)};
+ashLava8597=function(t,x,y){const p=lavaPattern907(g,t);if(!p)return ashOldLava907(lavaVisualTime925(t),x,y);g.fillStyle=p;g.fillRect(x,y,48,40)};
 function ashLandscape907(q,t,cx,cy){
  const c=ashMap907();q.save();q.imageSmoothingEnabled=false;
  if(lava907.clip){
@@ -16940,6 +16943,6 @@ regionalTrim908=function(){
  }
 };
 
-boot826.engineVersion='9.0.24';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.25';boot826.coreReady=true;boot826.step();
 
 })();

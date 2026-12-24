@@ -1,0 +1,12 @@
+TAUREWILD V9.0.25 — SLOW MOLTEN LAVA
+Cumulative V9.0.24 build; intro, music, Prismatic Critterdex, balancing and Duskshore native-TV improvements preserved.
+
+Cinderfall Village is expedition trail 5, accessed via the western edge of Ashfall Village. The Cinderfall trail itself has a static dark ash/lava cut and separate animated kiln sparks and atmospheric motes. The adjacent actual Ashfall volcanic surface and volcanic caves have the moving molten lava texture. This update only changes the lava texture phase clock from t to 0.32*t, including the texture fallback path. Sparks, haze, world clock, movement, encounters, collisions, damage, quest logic and saves unchanged. No new map or scenery.
+
+Actual source functions ashLandscape907, ashMap907, lavaTexture907 and lavaPattern907 tested in a real Chromium Canvas page with the exact original Ashfall terrain cell map, authored clipping and original procedural basalt/shore fallbacks. Two pools tested: west near Cinderfall approach (9,18), north (34,6). Both are lava cells. Isolated renderer test, not full gameplay/physical TV.
+Over four seconds at each pool:
+Desktop: 28 phase transitions before, 8 after; first transitions .15 sec -> .45 sec.
+Native-TV style: 16 phase transitions before, 5 after; first transitions .25 sec -> .80 sec.
+Original phase cache retains 8 desktop visual stages, 4 native-TV stages. Full cycle approximately 3.57s desktop and 3.125s TV, compared with 1.14s/1s previously. More natural viscous flow, fewer visual texture switches, no extra frame allocation or draw pass. Authored map byte-identical, 137 basalt cells and 72 shore edges identical. Reduced-motion remains stationary. No page errors. Node engine syntax passed. Full physical Fire TV testing remains unverified.
+
+Install over existing project; do not uninstall or clear data. Test update, not a signed store APK.

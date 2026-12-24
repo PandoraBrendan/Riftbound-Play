@@ -1,3 +1,6 @@
+TAUREWILD V9.0.25 — SLOW MOLTEN LAVA
+The moving lava artwork near Cinderfall/Ashfall and the existing volcanic lava textures now flow at 32% of their former speed; no terrain, gameplay, world-clock, save or other animation changes. Includes all previous cumulative updates. Install over the existing project; NEVER uninstall or clear data. Physical device testing remains necessary.
+
 TAUREWILD V9.0.24 — DUSKSHORE NATIVE TV PERFORMANCE
 Cumulative V9.0.23 intro and all previous updates preserved. Reduces native-TV terrain and scenery draw dispatches using bounded cached static depth slices, preserving live actors and lighting; TV haze is softly composited at a lower update frequency. Existing save namespace, map and gameplay unchanged. Install OVER the existing project; never uninstall or clear data. Physical Fire TV validation remains necessary.
 
