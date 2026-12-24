@@ -4016,7 +4016,61 @@ function skyBattle8536(o){if(!skyActive8536()||!o.id||mode!=='world'||area840||m
 function skyTick8536(dt){skyRoamTick8543(dt);encounterGrace=Math.max(0,encounterGrace-dt);if(mode!=='world'||modal||area840||tvPaused)return;for(let o of skyWild8536)if(o.respawn>0){o.respawn=Math.max(0,o.respawn-dt);if(o.respawn===0){o.index++;skyRoll8536(o);o.roam8543&&(o.roam8543.wait=.5);}}if(ignoredEncounter&&Math.hypot(p.x-ignoredEncounter.x,p.y-ignoredEncounter.y)>1.55)ignoredEncounter=null;if(encounterGrace>0||wildSanctuary8623(p.x,p.y))return;let o=skyWild8536.find(o=>o.id&&o!==ignoredEncounter&&o.respawn<=0&&Math.hypot(p.x-o.x,p.y-o.y)<.66);if(o)skyBattle8536(o);}
 // Raised bridge geometry is visual-only: collision and save coordinates remain unchanged.
 function skyBridgeLift8562(x,y){if(x<19.5||x>27.5||y<13.5||y>15.5)return 0;return 20*Math.sin(Math.PI*(x-19.5)/8)**2;}
-function skyRender8536(t,moving){nameplates=[];let cx=cam.x-caveO843,cy=cam.y-caveO843;skyVista907(g,t,cx,cy);g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;skyUndercliffs907(g,cx,cy);skyDraw8536(g,'large_island',-190,70,220,183);flightIslandsDraw8537(g,t);if(!regionalImage926(g,skyImage8536(outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain'),-24,-20,cx*48,cy*40,skyData8536.width*48,(cloudUnlocked8546()?skyData8536.height:35)*40)){g.fillStyle='#85b87d';for(let s of skyCells8536){let [x,y]=s.split(',').map(Number);g.fillRect(x*48-24,y*40-20,48,40);}}skyMeadow907(g,cx,cy);wildlingsPaint909(g,t,'sky');skyDraw8536(g,'bridge_approach_west890',784,520,160,170);skyDraw8536(g,'bridge_approach_east890',1312,470,160,170);ashTerrainViewport8598(skyImage8536('edge8599_'+(outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain')),-24,-20,skyData8536.width*48,(cloudUnlocked8546()?skyData8536.height:35)*40,cx,cy);skyDraw8536(g,'bridge_base8562',936,484,384,200);flightGroundDraw8537(g,t);let actors=skyData8536.props.map(a=>({kind:'prop',a,x:a[1],y:a[2]}));actors.push({kind:'bridgeFront8562',x:23.5,y:15.5});actors.push({kind:'zephyrChest8539',x:44,y:30});for(let o of skyEvents8536)if(o.npc&&skyRowanVisible870(o))actors.push({...o,kind:'npc'});for(let o of skyWild8536)if(o.id&&o.respawn<=0)actors.push({...o,kind:'wild',x:o.x-caveO843,y:o.y-caveO843});actors.push({kind:'hero',x:p.x-caveO843,y:p.y-caveO843});if(!flight8537&&(companionOn||companionFx))actors.push({kind:'pet',x:pet.x-caveO843,y:pet.y-caveO843});for(let o of actors.sort((a,b)=>a.y-b.y)){if(o.kind!=='bridgeFront8562'&&(Math.abs(o.x-cx)>W/Z/96+5||Math.abs(o.y-cy)>H/Z/80+5))continue;let x=o.x*48,y=o.y*40;if(o.kind==='bridgeFront8562'){skyDraw8536(g,'bridge_front8562',936,484,384,200);continue;}if(['hero','pet','wild','npc'].includes(o.kind))y-=skyBridgeLift8562(o.x,o.y);if(o.kind==='hero'){if(!flight8537)hero(g,x,y,moving);}else if(o.kind==='pet')paintCompanion84(g,pet,x,y);else if(o.kind==='wild')monster(g,o.id,x,y,.72,1,o.roam8543?.phase||t*2,!!o.roam8543?.moving,false,o.walkDir930??skyRemasterDirection8571(o.roam8543?.dir8));else if(o.kind==='zephyrChest8539'){let im=zephyrChestArt8539[skyState8536().zephyrChest8539?1:0];if(im.complete&&im.naturalWidth)g.drawImage(im,x-24,y-36,48,48);}else if(o.kind==='npc'){drawNPCArt(g,o,x-25,y-60,50,60,['heal','market'].includes(o.id)?serviceFacing8602(o,caveO843,caveO843):o.roam8543?.dir8||0,o.roam8543?.moving?Math.floor(o.roam8543.phase/1.4)%4:0);if(Math.hypot(o.x-cx,o.y-cy)<5)nameplate((o.x+caveO843)*48,(o.y+caveO843)*40-74,o.name,'#e5f9ff',12);}else{let [n,xx,yy,w,h,r,anim]=o.a;if(anim)n=anim+'_'+String(Math.floor(t*(anim==='windmill'?5:7))%4).padStart(2,'0');if(!skyScenery890(g,n,x,y,w,h,t)&&n!=='sky890_meadow_house')skyDraw8536(g,n,x-w/2,y+(n.startsWith('verdant8562_')?5:20)-h,w,h);}}if(flight8537)flightCreatureDraw8537(g,t,moving);g.restore();if(flight8537)flightCloudDraw8537(g,t);skyAtmosphere8548(g,t);}
+const freightFloor929={source:null,canvas:null};
+function freightGround929(q,cx,cy){
+ if(!outpostUnlocked8551())return;
+ const x=27*48-24,y=37*40-20,w=15*48,h=8*40;
+ if(x+w<cx*48-W/(2*Z)||x>cx*48+W/(2*Z)||y+h<cy*40-H*.55/Z||y>cy*40+H*.45/Z)return;
+ const source=skyImage8536('terrain8551');
+ if(!source?.complete||source.naturalWidth!==2256||source.naturalHeight!==1960)return;
+ if(freightFloor929.source!==source){
+  if(freightFloor929.canvas)freightFloor929.canvas.width=0;
+  const c=livingCanvas900(w,h),k=c.getContext('2d',{willReadFrequently:true}),sample=livingCanvas900(48,40),z=sample.getContext('2d',{willReadFrequently:true});
+  k.imageSmoothingEnabled=false;z.imageSmoothingEnabled=false;
+  k.drawImage(source,27*48,37*40,w,h,0,0,w,h);
+  const tiles=[[32,36],[36,36],[27,43]].map(([a,b])=>{z.clearRect(0,0,48,40);z.drawImage(source,a*48,b*40,48,40,0,0,48,40);return z.getImageData(0,0,48,40).data});
+  const im=k.getImageData(0,0,w,h),d=im.data;
+  const bounds=row=>{const a=outpostRows8551[row];return a&&row>=37&&row<=44?[Math.max(27,a[0]),Math.min(41,a[1])]:null};
+  const land=(a,b)=>{const r=outpostRows8551[b];return !!r&&a>=r[0]&&a<=r[1]};
+  // First-paint work is bounded: precompute row masks and pixel ripples;
+  // no temporary arrays or trigonometry in the innermost pixel loop.
+  const rowBounds=Array.from({length:10},(_,i)=>bounds(i+36)),neutral=[137,144,148];
+  const ripple=t=>5*Math.sin(t*.085)+3*Math.sin(t*.19);
+  const waveX=Float64Array.from({length:w},(_,i)=>ripple(i)),waveY=Float64Array.from({length:h},(_,i)=>ripple(i));
+  for(let yy=0;yy<h;yy++){
+   const ay=37+Math.floor(yy/40),ri=ay-36,r=rowBounds[ri],up=rowBounds[ri-1],down=rowBounds[ri+1],py=yy%40;
+   if(!r)continue;
+   for(let xx=(r[0]-27)*48;xx<(r[1]-26)*48;xx++){
+    const ax=27+Math.floor(xx/48),px=xx%48,i=4*(yy*w+xx);
+    if(d[i+3]!==255)continue;
+    // Keep the existing violet power circuit at its exact color, width and coordinates.
+    if(d[i]>d[i+1]+18&&d[i+2]>d[i]+8)continue;
+    let dist=xx-(r[0]-27)*48,nx=r[0]-1,ny=ay,vertical=false;
+    const right=(r[1]-26)*48-1-xx;
+    if(right<dist){dist=right;nx=r[1]+1}
+    const upInside=!!up&&ax>=up[0]&&ax<=up[1],downInside=!!down&&ax>=down[0]&&ax<=down[1];
+    const top=upInside?yy:py,bottom=downInside?h-1-yy:39-py;
+    if(top<dist){dist=top;nx=ax;ny=upInside?36:ay-1;vertical=true}
+    if(bottom<dist){dist=bottom;nx=ax;ny=downInside?45:ay+1;vertical=true}
+    const neighborLand=land(nx,ny),path=vertical?ax>=35&&ax<=37:ay===39||ay===40,tile=tiles[!neighborLand?2:path?1:0],j=4*(py*48+px);
+    const width=(path?34:neighborLand?49:30)+(vertical?waveX[xx]:waveY[yy]),raw=Math.max(0,Math.min(1,(width-dist)/Math.max(1,width-2)));
+    const mix=Math.round(raw*raw*(3-2*raw)*12)/12;
+    for(let c=0;c<3;c++){
+     const inner=d[i+c]*.78+neutral[c]*.22;
+     d[i+c]=Math.round(inner*(1-mix)+tile[j+c]*mix)
+    }
+   }
+  }
+  k.putImageData(im,0,0);freightFloor929.source=source;freightFloor929.canvas=c;sample.width=0
+ }
+ visibleRaster919(q,freightFloor929.canvas,x,y,w,h,cx*48,cy*40)
+}
+function freightFocus929(){
+ if(!outpostOnIsland8551()||flight8537)return null;
+ const n=eclipseStage8555(),id=n>=3&&n<=7?eclipseTarget8555(n):questNavTarget()?.id;
+ return {objective:id,near:skyNear8536()?.id,labels:[]}
+}
+function skyRender8536(t,moving){nameplates=[];let cx=cam.x-caveO843,cy=cam.y-caveO843;skyVista907(g,t,cx,cy);g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;skyUndercliffs907(g,cx,cy);skyDraw8536(g,'large_island',-190,70,220,183);flightIslandsDraw8537(g,t);if(!regionalImage926(g,skyImage8536(outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain'),-24,-20,cx*48,cy*40,skyData8536.width*48,(cloudUnlocked8546()?skyData8536.height:35)*40)){g.fillStyle='#85b87d';for(let s of skyCells8536){let [x,y]=s.split(',').map(Number);g.fillRect(x*48-24,y*40-20,48,40);}}freightGround929(g,cx,cy);skyMeadow907(g,cx,cy);wildlingsPaint909(g,t,'sky');skyDraw8536(g,'bridge_approach_west890',784,520,160,170);skyDraw8536(g,'bridge_approach_east890',1312,470,160,170);ashTerrainViewport8598(skyImage8536('edge8599_'+(outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain')),-24,-20,skyData8536.width*48,(cloudUnlocked8546()?skyData8536.height:35)*40,cx,cy);skyDraw8536(g,'bridge_base8562',936,484,384,200);flightGroundDraw8537(g,t);const freightFocus=freightFocus929();let actors=skyData8536.props.map(a=>({kind:'prop',a,x:a[1],y:a[2]}));actors.push({kind:'bridgeFront8562',x:23.5,y:15.5});actors.push({kind:'zephyrChest8539',x:44,y:30});for(let o of skyEvents8536)if(o.npc&&skyRowanVisible870(o))actors.push({...o,kind:'npc'});for(let o of skyWild8536)if(o.id&&o.respawn<=0)actors.push({...o,kind:'wild',x:o.x-caveO843,y:o.y-caveO843});actors.push({kind:'hero',x:p.x-caveO843,y:p.y-caveO843});if(!flight8537&&(companionOn||companionFx))actors.push({kind:'pet',x:pet.x-caveO843,y:pet.y-caveO843});for(let o of actors.sort((a,b)=>a.y-b.y)){if(o.kind!=='bridgeFront8562'&&(Math.abs(o.x-cx)>W/Z/96+5||Math.abs(o.y-cy)>H/Z/80+5))continue;let x=o.x*48,y=o.y*40;if(o.kind==='bridgeFront8562'){skyDraw8536(g,'bridge_front8562',936,484,384,200);continue;}if(['hero','pet','wild','npc'].includes(o.kind))y-=skyBridgeLift8562(o.x,o.y);if(o.kind==='hero'){if(!flight8537)hero(g,x,y,moving);}else if(o.kind==='pet')paintCompanion84(g,pet,x,y);else if(o.kind==='wild')monster(g,o.id,x,y,.72,1,o.roam8543?.phase||t*2,!!o.roam8543?.moving,false,o.walkDir930??skyRemasterDirection8571(o.roam8543?.dir8));else if(o.kind==='zephyrChest8539'){let im=zephyrChestArt8539[skyState8536().zephyrChest8539?1:0];if(im.complete&&im.naturalWidth)g.drawImage(im,x-24,y-36,48,48);}else if(o.kind==='npc'){drawNPCArt(g,o,x-25,y-60,50,60,['heal','market'].includes(o.id)?serviceFacing8602(o,caveO843,caveO843):o.roam8543?.dir8||0,o.roam8543?.moving?Math.floor(o.roam8543.phase/1.4)%4:0);if(Math.hypot(o.x-cx,o.y-cy)<5){if(!freightFocus)nameplate((o.x+caveO843)*48,(o.y+caveO843)*40-74,o.name,'#e5f9ff',12);else if(o.id===freightFocus.objective||o.id===freightFocus.near)freightFocus.labels.push(o);}}else{let [n,xx,yy,w,h,r,anim]=o.a;if(outpostProps8551.includes(o.a)&&['lab_extractor8553','lab_tanks8553','lab_desk8553'].includes(n)){w=Math.round(w*.82);h=Math.round(h*.82);}if(anim)n=anim+'_'+String(Math.floor(t*(anim==='windmill'?5:7))%4).padStart(2,'0');if(!skyScenery890(g,n,x,y,w,h,t)&&n!=='sky890_meadow_house')skyDraw8536(g,n,x-w/2,y+(n.startsWith('verdant8562_')?5:20)-h,w,h);}}if(freightFocus){freightFocus.labels.sort((a,b)=>Number(b.id===freightFocus.objective)-Number(a.id===freightFocus.objective));for(const o of freightFocus.labels)nameplate((o.x+caveO843)*48,(o.y+caveO843)*40-74,o.name,o.id===freightFocus.objective?'#fff0c4':'#e5f9ff',10);}if(flight8537)flightCreatureDraw8537(g,t,moving);g.restore();if(flight8537)flightCloudDraw8537(g,t);skyAtmosphere8548(g,t);}
 function skyMap8536(q,w,h){q.fillStyle='#36739a';q.fillRect(0,0,w,h);let k=Math.min((w-12)/skyData8536.width,(h-24)/skyData8536.height),ox=(w-skyData8536.width*k)/2,oy=16;for(let s of skyCells8536){let [x,y]=s.split(',').map(Number);q.fillStyle=flightRemoteCell8537(x,y)?'#c1b2f3':skyData8536.rows[y][x]==='b'?'#e5e4d5':x<24?'#b3d38d':'#91cda2';q.fillRect(ox+x*k,oy+y*k,k+.2,k+.2);}for(let o of skyEvents8536)if(skyRowanVisible870(o))E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,3,3,'#f4e5b0');const freight=freightPlan887()?questNavTarget():null;let target=freight?{x:freight.x-caveO843,y:freight.y-caveO843}:orderTarget8662()||stolenObjective8667()||(labStage8556()>=0?labTarget8556():skyEvents8536.find(o=>o.id===(eclipseStage8555()>=0?eclipseTarget8555():outpostStage8551()>=0?outpostTarget8551():cloudStage8546()>=0?cloudTarget8546():stolenTarget8544())));if(target){E(q,ox+(target.x+.5)*k,oy+(target.y+.5)*k,5,5,'#552b80');E(q,ox+(target.x+.5)*k,oy+(target.y+.5)*k,3,3,'#ffe185');}E(q,ox+(p.x-caveO843+.5)*k,oy+(p.y-caveO843+.5)*k,4,4,'#ff9a66');q.fillStyle='#effaff';q.font='bold 11px system-ui';q.textAlign='center';q.fillText(outpostUnlocked8551()?'SKYREACH · BLACKWIND OUTPOST':cloudUnlocked8546()?'SKYREACH · CLOUD BANKS':'SKYREACH · CLOUD MEADOW',w/2,12);}
 const skyBase8536={caveActive843,blocked,nearest,interact,drawWorld,drawMap,touchEncounter,biome,worldMusicKey,save,exitBattle,open,rbQuest813,questNavTarget,questMarkerCandidates8513,update,waterRegion8534,recordCreature84};
 caveActive843=function(){return skyActive8536()||skyBase8536.caveActive843();};
@@ -10459,35 +10513,66 @@ function fxRender8654(q,a,from,to,f,t,w,h,low=false){
  }else if(miss&&f>=hit){for(let i=0;i<(low?4:8);i++){let b=i*2.399;fxGlyph8654(q,x+Math.cos(b)*v*38*S,y+Math.sin(b)*v*38*S,3*S,b,p,1-v);}}
  }finally{q.restore();}
 }
-// The afflicted aura is composited behind and in front of the creature, so it reads as a living shell.
+// V9.0.29 — soft Rift-afflicted energy. Fixed-size reusable textures, no hard rings or ribbon geometry.
+// Build the two field textures once, independent of DPR, creature size and animation clock.
+let afflictedArt929=null;
+function afflictedTextures929(){
+ if(afflictedArt929)return afflictedArt929;
+ const make=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+ const field=make(256,256),mist=make(96,144);
+ function glow(q,x,y,rx,ry,stops){
+  q.save();q.translate(x,y);q.scale(rx,ry);
+  const a=q.createRadialGradient(0,0,0,0,0,1);for(const [pos,color] of stops)a.addColorStop(pos,color);
+  q.fillStyle=a;q.beginPath();q.arc(0,0,1,0,Math.PI*2);q.fill();q.restore();
+ }
+ const f=field.getContext('2d');
+ // Broad violet haze with a muted dark core; all alpha reaches zero well inside the texture.
+ glow(f,128,130,118,113,[[0,'#170d2a38'],[.30,'#31114a52'],[.56,'#6130a364'],[.73,'#8044c449'],[.88,'#a061df16'],[1,'#a061df00']]);
+ glow(f,77,112,64,78,[[0,'#914bcd31'],[.48,'#6230a31e'],[1,'#6230a300']]);
+ glow(f,174,104,66,71,[[0,'#5b1eaa32'],[.50,'#8850d01d'],[1,'#8850d000']]);
+ const m=mist.getContext('2d');
+ // Asymmetric, tapered plume made of smooth overlapping clouds, never a flat-ended rectangle.
+ glow(m,49,91,35,44,[[0,'#28123778'],[.39,'#50237e65'],[.68,'#7b43b52d'],[1,'#7b43b500']]);
+ glow(m,39,66,27,45,[[0,'#6934a48c'],[.39,'#8f51c65a'],[.70,'#ac75dc23'],[1,'#ac75dc00']]);
+ glow(m,52,42,20,35,[[0,'#a76ce067'],[.45,'#b583e437'],[.75,'#c5a1ec14'],[1,'#c5a1ec00']]);
+ glow(m,58,23,12,18,[[0,'#d0a5eb46'],[.48,'#bf8ce92b'],[1,'#bf8ce900']]);
+ return afflictedArt929={field,mist};
+}
 function fxAura8654(q,x,y,w,h,t,front,charged,low){
- const rx=Math.max(w*.61,19),ry=Math.max(h*.55,25),cy=y-h*.48,sz=Math.min(1.7,Math.max(.52,h/125)),boost=charged?1.17:1;
- const p={type:'Rift',seed:991,pal:fxPal8654.Rift},[hot,lit,mid,dark]=p.pal;
+ const rx=Math.max(w*.60,19),ry=Math.max(h*.57,24),cy=y-h*.48;
+ const sz=Math.min(1.7,Math.max(.52,h/125)),pulse=.94+.045*Math.sin(t*2.0)+.025*Math.sin(t*3.1);
+ const boost=charged?1.13:1,art=afflictedTextures929(),alpha=q.globalAlpha;
  q.save();try{
- if(!front){
-  if(!tvPerf||!tvAuraGlow8656(q,x,cy,rx,ry))tvAuraStatic8656(q,x,cy,rx,ry);
-  fxEllipse8654(q,x,y+2,rx*1.06,ry*.22,0,'#1b10277e','#7d37cc',2*sz,.85);
-  // Broken rings, offset in space and time, rotate around an otherwise anchored sprite.
-  for(let j=0;j<3;j++){let angle=t*(j%2?-.74:.60)+j*2.1;for(let i=0;i<4;i++){let b=angle+i*Math.PI/2,r=1+j*.10;fxArc8654(q,x,cy,rx*r*boost,ry*r*boost,.17*Math.sin(t*.5+j),b,b+.60+.24*Math.sin(t*.9+i+j),j===1?lit:mid,(j===1?1.1:3.4)*sz,.62);}}
-  // Rising wisps: each angular ribbon grows, twists and disintegrates.
-  const n=low?8:15;
-  for(let i=0;i<n;i++){let b=Math.PI+i/(n-1)*Math.PI,phase=(t*.65+fxRand8654(702,i))%1,env=fxSin8654(phase),xx=x+Math.cos(b)*rx*(.83+.12*Math.sin(t*2+i)),yy=cy+Math.sin(b)*ry*.75,ht=ry*(.25+.62*env)*boost,lean=rx*.18*Math.sin(t*3+i*1.6),base=rx*(.045+.055*fxRand8654(108,i));
-   q.save();q.globalAlpha*=.58+.37*env;q.beginPath();q.moveTo(xx-base*1.6,yy+5*sz);q.bezierCurveTo(xx-base*2,yy-ht*.3,xx+lean*.7-base*1.6,yy-ht*.56,xx+lean,yy-ht);q.bezierCurveTo(xx+lean*1.3+base*.6,yy-ht*.68,xx+base*1.7,yy-ht*.34,xx+base*1.2,yy+5*sz);q.closePath();let vapor=q.createLinearGradient(xx,yy+5*sz,xx,yy-Math.max(1,ht));vapor.addColorStop(0,'#281046dc');vapor.addColorStop(.35,'#9436ebba');vapor.addColorStop(.68,'#a45cf9a6');vapor.addColorStop(1,'#db96ff08');q.fillStyle=vapor;q.fill();q.strokeStyle='#c082ff85';q.lineWidth=1.2*sz;q.stroke();q.restore();fxHalo8654(q,xx+lean*.45,yy-ht*.34,Math.max(3,base*2.6),mid,env*.23);
-   q.save();q.globalAlpha*=env*.72;q.strokeStyle=lit;q.lineWidth=1.45*sz;q.beginPath();q.moveTo(xx-base*.2,yy);q.bezierCurveTo(xx+base*.7,yy-ht*.30,xx+lean*.55-base*.4,yy-ht*.65,xx+lean,yy-ht*.95);q.stroke();q.restore();
+  q.imageSmoothingEnabled=true;
+  if(!front){
+   // The field gently contracts and expands; it remains behind the actual creature art.
+   const fw=rx*2.82*pulse*boost,fh=ry*2.55*pulse*boost;
+   q.globalAlpha=alpha*(charged?1:.91);
+   q.drawImage(art.field,x-fw/2,cy-fh/2,fw,fh);
+   // Rising smoke on the two sides and behind the upper silhouette. Wisps drift and dissolve.
+   const n=low?4:6;
+   for(let i=0;i<n;i++){
+    const side=i%2?-1:1,life=(t*(.19+.022*(i%3))+fxRand8654(702,i))%1,fade=Math.sin(life*Math.PI);
+    const a=(i/2|0),spread=.77+a*.13;
+    const xx=x+side*rx*(spread+.09*Math.sin(t*1.3+i))*(.93+.10*life);
+    const yy=cy+ry*(.72-life*1.53)+(i%3-1)*ry*.15;
+    const pw=rx*(.37+.11*fxRand8654(108,i)),ph=ry*(.71+.34*life)*boost;
+    q.save();q.translate(xx,yy);q.rotate(side*(.18+.14*Math.sin(t*1.6+i)));q.globalAlpha=alpha*fade*(charged?.85:.68);
+    q.drawImage(art.mist,-pw/2,-ph*.63,pw,ph);q.restore();
+   }
+  }else{
+   // Small, irregular rising motes stay outside the torso. No floor ring or extra silhouette tint.
+   const n=low?5:10;
+   for(let i=0;i<n;i++){
+    const life=(t*(.22+.022*(i%4))+fxRand8654(219,i))%1,fade=Math.sin(Math.PI*life),side=i%2?-1:1;
+    const xx=x+side*rx*(.93+.18*fxRand8654(381,i)+.05*Math.sin(t*1.4+i));
+    const yy=y-h*life*1.10+ry*.03*Math.sin(t*2+i);
+    const r=(.65+fxRand8654(193,i)*1.05)*sz*(charged?1.2:1);
+    q.globalAlpha=alpha*fade*(charged?.86:.60);q.fillStyle=i%3===0?'#ead5ff':'#b77be7';
+    q.beginPath();q.arc(xx,yy,r,0,Math.PI*2);q.fill();
+   }
   }
-  // A shifting dark silhouette creates corrupted smoke without obscuring the actual art.
-  for(let i=0;i<(low?5:9);i++){let b=t*.25+i*2.399,xx=x+Math.cos(b)*rx*.91,yy=cy+Math.sin(b)*ry*.82;fxEllipse8654(q,xx,yy,rx*.26,ry*.19,b,'#1b0b363d',null,1,.8);}
- }else{
-  let turn=t*.85;for(let j=0;j<2;j++){let b=turn+j*2.8;fxArc8654(q,x,y+2,rx*(1.04+j*.12),ry*.23,0,0,Math.PI,mid,5*sz,.25);fxArc8654(q,x,y+2,rx*(1.04+j*.12),ry*.23,0,.04+Math.sin(b)*.16,Math.PI-.09,lit,1.6*sz,.88);}
-  for(let i=0;i<(low?7:15);i++){let u=(t*(.24+.025*(i%4))+fxRand8654(219,i))%1,b=i*2.399+t*(i%2?.57:-.39),r=1.03+fxRand8654(381,i)*.19,xx=x+Math.cos(b)*rx*r,yy=y-u*h*1.20+Math.sin(b)*ry*.13;
-   // Only orbit outside the torso, maintaining a clear silhouette.
-   if(Math.abs(xx-x)<rx*.76&&u>.17&&u<.86)continue;
-   let size=(2.5+fxRand8654(193,i)*3.5)*sz;fxGlyph8654(q,xx,yy,size,b+t*.4,p,fxSin8654(u)*.91);
-   if(i%4===0)fxLine8654(q,[[xx,yy+9*sz],[xx,yy]],mid,1.8*sz,fxSin8654(u)*.62);
-  }
-  // Intermittent arcs crawl along the edge rather than flashing the whole screen.
-  for(let i=0;i<(low?1:3);i++){let pulse=fxSin8654((t*.5+i*.37)%1);let b=t*.55+i*2.1,xx=x+Math.cos(b)*rx*boost,yy=cy+Math.sin(b)*ry*boost,b2=b+.32+Math.sin(t)*.11;fxLightning8654(q,xx,yy,x+Math.cos(b2)*rx*1.08*boost,cy+Math.sin(b2)*ry*1.08*boost,p,t+i,1.6*sz,pulse*(charged?.94:.59));}
- } }finally{q.restore();}
+ }finally{q.restore();}
 }
 function tvAtmosStatic8656(q,w,h,pal,corrupt){
  let v=q.createRadialGradient(w*.49,h*.39,h*.13,w*.49,h*.39,Math.max(w,h)*.70);v.addColorStop(0,'#00000000');v.addColorStop(.55,'#120f2a00');v.addColorStop(1,corrupt?'#2608397d':'#121d3c54');q.fillStyle=v;q.fillRect(0,0,w,h);
@@ -17166,6 +17251,6 @@ regionalTrim908=function(){
  return handoffRegionTrimBase926()
 };
 
-boot826.engineVersion='9.0.28';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.29';boot826.coreReady=true;boot826.step();
 
 })();

@@ -1,3 +1,6 @@
+TAUREWILD V9.0.29 — BLACKWIND FREIGHT YARD AND RIFT-AFFLICTED AURA POLISH
+The original freight-yard slate floor blends into the surrounding ground, labels are limited to the current objective and nearby interactions, and decorative equipment is proportionally smaller. Rift-afflicted foes use soft tapered violet energy rather than hard fins and extra rings. Story, movement, collision, sprites, saved data and prior version changes preserved.
+
 TAUREWILD V9.0.28 — RELEASE POLISH
 System menus respond instantly while narrative dialogue retains paced text; ordinary encounters have broader existing-creature variety across nine volcanic and storm zones. Earlier 9.0.27 Listening Orchard, handoff performance, audio and all cumulative fixes unchanged. Test build, not full release certification.
 
