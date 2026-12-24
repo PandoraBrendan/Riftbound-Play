@@ -11397,7 +11397,7 @@ mpPanel8614=function(){
 function twSend(op,fields={}){return mpSend8614({type:'twin',trip:twRun?.s?.trip,op,...fields})}
 function twExit(send=true,msg=''){
  const r=twRun;if(!r)return;
- if(send)twSend('leave');twStop();twRestoreControls871(r);r.box.remove();r.observer?.disconnect();clearTimeout(r.redraw);clearTimeout(r.moveTimer889);twRun=null;close();update();if(msg)say(msg)
+ twinwakeClearArt929(r);if(send)twSend('leave');twStop();twRestoreControls871(r);r.box.remove();r.observer?.disconnect();clearTimeout(r.redraw);clearTimeout(r.moveTimer889);twRun=null;close();update();if(msg)say(msg)
 }
 const twCloseBase=close;close=function(){if(twRun)return twExit();return twCloseBase(...arguments)};$('close').onclick=close;
 function twStart(){
@@ -11552,6 +11552,7 @@ function twDraw(){
  }
  if(!s){label('T W I N W A K E   ·   Ferry pier',w/2,h/2);return}
  if(s.enemies.length){pairOnline8668(q,w,h,r);return}
+ twinwakeClearArt929(r);
 
  let [px,py]=s.positions[s.seat],pair=s.stones[s.stage/2]||[],zones=twZone(px,py);
  const dens=s.nests.map(([x,y],i)=>({x,y,i})).filter(d=>!s.wins.includes(d.i)&&(d.i!==10||s.stage===5));
@@ -11645,13 +11646,50 @@ function pairPad8668(q,pos,active,target,side){
  q.strokeStyle=active?'#f6d392':target?'#94ecec':side==='a'?'#9ad4b2a0':'#d4a8f5a0';q.lineWidth=active||target?2:1;
  q.beginPath();q.ellipse(pos.x,pos.y,w,h,0,0,Math.PI*2);q.stroke();q.restore()
 }
-function pairCreature8668(q,id,pos,w,h,side,t){
+function twinwakeForgetArt929(r,im,entry){
+ im.removeEventListener('load',entry.done);im.removeEventListener('error',entry.done);r.artWatch929?.delete(im);
+}
+function twinwakeClearArt929(r){
+ if(r.artWatch929)for(const [im,entry] of r.artWatch929)twinwakeForgetArt929(r,im,entry);
+ r.artNeed929?.clear();
+ if(r.artFrame929)cancelAnimationFrame(r.artFrame929);r.artFrame929=0;
+}
+function twinwakePendingArt929(r,c,side){
+ if(twSprites.has(c.id)&&!hasRemaster8569(c.id))return false;
+ const im=testArt(c.id,side==='a'?'back':'front');
+ if(!im)return false;
+ if(im.complete)return !im.naturalWidth;
+ r.artNeed929.add(im);
+ if(!r.artWatch929.has(im)){
+  const trip=r.s.trip,entry={trip,done:null};
+  entry.done=()=>{
+   twinwakeForgetArt929(r,im,entry);
+   if(twRun!==r||r.s?.trip!==trip||!r.s?.enemies?.length||!r.artNeed929?.has(im)||r.artFrame929)return;
+   r.artFrame929=requestAnimationFrame(()=>{
+    r.artFrame929=0;
+    if(twRun===r&&r.s?.trip===trip&&r.s?.enemies?.length)twDraw();
+   });
+  };
+  r.artWatch929.set(im,entry);
+  im.addEventListener('load',entry.done);im.addEventListener('error',entry.done);
+ }
+ return true;
+}
+function pairCreature8668(q,id,pos,w,h,side,t,waitingArt=false){
  if(!byId[id])return;
  // Keep all size-dependent battle art calculations scoped to this battlefield, including embedded online canvas.
  const ow=W,oh=H,fac=pos.portrait?.79:.90;
  q.save();try{
   W=w;H=h;q.translate(pos.x,pos.y);q.scale(fac,fac);
-  if(twSprites.has(id)&&!hasRemaster8569(id)){monster(q,id,0,0,Math.min(pos.cardW*.82,h*.24)/145,side==='a'?1:-1,t*3,false,side==='a');}
+  if(waitingArt){
+   const i=creatureAtlasIndex[id],rear=side==='a'&&i!==undefined&&i<97&&rearBattleAtlas.complete&&rearBattleAtlas.naturalWidth;
+   const art=rear?rearBattleAtlas:creatureAtlas,rect=rear?rearBattleRects[i]:creatureAtlasRects[i];
+   if(rect&&art.complete&&art.naturalWidth){
+    const [sx,sy,sw,sh]=rect,scale=Math.min(pos.cardW*.82/sw,h*.24/sh),aw=sw*scale,ah=sh*scale;
+    q.drawImage(art,sx,sy,sw,sh,-aw/2,-ah,aw,ah);
+   }
+  }
+  else if(twSprites.has(id)&&!hasRemaster8569(id)){monster(q,id,0,0,Math.min(pos.cardW*.82,h*.24)/145,side==='a'?1:-1,t*3,false,side==='a');}
   else drawBattleCreature(q,id,0,0,Math.min(w/760,h/500),side==='a'?1:-1,t*3,side==='a');
  }finally{W=ow;H=oh;q.restore()}
 }
@@ -11669,6 +11707,8 @@ function pairOnlineArena8668(q,w,h,s){
 }
 function pairOnline8668(q,w,h,r){
  const s=r.s,layout=pairLayout8668(w,h),slots=[];
+ if(r.artTrip929!==s.trip){twinwakeClearArt929(r);r.artTrip929=s.trip}
+ r.artNeed929??=new Set();r.artNeed929.clear();r.artWatch929??=new Map();
  pairOnlineArena8668(q,w,h,s);
  for(const side of ['e','a']){
   const group=side==='e'?s.enemies:s.fighters;
@@ -11677,8 +11717,9 @@ function pairOnline8668(q,w,h,r){
  }
  for(const v of slots.sort((a,b)=>a.pos.y-b.pos.y)){
   const {c,i,pos,side,active,target}=v;pairPad8668(q,pos,active,target,side);
-  if(c.hp>0){prismPaint874(q,c,()=>pairCreature8668(q,c.id,pos,w,layout.stage,side,clock));sparkle874(q,r.glints874?.[side+i],pos.x,pos.y,pos.cardW*.65,r)}
+  if(c.hp>0){const waitingArt=twinwakePendingArt929(r,c,side);prismPaint874(q,c,()=>pairCreature8668(q,c.id,pos,w,layout.stage,side,clock,waitingArt));sparkle874(q,r.glints874?.[side+i],pos.x,pos.y,pos.cardW*.65,r)}
  }
+ for(const [im,entry] of r.artWatch929)if(!r.artNeed929.has(im))twinwakeForgetArt929(r,im,entry);
  for(const v of slots){const {c,pos,side,active,target}=v;
   pairPlate8668(q,c,pos,{max:c.maxhp,name:prismName874(c,byId[c.id]?.name||'Creature'),lv:c.lv,active,target,role:side==='a'?(active?'YOU':'PARTNER'):(target?'TARGET':'WILD')});
  }
@@ -17251,6 +17292,141 @@ regionalTrim908=function(){
  return handoffRegionTrimBase926()
 };
 
-boot826.engineVersion='9.0.29';boot826.coreReady=true;boot826.step();
+// Optional local save backup transfer. No autosave/load changes; never write an occupied key.
+const backupFormat929='Taurewild-local-expedition-v1',backupLimit929=1024*1024;
+const backupTop929=['layout','roster','xpCurve831','statGrowth835','trackedQuestId','companionOn','creatureNotes','trainerWins','discoveredAncients','questState','picked','profile','party','storage','lead','coins','bag','caught','bosses','p','worldTime','weather','weatherTimer','timeOfDay','solarSeconds830'];
+const backupObj929=v=>typeof v==='object'&&v!==null&&!Array.isArray(v);
+const backupNum929=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+const backupInt929=(v,min,max)=>Number.isInteger(v)&&backupNum929(v,min,max);
+const backupSize929=s=>new TextEncoder().encode(s).length;
+function backupHash929(s){
+ let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16).padStart(8,'0')
+}
+function backupCheck929(raw){
+ if(typeof raw!=='string'||!raw.length||raw.length>backupLimit929||backupSize929(raw)>backupLimit929)throw Error('Backup exceeds the 1 MB save limit.');
+ const v=JSON.parse(raw);
+ const fail=()=>{throw Error('This is not a supported Taurewild save. Open and save your original game in the current version first.')};
+ let count=0;
+ function tree(x,d=0){
+  if(++count>100000||d>24)fail();
+  if(x===null||typeof x==='boolean')return;
+  if(typeof x==='string'){if(x.length>8000||/[<>\u0000]/.test(x))fail();return}
+  if(typeof x==='number'){if(!Number.isFinite(x)||Math.abs(x)>Number.MAX_SAFE_INTEGER)fail();return}
+  if(typeof x!=='object')fail();
+  if(Array.isArray(x)){if(x.length>20000)fail();for(const a of x)tree(a,d+1);return}
+  for(const [k,a] of Object.entries(x)){if(['__proto__','prototype','constructor'].includes(k)||k.length>256||/[<>\u0000]/.test(k))fail();tree(a,d+1)}
+ }
+ tree(v);
+ if(!backupObj929(v)||Object.keys(v).length!==backupTop929.length||backupTop929.some(k=>!Object.prototype.hasOwnProperty.call(v,k)))fail();
+ if(v.layout!==73||v.roster!==9||v.xpCurve831!==1||v.statGrowth835!==1||typeof v.companionOn!=='boolean'||(v.trackedQuestId!==null&&typeof v.trackedQuestId!=='string'))fail();
+ if(!backupObj929(v.profile)||typeof v.profile.name!=='string'||!v.profile.name.length||v.profile.name.length>20||!['male','female'].includes(v.profile.gender))fail();
+ if(!backupObj929(v.questState)||!backupObj929(v.creatureNotes)||!backupObj929(v.bag)||!backupObj929(v.p))fail();
+ // Pending network trade receipts are not portable: finish the transaction and save first.
+ if(v.questState.__lanTrade8615)throw Error('Finish the pending multiplayer trade before transferring this save.');
+ if(!backupNum929(v.p.x,-100000,100000)||!backupNum929(v.p.y,-100000,100000)||!backupInt929(v.coins,0,Number.MAX_SAFE_INTEGER))fail();
+ if(!backupNum929(v.worldTime,0,Number.MAX_SAFE_INTEGER)||!backupNum929(v.weatherTimer,-100000,Number.MAX_SAFE_INTEGER)||!backupNum929(v.solarSeconds830,0,Number.MAX_SAFE_INTEGER)||!['Day','Evening','Night'].includes(v.timeOfDay)||typeof v.weather!=='string')fail();
+ for(const c of Object.values(v.bag))if(!backupInt929(c,0,Number.MAX_SAFE_INTEGER))fail();
+ for(const k of ['trainerWins','discoveredAncients','picked','caught','bosses'])if(!Array.isArray(v[k])||v[k].some(x=>typeof x!=='string'))fail();
+ if(!Array.isArray(v.party)||v.party.length<1||v.party.length>6||!Array.isArray(v.storage)||!backupInt929(v.lead,0,v.party.length-1))fail();
+ function creature(c){
+  if(!backupObj929(c)||typeof c.id!=='string'||!Object.prototype.hasOwnProperty.call(byId,c.id)||!backupInt929(c.lv,1,100)||!backupNum929(c.hp,0,1000000)||!backupNum929(c.xp,0,Number.MAX_SAFE_INTEGER)||!Array.isArray(c.pp)||c.pp.length>4||c.pp.some(x=>!backupInt929(x,0,10000)))fail();
+  if(c.prismatic!==undefined&&typeof c.prismatic!=='boolean')fail();
+  for(const k of ['moves852','moveHistory852','pendingMoves852'])if(c[k]!==undefined&&(!Array.isArray(c[k])||c[k].some(x=>typeof x!=='string'||!Object.prototype.hasOwnProperty.call(moveDB852,x))||(k==='moves852'&&c[k].length>4)))fail();
+ }
+ for(const c of [...v.party,...v.storage])creature(c);
+ if(v.questState.__lodge904?.creature)creature(v.questState.__lodge904.creature);
+ // Protect the nested fields with highest impact on load / location restoration.
+ const q=v.questState;
+ for(const k of ['__position8558','__verdant806','__crossroadsPosition816','__riverlandsPosition820','__healer8547','__healerReturn8547','__skyPosition8552']){
+  const a=q[k];if(a!==undefined&&a!==null&&(!backupObj929(a)||!backupNum929(a.x,-100000,100000)||!backupNum929(a.y,-100000,100000)))fail();
+ }
+ if(q.__dexVariantHistory920!==undefined&&(!backupObj929(q.__dexVariantHistory920)||Object.entries(q.__dexVariantHistory920).some(([id,n])=>!Object.prototype.hasOwnProperty.call(byId,id)||!backupInt929(n,1,3))))fail();
+ return v
+}
+function backupPack929(n){
+ const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
+ backupCheck929(raw);
+ return JSON.stringify({format:backupFormat929,engine:'9.0.30',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+}
+function backupUnpack929(text){
+ if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
+ const b=JSON.parse(text);
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
+}
+const backupPage929=document.createElement('div');
+backupPage929.id='titleBackup929';backupPage929.className='titlePage';backupPage929.hidden=true;
+backupPage929.innerHTML='<h2>Local save backups</h2><p class="titleNote">Keep a separate copy of your own expedition before changing devices. No cloud upload. Purchases, device settings and online rights are not transferred. Close any other game tabs. Restore only into an unused slot, never over an existing save.</p><div id="backupSlot929" style="display:grid;gap:9px"></div><button id="backupPick929">Choose a backup file</button><input id="backupFile929" type="file" accept=".json,application/json" hidden style="display:none"><div id="backupRestore929" style="display:grid;gap:9px"></div><p id="backupStatus929" class="titleNote" role="status" aria-live="polite"></p><button id="backupBack929">BACK</button>';
+$('titleScreen').append(backupPage929);
+const backupEntry929=document.createElement('button');backupEntry929.id='backupEntry929';backupEntry929.textContent='Save backups';
+$('titleOptions').insertBefore(backupEntry929,$('titleOptions').querySelector('.titleBack'));
+let backupPending929=null,backupEpoch929=0;
+function backupStatus929(msg){$('backupStatus929').textContent=msg}
+function backupClear929(){backupPending929=null;backupEpoch929++;$('backupRestore929').replaceChildren();$('backupFile929').value=''}
+const backupTitlePage929=titlePage;
+titlePage=function(id){
+ const result=backupTitlePage929(id);backupPage929.hidden=id!=='titleBackup929';
+ if(id!=='titleBackup929')backupClear929();
+ return result
+};
+function backupDownload929(n){
+ if(tvNative||mode!=='title'||backupPage929.hidden)return;
+ try{
+  const text=backupPack929(n),blob=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Taurewild-slot-'+n+'-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  backupStatus929('Backup offered to this device. Check Downloads or Files and keep the file somewhere safe. No game data changed.');
+ }catch(e){backupStatus929(e.message||'Unable to export this slot. No data changed.')}
+}
+function backupRefresh929(){
+ const host=$('backupSlot929');host.replaceChildren();
+ try{for(let n=1;n<=3;n++){
+  const raw=localStorage.getItem(slotKey(n)),b=document.createElement('button');b.textContent='Export slot '+n+(raw===null?' · empty':'');b.disabled=tvNative||raw===null;
+  b.onclick=()=>backupDownload929(n);host.append(b)
+ }}
+ catch(e){backupStatus929('Local storage is not available. No data changed.')}
+}
+function backupOpen929(){
+ backupClear929();$('backupPick929').disabled=!!tvNative;backupStatus929(tvNative?'The Fire TV app does not yet support external backup files. Use this screen in the browser version to export or restore its own saves. Existing TV saves are unchanged.':'Exports include only the latest saved state of your chosen slot.');
+ backupRefresh929();titlePage('titleBackup929');tvEnsure()
+}
+function backupImport929(n){
+ const pending=backupPending929;
+ if(tvNative||mode!=='title'||backupPage929.hidden||!pending||!backupInt929(n,1,3))return;
+ try{
+  // Read the raw key, not slotExists: even invalid/empty-looking existing data must not be overwritten.
+  if(localStorage.getItem(slotKey(n))!==null)throw Error('Slot '+n+' already contains data. Nothing was restored.');
+  localStorage.setItem(slotKey(n),pending.raw);
+  if(localStorage.getItem(slotKey(n))!==pending.raw)throw Error('Unable to verify the restored copy. Check the slot before continuing.');
+  backupClear929();backupRefresh929();syncTitle();backupStatus929('Restored to empty slot '+n+'. Return to Continue and choose that slot. Keep your original backup file.');
+ }catch(e){backupStatus929(e.message||'Restore unavailable. Existing slots have not been overwritten.')}
+}
+function backupPrepare929(text){
+ const verified=backupUnpack929(text);backupClear929();backupPending929=verified;
+ const host=$('backupRestore929'),p=document.createElement('p');
+ p.className='titleNote';p.textContent='Ready: '+backupPending929.data.profile.name+' · '+backupPending929.data.party.length+' creatures · original slot '+backupPending929.sourceSlot+'. Choose an unused destination.';
+ host.append(p);let empty=0;
+ for(let n=1;n<=3;n++){
+  if(localStorage.getItem(slotKey(n))!==null)continue;
+  empty++;let b=document.createElement('button');b.textContent='Restore into empty slot '+n;b.onclick=()=>backupImport929(n);host.append(b);
+ }
+ if(!empty){backupClear929();backupStatus929('All slots contain data. Restore cancelled. Nothing was overwritten.');return}
+ const cancel=document.createElement('button');cancel.textContent='Cancel restore';cancel.onclick=()=>{backupClear929();backupStatus929('Restore cancelled. No data changed.')};host.append(cancel);
+ backupStatus929('Backup checked. Nothing has been written.');tvEnsure();
+}
+backupEntry929.onclick=backupOpen929;
+$('backupBack929').onclick=()=>{titlePage('titleOptions');tvEnsure()};
+$('backupPick929').onclick=()=>{if(tvNative)return;backupClear929();try{$('backupFile929').click()}catch(e){backupStatus929('This device did not open a file picker. No data changed.')}};
+$('backupFile929').addEventListener('change',async()=>{
+ const file=$('backupFile929').files?.[0],epoch=backupEpoch929;
+ if(!file||tvNative)return;
+ try{
+  if(file.size>2*backupLimit929+1024)throw Error('Backup file is too large.');
+  const text=await file.text();if(epoch!==backupEpoch929||mode!=='title'||backupPage929.hidden)return;
+  try{backupPrepare929(text)}catch(e){backupClear929();backupStatus929(e.message||'Invalid backup. No data changed.')}
+ }catch(e){if(epoch===backupEpoch929){backupClear929();backupStatus929(e.message||'Invalid backup. No data changed.')}}
+});
+
+boot826.engineVersion='9.0.30';boot826.coreReady=true;boot826.step();
 
 })();
