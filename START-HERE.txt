@@ -1,3 +1,6 @@
+TAUREWILD V9.0.23 — A NEW EXPEDITION
+Five-page original Researcher Alison field briefing after identity, with typewriter/reveal, continue, skip and edit, dedicated user-supplied looping soundtrack (with MP3 compatibility fallback), and original Tidewake handoff/Continue preserved. No map or save schema changes. Includes all previous performance updates. Fire TV: extract over existing project, replace matching files, run Install-Latest.bat; never uninstall or clear data. Physical testing still required.
+
 TAUREWILD V9.0.22 — DUSKSHORE PERFORMANCE
 Fixes Duskshore terrain cache thrashing, repeated minimap geometry and lighting work with native-TV soft haze composition. Rendering, map layout, story, existing saves and controls are preserved. Includes all previous cumulative changes. Install OVER the existing project and NEVER uninstall or clear data. Test build, not a store release.
 

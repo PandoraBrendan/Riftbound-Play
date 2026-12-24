@@ -1026,11 +1026,11 @@ function drawTitle(t){
  }
  tt.globalAlpha=1;
 }
-function titlePage(id){cinematicTitle.classList.toggle('cinematicMain',id==='titleMain');if(id!=='titleMain')finishTitleIntro();for(let a of ['titleMain','titleSelect','titleOptions','titleCreditPage','titleSlots','storyIntro810'])$(a).hidden=a!==id;syncTitle()}
+function titlePage(id){cinematicTitle.classList.toggle('cinematicMain',id==='titleMain');if(id!=='titleMain')finishTitleIntro();for(let a of ['titleMain','titleSelect','titleOptions','titleCreditPage','titleSlots','storyIntro810','welcome923'])$(a).hidden=a!==id;syncTitle()}
 function syncTitle(){ $('titleContinue').disabled=![1,2,3].some(slotExists)&&!loaded;$('titleContinue').classList.toggle('primary',!$('titleContinue').disabled);$('titleNew').classList.toggle('primary',$('titleContinue').disabled);$('saveHint').textContent=[1,2,3].filter(slotExists).length+' / 3 save slots used';$('titleAudio').textContent=!musicOn?'♪ Music muted':musicStarted?'♪ Soundtrack enabled':'♪ Enable soundtrack';$('titleMusicVol').value=Math.round(musicVolume*100);$('titleSfxVol').value=Math.round(effectsVolume*100);$('titleMusicMute').textContent='Music: '+(musicOn?'on':'off');$('titleSfxMute').textContent='SFX: '+(sound?'on':'off');$('maleChoice').setAttribute('aria-pressed',String(selectedGender==='male'));$('femaleChoice').setAttribute('aria-pressed',String(selectedGender==='female'));}
 function beginWorld(){ignoredEncounter=null;encounterGrace=.5;if(blocked(p.x,p.y)){let ox=p.x,oy=p.y,isl=islandOf(ox,oy),found=null;outer:for(let r=.5;r<=8;r+=.5)for(let i=0;i<24;i++){let x=ox+r*Math.cos(i*Math.PI/12),y=oy+r*Math.sin(i*Math.PI/12);if(islandOf(x,y)===isl&&!blocked(x,y)){found={x,y};break outer}}Object.assign(p,found||{x:24,y:21});Object.assign(pet,{x:p.x-.5,y:p.y+.5});Object.assign(cam,{x:p.x,y:p.y})}mode='world';modal='';battle=null;keys.clear();touch=[0,0];$('overlay').hidden=true;$('titleScreen').hidden=true;showBattle(false);setMusicScene('world');startMusic();update();drawMap(mg,180,145);cv.focus()}
 function resetGame(){dungeonActive91=null;storage=[];trackedQuestId=null;companionOn=true;creatureNotes={};companionFx=null;evolutionQueue.length=0;evolutionScene=null;footprints.length=0;stepDistance=0;profile={gender:selectedGender,name:$('playerName').value.trim().slice(0,20)||'Explorer'};party=[create('0-0',5)];lead=0;companionOn=false;coins=100;bag={basic:0,great:0,ancient:0,potion:2,revive:0,charm:0,lure:0,treat:0};caught=new Set();bosses=new Set();trainerWins=new Set();questState={__begin810:{stage:'unbonded',starter:null,rival:null,result:null,beyond811:{step:'intro',fresh:true}}};picked=new Set();discoveredAncients=new Set();Object.assign(p,{x:24,y:21,phase:0,face:1});Object.assign(pet,{x:23.5,y:21.5,face:1,phase:0});Object.assign(cam,{x:24,y:21});playerDir=0;worldTime=0;solarSet830($('startTime').value);weather='Clear';weatherTimer=0;wild.forEach(o=>{o.removed=false;o.respawn=0;if(!o.myth){o.index=(o.index+(timeOfDay==='Night'?2:0))%o.pool.length;assignEncounter(o)}o.x=o.tx=o.hx;o.y=o.ty=o.hy;o.wait=0});loaded=save(true);say('Welcome to Tidewake, '+profile.name+'! Visit Alison at the Village Hall to choose your first companion.');beginWorld()}
-function configureNew(){startMusic();selectedGender='male';$('playerName').value='';$('newWarning').textContent=loaded?'Starting a new expedition will replace the selected slot.':'Creating expedition in slot '+activeSlot;titlePage('titleSelect')} $('maleChoice').onclick=()=>{selectedGender='male';syncTitle()};$('femaleChoice').onclick=()=>{selectedGender='female';syncTitle()};$('beginGame').onclick=()=>{if(loaded&&!window.confirm('Replace only save slot '+activeSlot+'?'))return;resetGame()};$('titleContinue').onclick=()=>showSlots(false);$('titleNew').onclick=()=>showSlots(true);$('titleSettings').onclick=()=>{startMusic();titlePage('titleOptions')};$('titleCredits').onclick=()=>{startMusic();titlePage('titleCreditPage')};document.querySelectorAll('.titleBack').forEach(b=>b.onclick=()=>titlePage('titleMain'));$('titleAudio').onclick=()=>{musicOn=true;startMusic();saveAudio();syncTitle()};$('titleMusicVol').oninput=e=>{musicVolume=+e.target.value/100;showAudio();saveAudio()};$('titleSfxVol').oninput=e=>{effectsVolume=+e.target.value/100;showAudio();saveAudio()};$('titleMusicMute').onclick=()=>{musicOn=!musicOn;if(musicOn)startMusic();else stopOtherTracks(null);showAudio();saveAudio();syncTitle()};$('titleSfxMute').onclick=()=>{sound=!sound;showAudio();saveAudio();syncTitle()};$('toTitle').onclick=()=>{if(mode!=='world'||modal){say('Close the menu or finish the encounter before returning to title.');return}if(!save(true)){say('Cannot save in this browser.');if(!window.confirm('Browser storage unavailable. Return to title anyway?'))return}loaded=true;mode='title';keys.clear();touch=[0,0];$('titleScreen').hidden=false;titlePage('titleMain');setMusicScene('title');startMusic()};
+function configureNew(){startMusic();selectedGender='male';$('playerName').value='';$('newWarning').textContent=loaded?'Starting a new expedition will replace the selected slot.':'Creating expedition in slot '+activeSlot;titlePage('titleSelect')} $('maleChoice').onclick=()=>{selectedGender='male';syncTitle()};$('femaleChoice').onclick=()=>{selectedGender='female';syncTitle()};$('beginGame').onclick=()=>{if(loaded&&!window.confirm('Replace only save slot '+activeSlot+'?'))return;welcomeBegin923()};$('titleContinue').onclick=()=>showSlots(false);$('titleNew').onclick=()=>showSlots(true);$('titleSettings').onclick=()=>{startMusic();titlePage('titleOptions')};$('titleCredits').onclick=()=>{startMusic();titlePage('titleCreditPage')};document.querySelectorAll('.titleBack').forEach(b=>b.onclick=()=>titlePage('titleMain'));$('titleAudio').onclick=()=>{musicOn=true;startMusic();saveAudio();syncTitle()};$('titleMusicVol').oninput=e=>{musicVolume=+e.target.value/100;showAudio();saveAudio()};$('titleSfxVol').oninput=e=>{effectsVolume=+e.target.value/100;showAudio();saveAudio()};$('titleMusicMute').onclick=()=>{musicOn=!musicOn;if(musicOn)startMusic();else stopOtherTracks(null);showAudio();saveAudio();syncTitle()};$('titleSfxMute').onclick=()=>{sound=!sound;showAudio();saveAudio();syncTitle()};$('toTitle').onclick=()=>{if(mode!=='world'||modal){say('Close the menu or finish the encounter before returning to title.');return}if(!save(true)){say('Cannot save in this browser.');if(!window.confirm('Browser storage unavailable. Return to title anyway?'))return}loaded=true;mode='title';keys.clear();touch=[0,0];$('titleScreen').hidden=false;titlePage('titleMain');setMusicScene('title');startMusic()};
 creatureAtlas.addEventListener('load',()=>{Array.from($('starterPreviews').children).forEach((c,i)=>{let q=c.getContext('2d');q.clearRect(0,0,c.width,c.height);monster(q,['0-0','1-0','2-0'][i],48,72,.45,1,0)})});
 for(let id of ['0-0','1-0','2-0']){let c=document.createElement('canvas');c.width=96;c.height=78;c.style.cssText='width:64px;height:52px;image-rendering:pixelated;cursor:pointer';monster(c.getContext('2d'),id,48,72,.45,1,0);c.onclick=()=>{$('starterChoice').value=id};$('starterPreviews').append(c)}
 const slotPage=document.createElement('div');slotPage.id='titleSlots';slotPage.className='titlePage';slotPage.hidden=true;slotPage.innerHTML='<h2 id="slotHeading">Choose a save slot</h2><p>Three independent expeditions · Separate Tidewake test saves · Previous editions unaffected.</p><div id="slotCards" style="display:grid;gap:9px"></div><button id="slotBack">Back</button>';$('titleScreen').append(slotPage);$('slotBack').onclick=()=>titlePage('titleMain');
@@ -1084,7 +1084,7 @@ function tvNav(dir){let a=tvEnsure();if(!a.length)return;let i=a.indexOf(tvSelec
  if(['left','right'].includes(dir)){let r=el.getBoundingClientRect(),other=a.filter(x=>x!==el).map(x=>({x,r:x.getBoundingClientRect()})).filter(o=>Math.abs(o.r.top-r.top)<Math.max(18,r.height*.6)&&(dir==='left'?o.r.left<r.left:o.r.left>r.left)).sort((x,y)=>Math.abs(x.r.left-r.left)-Math.abs(y.r.left-r.left));if(other.length){tvFocus(other[0].x);sfx('select');return;}}
  tvFocus(a[(i+(['up','left'].includes(dir)?-1:1)+a.length)%a.length]);sfx('select');}
 function tvName(input=$('playerName')){if(tvKeyboard)return;let box=document.createElement('div');box.className='tvDialog';box.innerHTML='<h2>Enter your name</h2><div class="tvNameValue"></div><div class="tvKeyboardGrid"></div>';let value=input.value;let label=box.querySelector('.tvNameValue'),grid=box.querySelector('.tvKeyboardGrid');let refresh=()=>label.textContent=value||'Explorer';let add=(text,fn)=>{let b=document.createElement('button');b.textContent=text;b.onclick=fn;grid.append(b)};for(let c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')add(c,()=>{if(value.length<20)value+=c;refresh()});add('Space',()=>{if(value.length<20)value+=' ';refresh()});add('Delete',()=>{value=value.slice(0,-1);refresh()});add('Done',()=>{input.value=value;box.remove();tvKeyboard=null;tvFocus(input)});add('Cancel',()=>{box.remove();tvKeyboard=null;tvFocus(input)});(input.id==='wardrobeName25'?$('overlay'): $('titleScreen')).append(box);tvKeyboard=box;refresh();tvFocus(grid.firstElementChild);}
-function tvNewConfirm(){if(tvConfirm)return;let box=document.createElement('div');box.className='tvDialog';box.innerHTML='<h2>Start a new expedition?</h2><p>This replaces only the selected save slot. Other slots remain unchanged.</p><button>Cancel</button><button>Replace save and start</button>';$('titleScreen').append(box);tvConfirm=box;let b=box.querySelectorAll('button');b[0].onclick=()=>{box.remove();tvConfirm=null;tvFocus($('beginGame'))};b[1].onclick=()=>{box.remove();tvConfirm=null;resetGame()};tvFocus(b[0]);}
+function tvNewConfirm(){if(tvConfirm)return;let box=document.createElement('div');box.className='tvDialog';box.innerHTML='<h2>Start a new expedition?</h2><p>This replaces only the selected save slot. Other slots remain unchanged.</p><button>Cancel</button><button>Replace save and start</button>';$('titleScreen').append(box);tvConfirm=box;let b=box.querySelectorAll('button');b[0].onclick=()=>{box.remove();tvConfirm=null;tvFocus($('beginGame'))};b[1].onclick=()=>{box.remove();tvConfirm=null;welcomeBegin923()};tvFocus(b[0]);}
 function tvMenu(){if(mode!=='world'||modal)return;let el=questPanel('Expedition menu','Controller · Cross confirm · Circle back');for(let [name,fn] of [['Resume adventure',close],['Creature journal',()=>{close();open('journal')}],['Guardian dungeons',dungeonDirectory91],['Creature storage · '+storage.length,()=>openStorage86()],['Creature-pedia',()=>{close();openPedia84()}],[companionOn?'Return companion to crystal':'Summon active companion',toggleCompanion84],['Island map',()=>{close();open('map')}],['Quests',()=>{close();openQuests()}],['Expedition bag',()=>{close();open('supplies')}],['Save expedition',()=>{save();close()}],['Music on / off',()=>{$('musicToggle').click()}],['Sound effects on / off',()=>{$('sound').click()}],['Overworld quality: '+({auto:'Auto',performance:'Performance',hd:'HD 720p',full:'Full HD 1080p'}[worldQuality]),()=>{cycleWorldQuality();let b=Array.from(el.querySelectorAll('button')).find(b=>b.textContent.startsWith('Overworld quality:'));if(b)b.textContent=$('worldQualitySetting').textContent}],[battleQualityLabel86(),()=>{let b=Array.from(el.querySelectorAll('button')).find(b=>b.textContent.startsWith('Battle quality:'));let label=cycleBattleQuality86();if(b)b.textContent=label}],['Return to title',()=>{close();$('toTitle').click()}]]){let b=qButton(el,name,fn);b.classList.add('tvMenuItem')}tvEnsure()}
 function tvAction(a){if(tvPaused)return;if(modal==='twin8666'){twTVAction871(a);return;}if(mode==='title')finishTitleIntro();unlock();if(!musicStarted&&musicOn)startMusic();let screen=tvScreen();if(screen==='transition'){if(mode==='evolution'&&(a==='confirm'||a==='back'))skipEvolution85();return;}
  if(screen==='world'){if(a==='confirm')interact();else if(a==='menu'||a==='options'||a==='back')tvMenu();else if(a==='journal')open('journal');else if(a==='map')open('map');else if(a==='quests')openQuests();return;}
@@ -16638,6 +16638,182 @@ duskHaze908=function(q,t,cx,cy){
  q.restore()
 };
 
-boot826.engineVersion='9.0.22';boot826.coreReady=true;boot826.step();
+// V9.0.23 — original, optional expedition welcome, after identity and before any new-save write.
+// The Village Hall story, starter selection, inventory and save-slot routines remain the originals.
+let welcomeSession923=null,welcomeSerial923=0;
+const welcomeName923='Welcome to New Taured';
+const welcomePageCount923=5;
+const welcomeCopy923=(name)=>[
+ ['A new expedition','Welcome to New Taured, '+name+'. I’m Alison, a researcher here in Tidewake. Across these shores, people and creatures travel together. Every expedition begins with a bond.'],
+ ['Meet your companions','At the Village Hall, you’ll choose your first companion. In the wild, weaken creatures in battle, then use a Binding Crystal to invite them to join your team.'],
+ ['Grow together','Experience gained in battle helps companions grow, learn moves and sometimes evolve. Explore, complete quests, and recover at healers. A varied elemental team can make all the difference.'],
+ ['Remarkable discoveries','Some wild creatures appear in unusual colours. We call them Prismatics: rare variations, not stronger species. Record the creatures you meet in your Critterdex.'],
+ ['The road ahead','The Rift has begun to disturb the old elemental currents. We don’t yet know why. Come to the Village Hall when you reach Tidewake. Your own story starts there.']
+];
+function welcomeDrawPortrait923(){
+ const im=$('welcomeAlison923'),out=$('welcomePixels923');
+ if(drawPortrait916(im,out)){out.hidden=false;im.hidden=true;}
+}
+$('welcomeAlison923').addEventListener('load',welcomeDrawPortrait923);
+function welcomeStopTyping923(s){
+ if(s?.typingTimer){clearTimeout(s.typingTimer);s.typingTimer=0;}
+}
+function welcomeReveal923(){
+ const s=welcomeSession923;if(!s||s.committing)return;
+ welcomeStopTyping923(s);s.shown=s.chars.length;
+ $('welcomeWritten923').textContent=s.chars.join('');$('welcomeUnwritten923').textContent='';
+ $('welcomeNext923').textContent=s.index===welcomePageCount923-1?'Begin expedition':'Continue';
+ $('welcomeHint923').textContent=s.index===welcomePageCount923-1?'Begin when you’re ready.':'Continue to the next page.';
+}
+function welcomeType923(s){
+ if(welcomeSession923!==s||s.committing)return;
+ const num=Math.min(s.chars.length,1+Math.floor((performance.now()-s.started)/23));
+ if(num>=s.chars.length)return welcomeReveal923();
+ if(num!==s.shown){s.shown=num;$('welcomeWritten923').textContent=s.chars.slice(0,num).join('');$('welcomeUnwritten923').textContent=s.chars.slice(num).join('');}
+ s.typingTimer=setTimeout(()=>welcomeType923(s),32);
+}
+function welcomeShow923(index){
+ const s=welcomeSession923;if(!s||s.committing||index<0||index>=welcomePageCount923)return;
+ welcomeStopTyping923(s);s.index=index;
+ const [heading,copy]=welcomeCopy923(s.name)[index];s.chars=sliceGraphemes916(copy);s.shown=0;s.started=performance.now();
+ $('welcomeHeading923').textContent=heading;
+ $('welcomeCount923').textContent='PAGE '+(index+1)+' / '+welcomePageCount923;
+ $('welcomeProgress923').style.width=((index+1)*100/welcomePageCount923)+'%';
+ $('welcomeSpoken923').setAttribute('aria-label',copy);
+ $('welcomeWritten923').textContent='';$('welcomeUnwritten923').textContent=copy;
+ $('welcomeNext923').textContent='Reveal text';
+ $('welcomeHint923').textContent='Confirm to reveal all text.';
+ if(titleReducedMotion)welcomeReveal923();else welcomeType923(s);
+ tvFocus($('welcomeNext923'),false);
+}
+// This is an optional audio cue containing only supplied music. The existing global
+// volume, mute, native suspension and track lifecycle are used. A missing file is attempted
+// at most once per welcome; it stays silent without disabling or retrying unrelated music.
+const welcomeActiveMusicBase923=activeMusic85;
+activeMusic85=function(){
+ if(musicScene!=='welcome923')return welcomeActiveMusicBase923();
+ const s=welcomeSession923;
+ return s&&!s.committing&&!s.audioFailed&&!tvPaused&&!document.hidden&&musicVolume>0?s.track:null;
+};
+const welcomePlayBase923=playTrack;
+playTrack=function(track){
+ if(!track||track!==welcomeSession923?.track)return track?welcomePlayBase923(track):undefined;
+ const s=welcomeSession923;
+ if(s.audioFailed||s.committing||!wantedTrack(track))return;
+ stopOtherTracks(track);track.muted=musicVolume<=0;
+ try{track.volume=musicVolume}catch(_){}
+ if(!track.paused||track._pending)return;
+ let ticket=++track._ticket;track._pending=true;
+ const fail=()=>{
+  if(welcomeSession923!==s||s.committing||track._ticket!==ticket)return;
+  s.audioFailed=true;track._pending=false;stopTrack(track);
+  // Don't change musicOn/musicStarted; normal title/world music still works.
+ };
+ try{
+  if(!s.audioRequested){s.audioRequested=true;track.src=track.canPlayType('audio/ogg; codecs="vorbis"')?'soundtrack923/welcome.ogg':'soundtrack923/welcome.mp3';}
+  const attempt=track.play();
+  if(attempt?.then)attempt.then(()=>{
+   if(welcomeSession923!==s||track._ticket!==ticket||!wantedTrack(track)){stopTrack(track);return;}
+   track._pending=false;stopOtherTracks(track);
+  }).catch(fail);
+  else track._pending=false;
+ }catch(_){fail();}
+};
+function welcomeAudio923(s){
+ const a=s.track=new Audio();a.preload='none';a.loop=true;a.muted=true;a.volume=0;a._ticket=0;a._pending=false;
+ musicTracks.welcome923=a;musicNames.welcome923=welcomeName923;
+ a.addEventListener('error',()=>{if(welcomeSession923===s&&!s.committing&&s.audioRequested){s.audioFailed=true;stopTrack(a);}});
+ a.addEventListener('playing',()=>{if(welcomeSession923!==s||!wantedTrack(a))stopTrack(a);else stopOtherTracks(a);});
+}
+function welcomeBegin923(){
+ if(mode!=='title'||$('titleSelect').hidden||welcomeSession923||boot826.stage!=='ready')return;
+ const s=welcomeSession923={id:++welcomeSerial923,index:0,slot:activeSlot,key:saveKey,name:$('playerName').value.trim().slice(0,20)||'Explorer',gender:selectedGender,time:$('startTime').value,previousMusic:musicScene,track:null,audioRequested:false,audioFailed:false,committing:false};
+ keys.clear();touch=[0,0];welcomeAudio923(s);
+ titlePage('welcome923');welcomeDrawPortrait923();welcomeShow923(0);
+ setMusicScene('welcome923');startMusic();
+}
+function welcomeDispose923(s){
+ if(!s)return;
+ welcomeStopTyping923(s);if(s.fadeTimer)clearTimeout(s.fadeTimer);
+ stopTrack(s.track);if(musicTracks.welcome923===s.track)delete musicTracks.welcome923;
+ // Do not leave an orphaned media stream or asynchronously retry a missing asset.
+ if(s.audioRequested){s.track.removeAttribute('src');try{s.track.load();}catch(_){}}
+ if(welcomeSession923===s)welcomeSession923=null;
+ $('welcome923').classList.remove('welcomeLeaving923');
+ for(const id of ['welcomeNext923','welcomeSkip923','welcomeEdit923'])$(id).disabled=false;
+}
+function welcomeCancel923(target='titleSelect'){
+ const s=welcomeSession923;if(!s||s.committing)return;
+ // Returning to identity is reversible, and never replaces the selected slot.
+ const old=s.previousMusic;welcomeDispose923(s);
+ titlePage(target);setMusicScene(target==='titleMain'?'title':old==='intro810'?'intro810':'title');
+ if(musicOn)startMusic();tvFocus(target==='titleSelect'?$('beginGame'):$('titleNew'),false);
+}
+function welcomeCommit923(){
+ const s=welcomeSession923;if(!s||s.committing)return;
+ s.committing=true;welcomeStopTyping923(s);
+ for(const id of ['welcomeNext923','welcomeSkip923','welcomeEdit923'])$(id).disabled=true;
+ $('welcome923').classList.add('welcomeLeaving923');
+ keys.clear();touch=[0,0];stopTrack(s.track);
+ // One guarded handoff. Actual resetGame creates the save and its original opaque
+ // worldHandoff8519 waits for the real Tidewake canvas before exposing the player.
+ s.fadeTimer=setTimeout(()=>{
+  if(welcomeSession923!==s)return;
+  if(mode!=='title'||activeSlot!==s.slot||saveKey!==s.key||worldHandoff8519){
+   welcomeDispose923(s);$('welcome923').hidden=true;
+   if(mode==='title'){titlePage('titleSelect');setMusicScene('title');}
+   return;
+  }
+  selectedGender=s.gender;$('playerName').value=s.name;$('startTime').value=s.time;
+  // Keep the black welcome cover visible during the synchronous reset, until
+  // beginWorld creates its own handoff. Nothing writes a slot before now.
+  welcomeStopTyping923(s);stopTrack(s.track);
+  if(musicTracks.welcome923===s.track)delete musicTracks.welcome923;
+  welcomeSession923=null;
+  if(s.audioRequested){s.track.removeAttribute('src');try{s.track.load()}catch(_){}}
+  try{resetGame();}
+  finally{welcomeDispose923(s);$('welcome923').hidden=true;}
+ },titleReducedMotion?0:260);
+}
+$('welcomeNext923').onclick=()=>{
+ const s=welcomeSession923;if(!s||s.committing)return;
+ if(s.shown<s.chars.length){welcomeReveal923();return;}
+ if(s.index+1<welcomePageCount923)welcomeShow923(s.index+1);
+ else welcomeCommit923();
+};
+$('welcomeSkip923').onclick=welcomeCommit923;
+$('welcomeEdit923').onclick=()=>welcomeCancel923();
+const welcomeTitlePageBase923=titlePage;
+titlePage=function(id){
+ // Defensive cleanup for any future title route away from this scene.
+ const s=welcomeSession923;
+ if(s&&id!=='welcome923'){
+  welcomeDispose923(s);
+  if(musicScene==='welcome923'){setMusicScene(id==='titleSelect'&&s.previousMusic==='intro810'?'intro810':'title');}
+ }
+ return welcomeTitlePageBase923(id);
+};
+const welcomeTVBase923=tvAction;
+tvAction=function(a){
+ if(welcomeSession923&&mode==='title'){
+  if(tvPaused||welcomeSession923.committing)return;
+  if(a==='back'){welcomeCancel923();return;}
+ }
+ return welcomeTVBase923(a);
+};
+window.addEventListener('keydown',e=>{
+ // Desktop's original handler already routes through tvAction; support touch devices
+ // with a hardware keyboard as well, and suppress auto-repeat advance.
+ if(!welcomeSession923||mode!=='title'||desktopActive8617()||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key.toLowerCase(),nav={arrowup:'up',arrowdown:'down',arrowleft:'left',arrowright:'right'}[k];
+ if(!nav&&!['enter',' ','z','escape','x'].includes(k))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(!e.repeat)tvAction(nav||(['escape','x'].includes(k)?'back':'confirm'));
+},true);
+document.addEventListener('visibilitychange',()=>{
+ const s=welcomeSession923;if(s&&document.hidden)stopTrack(s.track);
+});
+
+boot826.engineVersion='9.0.23';boot826.coreReady=true;boot826.step();
 
 })();
