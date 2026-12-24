@@ -1,0 +1,87 @@
+TAUREWILD V9.0.26 — NATIVE FIRE TV BATTLE / AREA HANDOFF TEST
+Cumulative V9.0.25; all earlier art, story, intro/audio, lava and Duskshore
+performance improvements retained. Physical Fire TV retest required.
+
+Confirmed source bottlenecks:
+1. Previously all TV battle arena/fog/aura/halo backings were disposed
+   synchronously inside the first world renderLabels call, after the world
+   had become interactable. Duskshore can hide its empty label layer, which
+   could also delay cleanup. Final candidate detaches the old cache at the
+   exact existing black midpoint after the last battle render; retires the
+   common single arena before the new canvas resize, then releases any extra
+   resources at one per animation frame. No old canvas remains referenced.
+2. Battle exit checkpoint was followed by a redundant autosave if the
+   pre-battle timer was about to expire. Reset only after successful real
+   exit/area checkpoint writes, not failed or temporary/test saves.
+3. Area 17-frame overlays were repainted even when the source frame had not
+   changed. Native-only dedup retains original frame art, timing and reveal.
+   Existing area transition elapsed clamp allows up to 250ms of moderate
+   native stalls (previous 100ms), avoiding unnecessary fade elongation.
+   Transition minimap calls coalesced across frame boundaries while cover is
+   active; normal HUD/full map unchanged. No changed saves, delayed commits,
+   input/quest locks, damage, movement, encounter, story or music logic.
+4. Duskshore departing terrain/slice resources (native 9 terrain blocks
+   plus scenery slices) detached and freed one/frame, not disposed together
+   in first destination canvas draw. Inactive expedition decor likewise.
+5. Native 4K label backing not tied to unlimited CSS/DPR: explicit HD/full
+   capped at 1920×1080; existing auto/performance cap 960×540 retained.
+   World framebuffer, camera framing, Z, character sizes and chosen
+   persistent quality unchanged. 4K CSS can still overdraw large map areas;
+   optional diagnostics expose actual CSS, framebuffer, DPR, Z, region,
+   quality, RAF Hz, actual paint cadence and p95 callback interval. Off at
+   boot; toggle in Options, local only, no data sent.
+6. Native source cropping at 20 large static world/raster sites across
+   Crossroads/Briarfen, testing island, Rootbound/caves, Ridge/Cairn, Skyreach,
+   Stormhold/Moor and postgame, with fallback original full draw when
+   transform/sampling ties, image not ready, unusual/small source, smoothing,
+   nonnative or crop insufficient. 300/300 synthetic high-frequency and
+   transparent test cases pixel-identical; 71 eligible crops submitted mean
+   21.4% of original source area, overall 81.4% including exact-draw fallbacks.
+   Synthetic CPU submission time essentially neutral; no GPU-FPS claim.
+
+Actual browser engine QA (Chromium native-TV style, source art selectively
+read from authorized full V8.4.8 archive, V9.0.25 cumulative packages and
+original Duskshore PNGs; audio/video blocked in disposable QA, not in game):
+- At 1280×720 real engine, original and candidate Duskshore wild victory and
+  Ancient Crystal capture (deterministic fixture roll), Saltwind escape,
+  preserve XP (1739 victory, 2898 cumulative after capture), coins (336 then
+  572), captured Lv72 creature and one crystal consumed, no escape reward.
+  Saves retain correct current region and all party/capture state. No
+  JS errors. All cache entries empty after return.
+- Original actual handoff with seeded 19.95sec pre-battle autosave timer:
+  exit checkpoint plus second world autosave. Candidate only actual exit
+  checkpoint. Original resource disposal calls mode=world; final candidate
+  mode=exit, no outstanding entries after return.
+- Original 1280×720 Duskshore exit/enter overlay uploads 85/89, Verdant/Tide
+  85/84; candidate 32/33 and 27/33 (same authored animation slides, not
+  dropping visual frames under ordinary cadence). Actual exit/entry and
+  Verdant/Tide routes complete correctly.
+- Final staged area cleanup at 1920×1080, 2× CPU throttling: 19 retired
+  resources drained to zero on Dusk departure; destination draw peak
+  52.6–60.9ms, actual scene Tidewake; Duskshore re-entry and Verdant/Tide
+  round trip passed. Cold Verdant draw still peaked 456–573ms in deliberately
+  throttled runs; no assertion all first-time loads are fast.
+- Simulated native CSS 3840×2160 / DPR1 / explicit HD: original scene
+  1280×720, separate 3840×2160 label backing (~33.2MB RGBA). Candidate same
+  world backing and Z .83, label 1920×1080 (~8.3MB RGBA), 75% fewer label
+  pixels. Diagnostic toggle actually showed measured values and region
+  North Gate, then disabled. Actual user's built-in TV may expose different
+  CSS dimensions; use diagnostic if lag persists.
+
+Timing: 1920×1080 native-style Chromium, 2× CPU throttle, alternate order,
+six results each original and first staged candidate, medians (ms):
+Original exit p95 66.65, exit max 83.3, post-return p95 66.7, post max 83.4.
+First staged candidate exit p95 133.35, exit max 158.35, post p95 91.75,
+post max 141.65; variable host load and worse figures prompted revision.
+Revised final tested three actual exits (Dusk win, Saltwind escape, Dusk
+escape), real outcome/checkpoint and existing transition with QA-only shortened
+victory presentation for repeat testing. Final median exit p95 66.6, exit max
+83.4, post p95 50.1, post max 66.7. Different sample size; not a controlled
+physical-device comparison nor a guarantee. Individual final Dusk victory
+post p95 100.1ms; Saltwind escape 50.1ms; Dusk escape 50.0ms. Recorded CPU
+submission time and callback cadence are variable. No JavaScript errors.
+No whole-game physical certification. Native hardware wrapper unchanged.
+
+Install over an existing project; never uninstall or clear data. The
+incremental V9.0.26 Fire TV ZIP requires complete V9.0.24 or V9.0.25 project.
+Installer verifies all 190 required assets before installation.

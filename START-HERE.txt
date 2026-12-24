@@ -1,3 +1,6 @@
+TAUREWILD V9.0.26 — BATTLE AND AREA HANDOFF PERFORMANCE
+Native Fire TV: staged disposal of battle and departed-area render resources, no duplicate successful-exit autosave, transition animation-frame deduplication and coalesced minimap refresh. Bounded 4K label canvas, safe large static terrain texture crops, optional local TV render diagnostic. Earlier cumulative V9.0.25 slow lava, introduction music, Duskshore changes and all earlier features preserved. No change to progression/saves/controls. Install over existing project; never uninstall or clear data. Test build, not a physical TV certification.
+
 TAUREWILD V9.0.25 — SLOW MOLTEN LAVA
 The moving lava artwork near Cinderfall/Ashfall and the existing volcanic lava textures now flow at 32% of their former speed; no terrain, gameplay, world-clock, save or other animation changes. Includes all previous cumulative updates. Install over the existing project; NEVER uninstall or clear data. Physical device testing remains necessary.
 
