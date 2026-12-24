@@ -17417,12 +17417,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.32',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.34',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -17498,7 +17498,132 @@ $('backupFile929').addEventListener('change',async()=>{
  }catch(e){if(epoch===backupEpoch929){backupClear929();backupStatus929(e.message||'Invalid backup. No data changed.')}}
 });
 
-boot826.engineVersion='9.0.32';boot826.coreReady=true;boot826.step();
+
+// V9.0.33 — Taurewild supporter storefront (optional visual items only).
+// The browser retains its isolated development ledger. Native release staging
+// replaces this exact flag with 'disabled'; Android debug can use 'billing-preview'.
+// No purchase or real entitlement is granted by the read-only billing bridge.
+const supporterStorefrontMode933='development';
+const supporterPrices933=Object.freeze({aurora:99,ember:99,royal:99,glacier:99,'mint-hair':99,'orchid-hair':99,'sun-charm':99,'moon-charm':99,'coastal-rugs':199,'ember-rugs':199,'golden-capture':199,'mint-capture':199,'aurora-entry':199,'ember-entry':199,'coastal-banner':99,'night-banner':99,'sun-wave':99,'moon-wave':99,'coastal-bundle':399,'rift-bundle':399});
+let supporterCategory933='style',supporterSerial933=0,supporterPending933=null;
+const supporterDev933=()=>supporterStorefrontMode933==='development'&&cosmeticTest917;
+const supporterBilling933=()=>supporterStorefrontMode933==='billing-preview';
+const supporterEnabled933=()=>supporterDev933()||supporterBilling933();
+const supporterPrice933=item=>typeof supporterPrices933[item.key]==='number'?'£'+(supporterPrices933[item.key]/100).toFixed(2):'Unavailable';
+const supporterEl933=(tag,cls,text)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+function supporterButton933(text,action,cls=''){const b=supporterEl933('button',cls,text);b.type='button';b.onclick=action;return b}
+function supporterQuick933(){
+ if(!supporterEnabled933()||mode!=='world'||modal||worldHandoff8519||transport84||area840||storyWalking811())return;
+ shopPanel911();
+}
+const supporterHUD933=$('mobileShop933');supporterHUD933.hidden=!supporterEnabled933();supporterHUD933.onclick=supporterQuick933;
+const supporterClose933=close;close=function(...args){$('overlay').classList.remove('storefront933');return supporterClose933(...args)};$('close').onclick=close;
+const supporterQuest933=questPanel;questPanel=function(...args){$('overlay').classList.remove('storefront933');return supporterQuest933(...args)};
+function supporterCheck933(action,key,note){
+ if(!supporterBilling933()||!note)return;
+ if(!window.TaurewildBilling||typeof window.TaurewildBilling.postMessage!=='function'){
+  note.textContent='Google Play price checks require a supported Android debug app. No charges.';return;
+ }
+ const id=++supporterSerial933;supporterPending933={id,note};note.textContent='Checking Google Play… No purchase will be attempted.';
+ try{
+  window.TaurewildBilling.onmessage=event=>{
+   try{const data=JSON.parse(event.data),pending=supporterPending933;if(!pending||data.id!==pending.id||typeof data.message!=='string')return;supporterPending933=null;if(pending.note.isConnected)pending.note.textContent=data.message;}catch{}
+  };
+  window.TaurewildBilling.postMessage(JSON.stringify(action==='catalog'?{action,key,id}:{action,id}));
+ }catch{supporterPending933=null;note.textContent='Google Play is not available. No charges.'}
+}
+// Draw shelf illustrations from the existing game's authored sprites and cosmetic
+// renderers, not a new image pack. A static card has zero ongoing animation cost.
+function supporterArt933(item){
+ const c=document.createElement('canvas');c.width=192;c.height=126;c.setAttribute('role','img');c.setAttribute('aria-label',item.name+' preview');
+ const paint=()=>{
+  if(!c.isConnected)return;
+  const q=c.getContext('2d');q.clearRect(0,0,192,126);q.imageSmoothingEnabled=false;
+  const grad=q.createLinearGradient(0,0,0,126);grad.addColorStop(0,'#263650');grad.addColorStop(1,'#102a36');q.fillStyle=grad;q.fillRect(0,0,192,126);
+  q.fillStyle=item.color||'#d5b77e';q.globalAlpha=.12;q.beginPath();q.ellipse(96,77,70,42,0,0,Math.PI*2);q.fill();q.globalAlpha=1;
+  if(item.category==='style'){
+   const style=cosLook917();style[item.slot==='coat'?0:1]=item.dyeIndex;let w=walk24(0,0,style);
+   if(w?.width){let fit=Math.min(104/w.width,109/w.height);q.drawImage(w,96-w.width*fit/2,115-w.height*fit,w.width*fit,w.height*fit)}
+   const face=face893(style);if(face?.naturalWidth){let p=tint24(face,'face',style),fit=Math.min(75/p.width,88/p.height);q.drawImage(p,15,22,p.width*fit,p.height*fit);}
+  }else if(item.slot==='home'){
+   const rug=rug917(136,74,item);q.drawImage(rug,28,26);
+  }else if(item.items){
+   for(let i=0;i<item.items.length;i++){const part=cosMap917.get(item.items[i]);if(!part)continue;cosMark917(q,38+i*29,71,1.7,{...part,shape:part.shape||'diamond'});}
+   q.fillStyle='#f7df9f';q.font='bold 13px system-ui';q.textAlign='center';q.fillText('5 EXCLUSIVE COSMETICS',96,108);
+  }else if(item.slot==='banner'){
+   q.fillStyle='#223649';q.fillRect(15,38,162,50);q.strokeStyle=item.color;q.lineWidth=3;q.strokeRect(15,38,162,50);cosMark917(q,48,63,2,item);q.fillStyle='#f5dfb5';q.font='bold 10px system-ui';q.fillText('EXPLORER',78,59);q.fillText('GUILD',78,73);
+  }else{
+   const id=party[lead]?.id||'0-0',im=testArt(id,'front',()=>paint());if(im?.complete&&im.naturalWidth){const b=dexAlpha904(im);if(b){const fit=Math.min(91/b.w,92/b.h);q.drawImage(im,b.x,b.y,b.w,b.h,96-b.w*fit/2,108-b.h*fit,b.w*fit,b.h*fit);}}
+   else if(!im)monster(q,id,96,102,.43,1,0);
+   if(item.slot==='capture'||item.slot==='entry')cosFlourish917(q,96,60,.32,item,36);
+   else cosMark917(q,151,35,2.3,item);
+  }
+ };
+ // Defer until the canvas is in its shelf. A loading portrait/hero may repaint once.
+ queueMicrotask(paint);
+ if(item.category==='style'){for(const im of [portraits24[profile.gender],heroSheets8166[profile.gender]])if(im&&!im.complete)im.addEventListener('load',paint,{once:true})}
+ return c
+}
+function supporterFrame933(title,subtitle){
+ if(mode!=='world'||!supporterEnabled933())return null;
+ const el=pausePanel811('shop911',title,subtitle,[]);if(!el)return null;
+ const overlay=$('overlay');overlay.classList.add('cosOverlay917','storefront933');el.classList.add('cosShop917');el.replaceChildren();
+ const header=supporterEl933('div','supporterHeader933'),brand=supporterEl933('div','supporterBrand933');
+ brand.append(supporterEl933('span','supporterKicker933','TAUREWILD • SUPPORTER COLLECTION'),supporterEl933('h2','',title),supporterEl933('p','',subtitle));
+ header.append(brand,supporterButton933('✕  Close',close,'supporterClose933'));el.append(header);return el
+}
+function supporterNote933(el,text){let n=supporterEl933('p','supporterNote933',text);n.setAttribute('role','status');el.append(n);return n}
+function supporterShelf933(category=supporterCategory933){
+ if(!supporterEnabled933()||mode!=='world')return;
+ if(!cosGroups917.some(g=>g[0]===category)&&category!=='collection')category='style';
+ supporterCategory933=category;
+ const el=supporterFrame933('Supporter shop',supporterDev933()?'OPTIONAL COSMETICS · TEST SHOP · NO CHARGES':'OPTIONAL COSMETICS · ANDROID PREVIEW · NO CHARGES');if(!el)return;
+ const body=supporterEl933('div','supporterLayout933'),rail=supporterEl933('nav','supporterRail933'),right=supporterEl933('div','supporterRight933');
+ rail.setAttribute('aria-label','Shop categories');
+ for(const [id,name,icon] of [...cosGroups917,['collection','My collection','idcard']]){
+  const b=supporterButton933(name,()=>supporterShelf933(id),'supporterCategory933');b.prepend(pauseIcon8550(icon));b.setAttribute('aria-pressed',String(id===category));if(id===category)b.classList.add('active');rail.append(b)
+ }
+ const group=cosGroups917.find(x=>x[0]===category),items=category==='collection'?cosItems917.filter(ownedCos917):cosCatalog917.filter(x=>x.category===category);
+ const shelf=supporterEl933('div','supporterCards933');shelf.setAttribute('aria-label',group?group[1]:'My collection');
+ right.append(supporterEl933('h3','supporterGroup933',group?.[1]||'My collection'));
+ for(const item of items){
+  const card=supporterEl933('article','supporterCard933'),owned=ownedCos917(item),equipped=item.slot&&equippedCos917(item.slot)?.key===item.key;
+  const badge=supporterEl933('span','supporterBadge933',owned?(equipped?'EQUIPPED':'OWNED'):(item.items?'5-ITEM COLLECTION':'VISUAL ONLY'));
+  card.style.setProperty('--item-accent',item.color||'#d5b77e');
+  card.append(badge,supporterArt933(item),supporterEl933('h4','',item.name),supporterEl933('p','supporterDesc933',item.description),
+    supporterButton933(owned?(equipped?'Manage equipped':'View owned'):'Preview · '+supporterPrice933(item),()=>supporterDetail933(item.key,category),'supporterAction933'));
+  shelf.append(card);
+ }
+ if(!items.length)shelf.append(supporterEl933('div','supporterEmpty933','Your collection is empty. Browse the optional cosmetics to see what each item looks like.'));
+ right.append(shelf);body.append(rail,right);el.append(body);
+ const footer=supporterEl933('div','supporterFooter933');
+ const note=supporterNote933(footer,'All creatures, story and gameplay remain free. Prices are proposed GBP; no charge is possible in this build.');
+ if(supporterBilling933())footer.append(supporterButton933('Check Play purchases',()=>supporterCheck933('restore','',note),'supporterRestore933'));
+ else footer.append(supporterButton933('Restore test collection',()=>{cosOwned917=readCos917();supporterShelf933('collection')},'supporterRestore933'));
+ footer.append(supporterButton933('Back to menu',pauseExit811,'supporterBack933'));el.append(footer);
+ tvFocus(rail.querySelector('.active')||shelf.querySelector('button'),false)
+}
+function supporterDetail933(key,category){
+ if(!supporterEnabled933()||mode!=='world')return;
+ const item=cosMap917.get(key);if(!item)return;
+ const owned=ownedCos917(item),equipped=item.slot&&equippedCos917(item.slot)?.key===key;
+ const el=supporterFrame933(item.name,owned?'OWNED COSMETIC':'ONE-TIME COSMETIC • '+supporterPrice933(item)+' PROPOSED');if(!el)return;
+ const detail=supporterEl933('div','supporterDetail933'),art=supporterArt933(item),info=supporterEl933('div','supporterDetailInfo933');
+ info.append(supporterEl933('h3','',item.name),supporterEl933('p','',item.description),supporterEl933('p','supporterFine933','Purely cosmetic. No changes to creature stats, capture odds, quests or battle mechanics.'));
+ const note=supporterNote933(info,supporterDev933()?'Development preview. You can test this cosmetic without paying.':'Read-only billing preview. No purchase or entitlement can be granted.');
+ if(supporterBilling933())info.append(supporterButton933('Check Google Play price · No charge',()=>supporterCheck933('catalog',key,note),'supporterAction933'));
+ if(supporterDev933()&&!owned)info.append(supporterButton933('Test unlock · No charge',()=>{if(unlockCos917(item))supporterDetail933(key,category);else note.textContent='Could not save test ownership. Try again.'},'supporterAction933'));
+ if(supporterDev933()&&owned&&item.slot)info.append(supporterButton933(equipped?'Unequip cosmetic':'Equip cosmetic',()=>{if(equipCos917(item,equipped))supporterDetail933(key,category);else note.textContent='Could not save cosmetic. Try again.'},'supporterAction933'));
+ if(supporterDev933()&&owned&&item.items)info.append(supporterButton933('View items in my collection',()=>supporterShelf933('collection'),'supporterAction933'));
+ if(equipped&&item.slot==='emote')info.append(supporterButton933('Use emote',playCosEmote917));
+ info.append(supporterButton933('← Back to shop',()=>supporterShelf933(category),'supporterBack933'));detail.append(art,info);el.append(detail);
+ tvFocus(info.querySelector('button'),false);
+}
+shopPanel911=function(){supporterShelf933(supporterCategory933)};
+cosCategoryMenu917=function(category){supporterShelf933(category)};
+cosCollection917=function(){supporterShelf933('collection')};
+
+boot826.engineVersion='9.0.34';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
