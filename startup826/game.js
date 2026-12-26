@@ -93,7 +93,19 @@ function recoveryEffect8563(k,c){let r=recovery8563[k],hp=c.hp,pp=recoveryMissin
 function recoveryReason8563(k,c){let r=recovery8563[k];if(!bagCount8522(k))return 'None remaining.';if(!c)return party.some(v=>recoveryEligible8563(k,v))?'':r.revive?'No fainted companions.':r.pp?'No living companions with missing PP.':r.hp?'No eligible wounded or afflicted companions.':'No matching active ailment (ailments expire after battle).';if(recoveryEligible8563(k,c))return '';if(r.revive)return 'This companion has not fainted.';if(c.hp<=0)return 'This companion has fainted.';if(r.pp)return 'All equipped moves have full PP.';if(r.cure&&!r.hp)return 'No matching active ailment.';return r.cure?'Already at full HP with no active ailment.':'Already at full HP.';}
 function recoveryTargetTag8563(k,c){let r=recovery8563[k],bits=[];if(r?.pp)bits.push(recoveryMissingPP8563(c)+' PP missing');let st=statusLabel848(c);if(st)bits.push(st);return bits.join(' · ');}
 const prices={basic:20,great:60,ancient:140,potion:35,revive:75,charm:90,lure:50,treat:15};const labels={basic:'Binding crystal',great:'Greater crystal',ancient:'Ancient crystal',potion:'Healing tonic',revive:'Revive herb',charm:'Training charm',lure:'Weather lure',treat:'Luna treat'};
-let trainerWins=new Set();let questState={},picked=new Set(),discoveredAncients=new Set();let timeOfDay='Day',solarSeconds830=9*3600,solarMinute830=-1;let profile={gender:'male',name:'Explorer'},playerDir=0,playerRunning=false;const legacySaveKey='riftbound-v800-tidewake-foundation';let activeSlot=1,saveKey=legacySaveKey;const slotKey=n=>n===1?legacySaveKey:legacySaveKey+'-slot-'+n;function slotData(n){try{return JSON.parse(localStorage.getItem(slotKey(n)))}catch(e){return null}}function slotExists(n){return !!slotData(n)?.party?.length}let trackedQuestId=null,companionOn=true,creatureNotes={};
+let trainerWins=new Set();let questState={},picked=new Set(),discoveredAncients=new Set();let timeOfDay='Day',solarSeconds830=9*3600,solarMinute830=-1;let profile={gender:'male',name:'Explorer'},playerDir=0,playerRunning=false;const legacySaveKey='riftbound-v800-tidewake-foundation';let activeSlot=1,saveKey=legacySaveKey;const slotKey=n=>n===1?legacySaveKey:legacySaveKey+'-slot-'+n;// Do not mistake an existing unreadable save for an empty slot.
+function slotSnapshot936(n){
+ let raw;try{raw=localStorage.getItem(slotKey(n))}catch(_){return {state:'unavailable',raw:null,data:null}}
+ if(raw===null)return {state:'empty',raw,data:null};
+ try{
+  const d=JSON.parse(raw);
+  const valid=Array.isArray(d?.party)&&d.party.length>0&&d.party.every(c=>c&&typeof c.id==='string'&&
+   Object.prototype.hasOwnProperty.call(byId,d.roster===8?(dex8Rollback[c.id]||c.id):c.id)&&Number.isFinite(c.lv));
+  return {state:valid?'ready':'damaged',raw,data:valid?d:null};
+ }catch(_){return {state:'damaged',raw,data:null}}
+}
+function slotData(n){try{return JSON.parse(localStorage.getItem(slotKey(n)))}catch(e){return null}}
+function slotExists(n){return slotSnapshot936(n).state==='ready'}let trackedQuestId=null,companionOn=true,creatureNotes={};
 let dungeonActive91=null;
 function save(quiet=false){try{localStorage.setItem(saveKey,JSON.stringify({layout:73,roster:9,xpCurve831:1,statGrowth835:1,trackedQuestId,companionOn,creatureNotes,trainerWins:[...trainerWins],discoveredAncients:[...discoveredAncients],questState,picked:[...picked],profile,party,storage,lead,coins,bag,caught:[...caught],bosses:[...bosses],p:dungeonActive91?dungeonActive91.returnPoint:{x:p.x,y:p.y},worldTime,weather,weatherTimer,timeOfDay,solarSeconds830}));if(!quiet)say('Expedition saved on this browser.');return writeResult25(true)}catch(e){if(!quiet)say('Save failed. Keep the game open.');return writeResult25(false)}}
 function load(){dungeonActive91=null;trackedQuestId=null;companionOn=true;creatureNotes={};try{let s=JSON.parse(localStorage.getItem(saveKey));if(s&&s.roster===8&&s.party?.length){try{if(!localStorage.getItem(saveKey+'-pre-rollback9'))localStorage.setItem(saveKey+'-pre-rollback9',JSON.stringify(s))}catch(e){};s.party=s.party.map(c=>{let id=dex8Rollback[c.id]||c.id;if(!byId[id])return c;let oldStage=c.id.startsWith('m')?2:Number(c.id.split('-')[1]),oldMax=26+c.lv*3+oldStage*12+(c.id==='m5'?280:c.id.startsWith('m')?50:0);let next={...c,id};next.hp=c.hp<=0?0:Math.max(1,Math.min(statsFor(next).hp,Math.round(c.hp/oldMax*statsFor(next).hp)));next.pp=moveDefs(next).map((m,i)=>Math.min(m.max,c.pp?.[i]??m.max));return next});s.caught=[...new Set((s.caught||[]).map(id=>dex8Rollback[id]||id).filter(id=>byId[id]))];s.roster=9;try{localStorage.setItem(saveKey,JSON.stringify(s))}catch(e){}}if(s&&s.party?.length&&s.party.every(c=>byId[c.id])){profile={gender:s.profile?.gender==='female'?'female':'male',name:String(s.profile?.name||'Explorer').slice(0,20)};trainerWins=new Set(s.trainerWins||[]);questState=s.questState||{};companionOn=s.companionOn!==false;creatureNotes=s.creatureNotes||{};trackedQuestId=typeof s.trackedQuestId==='string'?s.trackedQuestId:null;discoveredAncients=new Set(s.discoveredAncients||s.bosses||[]);picked=new Set(s.picked||[]);party=s.party.slice();storage=Array.isArray(s.storage)?s.storage.filter(c=>c&&byId[c.id]):[];if(!s.statGrowth835){for(const c of [...party,...storage]){let old=legacyStats835(c).hp,next=statsFor(c).hp;c.hp=c.hp<=0?0:Math.max(1,Math.min(next,Math.round(c.hp/old*next)));}}if(!s.xpCurve831){for(const c of [...party,...storage]){let old=Math.max(1,c.lv*8);c.xp=Math.max(0,Math.min(xpCap831(c.lv)-1,Math.floor((Number(c.xp)||0)/old*xpCap831(c.lv))));}}lead=s.lead||0;fixParty86();coins=s.coins;bag={basic:0,great:0,ancient:0,potion:0,revive:0,charm:0,lure:0,treat:0,...s.bag};caught=new Set(s.caught);bosses=new Set(s.bosses);let old=s.layout!==73,px=s.p.x,py=s.p.y;if(old){let west=px>=3.5&&px<=13.2&&py>=18&&py<=30.4,east=px>=65&&px<=77&&py>=29&&py<=39;px=west?px+4.25:east?px+35.5:px*1.5;py=west?py+11.85:east?py+17:py*1.5}p.x=px;p.y=py;pet.x=p.x-.5;pet.y=p.y+.5;cam.x=p.x;cam.y=p.y;worldTime=s.worldTime||0;timeOfDay=['Day','Evening','Night'].includes(s.timeOfDay)?s.timeOfDay:'Day';solarSeconds830=Number.isFinite(s.solarSeconds830)&&s.solarSeconds830>=0?s.solarSeconds830:solarStart830(timeOfDay);timeOfDay=solarPhase830(solarSeconds830);solarMinute830=-1;weather=s.weather||'Clear';weatherTimer=s.weatherTimer||0;return true}}catch(e){}return false}let loaded=load();mode='title';
@@ -1001,7 +1013,7 @@ if(k==='inn'){el.innerHTML='<div class="card"><h2>Rest at the village inn</h2><p
 else if(k==='healer'){el.innerHTML='<div class="card"><h2>Welcome, explorer.</h2><p>I can restore every creature in your party, including their HP and move charges. Return here whenever you need to rest.</p></div>';let b=document.createElement('button');b.className='primary';b.textContent='Heal entire party · Free';b.style.marginTop='12px';b.onclick=()=>{healParty();say('Your healer restored the entire party.');close();update()};el.append(b)}
 else if(k==='supplies'){let detail={basic:'Used during battle',great:'Used during battle',ancient:'Used during battle',potion:'Choose a wounded companion',revive:'Choose a fainted companion',charm:'Choose a companion · level-scaled XP (80–440)',lure:'Change weather to next state',treat:'Feed Luna in battle to earn three obedient attacks'};for(let key of Object.keys(prices)){let row=document.createElement('div');row.className='shoprow';row.innerHTML='<div><b>'+labels[key]+' · '+bag[key]+'</b><p>'+detail[key]+'</p></div>';let b=document.createElement('button');b.textContent='Use';b.disabled=!bag[key]||['basic','great','ancient','treat'].includes(key)||(key==='potion'&&!party.some(c=>itemEligible848(key,c)))||(key==='revive'&&!party.some(c=>!c.hp));b.onclick=()=>{if(b.disabled)return;if(['potion','revive','charm'].includes(key))return worldItem848(key);bag[key]--;let c=party[lead];if(key==='potion'){healUntil=clock+1.25;c.hp=Math.min(statsFor(c).hp,c.hp+45);say('Healing tonic restored HP.')}else if(key==='revive'){healUntil=clock+1.25;let f=party.find(c=>!c.hp);f.hp=Math.ceil(statsFor(f).hp*.5);say(species(f).name+' recovered.')}else if(key==='charm'){let earned=trainingCharmXP920(c);say('Training charm: '+earned+' XP.'+award(c,earned))}else if(key==='lure'){let order=['Clear','Overcast','Wind','Rain','Storm','Fog','Heatwave',...(timeOfDay==='Night'?['Moonlit']:[])];weather=order[(order.indexOf(weather)+1)%order.length];weatherTimer=0;weatherChanged829();say('The weather is now '+weather+'.')}sfx('success');save(true);update();if(evolutionQueue.length)close();else open('supplies')};row.append(b);el.append(row)}}else if(k==='market'){marketBuild8521(el)}
 else{qButton(el,'Guardian dungeons',dungeonDirectory91);qButton(el,'Creature storage · '+storage.length,()=>openStorage86());qButton(el,'Critterdex',()=>openPedia84());if(riftState812()&&!tiActive809())qButton(el,'Rift Journal · '+riftSealCount812()+'/7',riftJournal812);qButton(el,companionOn?'Return companion to crystal':'Summon active companion',toggleCompanion84);qButton(el,'Quests',openQuests);if(tiActive809())qButton(el,'Test console',tiConsoleMenu809);let h=document.createElement('h3');h.textContent='Your party · '+party.length+'/6 creatures';el.append(h);let cards=document.createElement('div');cards.className='cards';el.append(cards);party.forEach((c,i)=>{let a=species(c),d=document.createElement('div');d.className='card'+(a.myth?' myth':'');let v=document.createElement('canvas');v.width=200;v.height=135;d.append(v);monster(v.getContext('2d'),c.id,100,119,.85,1,0);let text=document.createElement('div');text.innerHTML=`<b>${a.name} · Lv. ${c.lv}</b><div class="small">${typeText836(a)} · HP ${c.hp}/${statsFor(c).hp}</div><div class="line">ATK ${statText834(statsFor(c).atk)} · DEF ${statText834(statsFor(c).def)} · SPD ${statsFor(c).spd}</div><div class="line">XP ${c.xp}/${xpCap831(c.lv)}</div><div class="line">${a.legendary?'Legendary · No evolution':a.myth?'Mythical':a.standalone?'Standalone · No evolution':a.s<a.lv.length?'Next evolution at Lv. '+a.lv[a.s]:'Fully evolved'}</div>`;d.append(text);let b=document.createElement('button');b.textContent=i===lead?'Active companion':'Select';b.disabled=i===lead||!c.hp;b.onclick=()=>{lead=i;save(true);update();open('journal');say(a.name+' is your active companion.')};d.append(b);cards.append(d)});let h2=document.createElement('h3');h2.textContent='Evolution catalogue · '+[...caught].filter(id=>testVisible(byId[id])).length+'/'+testRoster.length+' registered · art test';el.append(h2);let cat=document.createElement('div');cat.className='cards';el.append(cat);defs.forEach((d,i)=>{if(!testTypes.has(d.type))return;let card=document.createElement('div');card.className='card';card.innerHTML='<b>'+d.names[0]+' family · '+d.type+'</b>';let strip=document.createElement('div');strip.style.cssText='display:flex;align-items:center;gap:3px;flex-wrap:wrap';d.names.forEach((n,j)=>{let v=document.createElement('canvas');v.width=124;v.height=112;v.style.cssText='width:72px;height:72px;image-rendering:pixelated';monster(v.getContext('2d'),i+'-'+j,62,101,.62,1,0);let cell=document.createElement('div');cell.style.cssText='text-align:center;font-size:10px;flex:1;min-width:60px';cell.append(v,document.createTextNode(n+(j?' · Lv '+d.lv[j-1]:'')));strip.append(cell)});card.append(strip);cat.append(card)});ancients.forEach((a,i)=>{let card=document.createElement('div');card.className='card myth';let pic=document.createElement('canvas');pic.width=200;pic.height=145;monster(pic.getContext('2d'),'m'+i,100,125,.85,1,0);card.append(pic);card.insertAdjacentHTML('beforeend','<b>✦ '+a.name+'</b><div class="small">Lv. '+a.level+' · '+typeText836(a)+' · '+a.site+'</div><p>'+a.lore+'</p><div class="line">'+(bosses.has('m'+i)?'Captured':'Uncaptured')+'</div>');cat.append(card)})}}
-function close(){delete $('overlayBody').dataset.panelPurpose928;atlasState=null;$('overlay').classList.remove('atlasOverlay');modal='';$('overlay').hidden=true;cv.focus()}$('close').onclick=close;$('timeChoice').onclick=()=>{if(mode!=='world')return;if(!safe(p.x,p.y)){say('Return to Tidewake or Eastwatch to rest and change the time of day.');return}open('inn')};$('map').onclick=()=>open('map');$('journal').onclick=()=>open('journal');$('pedia').onclick=()=>openPedia84();$('quests').onclick=openQuests;$('supplies').onclick=()=>open('supplies');$('save').onclick=()=>{if(mode==='world')save();else say('Finish the encounter before saving.')};$('interact').onclick=interact;
+function close(){delete $('overlayBody').dataset.panelPurpose928;atlasState=null;$('overlay').classList.remove('atlasOverlay');modal='';$('overlay').hidden=true;cv.focus({preventScroll:true})}$('close').onclick=close;$('timeChoice').onclick=()=>{if(mode!=='world')return;if(!safe(p.x,p.y)){say('Return to Tidewake or Eastwatch to rest and change the time of day.');return}open('inn')};$('map').onclick=()=>open('map');$('journal').onclick=()=>open('journal');$('pedia').onclick=()=>openPedia84();$('quests').onclick=openQuests;$('supplies').onclick=()=>open('supplies');$('save').onclick=()=>{if(mode==='world')save();else say('Finish the encounter before saving.')};$('interact').onclick=interact;
 let selectedGender='male';const titleCanvas=$('titleArt'),tt=titleCanvas.getContext('2d');
 const cinematicTitle=$('titleScreen');
 function finishTitleIntro(){cinematicTitle.classList.add('introDone')}
@@ -1028,15 +1040,42 @@ function drawTitle(t){
  tt.globalAlpha=1;
 }
 function titlePage(id){cinematicTitle.classList.toggle('cinematicMain',id==='titleMain');if(id!=='titleMain')finishTitleIntro();for(let a of ['titleMain','titleSelect','titleOptions','titleCreditPage','titleSlots','storyIntro810','welcome923'])$(a).hidden=a!==id;syncTitle()}
-function syncTitle(){ $('titleContinue').disabled=![1,2,3].some(slotExists)&&!loaded;$('titleContinue').classList.toggle('primary',!$('titleContinue').disabled);$('titleNew').classList.toggle('primary',$('titleContinue').disabled);$('saveHint').textContent=[1,2,3].filter(slotExists).length+' / 3 save slots used';$('titleAudio').textContent=!musicOn?'♪ Music muted':musicStarted?'♪ Soundtrack enabled':'♪ Enable soundtrack';$('titleMusicVol').value=Math.round(musicVolume*100);$('titleSfxVol').value=Math.round(effectsVolume*100);$('titleMusicMute').textContent='Music: '+(musicOn?'on':'off');$('titleSfxMute').textContent='SFX: '+(sound?'on':'off');$('maleChoice').setAttribute('aria-pressed',String(selectedGender==='male'));$('femaleChoice').setAttribute('aria-pressed',String(selectedGender==='female'));}
+function syncTitle(){ $('titleContinue').disabled=![1,2,3].some(slotExists)&&!loaded;$('titleContinue').classList.toggle('primary',!$('titleContinue').disabled);$('titleNew').classList.toggle('primary',$('titleContinue').disabled);const summaries936=[1,2,3].map(slotSnapshot936),unreadable936=summaries936.filter(d=>d.state==='damaged').length;
+ $('saveHint').textContent=summaries936.some(d=>d.state==='unavailable')?'Save storage unavailable — please retry':summaries936.filter(d=>d.state!=='empty').length+' / 3 save slots used'+(unreadable936?' · '+unreadable936+' unreadable':'');$('titleAudio').textContent=!musicOn?'♪ Music muted':musicStarted?'♪ Soundtrack enabled':'♪ Enable soundtrack';$('titleMusicVol').value=Math.round(musicVolume*100);$('titleSfxVol').value=Math.round(effectsVolume*100);$('titleMusicMute').textContent='Music: '+(musicOn?'on':'off');$('titleSfxMute').textContent='SFX: '+(sound?'on':'off');$('maleChoice').setAttribute('aria-pressed',String(selectedGender==='male'));$('femaleChoice').setAttribute('aria-pressed',String(selectedGender==='female'));}
 function beginWorld(){ignoredEncounter=null;encounterGrace=.5;if(blocked(p.x,p.y)){let ox=p.x,oy=p.y,isl=islandOf(ox,oy),found=null;outer:for(let r=.5;r<=8;r+=.5)for(let i=0;i<24;i++){let x=ox+r*Math.cos(i*Math.PI/12),y=oy+r*Math.sin(i*Math.PI/12);if(islandOf(x,y)===isl&&!blocked(x,y)){found={x,y};break outer}}Object.assign(p,found||{x:24,y:21});Object.assign(pet,{x:p.x-.5,y:p.y+.5});Object.assign(cam,{x:p.x,y:p.y})}mode='world';modal='';battle=null;keys.clear();touch=[0,0];$('overlay').hidden=true;$('titleScreen').hidden=true;showBattle(false);setMusicScene('world');startMusic();update();drawMap(mg,180,145);cv.focus()}
 function resetGame(){dungeonActive91=null;storage=[];trackedQuestId=null;companionOn=true;creatureNotes={};companionFx=null;evolutionQueue.length=0;evolutionScene=null;footprints.length=0;stepDistance=0;profile={gender:selectedGender,name:$('playerName').value.trim().slice(0,20)||'Explorer'};party=[create('0-0',5)];lead=0;companionOn=false;coins=100;bag={basic:0,great:0,ancient:0,potion:2,revive:0,charm:0,lure:0,treat:0};caught=new Set();bosses=new Set();trainerWins=new Set();questState={__begin810:{stage:'unbonded',starter:null,rival:null,result:null,beyond811:{step:'intro',fresh:true}}};picked=new Set();discoveredAncients=new Set();Object.assign(p,{x:24,y:21,phase:0,face:1});Object.assign(pet,{x:23.5,y:21.5,face:1,phase:0});Object.assign(cam,{x:24,y:21});playerDir=0;worldTime=0;solarSet830($('startTime').value);weather='Clear';weatherTimer=0;wild.forEach(o=>{o.removed=false;o.respawn=0;if(!o.myth){o.index=(o.index+(timeOfDay==='Night'?2:0))%o.pool.length;assignEncounter(o)}o.x=o.tx=o.hx;o.y=o.ty=o.hy;o.wait=0});loaded=save(true);say('Welcome to Tidewake, '+profile.name+'! Visit Alison at the Village Hall to choose your first companion.');beginWorld()}
-function configureNew(){startMusic();selectedGender='male';$('playerName').value='';$('newWarning').textContent=loaded?'Starting a new expedition will replace the selected slot.':'Creating expedition in slot '+activeSlot;titlePage('titleSelect')} $('maleChoice').onclick=()=>{selectedGender='male';syncTitle()};$('femaleChoice').onclick=()=>{selectedGender='female';syncTitle()};$('beginGame').onclick=()=>{if(loaded&&!window.confirm('Replace only save slot '+activeSlot+'?'))return;welcomeBegin923()};$('titleContinue').onclick=()=>showSlots(false);$('titleNew').onclick=()=>showSlots(true);$('titleSettings').onclick=()=>{startMusic();titlePage('titleOptions')};$('titleCredits').onclick=()=>{startMusic();titlePage('titleCreditPage')};document.querySelectorAll('.titleBack').forEach(b=>b.onclick=()=>titlePage('titleMain'));$('titleAudio').onclick=()=>{musicOn=true;startMusic();saveAudio();syncTitle()};$('titleMusicVol').oninput=e=>{musicVolume=+e.target.value/100;showAudio();saveAudio()};$('titleSfxVol').oninput=e=>{effectsVolume=+e.target.value/100;showAudio();saveAudio()};$('titleMusicMute').onclick=()=>{musicOn=!musicOn;if(musicOn)startMusic();else stopOtherTracks(null);showAudio();saveAudio();syncTitle()};$('titleSfxMute').onclick=()=>{sound=!sound;showAudio();saveAudio();syncTitle()};$('toTitle').onclick=()=>{if(mode!=='world'||modal){say('Close the menu or finish the encounter before returning to title.');return}if(!save(true)){say('Cannot save in this browser.');if(!window.confirm('Browser storage unavailable. Return to title anyway?'))return}loaded=true;mode='title';keys.clear();touch=[0,0];$('titleScreen').hidden=false;titlePage('titleMain');setMusicScene('title');startMusic()};
+function configureNew(){startMusic();selectedGender='male';$('playerName').value='';const status936=slotSnapshot936(activeSlot).state;
+ $('newWarning').textContent=status936==='unavailable'?'Save storage unavailable — return to the title and retry.':status936==='damaged'?'This slot contains an unreadable save. Starting a new expedition will permanently replace it. Choose an empty slot to preserve it.':status936==='ready'?'Starting a new expedition will replace the selected slot.':'Creating expedition in slot '+activeSlot;titlePage('titleSelect')} $('maleChoice').onclick=()=>{selectedGender='male';syncTitle()};$('femaleChoice').onclick=()=>{selectedGender='female';syncTitle()};$('beginGame').onclick=()=>{
+ const selected936=slotSnapshot936(activeSlot);
+ if(selected936.state==='unavailable'){$('newWarning').textContent='Save storage unavailable. No expedition has been replaced.';return;}
+ if(selected936.state==='damaged'&&!window.confirm('Slot '+activeSlot+' contains an unreadable save. Permanently replace only this slot? Choose Cancel to keep it.'))return;
+ if(selected936.state==='ready'&&!window.confirm('Replace only save slot '+activeSlot+'?'))return;
+ welcomeBegin923(selected936.raw)
+ };$('titleContinue').onclick=()=>showSlots(false);$('titleNew').onclick=()=>showSlots(true);$('titleSettings').onclick=()=>{startMusic();titlePage('titleOptions')};$('titleCredits').onclick=()=>{startMusic();titlePage('titleCreditPage')};document.querySelectorAll('.titleBack').forEach(b=>b.onclick=()=>titlePage('titleMain'));$('titleAudio').onclick=()=>{musicOn=true;startMusic();saveAudio();syncTitle()};$('titleMusicVol').oninput=e=>{musicVolume=+e.target.value/100;showAudio();saveAudio()};$('titleSfxVol').oninput=e=>{effectsVolume=+e.target.value/100;showAudio();saveAudio()};$('titleMusicMute').onclick=()=>{musicOn=!musicOn;if(musicOn)startMusic();else stopOtherTracks(null);showAudio();saveAudio();syncTitle()};$('titleSfxMute').onclick=()=>{sound=!sound;showAudio();saveAudio();syncTitle()};$('toTitle').onclick=()=>{if(mode!=='world'||modal){say('Close the menu or finish the encounter before returning to title.');return}if(!save(true)){say('Cannot save in this browser.');if(!window.confirm('Browser storage unavailable. Return to title anyway?'))return}loaded=true;mode='title';keys.clear();touch=[0,0];$('titleScreen').hidden=false;titlePage('titleMain');setMusicScene('title');startMusic()};
 creatureAtlas.addEventListener('load',()=>{Array.from($('starterPreviews').children).forEach((c,i)=>{let q=c.getContext('2d');q.clearRect(0,0,c.width,c.height);monster(q,['0-0','1-0','2-0'][i],48,72,.45,1,0)})});
 for(let id of ['0-0','1-0','2-0']){let c=document.createElement('canvas');c.width=96;c.height=78;c.style.cssText='width:64px;height:52px;image-rendering:pixelated;cursor:pointer';monster(c.getContext('2d'),id,48,72,.45,1,0);c.onclick=()=>{$('starterChoice').value=id};$('starterPreviews').append(c)}
 const slotPage=document.createElement('div');slotPage.id='titleSlots';slotPage.className='titlePage';slotPage.hidden=true;slotPage.innerHTML='<h2 id="slotHeading">Choose a save slot</h2><p>Three independent expeditions · Separate Tidewake test saves · Previous editions unaffected.</p><div id="slotCards" style="display:grid;gap:9px"></div><button id="slotBack">Back</button>';$('titleScreen').append(slotPage);$('slotBack').onclick=()=>titlePage('titleMain');
 function resetWorldEncounters(){for(let o of wild){o.removed=o.myth?bosses.has(o.id):o.reef?reefWins().includes(o.reef):false;o.respawn=0;o.x=o.tx=o.hx;o.y=o.ty=o.hy;o.wait=0;o.rotate=0;if(!o.myth&&!o.reef)assignEncounter(o)}footprints.length=0;stepDistance=0;evolutionQueue.length=0;evolutionScene=null;violetIntro=null;lunaIntro=null;ignoredEncounter=null;encounterGrace=1;}
-function showSlots(isNew){startMusic();$('slotHeading').textContent=isNew?'New game · Choose a slot':'Continue · Choose a slot';let el=$('slotCards');el.replaceChildren();for(let n=1;n<=3;n++){let d=slotData(n),has=!!d?.party?.length,b=document.createElement('button');b.style.cssText='padding:13px;text-align:left;min-width:280px';let pending=d?.questState?.__begin810?.stage==='unbonded';let level=pending?0:d?.party?.length?Math.max(...d.party.map(c=>c.lv)):0;b.textContent='Slot '+n+' · '+(has?(d.profile?.name||'Explorer')+' · Lv '+level+' · '+(pending?0:d.party?.length||0)+' creatures':'Empty')+(has&&isNew?' · replace only this slot':'');b.disabled=!isNew&&!has;b.onclick=()=>{activeSlot=n;saveKey=slotKey(n);loaded=has;if(isNew)configureNew();else if(load()){resetWorldEncounters();say('Welcome back, '+profile.name+'!');beginWorld()}else{say('Unable to load this save slot.');showSlots(false)}};el.append(b)}titlePage('titleSlots')}
+function showSlots(isNew){
+ startMusic();$('slotHeading').textContent=isNew?'New game · Choose a slot':'Continue · Choose a slot';
+ let el=$('slotCards');el.replaceChildren();
+ for(let n=1;n<=3;n++){
+  const snapshot=slotSnapshot936(n),d=snapshot.data,has=snapshot.state==='ready',b=document.createElement('button');
+  b.style.cssText='padding:13px;text-align:left;min-width:280px';
+  const pending=has&&d.questState?.__begin810?.stage==='unbonded',level=!has||pending?0:d.party.reduce((max,c)=>Math.max(max,c.lv),0);
+  const label=has?(String(d.profile?.name||'Explorer').slice(0,20)+' · Lv '+level+' · '+(pending?0:d.party.length)+' creatures'):(snapshot.state==='damaged'?'Unreadable save':snapshot.state==='unavailable'?'Storage unavailable':'Empty');
+  b.textContent='Slot '+n+' · '+label+(isNew&&(has||snapshot.state==='damaged')?' · replace only this slot':'');
+  b.disabled=snapshot.state==='unavailable'||(!isNew&&!has);
+  b.onclick=()=>{
+   const current=slotSnapshot936(n);
+   if(current.state==='unavailable'){showSlots(isNew);return;}
+   if(!isNew&&current.state!=='ready'){showSlots(false);return;}
+   activeSlot=n;saveKey=slotKey(n);loaded=current.state!=='empty';
+   if(isNew)configureNew();else if(load()){resetWorldEncounters();say('Welcome back, '+profile.name+'!');beginWorld()}else{say('Unable to load this save slot.');showSlots(false)}
+  };el.append(b)
+ }
+ titlePage('titleSlots')
+}
 syncTitle();$('titleScreen').addEventListener('click',()=>syncTitle());
 
 
@@ -1067,7 +1106,28 @@ function tvBattleDue878(now,force){
 function tvBattleDelta878(gap,fallback,active){
  return tvNative&&!tvPaused&&!document.hidden&&active&&gap>=0&&gap<.75?Math.min(.25,gap):fallback;
 }
-function frame(now){if(tvNative)tvTick(now);if(modal==='twin8666'){last=now;twFrame871(now);requestAnimationFrame(frame);return}const gap876=(now-last)/1000;let dt=Math.max(0,Math.min(.10,gap876));last=now;const combat878=mode==='battle'||mode==='enter'||mode==='exit',combatDelta878=tvBattleDelta878(gap876,dt,combat878);clock+=combat878?combatDelta878:dt;let modalState=modal?'yes':'no',visualMode=visualMode842();if(root.dataset.mode!==visualMode||root.dataset.modal!==modalState){let priorMode=root.dataset.mode;worldMeasureReset();root.dataset.mode=visualMode;root.dataset.modal=modalState;if(priorMode!==visualMode&&(['battle','evolution'].includes(priorMode)||['battle','evolution'].includes(visualMode)||String(priorMode).endsWith('Intro')||visualMode.endsWith('Intro'))){resize();}if(mode!=='world'||modal){resetJoystick();mobileSprint=false;$('mobileRun').classList.remove('active')}lastPaint=-Infinity}if(!tvPerf||now-lastMusicCheck>=250){updateMusic(dt);lastMusicCheck=now}if(transport84){advanceTravel84(dt,now);requestAnimationFrame(frame);return}if(vulkarothIntro){advanceVulkarothIntro(dt,now);requestAnimationFrame(frame);return}if(violetIntro){advanceVioletIntro(dt,now);requestAnimationFrame(frame);return}if(lunaIntro){advanceLunaIntro(dt,now);requestAnimationFrame(frame);return}if(!worldHandoff8519&&!evolutionScene&&evolutionQueue.length&&((mode==='world'&&!modal)||(mode==='battle'&&!battle.anim&&!battle.next8548))){evolutionScene={...evolutionQueue.shift(),resume:mode,elapsed:0};mode='evolution';keys.clear();touch=[0,0];$('worldHud').hidden=true;$('battleHud').hidden=true;renderLabels(false);beginEvolution85()}if(evolutionScene){drawEvolution(dt,now);requestAnimationFrame(frame);return}if(!worldHandoff8519&&mode==='world'&&!modal&&!storyWalking811()&&!evolutionQueue.length)promptPending852();if(mode==='title'){if(now-lastPaint>=40){drawTitle(clock);lastPaint=now}requestAnimationFrame(frame);return}if(!worldHandoff8519)storyTick811(dt);let [ix,iy]=input(),playing=!worldHandoff8519&&mode==='world'&&!modal&&!storyWalking811(),moving=playing&&(ix||iy)||!!lewisScene8658?.playerMoving;if(mainStory811()?.step==='omen'&&normalField811()&&vfActive806()&&clock-circlePulse811<1.6)playing=false,moving=false;ashWork8600(()=>questCompassUpdate(now));lodgeTick904(dt,playing||combat878&&!modal);if(playing){if((!dungeonActive91&&!rbFloor813)||ascentActive8525()||skyActive8536()){worldTime+=dt;solarTick830(dt);weatherTick829(dt);}if(moving){let speed=keys.has('shift')||keys.has('r')||mobileSprint?230:137;let oldX=p.x,oldY=p.y;moving=ashWork8600(()=>move(p,ix*speed*dt/FX94,iy*speed*dt/FY94));if(moving){recordStep(oldX,oldY);eggWalk8558(oldX,oldY);}playerDir=moving?heading8664((p.x-oldX)*FX94,(p.y-oldY)*FY94,playerDir):heading8664(ix,iy,playerDir);playerRunning=keys.has('shift')||keys.has('r')||mobileSprint;p.phase+=dt*(playerRunning?11:1/.14)}if(!dungeonActive91&&!rbFloor813){aiElapsed+=dt;if(!tvPerf||aiElapsed>=.067){let step=aiElapsed;aiElapsed=0;wild.forEach(o=>{if(o.test809||o.myth||Math.abs(o.x-p.x)<(tvPerf?12:24)&&Math.abs(o.y-p.y)<(tvPerf?12:24)||o.respawn>0)wander(o,step);else{ o.rotate=(o.rotate||0)+step;if(o.rotate>50){o.rotate=0;if(o.pool?.length){o.index=(o.index+1)%o.pool.length;assignEncounter(o)}}}});quests.forEach(o=>{if(Math.hypot(o.x-p.x,o.y-p.y)<(tvPerf?12:24))wanderNPC(o,step)});}questElapsed+=dt;if(!tvPerf||questElapsed>=.12){questElapsed=0;if(!tiActive809())qtick();}if(!tiActive809()){collectSkyRocks();collectShells();}updateRegionMusic(dt);if(vfActive806()&&!rbFloor813&&!tiActive809())for(let o of herbs)if(!picked.has(o.id)&&Math.hypot(p.x-o.x,p.y-o.y)<.78)collectHerb(o);}if(rbFloor813)updateRegionMusic(dt);ashWork8600(()=>touchEncounter(dt));ashWork8600(()=>casualTick8603(dt));ashWork8600(()=>follow827(dt));autosave+=dt;if(autosave>20){autosave=0;save(true)}}lightning=Math.max(0,lightning-dt*2);let a=1-Math.exp(-dt*(rowanWalk811?.returning?3.8:5));let view811=ewFerry8661?.camera|| (rbRowan870&&!modal&&!rbRowan870.returning?{x:rbRowan870.x+rbOffset813,y:rbRowan870.y+rbOffset813}:lewisScene8658?.phase==='depart'?lewisScene8658.actor:rowanWalk811&&storyWalking811()&&!rowanWalk811.returning?rowan811:p);cam.x+=(view811.x-cam.x)*a;cam.y+=(view811.y-cam.y)*a;if(mode==='battle')updateBattle(combatDelta878);if(mode==='enter'||mode==='exit'){let prev=transition,entering=mode==='enter';transition=Math.min(1,transition+combatDelta878/(entering?(battle?.w?.order8540?4.4:egData8632(battle?.w?.trainer?.id)?3.25:1.65):1.25));if(prev<.5&&transition>=.5){transition=.5;paintBattleCover842(transition,entering);if(tvNative&&!entering)handoffDetachBattle926(true);root.dataset.mode=visualMode842();resize();showBattle(entering);if(entering){bars();menu();}lastPaint=-Infinity;}if(transition>=1){if(entering){mode='battle';}else{mode='world';battle=null;if(tvNative){tvWorldNext919=0;tvWorldWindow919=null;tvWorldStable919=0;}setMusicScene('world');cv.focus();}lastPaint=-Infinity;}}syncResults8657();if(!tvPerf||(mode==='battle'||mode==='enter'||mode==='exit'?tvBattleDue878(now,lastPaint===-Infinity):((!modal||ewFerry8661)&&tvWorldDue919(now,lastPaint===-Infinity))||lastPaint===-Infinity)){lastPaint=now;let worldPaintStart=performance.now();g.setTransform(D,0,0,D,0,0);if(mode==='battle'||mode==='enter'&&transition>=.5||mode==='exit'&&transition<.5)drawBattle(clock);else ashWork8600(()=>drawWorld(clock,moving));if(mode==='battle')resultsDraw825();if(mode==='enter'||mode==='exit')paintBattleCover842(transition,mode==='enter');else hideBattleCover842();ashWork8600(()=>{renderLabels(mode==='world'&&!modal);});let cpu919=performance.now()-worldPaintStart;worldPerfSample(now,cpu919,moving);tvWorldSample919(now,cpu919,moving,gap876);battleAutoSample919(now,cpu919);if(worldHandoff8519&&mode==='world')worldHandoffPainted8519();}ui+=dt;if(ui>(tvPerf?.75:.2)){ui=0;if(playing){ashWork8600(()=>{drawMap(mg,180,145);});update()}}requestAnimationFrame(frame)}
+// Ordinary menus and dialogue should not cause a delayed camera recenter.
+let dialogueCamera938=null,lastWorldView938=null;
+function cameraFollow938(dt,moving){
+ const a=1-Math.exp(-dt*(rowanWalk811?.returning?3.8:5));
+ const scriptedView=ewFerry8661?.camera||(rbRowan870&&!modal&&!rbRowan870.returning?{x:rbRowan870.x+rbOffset813,y:rbRowan870.y+rbOffset813}:lewisScene8658?.phase==='depart'?lewisScene8658.actor:rowanWalk811&&storyWalking811()&&!rowanWalk811.returning?rowan811:null);
+ const view=scriptedView||p;
+ const ordinary=mode==='world'&&!worldHandoff8519&&!storyWalking811()&&!ewFerry8661;
+ if(!ordinary){dialogueCamera938=null;}
+ else {
+  if(dialogueCamera938&&(Math.hypot(p.x-dialogueCamera938.px,p.y-dialogueCamera938.py)>.03||(!modal&&moving)))dialogueCamera938=null;
+  if(modal&&!dialogueCamera938){
+   // On throttled devices the last painted world frame may predate the
+   // current interpolated camera. Reuse the visible center when nearby.
+   const previous=lastWorldView938;
+   const anchor=previous&&Math.hypot(previous.px-p.x,previous.py-p.y)<1.5&&Math.hypot(previous.x-cam.x,previous.y-cam.y)<2?previous:cam;
+   dialogueCamera938={x:anchor.x,y:anchor.y,px:p.x,py:p.y};
+  }
+  if(dialogueCamera938){cam.x=dialogueCamera938.x;cam.y=dialogueCamera938.y;return;}
+ }
+ cam.x+=(view.x-cam.x)*a;cam.y+=(view.y-cam.y)*a;
+}
+function frame(now){if(tvNative)tvTick(now);if(modal==='twin8666'){last=now;twFrame871(now);requestAnimationFrame(frame);return}const gap876=(now-last)/1000;let dt=Math.max(0,Math.min(.10,gap876));last=now;const combat878=mode==='battle'||mode==='enter'||mode==='exit',combatDelta878=tvBattleDelta878(gap876,dt,combat878);clock+=combat878?combatDelta878:dt;let modalState=modal?'yes':'no',visualMode=visualMode842();if(root.dataset.mode!==visualMode||root.dataset.modal!==modalState){let priorMode=root.dataset.mode;worldMeasureReset();root.dataset.mode=visualMode;root.dataset.modal=modalState;if(priorMode!==visualMode&&(['battle','evolution'].includes(priorMode)||['battle','evolution'].includes(visualMode)||String(priorMode).endsWith('Intro')||visualMode.endsWith('Intro'))){resize();}if(mode!=='world'||modal){resetJoystick();mobileSprint=false;$('mobileRun').classList.remove('active')}lastPaint=-Infinity}if(!tvPerf||now-lastMusicCheck>=250){updateMusic(dt);lastMusicCheck=now}if(transport84){advanceTravel84(dt,now);requestAnimationFrame(frame);return}if(vulkarothIntro){advanceVulkarothIntro(dt,now);requestAnimationFrame(frame);return}if(violetIntro){advanceVioletIntro(dt,now);requestAnimationFrame(frame);return}if(lunaIntro){advanceLunaIntro(dt,now);requestAnimationFrame(frame);return}if(!worldHandoff8519&&!evolutionScene&&evolutionQueue.length&&((mode==='world'&&!modal)||(mode==='battle'&&!battle.anim&&!battle.next8548))){evolutionScene={...evolutionQueue.shift(),resume:mode,elapsed:0};mode='evolution';keys.clear();touch=[0,0];$('worldHud').hidden=true;$('battleHud').hidden=true;renderLabels(false);beginEvolution85()}if(evolutionScene){drawEvolution(dt,now);requestAnimationFrame(frame);return}if(!worldHandoff8519&&mode==='world'&&!modal&&!storyWalking811()&&!evolutionQueue.length)promptPending852();if(mode==='title'){if(now-lastPaint>=40){drawTitle(clock);lastPaint=now}requestAnimationFrame(frame);return}if(!worldHandoff8519)storyTick811(dt);let [ix,iy]=input(),playing=!worldHandoff8519&&mode==='world'&&!modal&&!storyWalking811(),moving=playing&&(ix||iy)||!!lewisScene8658?.playerMoving;if(mainStory811()?.step==='omen'&&normalField811()&&vfActive806()&&clock-circlePulse811<1.6)playing=false,moving=false;ashWork8600(()=>questCompassUpdate(now));lodgeTick904(dt,playing||combat878&&!modal);if(playing){if((!dungeonActive91&&!rbFloor813)||ascentActive8525()||skyActive8536()){worldTime+=dt;solarTick830(dt);weatherTick829(dt);}if(moving){let speed=keys.has('shift')||keys.has('r')||mobileSprint?230:137;let oldX=p.x,oldY=p.y;moving=ashWork8600(()=>move(p,ix*speed*dt/FX94,iy*speed*dt/FY94));if(moving){recordStep(oldX,oldY);eggWalk8558(oldX,oldY);}playerDir=moving?heading8664((p.x-oldX)*FX94,(p.y-oldY)*FY94,playerDir):heading8664(ix,iy,playerDir);playerRunning=keys.has('shift')||keys.has('r')||mobileSprint;p.phase+=dt*(playerRunning?11:1/.14)}if(!dungeonActive91&&!rbFloor813){aiElapsed+=dt;if(!tvPerf||aiElapsed>=.067){let step=aiElapsed;aiElapsed=0;wild.forEach(o=>{if(o.test809||o.myth||Math.abs(o.x-p.x)<(tvPerf?12:24)&&Math.abs(o.y-p.y)<(tvPerf?12:24)||o.respawn>0)wander(o,step);else{ o.rotate=(o.rotate||0)+step;if(o.rotate>50){o.rotate=0;if(o.pool?.length){o.index=(o.index+1)%o.pool.length;assignEncounter(o)}}}});quests.forEach(o=>{if(Math.hypot(o.x-p.x,o.y-p.y)<(tvPerf?12:24))wanderNPC(o,step)});}questElapsed+=dt;if(!tvPerf||questElapsed>=.12){questElapsed=0;if(!tiActive809())qtick();}if(!tiActive809()){collectSkyRocks();collectShells();}updateRegionMusic(dt);if(vfActive806()&&!rbFloor813&&!tiActive809())for(let o of herbs)if(!picked.has(o.id)&&Math.hypot(p.x-o.x,p.y-o.y)<.78)collectHerb(o);}if(rbFloor813)updateRegionMusic(dt);ashWork8600(()=>touchEncounter(dt));ashWork8600(()=>casualTick8603(dt));ashWork8600(()=>follow827(dt));autosave+=dt;if(autosave>20){autosave=0;save(true)}}lightning=Math.max(0,lightning-dt*2);cameraFollow938(dt,moving);if(mode==='battle')updateBattle(combatDelta878);if(mode==='enter'||mode==='exit'){let prev=transition,entering=mode==='enter';transition=Math.min(1,transition+combatDelta878/(entering?(battle?.w?.order8540?4.4:egData8632(battle?.w?.trainer?.id)?3.25:1.65):1.25));if(prev<.5&&transition>=.5){transition=.5;paintBattleCover842(transition,entering);if(tvNative&&!entering)handoffDetachBattle926(true);root.dataset.mode=visualMode842();resize();showBattle(entering);if(entering){bars();menu();}lastPaint=-Infinity;}if(transition>=1){if(entering){mode='battle';}else{mode='world';battle=null;if(tvNative){tvWorldNext919=0;tvWorldWindow919=null;tvWorldStable919=0;}setMusicScene('world');cv.focus();}lastPaint=-Infinity;}}syncResults8657();if(!tvPerf||(mode==='battle'||mode==='enter'||mode==='exit'?tvBattleDue878(now,lastPaint===-Infinity):((!modal||ewFerry8661)&&tvWorldDue919(now,lastPaint===-Infinity))||lastPaint===-Infinity)){lastPaint=now;let worldPaintStart=performance.now();g.setTransform(D,0,0,D,0,0);if(mode==='battle'||mode==='enter'&&transition>=.5||mode==='exit'&&transition<.5)drawBattle(clock);else {ashWork8600(()=>drawWorld(clock,moving));if(mode==='world')lastWorldView938={x:cam.x,y:cam.y,px:p.x,py:p.y};}if(mode==='battle')resultsDraw825();if(mode==='enter'||mode==='exit')paintBattleCover842(transition,mode==='enter');else hideBattleCover842();ashWork8600(()=>{renderLabels(mode==='world'&&!modal);});let cpu919=performance.now()-worldPaintStart;worldPerfSample(now,cpu919,moving);tvWorldSample919(now,cpu919,moving,gap876);battleAutoSample919(now,cpu919);if(worldHandoff8519&&mode==='world')worldHandoffPainted8519();}ui+=dt;if(ui>(tvPerf?.75:.2)){ui=0;if(playing){ashWork8600(()=>{drawMap(mg,180,145);});update()}}requestAnimationFrame(frame)}
 root.querySelectorAll('[data-dir]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();pointer=e.pointerId;b.setPointerCapture(pointer);touch=b.dataset.dir.split(',').map(Number)});['pointerup','pointercancel','lostpointercapture'].forEach(k=>b.addEventListener(k,e=>{if(e.pointerId===pointer){touch=[0,0];pointer=null}}))});window.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||mode==='title')return;let k=e.key.toLowerCase();if(!['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift','r','z','x','enter','e','j','m','q','escape','1','2','3','4'].includes(k))return;e.preventDefault();if(mode==='evolution'){if(!e.repeat&&['z','enter','x','escape'].includes(k))skipEvolution85();return}if(mode==='battle'){if(!e.repeat)battleKey(k);return}if(mode!=='world')return;if(modal){if(modal==='map'&&atlasState){if(['x','escape'].includes(k))close();else if(k.startsWith('arrow'))atlasAction(k.slice(5));else if(k==='z'||k==='enter')atlasAction('in');else if(k==='r')atlasAction('home');else if(k==='m')atlasAction('island');else if(k==='j')atlasAction('out');return}if(!e.repeat&&['x','escape'].includes(k))close();return}keys.add(k);if(!e.repeat){if(k==='e'||k==='z')interact();if(k==='j')open('journal');if(k==='m')open('map');if(k==='q')openQuests()}});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{keys.clear();touch=[0,0]});cv.addEventListener('pointerdown',()=>cv.focus());if(loaded)say('Welcome back! Your saved expedition has been restored.');$('evoSkip85').onclick=skipEvolution85;
 window.__riftTest={props,ponds,worldCleanupBefore,lampKeep90,ashArt88,ashPool88,ashGround88,ashReady:()=>ashReady88,magma,chunk,project,illustratedMap,openStorage86,storeCapture86,storageTransfer86,fixParty86,get storage(){return storage},get battleQuality86(){return battleQuality86},cycleBattleQuality86,townRoad86,enclosureWall87,skipEvolution85,streams,falls,streamCrossings,streamBlocked,bridgeAt,beginTravel84,openSub,openPedia84,toggleCompanion84,get companionOn(){return companionOn},get creatureNotes(){return creatureNotes},get transport84(){return transport84},trackedQuest,questNavTarget,setQuestTrack,questCompassUpdate,worldGraphics:()=>({quality:worldQuality,tier:worldTier,width:cv.width,height:cv.height,scale:D,tvPerf}),cycleWorldQuality,get lunaIntro(){return lunaIntro},healParty,get healUntil(){return healUntil},get evolutionQueue(){return evolutionQueue},get evolutionScene(){return evolutionScene},get bag(){return bag},skyRocks,skyIsland,islandOf,flights,collectSkyRocks,openFlight,attack,menu,create,get clock(){return clock},get footprints(){return footprints},musicGain,atlasAction,get atlasState(){return atlasState},get caught(){return caught},move,startEncounter,challenge,starterFamilies,startersUnlocked,plateaus,elevation,climbOK,ashfall,travelPoints,openBoat,trainerTeams,moveDefs,bar,battleKey,props,all,quests,herbs,villages,camps,road,haven,musicRegion,worldMusicKey,regionKeys,openQuest,openQuests,qprogress,qtick,qevent,get questState(){return questState},get picked(){return picked},land,N,M,habitats,safe,habitat,available,assignEncounter,blocked,get timeOfDay(){return timeOfDay},get party(){return party},wild,services,p,open,close,interact,profile:()=>profile,trainerSprite,music:()=>({scene:musicScene,started:musicStarted,tracks:musicTracks,volume:musicVolume}),makeSprite,statsFor,award,save,update,mode:()=>mode,battle:()=>battle,atlas:()=>{let c=document.createElement('canvas');c.width=cell*8;c.height=cell*all.length;let q=c.getContext('2d');all.forEach((a,i)=>{for(let f=0;f<8;f++)q.drawImage(makeSprite(a.id,f,true,false),f*cell,i*cell)});return c.toDataURL('image/png')}};requestAnimationFrame(frame);
 // Console input, shared by the browser Gamepad API and the Fire OS native bridge.
@@ -1076,7 +1136,7 @@ const tvDead=.23;
 const tvActivate=()=>{if(tvMode&&(!tvNative||tvPerf))return;tvMode=true;tvPerf=tvNative;if(tvPerf&&worldQuality==='auto')worldTier=Math.min(1,worldTier);lastPaint=-Infinity;for(let c of chunkCache.values())c.width=c.height=1;chunkCache.clear();root.classList.add('tvMode');$('tvHints').hidden=false;requestAnimationFrame(resize)};
 function tvClear(){tvAxes=[0,0];tvButtons={};tvDirections='';tvTap878='';tvBattleEdge879='';['arrowup','arrowdown','arrowleft','arrowright','r'].forEach(k=>keys.delete(k));}
 function tvScreen(){if(modal==='twin8666')return twWalking871()?'world':'modal';if(worldHandoff8519)return 'transition';return tvKeyboard?'name':tvConfirm?'confirm':mode==='title'?'title':mode==='battle'?'battle':mode==='world'?(modal?'modal':'world'):'transition'}
-function tvElements(){let container=modal==='twin8666'?twRun?.box:tvKeyboard||tvConfirm||(mode==='title'?$('titleScreen'):mode==='world'&&modal?$('overlay'):null);return container?Array.from(container.querySelectorAll('button,input,select')).filter(b=>!b.disabled&&b.getClientRects().length&&b.type!=='hidden'):[];}
+function tvElements(){let container=modal==='twin8666'?twRun?.box:tvKeyboard||tvConfirm||(mode==='title'?$('titleScreen'):mode==='world'&&modal?$('overlay'):null);return container?Array.from(container.querySelectorAll('button,input,select,a[data-social-link939]')).filter(b=>!b.disabled&&b.getClientRects().length&&b.type!=='hidden'):[];}
 function tvFocus(el,scroll=true){if(tvSelected)tvSelected.classList.remove('tvSelected');tvSelected=el;if(el){el.classList.add('tvSelected');if(scroll)el.scrollIntoView({block:'nearest',inline:'nearest'});}}
 function tvEnsure(){let a=tvElements();if(a.length&&!a.includes(tvSelected))tvFocus(mode==='world'&&modal?a.find(e=>e.id!=='close')||a[0]:a[0]);if(!a.length&&tvSelected)tvFocus(null,false);return a;}
 function tvNav(dir){let a=tvEnsure();if(!a.length)return;let i=a.indexOf(tvSelected),el=tvSelected;
@@ -1085,14 +1145,25 @@ function tvNav(dir){let a=tvEnsure();if(!a.length)return;let i=a.indexOf(tvSelec
  if(['left','right'].includes(dir)){let r=el.getBoundingClientRect(),other=a.filter(x=>x!==el).map(x=>({x,r:x.getBoundingClientRect()})).filter(o=>Math.abs(o.r.top-r.top)<Math.max(18,r.height*.6)&&(dir==='left'?o.r.left<r.left:o.r.left>r.left)).sort((x,y)=>Math.abs(x.r.left-r.left)-Math.abs(y.r.left-r.left));if(other.length){tvFocus(other[0].x);sfx('select');return;}}
  tvFocus(a[(i+(['up','left'].includes(dir)?-1:1)+a.length)%a.length]);sfx('select');}
 function tvName(input=$('playerName')){if(tvKeyboard)return;let box=document.createElement('div');box.className='tvDialog';box.innerHTML='<h2>Enter your name</h2><div class="tvNameValue"></div><div class="tvKeyboardGrid"></div>';let value=input.value;let label=box.querySelector('.tvNameValue'),grid=box.querySelector('.tvKeyboardGrid');let refresh=()=>label.textContent=value||'Explorer';let add=(text,fn)=>{let b=document.createElement('button');b.textContent=text;b.onclick=fn;grid.append(b)};for(let c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')add(c,()=>{if(value.length<20)value+=c;refresh()});add('Space',()=>{if(value.length<20)value+=' ';refresh()});add('Delete',()=>{value=value.slice(0,-1);refresh()});add('Done',()=>{input.value=value;box.remove();tvKeyboard=null;tvFocus(input)});add('Cancel',()=>{box.remove();tvKeyboard=null;tvFocus(input)});(input.id==='wardrobeName25'?$('overlay'): $('titleScreen')).append(box);tvKeyboard=box;refresh();tvFocus(grid.firstElementChild);}
-function tvNewConfirm(){if(tvConfirm)return;let box=document.createElement('div');box.className='tvDialog';box.innerHTML='<h2>Start a new expedition?</h2><p>This replaces only the selected save slot. Other slots remain unchanged.</p><button>Cancel</button><button>Replace save and start</button>';$('titleScreen').append(box);tvConfirm=box;let b=box.querySelectorAll('button');b[0].onclick=()=>{box.remove();tvConfirm=null;tvFocus($('beginGame'))};b[1].onclick=()=>{box.remove();tvConfirm=null;welcomeBegin923()};tvFocus(b[0]);}
+function tvNewConfirm(){
+ if(tvConfirm)return;
+ const snapshot=slotSnapshot936(activeSlot);
+ if(snapshot.state==='unavailable'){$('newWarning').textContent='Save storage unavailable. No expedition has been replaced.';return;}
+ if(snapshot.state==='empty'){welcomeBegin923(snapshot.raw);return;}
+ let box=document.createElement('div');box.className='tvDialog';
+ box.innerHTML='<h2>Start a new expedition?</h2><p></p><button>Cancel</button><button>Replace save and start</button>';
+ box.querySelector('p').textContent=snapshot.state==='damaged'?'This slot contains an unreadable save. Replacing it is permanent. Other slots remain unchanged.':'This replaces only the selected save slot. Other slots remain unchanged.';
+ $('titleScreen').append(box);tvConfirm=box;let b=box.querySelectorAll('button');
+ b[0].onclick=()=>{box.remove();tvConfirm=null;tvFocus($('beginGame'))};
+ b[1].onclick=()=>{box.remove();tvConfirm=null;welcomeBegin923(snapshot.raw)};tvFocus(b[0]);
+}
 function tvMenu(){if(mode!=='world'||modal)return;let el=questPanel('Expedition menu','Controller · Cross confirm · Circle back');for(let [name,fn] of [['Resume adventure',close],['Creature journal',()=>{close();open('journal')}],['Guardian dungeons',dungeonDirectory91],['Creature storage · '+storage.length,()=>openStorage86()],['Creature-pedia',()=>{close();openPedia84()}],[companionOn?'Return companion to crystal':'Summon active companion',toggleCompanion84],['Island map',()=>{close();open('map')}],['Quests',()=>{close();openQuests()}],['Expedition bag',()=>{close();open('supplies')}],['Save expedition',()=>{save();close()}],['Music on / off',()=>{$('musicToggle').click()}],['Sound effects on / off',()=>{$('sound').click()}],['Overworld quality: '+({auto:'Auto',performance:'Performance',hd:'HD 720p',full:'Full HD 1080p'}[worldQuality]),()=>{cycleWorldQuality();let b=Array.from(el.querySelectorAll('button')).find(b=>b.textContent.startsWith('Overworld quality:'));if(b)b.textContent=$('worldQualitySetting').textContent}],[battleQualityLabel86(),()=>{let b=Array.from(el.querySelectorAll('button')).find(b=>b.textContent.startsWith('Battle quality:'));let label=cycleBattleQuality86();if(b)b.textContent=label}],['Return to title',()=>{close();$('toTitle').click()}]]){let b=qButton(el,name,fn);b.classList.add('tvMenuItem')}tvEnsure()}
 function tvAction(a){if(tvPaused)return;if(modal==='twin8666'){twTVAction871(a);return;}if(mode==='title')finishTitleIntro();unlock();if(!musicStarted&&musicOn)startMusic();let screen=tvScreen();if(screen==='transition'){if(mode==='evolution'&&(a==='confirm'||a==='back'))skipEvolution85();return;}
  if(screen==='world'){if(a==='confirm')interact();else if(a==='menu'||a==='options'||a==='back')tvMenu();else if(a==='journal')open('journal');else if(a==='map')open('map');else if(a==='quests')openQuests();return;}
  if(screen==='battle'){if(a==='confirm')battleKey('z');else if(a==='back')battleKey('x');else if(a==='run')battleKey('r');else if(['up','down','left','right'].includes(a))battleKey('arrow'+a);return;}
  if(modal==='map'&&atlasState){if(a==='back'){close();return}const action={confirm:'in',journal:'out',map:'island',run:'home',menu:'reset'}[a]||a;atlasAction(action);return}if(['up','down','left','right'].includes(a)){tvNav(a);return;}
  if(a==='back'){if(tvKeyboard){tvKeyboard.remove();tvKeyboard=null;tvFocus(modal==='wardrobe24'?$('wardrobeName25'):$('playerName'));}else if(tvConfirm){tvConfirm.remove();tvConfirm=null;tvFocus($('beginGame'));}else if(screen==='modal')close();else if(mode==='title')titlePage('titleMain');tvEnsure();return;}
- if(a==='confirm'){tvEnsure();let el=tvSelected;if(!el)return;if(el.id==='beginGame'&&loaded){tvNewConfirm();return;}if(el.type==='text'){tvName(el.id==='wardrobeName25'?el:$('playerName'));return;}if(el.tagName==='SELECT'){el.selectedIndex=(el.selectedIndex+1)%el.options.length;el.dispatchEvent(new Event('change',{bubbles:true}));return;}if(el.type==='range'){el.value=(+el.value+10)>100?0:+el.value+10;el.dispatchEvent(new Event('input',{bubbles:true}));return;}el.click();tvEnsure();}}
+ if(a==='confirm'){tvEnsure();let el=tvSelected;if(!el)return;if(el.id==='beginGame'){tvNewConfirm();return;}if(el.type==='text'){tvName(el.id==='wardrobeName25'?el:$('playerName'));return;}if(el.tagName==='SELECT'){el.selectedIndex=(el.selectedIndex+1)%el.options.length;el.dispatchEvent(new Event('change',{bubbles:true}));return;}if(el.type==='range'){el.value=(+el.value+10)>100?0:+el.value+10;el.dispatchEvent(new Event('input',{bubbles:true}));return;}el.click();tvEnsure();}}
 function tvMotion(x,y){
  if(tvNative&&tvPaused)return;
  tvAxes=[Math.abs(x)<tvDead?0:clamp(x,-1,1),Math.abs(y)<tvDead?0:clamp(y,-1,1)];
@@ -1281,6 +1352,8 @@ window.__flat94={project,blocked,climbOK,bridges:streamCrossings,falls,props,que
 
 // V8.0.1: Tidewake-only rebuilding branch. Old world content stays dormant in source.
 const tide8={"layout":{"width":48,"height":46,"tile_px":64,"origin":"top-left, zero-based x right, y down","projection":"top-down logical grid; adapt to existing renderer","ground_roles":"ground_roles.csv","collision_draft":"collision_draft.csv","upper_boundary":[[8,4],[39,4],[42,7],[42,23],[39,26],[8,26],[5,23],[5,7]],"paths":[[[24,0],[24,26]],[[24,12],[15,12],[12,15],[12,23],[24,24]],[[24,12],[32,12],[36,15],[36,23],[24,24]],[[12,12],[12,8],[19,8]],[[32,12],[35,9],[39,9]],[[24,17],[36,17]],[[12,17],[24,17]]],"objects":[{"id":"village_hall","asset":"sett_hall","anchor_tile":[24,10],"footprint_tiles":[5.6,4],"zone":"upper","solid":true,"note":"Main door faces south; approach from plaza via x24."},{"id":"healer","asset":"sett_healer","anchor_tile":[10,17],"footprint_tiles":[4.2,3],"zone":"upper","solid":true,"note":"Entrance on south side; leave one tile clear."},{"id":"blacksmith","asset":"sett_forge","anchor_tile":[38,15],"footprint_tiles":[3,3],"zone":"upper","solid":true,"note":"Forge faces plaza approach."},{"id":"harbour_office","asset":"sett_shop","anchor_tile":[10,21],"footprint_tiles":[3.5,3],"zone":"upper","solid":true,"note":"Inside southwest wall."},{"id":"house_nw","asset":"sett_blue","anchor_tile":[11,9],"footprint_tiles":[4.1,3],"zone":"upper","solid":true,"note":""},{"id":"house_west","asset":"sett_red","anchor_tile":[17,9],"footprint_tiles":[4.1,3],"zone":"upper","solid":true,"note":""},{"id":"house_ne1","asset":"sett_cottage_s","anchor_tile":[31,9],"footprint_tiles":[3.6,3],"zone":"upper","solid":true,"note":""},{"id":"house_ne2","asset":"sett_farm_s","anchor_tile":[37,9],"footprint_tiles":[4.2,3],"zone":"upper","solid":true,"note":""},{"id":"house_ne3","asset":"sett_cottage_e","anchor_tile":[12,24.3],"footprint_tiles":[3.6,3],"zone":"upper","solid":true,"note":""},{"id":"house_ne4","asset":"sett_farm_n","anchor_tile":[18,24.3],"footprint_tiles":[4,3],"zone":"upper","solid":true,"note":""},{"id":"house_southeast","asset":"sett_cottage_n","anchor_tile":[30.5,24.3],"footprint_tiles":[3.6,3],"zone":"upper","solid":true,"note":""},{"id":"house_southwest","asset":"sett_cottage_w","anchor_tile":[36.5,24.3],"footprint_tiles":[3.6,3],"zone":"upper","solid":true,"note":""},{"id":"market1","asset":"sett_stall_red","anchor_tile":[36,18.2],"footprint_tiles":[2.6,2],"zone":"upper","solid":true,"note":""},{"id":"market2","asset":"sett_stall_blue","anchor_tile":[39.2,18.2],"footprint_tiles":[2.6,2],"zone":"upper","solid":true,"note":""},{"id":"market3","asset":"sett_stall_green","anchor_tile":[39,21.5],"footprint_tiles":[2.5,2],"zone":"upper","solid":true,"note":""},{"id":"garden1","asset":"garden_crops","anchor_tile":[7.8,12.7],"footprint_tiles":[2.8,1.5],"zone":"upper","solid":true,"note":""},{"id":"garden2","asset":"garden_flowers","anchor_tile":[40,12],"footprint_tiles":[2.1,1.5],"zone":"upper","solid":true,"note":""},{"id":"farm_shed","asset":"farm_shed","anchor_tile":[7.2,23.4],"footprint_tiles":[2.45,2.45],"zone":"upper","solid":true,"note":"Small village groundskeeper cottage, intentionally retained."},{"id":"fountain","asset":"fountain824_0","anchor_tile":[24,18.5],"footprint_tiles":[3.8,3.8],"zone":"upper","solid":true,"note":"Plaza centre; walk around, not through basin."},{"id":"north_gate","asset":"gate_small","anchor_tile":[24,4],"footprint_tiles":[3,1],"zone":"upper","solid":false,"note":"Exit to Eastwatch; gate opening only."},{"id":"south_gate","asset":"gate_large","anchor_tile":[24,26],"footprint_tiles":[3,1],"zone":"upper","solid":false,"note":"Exit from safe zone to beach."},{"id":"lighthouse","asset":"lighthouse","anchor_tile":[7,39],"footprint_tiles":[3,3],"zone":"beach","solid":true,"note":""},{"id":"boat","asset":"village_boat","anchor_tile":[12,44],"footprint_tiles":[4,3],"zone":"water","solid":true,"note":"Moor next to dock, interaction at (15,42)."},{"id":"beach_tent1","asset":"beach_tent","anchor_tile":[16,36],"footprint_tiles":[4,2],"zone":"beach","solid":true,"note":""},{"id":"beach_tent2","asset":"harbour_canopy","anchor_tile":[33,36],"footprint_tiles":[4,2],"zone":"beach","solid":true,"note":""},{"id":"rowboat","asset":"rowboat","anchor_tile":[38,37],"footprint_tiles":[3,1],"zone":"beach","solid":true,"note":""},{"id":"lantern1","asset":"lantern_post","anchor_tile":[18,14],"footprint_tiles":[1,1],"zone":"upper","solid":true,"note":""},{"id":"lantern2","asset":"lantern_post","anchor_tile":[30,14],"footprint_tiles":[1,1],"zone":"upper","solid":true,"note":""},{"id":"lantern3","asset":"lantern_post","anchor_tile":[18,20],"footprint_tiles":[1,1],"zone":"upper","solid":true,"note":""},{"id":"lantern4","asset":"lantern_post","anchor_tile":[30,20],"footprint_tiles":[1,1],"zone":"upper","solid":true,"note":""},{"id":"lantern5","asset":"lantern_post","anchor_tile":[21,24],"footprint_tiles":[1,1],"zone":"upper","solid":true,"note":""},{"id":"lantern6","asset":"lantern_post","anchor_tile":[27,24],"footprint_tiles":[1,1],"zone":"upper","solid":true,"note":""},{"id":"lantern7","asset":"lantern_post","anchor_tile":[22,27],"footprint_tiles":[1,1],"zone":"lower","solid":true,"note":""},{"id":"lantern8","asset":"lantern_post","anchor_tile":[26,27],"footprint_tiles":[1,1],"zone":"lower","solid":true,"note":""},{"id":"lantern9","asset":"lantern_post","anchor_tile":[22,31],"footprint_tiles":[1,1],"zone":"lower","solid":true,"note":""},{"id":"lantern10","asset":"lantern_post","anchor_tile":[26,31],"footprint_tiles":[1,1],"zone":"lower","solid":true,"note":""},{"id":"lantern11","asset":"lantern_post","anchor_tile":[14,38],"footprint_tiles":[1,1],"zone":"beach","solid":true,"note":""},{"id":"lantern12","asset":"lantern_post","anchor_tile":[19,38],"footprint_tiles":[1,1],"zone":"beach","solid":true,"note":""},{"id":"tree1","asset":"tree_sett_green","anchor_tile":[7.4,7.5],"footprint_tiles":[1,1],"zone":"upper","solid":true,"note":""},{"id":"tree2","asset":"sett_shrub","anchor_tile":[20.6,7.5],"footprint_tiles":[1,1],"zone":"upper","solid":true,"note":""},{"id":"tree3","asset":"tree_sett_green","anchor_tile":[28.6,7.5],"footprint_tiles":[1,1],"zone":"upper","solid":true,"note":""},{"id":"tree4","asset":"tree_sett_gold","anchor_tile":[40.5,10.2],"footprint_tiles":[1,1],"zone":"upper","solid":true,"note":""},{"id":"tree5","asset":"tree_sett_green","anchor_tile":[7.1,19],"footprint_tiles":[1,1],"zone":"upper","solid":true,"note":""},{"id":"tree6","asset":"tree_sett_cherry","anchor_tile":[15.2,16.2],"footprint_tiles":[1,1],"zone":"upper","solid":true,"note":""},{"id":"tree7","asset":"tree_sett_cherry","anchor_tile":[32.8,16.2],"footprint_tiles":[1,1],"zone":"upper","solid":true,"note":""},{"id":"tree8","asset":"tree_sett_green","anchor_tile":[40,24.7],"footprint_tiles":[1,1],"zone":"upper","solid":true,"note":""},{"id":"tree9","asset":"tree_green","anchor_tile":[10,28],"footprint_tiles":[1,1],"zone":"lower","solid":true,"note":""},{"id":"tree10","asset":"tree_blossom","anchor_tile":[16,29],"footprint_tiles":[1,1],"zone":"lower","solid":true,"note":""},{"id":"tree11","asset":"tree_lime","anchor_tile":[34,29],"footprint_tiles":[1,1],"zone":"lower","solid":true,"note":""},{"id":"tree12","asset":"tree_dark","anchor_tile":[40,29],"footprint_tiles":[1,1],"zone":"lower","solid":true,"note":""},{"id":"tree13","asset":"palm_tall","anchor_tile":[8,35],"footprint_tiles":[1,1],"zone":"beach","solid":true,"note":""},{"id":"tree14","asset":"palm_medium","anchor_tile":[39,35],"footprint_tiles":[1,1],"zone":"beach","solid":true,"note":""},{"id":"tree15","asset":"palm_small","anchor_tile":[42,37],"footprint_tiles":[1,1],"zone":"beach","solid":true,"note":""},{"id":"flowers1","asset":"sett_flower","anchor_tile":[20,15.4],"footprint_tiles":[0.65,0.65],"zone":"upper","solid":false,"note":""},{"id":"flowers2","asset":"sett_flower","anchor_tile":[28,15.4],"footprint_tiles":[0.65,0.65],"zone":"upper","solid":false,"note":""},{"id":"flowers3","asset":"sett_flower","anchor_tile":[20,20.2],"footprint_tiles":[0.65,0.65],"zone":"upper","solid":false,"note":""},{"id":"flowers5","asset":"sett_flower","anchor_tile":[28,20.2],"footprint_tiles":[0.65,0.65],"zone":"upper","solid":false,"note":""},{"id":"flowers6","asset":"sett_flower","anchor_tile":[14,21.8],"footprint_tiles":[0.65,0.65],"zone":"upper","solid":false,"note":""},{"id":"flowers7","asset":"sett_flower","anchor_tile":[34,21.8],"footprint_tiles":[0.65,0.65],"zone":"upper","solid":false,"note":""},{"id":"flowers8","asset":"sett_flower","anchor_tile":[34,12.5],"footprint_tiles":[0.65,0.65],"zone":"upper","solid":false,"note":""},{"id":"ringtree0","zone":"upper","note":"","asset":"tree_sett_gold","anchor_tile":[7.5,10],"footprint_tiles":[1,1],"solid":true},{"id":"ringtree1","zone":"upper","note":"","asset":"tree_sett_green","anchor_tile":[7.3,14.5],"footprint_tiles":[1,1],"solid":true},{"id":"ringtree2","zone":"upper","note":"","asset":"tree_sett_green","anchor_tile":[7.2,24.8],"footprint_tiles":[1,1],"solid":true},{"id":"ringtree3","zone":"upper","note":"","asset":"tree_sett_green","anchor_tile":[40.5,7.4],"footprint_tiles":[1,1],"solid":true},{"id":"ringtree4","zone":"upper","note":"","asset":"tree_sett_gold","anchor_tile":[40.7,16],"footprint_tiles":[1,1],"solid":true},{"id":"ringtree5","zone":"upper","note":"","asset":"tree_sett_green","anchor_tile":[40.9,23],"footprint_tiles":[1,1],"solid":true},{"id":"ringtree6","zone":"upper","note":"","asset":"tree_sett_green","anchor_tile":[10,5.9],"footprint_tiles":[1,1],"solid":true},{"id":"ringtree7","zone":"upper","note":"","asset":"tree_sett_green","anchor_tile":[14,5.8],"footprint_tiles":[1,1],"solid":true},{"id":"ringtree8","zone":"upper","note":"","asset":"tree_sett_gold","anchor_tile":[18,5.8],"footprint_tiles":[1,1],"solid":true},{"id":"ringtree9","zone":"upper","note":"","asset":"tree_sett_green","anchor_tile":[31,5.8],"footprint_tiles":[1,1],"solid":true},{"id":"ringtree10","zone":"upper","note":"","asset":"tree_sett_green","anchor_tile":[35,5.8],"footprint_tiles":[1,1],"solid":true},{"id":"ringtree11","zone":"upper","note":"","asset":"tree_sett_green","anchor_tile":[39,5.9],"footprint_tiles":[1,1],"solid":true},{"id":"plant824_0","zone":"upper","note":"","asset":"sett_shrub","anchor_tile":[12.5,11],"footprint_tiles":[0.7,0.7],"solid":false},{"id":"plant824_1","zone":"upper","note":"","asset":"sett_shrub","anchor_tile":[16.5,11],"footprint_tiles":[0.7,0.7],"solid":false},{"id":"plant824_2","zone":"upper","note":"","asset":"sett_shrub","anchor_tile":[31.7,11],"footprint_tiles":[0.7,0.7],"solid":false},{"id":"plant824_3","zone":"upper","note":"","asset":"sett_shrub","anchor_tile":[37,11],"footprint_tiles":[0.7,0.7],"solid":false},{"id":"plant824_4","zone":"upper","note":"","asset":"sett_shrub","anchor_tile":[13.2,22.5],"footprint_tiles":[0.7,0.7],"solid":false},{"id":"plant824_5","zone":"upper","note":"","asset":"sett_shrub","anchor_tile":[17.4,22.5],"footprint_tiles":[0.7,0.7],"solid":false},{"id":"plant824_6","zone":"upper","note":"","asset":"sett_shrub","anchor_tile":[30.5,22.5],"footprint_tiles":[0.7,0.7],"solid":false},{"id":"plant824_7","zone":"upper","note":"","asset":"sett_shrub","anchor_tile":[36.4,22.5],"footprint_tiles":[0.7,0.7],"solid":false},{"id":"plant824_8","zone":"upper","note":"","asset":"sett_shrub","anchor_tile":[10.5,19.1],"footprint_tiles":[0.7,0.7],"solid":false},{"id":"plant824_9","zone":"upper","note":"","asset":"sett_shrub","anchor_tile":[38.7,16.7],"footprint_tiles":[0.7,0.7],"solid":false}],"landmarks":[{"number":1,"name":"South gate","tile":[24,26]},{"number":2,"name":"Village hall","tile":[24,8]},{"number":3,"name":"Anchor plaza","tile":[24,17]},{"number":4,"name":"Market","tile":[34,18]},{"number":5,"name":"Healer","tile":[10,16]},{"number":6,"name":"Blacksmith","tile":[38,20]},{"number":7,"name":"Residential quarter","tile":[37,10]},{"number":8,"name":"Gardens","tile":[13,7]},{"number":9,"name":"Harbour office","tile":[13,23]},{"number":10,"name":"Village boat","tile":[12,43]}],"exits":[{"name":"Eastwatch","tile":[24,0]},{"name":"Beach / leaves safe zone","tile":[24,27]},{"name":"Village boat interaction","tile":[15,42]}],"safe_zone":"inside upper wall, not beach","animations":{"shore":{"frames":["shore_01","shore_02","shore_03","shore_04"],"interval_ms":180},"shallow_water":{"frames":["shallow_01","shallow_02","shallow_03","shallow_04"],"interval_ms":180},"deep_water":{"frames":["deep_01","deep_02","deep_03","deep_04"],"interval_ms":220}}},"roles":[["grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","cobblestone","cobblestone","cobblestone","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark"],["grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","cobblestone","cobblestone","cobblestone","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark"],["grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","cobblestone","cobblestone","cobblestone","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark"],["grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","cobblestone","cobblestone","cobblestone","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","cobblestone","cobblestone","cobblestone","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","plaza","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","wall","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","grass_light","wall","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","cobblestone","cobblestone","cobblestone","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","wall","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","stairs","stairs","stairs","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","stairs","stairs","stairs","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","stairs","stairs","stairs","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","grass_dark","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","stairs","stairs","stairs","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","stairs","stairs","stairs","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","stairs","stairs","stairs","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","stairs","stairs","stairs","stairs","stairs","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","cliff","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","cliff","cliff","cliff","stairs","stairs","stairs","stairs","stairs","cliff","cliff","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","sand","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","shore","shore","shore","shore","shore","shore","shore","shore","shore","dock","dock","dock","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","shore","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","dock","dock","dock","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","dock","dock","dock","dock","dock","dock","dock","dock","dock","dock","dock","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","shallow_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","dock","dock","dock","dock","dock","dock","dock","dock","dock","dock","dock","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","dock","dock","dock","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","dock","dock","dock","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water"],["deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water","deep_water"]],"collision":[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1],[1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1],[1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1],[1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]],"assets":{"house_front_alt":"media/1564af91025ad5fbd745bced.png","shore_02":"media/4a560e855eed7b113383bdbd.png","shallow_02":"detailed825/autotile_shallow/shallow_m255_f01.png","deep_04":"detailed825/autotile_water/water_m255_f03.png","stairs_large":"media/fe2718437a7cc0f652f2aa16.png","fence_wood_vertical":"media/c3068c9ce7b641405ddb6676.png","grass_light":"detailed825/terrain_base/grass_meadow.png","flowers_pink":"detailed825/nature_props/flower_cluster_02_04.png","plaza_r2_c2":"media/c5f43ebff6818229cd38f32a.png","gate_large":"media/f01a52892ec3dc13e45b82e1.png","plaza_r2_c0":"media/8db99699d46ba2362363bd7c.png","village_boat":"media/59ca5f136239cc9c410a6a38.png","beach_tent":"detailed825/structures/camp_tent.png","plaza_r0_c2":"media/5287b13acdfe117a1974e27d.png","shore_03":"media/86f6cc016218735102d0f075.png","coastal_cliff_3":"media/b6dc42f8db6150a91c5d9d14.png","barrel":"detailed825/props/barrel.png","palm_medium":"detailed825/trees/palm.png","shallow_03":"detailed825/autotile_shallow/shallow_m255_f02.png","anvil":"media/515736f5db1db9f41b6b3f7e.png","blacksmith":"media/faef15c323ce1e6db4cd7911.png","rope_coil":"media/a7741692c5505ccb0ff2b7be.png","village_hall":"media/042ab8b82c62725e85918bfa.png","dock_square":"media/92459057d9bd169ce360dd22.png","gate_small":"media/412c23a7d56040faab7830a1.png","noticeboard":"media/b5907b995804c8d97972dab3.png","plaza_r1_c0":"media/7f9efb0448323ab2ad2124cc.png","shallow_04":"detailed825/autotile_shallow/shallow_m255_f03.png","crate":"detailed825/props/crate.png","house_right_angle":"media/0636f312eea8c31cc4f70f30.png","plaza_r1_c1":"media/e0b5b0856d0466b59d974b3f.png","shallow_01":"detailed825/autotile_shallow/shallow_m255_f00.png","rowboat":"media/ef154cda90c89df2aa9dcc83.png","tree_blossom_small":"detailed825/trees/blossom_pink.png","tree_lime":"detailed825/trees/oak_lime.png","wall_curve":"media/807830d2041b4de0b2e8899c.png","wall_straight":"media/9031fb524ecd7ef92d610afa.png","lighthouse":"media/2438a7df11e3c42a987a8bae.png","flowers_white":"detailed825/nature_props/flower_cluster_02_01.png","house_front":"media/9eac14afe26d47cf7a5667ea.png","market_red":"media/2576d82ca9c70b2c42496ee8.png","deep_01":"detailed825/autotile_water/water_m255_f00.png","healer_house":"media/851fa9ac32677267a2c37564.png","palm_small":"detailed825/trees/palm.png","wall_pillar":"media/40d71d8eb9b38ce6dc905ead.png","market_canvas":"media/85b694f7e7380b82f2569b90.png","bench":"detailed825/props/wood_bench.png","coastal_rock_large":"detailed825/nature_props/coastal_rock_03.png","sand":"detailed825/terrain_base/sand_ground.png","lantern_post":"detailed825/utility_props/lantern_post.png","garden_crops":"media/943bfd1cdea7af6a9d825b15.png","harbour_canopy":"media/8cabb37dc37b6c2121356acf.png","plaza_r2_c1":"media/1b94f04b35cb6e2f213756a8.png","hanging_lantern":"media/370cf0b168f3e75fd6b36bac.png","shore_01":"media/9b1cbe3e08beeeab4a1668cb.png","plaza_r0_c1":"media/73effdc8886c2bc7113b59d5.png","market_blue":"media/7cbb663eacaa428ce5349481.png","grass_dark":"detailed825/terrain_base/grass_meadow_alt.png","palm_tall":"detailed825/trees/palm.png","plaza_r0_c0":"media/2bc8484b29434bfbb859f4ea.png","tree_blossom":"detailed825/trees/blossom_pink.png","cliff_corner_right":"media/f7f2de8132dcdc0b789c3bb7.png","cliff_corner_left":"media/810345666b197430bed8bba2.png","ore_stack":"media/afe9a1acdb84f4a73e208f87.png","coastal_cliff_1":"media/194b0b8e7fe8ccd2c268eef6.png","tree_dark":"detailed825/trees/pine.png","cobblestone":"media/4ee3b4412d8fd11b48d2d010.png","anchor_fountain":"media/c900c832f756fe2b0d518b6a.png","farm_shed":"detailed825/buildings/farm_barn_thatch.png","deep_03":"detailed825/autotile_water/water_m255_f02.png","coastal_rock_medium":"detailed825/nature_props/coastal_rock_02.png","garden_flowers":"media/b4e9e12f0405827567e2eb0f.png","tree_green":"detailed825/trees/oak_green.png","wall_end":"media/ef8c1082796493b9552797fb.png","plaza_r1_c2":"media/23e8acebe3643b893cebd7ca.png","house_left_angle":"media/6c797de7464f8a80508246fb.png","harbour_office":"media/30ff48b1ec39eef89fe280d9.png","deep_02":"detailed825/autotile_water/water_m255_f01.png","cliff_straight":"media/50e5b8c8cdada4b9f8941420.png","shore_04":"media/1fb93a9b4b45b160722734bd.png","tide_wall_cap803":"media/tide_wall_cap803.png","tide_wall_face803":"media/tide_wall_face803.png","tide_coast_rock803":"media/tide_coast_rock803.png","tide_hanging_lantern803":"media/tide_hanging_lantern803.png","boundary_tree804":"detailed825/tree_walls/oak_wall_horizontal.png","boundary_pines804":"detailed825/tree_walls/oak_wall_horizontal.png","boundary_rock804":"media/boundary_rock804.png","boundary_rock_small804":"detailed825/nature_props/coastal_rock_01.png","boundary_rock_mid804":"detailed825/nature_props/coastal_rock_02.png","boundary_vertical804":"media/boundary_vertical804.png","boundary_horizontal804":"media/boundary_horizontal804.png","grand_stair804":"media/grand_stair804.png","sett_blue":"detailed825/buildings/cottage_blue.png","sett_red":"detailed825/buildings/cottage_red.png","sett_hall":"detailed825/buildings/village_hall_red.png","sett_healer":"detailed825/buildings/herbalist_green.png","sett_cottage_s":"detailed825/buildings/cottage_blue.png","sett_cottage_e":"detailed825/buildings/cottage_teal.png","sett_cottage_n":"detailed825/buildings/cottage_blue.png","sett_cottage_w":"detailed825/buildings/cottage_red.png","sett_farm_s":"detailed825/buildings/cottage_teal.png","sett_farm_n":"detailed825/buildings/cottage_blue.png","sett_shop":"detailed825/buildings/herbalist_green.png","sett_forge":"detailed825/buildings/blacksmith_forge.png","sett_stall_red":"settlements824/ST035_stall_red.png","sett_stall_blue":"settlements824/ST036_stall_blue.png","sett_stall_green":"settlements824/ST038_stall_green.png","tree_sett_green":"detailed825/trees/oak_green.png","tree_sett_cherry":"detailed825/trees/blossom_pink.png","tree_sett_gold":"detailed825/trees/oak_autumn.png","sett_flower":"detailed825/nature_props/flower_cluster_02_03.png","sett_shrub":"detailed825/nature_props/shrub_01_01.png","fountain824_0":"detailed825/animated_wells_fountains/tiered_fountain_f00.png","fountain824_1":"detailed825/animated_wells_fountains/tiered_fountain_f01.png","fountain824_2":"detailed825/animated_wells_fountains/tiered_fountain_f02.png","fountain824_3":"detailed825/animated_wells_fountains/tiered_fountain_f03.png","d825_water0":"detailed825/atlas/water0.png","d825_shallow0":"detailed825/atlas/shallow0.png","d825_water1":"detailed825/atlas/water1.png","d825_shallow1":"detailed825/atlas/shallow1.png","d825_water2":"detailed825/atlas/water2.png","d825_shallow2":"detailed825/atlas/shallow2.png","d825_water3":"detailed825/atlas/water3.png","d825_shallow3":"detailed825/atlas/shallow3.png","d825_sand":"detailed825/atlas/sand.png","dock847":"bridge847/tidewake_dock.png"}};
+// Dedicated Taurewild terrace pixel-art tiles; loaded during the existing asset bootstrap.
+Object.assign(tide8.assets,{terrace_stairs941:'terrace941/stairs.png',terrace_cliff941:'terrace941/cliff.png'});
 const tideImages8={};let tideReady8=false,tideGround8=null,tideMap8=null,tideCoast803=null;
 const TX8=FX94,TY8=FY94, tideObjects8=tide8.layout.objects.map(o=>({...o,x:o.anchor_tile[0],y:o.anchor_tile[1],w:o.footprint_tiles[0],h:o.footprint_tiles[1]}));
 const tideRole8=(x,y)=>tide8.roles[Math.round(y)]?.[Math.round(x)]||'deep_water';
@@ -1291,7 +1364,41 @@ const boarding902={x:hull902.x,y:hull902.y-hull902.top-.52};
 const tideSolid804=tideObjects8.filter(o=>o.solid&&!o.id.startsWith('lantern')&&o.id!=='boat').map(o=>{let tree=/^(tree|palm)_/.test(o.asset),garden=o.asset.startsWith('garden'),fountain=o.asset==='fountain824_0';if(o===skiff902)return hull902;return {x:o.x,y:o.y,hw:tree?.24:fountain?o.w*.46:o.w*.40,top:tree?.26:garden?.95:fountain?1.48:Math.min(1.15,o.h*.43),bottom:tree?.22:fountain?.28:.12}});
 const tideSmall804=[[16,14,.16,.16],[32,14,.16,.16],[16,21,.16,.16],[32,21,.16,.16],[14,38,.16,.16],[19,38,.16,.16],[19.5,19.7,.60,.26],[28.5,19.7,.60,.26],[20,12.9,.36,.24],[38,16.3,.33,.27],[40,15.5,.30,.25],[14,38,.24,.25],[19,39,.25,.25]].map(([x,y,hw,top])=>({x,y,hw,top,bottom:.18}));
 const tideBodies804=tideSolid804.concat(tideSmall804);
-const tideBlocked8=(x,y)=>{let i=Math.round(x),j=Math.round(y);if(i<0||i>=48||j<0||j>=46||tide8.collision[j][i])return true;return tideBodies804.some(o=>Math.abs(x-o.x)<o.hw+.09&&y>o.y-o.top-.06&&y<o.y+o.bottom+.06);};
+// V9.0.40 visual terrace collision. The original grid uses rounded centers,
+// while the new tiles render from square-cell edges x*48/y*40. Its sand row
+// 34 was therefore walkable under the cliff face through y=35.0. Match the
+// visible bitmap footprint rather than letting feet advance onto a parapet.
+// Stair coordinates match terrace941/stairs.png (480x320 at x19,y27).
+// The alpha envelope is measured in 8px bands of the final source PNG,
+// for the upper art shoulders above the cliff. No canvas readback at runtime.
+const terraceShoulders951=[[126,389],[120,408],[73,412],[66,415],[55,415],[50,415],[49,415],[50,421],[48,424],[46,426],[45,428],[41,439],[38,445],[37,454],[34,454],[26,454]];
+const terraceFootMargin951=.23;
+function tideStairBounds951(y){
+ const py=(y-27)*40;
+ // Exactly the source's continuous lower-flare mapping: 0px until py205,
+ // then 20px at py239 and 48px at py260; keep that width to the beach.
+ let w=py<=205?0:py<=239?(py-205)*20/34:py<=260?20+(py-239)*28/21:48;
+ return [23-w/48+terraceFootMargin951,26+w/48-terraceFootMargin951];
+}
+function tideStairPaved951(x,y){
+ const [l,r]=tideStairBounds951(y);
+ return x>=l&&x<=r;
+}
+function tideTerraceSolid951(x,y){
+ if(x<3.85||x>44.15||y<26.85||y>35.14)return false;
+ // All cliff facing, including the formerly open decorative bottom on
+ // row 34, must be solid. The single clear passage is the stone paving.
+ if(y>=29.85)return !tideStairPaved951(x,y);
+ // Upstream grass remains accessible where the stair sprite is actually
+ // transparent. Reserve the opaque stairs' rocky/grass shoulders and rails.
+ if(x<18.75||x>29.25||tideStairPaved951(x,y))return false;
+ const row=Math.max(0,Math.min(15,Math.floor((y-27)*5)));
+ const a=terraceShoulders951[Math.max(0,row-1)],b=terraceShoulders951[row],c=terraceShoulders951[Math.min(15,row+1)];
+ const px=(x-19)*48,m=terraceFootMargin951*48;
+ return px>=Math.min(a[0],b[0],c[0])-m&&px<=Math.max(a[1],b[1],c[1])+m;
+}
+
+const tideBlocked8=(x,y)=>{if(tideTerraceSolid951(x,y))return true;let i=Math.round(x),j=Math.round(y);if(i<0||i>=48||j<0||j>=46||tide8.collision[j][i])return true;return tideBodies804.some(o=>Math.abs(x-o.x)<o.hw+.09&&y>o.y-o.top-.06&&y<o.y+o.bottom+.06);};
 // Use the semantic map rather than the old geographic formulas.
 const oldBlocked8=blocked,oldDraw8=drawWorld,oldMap8=drawMap,oldOpen8=open,oldInteract8=interact,oldNearest8=nearest,oldQuest8=openQuest,oldUpdate8=update;
 blocked=(x,y)=>dungeonActive91?oldBlocked8(x,y):tideBlocked8(x,y);
@@ -1336,33 +1443,36 @@ function atlas825(q,im,m,x,y,w,h){let i=maskIndex825[m];if(im?.complete&&im.natu
 const tideWater825=tide8.roles.map(row=>row.map(v=>['deep_water','shallow_water','shore','dock'].includes(v))),tideSand825=tide8.roles.map(row=>row.map(v=>v==='sand'));
 function tideWaterDraw825(q,i,j,x,y,f){tideDrawTile8(q,'deep_01',x,y);atlas825(q,tideImages8['d825_water'+f],255,x,y,TX8,TY8);}
 
-// Tidewake south entrance R1: rectify only the upper approach in the supplied staircase composite.
-// The gate is centred at map x=24.5 in the ground cache; the composite spans x=19..29.
-// Source control points follow the original stone path edges (640x512 artwork).
+// Static stone terrace layers. The lower staircase widens only where existing collision does.
 function tideStraightStair8618(q){
- const im=tideImages8.grand_stair804;if(!im?.complete||!im.naturalWidth)return;
- const w=im.naturalWidth,h=im.naturalHeight,sc=w/640,sy=h/512;
- const c=document.createElement('canvas');c.width=w;c.height=h;const k=c.getContext('2d');k.imageSmoothingEnabled=false;k.drawImage(im,0,0);
- // Original 640×512 artwork: retain every lantern, pillar, wall and stair
- // tread. Only widen the upper stone landing into the gate opening.
- const edges=[[30,224,345],[50,235,358],[70,248,375],[90,258,397],[110,269,420],[130,273,440],[145,273,447]];
- const top=Math.round(30*sy),bottom=Math.round(145*sy);
- for(let y=top;y<bottom;y++){
-  const yy=y/sy;let n=0;while(n<edges.length-2&&yy>edges[n+1][0])n++;
-  const a=edges[n],b=edges[n+1],f=Math.max(0,Math.min(1,(yy-a[0])/(b[0]-a[0]))),left=a[1]+(b[1]-a[1])*f,right=a[2]+(b[2]-a[2])*f;
-  const blend=Math.max(0,Math.min(1,(yy-95)/50));
-  const dl=Math.max(246,256+(left-256)*blend),dr=Math.min(yy>80?445:448,448+(right-448)*blend);
-  const sl=Math.round(left*sc),sw=Math.round(right*sc)-sl,dx=Math.round(dl*sc),dw=Math.round(dr*sc)-dx;
-  if(sw>0&&dw>0)k.drawImage(im,sl,y,sw,1,dx,y,dw,1);
+ const im=tideImages8.terrace_stairs941;
+ if(im?.complete&&im.naturalWidth)q.drawImage(im,19*TX8,27*TY8,10*TX8,8*TY8);
+ else tideSprite8(q,'grand_stair804',24*TX8,35*TY8,10*TX8,8*TY8);
+}
+function tideCliffFacing941(q){
+ const im=tideImages8.terrace_cliff941;
+ if(!im?.complete||!im.naturalWidth){
+  for(let [a,b] of [[4,19],[29,44]])for(let x=a;x<b;x+=3){let w=Math.min(3,b-x);tideSprite8(q,'cliff_straight',(x+w/2)*TX8,35*TY8,w*TX8,5*TY8);}return;
  }
- q.drawImage(c,19*TX8,27*TY8,10*TX8,8*TY8);
+ // Preserve the old 40-tile terrace face span; clip precisely round the walkable stair corridor.
+ // Mirror alternating modules; adjacent texture boundaries are exact copies. Bake once into the existing terrain canvas.
+ q.save();q.beginPath();
+ q.rect(4*TX8,30*TY8,19*TX8,3*TY8);q.rect(4*TX8,33*TY8,18*TX8,2*TY8);
+ q.rect(26*TX8,30*TY8,18*TX8,3*TY8);q.rect(27*TX8,33*TY8,17*TX8,2*TY8);
+ q.clip();
+ for(let x=4,n=0;x<44;x+=3,n++){
+  q.save();q.translate((x+(n%2?3:0))*TX8,30*TY8);
+  if(n%2)q.scale(-1,1);
+  q.drawImage(im,0,0,3*TX8,5*TY8);q.restore();
+ }
+ q.restore();
 }
 
 function tideGroundBuild8(){let c=document.createElement('canvas');c.width=48*TX8;c.height=46*TY8;let q=c.getContext('2d');q.imageSmoothingEnabled=false;for(let j=0;j<46;j++)for(let i=0;i<48;i++){let r=tide8.roles[j][i],id=({deep_water:'deep_01',shallow_water:'shallow_01',shore:'shore_01',dock:'shallow_01',wall:'grass_light',cliff:'grass_dark',stairs:'grass_dark',plaza:'grass_light'})[r]||r;if(tideWater825[j][i])tideWaterDraw825(q,i,j,i*TX8,j*TY8,0);else if(r==='sand'){let beach=[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>tideWater825[j+dy]?.[i+dx]);if(beach)tideWaterDraw825(q,i,j,i*TX8,j*TY8,0);else tideDrawTile8(q,'grass_light',i*TX8,j*TY8);atlas825(q,tideImages8.d825_sand,blob825(tideSand825,i,j),i*TX8,j*TY8,TX8,TY8);}else tideDrawTile8(q,id,i*TX8,j*TY8)}
 tidePlaza824(q);
 // Plaza uses one consistent cobblestone ground; the fountain already has a circular stone base.
-// Cliff front remains on the static land layer. Side cliffs have a separate transparent overlay.
-for(let [a,b] of [[4,19],[29,44]])for(let x=a;x<b;x+=3){let w=Math.min(3,b-x);tideSprite8(q,'cliff_straight',(x+w/2)*TX8,35*TY8,w*TX8,5*TY8);}
+// Dedicated cliff facing on the static land layer; no per-frame scenery draws.
+tideCliffFacing941(q);
 // Wooden dock drawn as a continuous deck over the sea; native dock modules anchor to the grid.
 // One continuous supplied staircase, using its native composite once.
 for(let j=24;j<=27;j++)for(let i=23;i<=25;i++)tideDrawTile8(q,'cobblestone',i*TX8,j*TY8);
@@ -1542,8 +1652,8 @@ function tideGrade804(q,t){solarDraw830(q);weatherDraw829(q,t);}
 
 // Coordinates of the player's feet align with the centre of the source tile.
 drawWorld=(t,moving)=>{if(dungeonActive91){oldDraw8(t,moving);return;}nameplates=[];g.fillStyle='#10547b';g.fillRect(0,0,W,H);if(!tideReady8)return;let [cx,cy]=project(cam.x,cam.y);g.save();g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;tideRenderBase8(g,cx,cy,t);livingPaintGround900(g,'tide',48,46,TX8,TY8,'coast',(x,y)=>tide8.roles[y][x]==='grass_light'||tide8.roles[y][x]==='grass_dark',cx,cy);livingWater900(g,cx,cy,t);floraPaint901(g,'tide',cx,cy,TX8,TY8);lightRaster931(g,'tide',cx,cy);wildlingsPaint909(g,t,'tide');paint27(g,t);if(tiEnabled809)tiPad809(g,tiBeach809.x,tiBeach809.y,t,Math.hypot(p.x-tiBeach809.x,p.y-tiBeach809.y)<5?tiBeach809.name:null);let near=o=>Math.abs(o.x*TX8-cx)<W/Z/2+300&&Math.abs(o.y*TY8-cy)<H/Z*.7+300;
-syncLewis8529();let items=tideVisual8.filter(near).map(o=>({...o,k:'prop'})).concat(quests.filter(o=>near(o)&&tideQuestVisible872(o)).map(o=>({...o,k:'npc'})),pierActors27(storyActors810()).filter(near).map(o=>({...o,k:'npc'})),services.filter(o=>o.serviceAttendant8602&&near(o)).map(o=>({...o,k:'npc'})),treasureActors848('tide').filter(near),wild.filter(o=>available(o)&&near(o)).map(o=>({...o,k:'wild'})),[{...p,k:'hero'},...(companionOn||companionFx?[{...pet,k:'pet'}]:[])]).sort((a,b)=>a.y-b.y||a.x-b.x);
-for(let o of items){let [x,y]=project(o.x,o.y);if(o.k==='treasure848')drawTreasure848(g,o,x,y,t);else if(o.k==='hero')hero(g,x,y,moving);else if(o.k==='pet')paintCompanion84(g,o,x,y);else if(o.k==='npc')drawNPC(g,o,x,y-bridgeLift847(o.x,o.y),t);else if(o.k==='wild')monster(g,o.id,x,y-bridgeLift847(o.x,o.y),.65,o.face,o.phase,o.moving,false,testDirection(o));else{g.save();g.translate(-TX8/2,-TY8);tideProp8(g,o);g.restore();}}
+syncLewis8529();let items=tideVisual8.filter(o=>near(o)&&tvTideVisible940(o,cx,cy)).map(o=>({...o,k:'prop'})).concat(quests.filter(o=>near(o)&&tideQuestVisible872(o)).map(o=>({...o,k:'npc'})),pierActors27(storyActors810()).filter(near).map(o=>({...o,k:'npc'})),services.filter(o=>o.serviceAttendant8602&&near(o)).map(o=>({...o,k:'npc'})),treasureActors848('tide').filter(near),wild.filter(o=>available(o)&&near(o)).map(o=>({...o,k:'wild'})),[{...p,k:'hero'},...(companionOn||companionFx?[{...pet,k:'pet'}]:[])]).sort((a,b)=>a.y-b.y||a.x-b.x);
+for(let o of tvStaticItems940(items,'tide')){if(o.k==='tvBand940'){g.drawImage(o.c,o.x,o.y,o.w,o.h);continue;}let [x,y]=project(o.x,o.y);if(o.k==='treasure848')drawTreasure848(g,o,x,y,t);else if(o.k==='hero')hero(g,x,y,moving);else if(o.k==='pet')paintCompanion84(g,o,x,y);else if(o.k==='npc')drawNPC(g,o,x,y-bridgeLift847(o.x,o.y),t);else if(o.k==='wild')monster(g,o.id,x,y-bridgeLift847(o.x,o.y),.65,o.face,o.phase,o.moving,false,testDirection(o));else{g.save();g.translate(-TX8/2,-TY8);tideProp8(g,o);g.restore();}}
 for(let o of services)if(!o.serviceAttendant8602&&Math.hypot(o.x-p.x,o.y-p.y)<3.5)nameplate(o.x*TX8,o.y*TY8-76,o.name,'#ffe8b5',13);
 if(clock<healUntil){let [x,y]=project(p.x,p.y),f=clamp((healUntil-clock)/1.25,0,1);g.save();g.globalAlpha=f;E(g,x,y-24,27,36,'#72ff8570');g.restore()}
 boundaryMist804(g,cx,cy,t);g.restore();drawCloudCoverage813(g,t,cx,cy);tideGrade804(g,t);if(solarLamp830()>.005){for(let o of tideDecor8.filter(o=>o.asset==='tide_hanging_lantern803'&&near(o))){let x=W/2+(o.x*TX8-cx)*Z,y=H*.55+(o.y*TY8-cy-17)*Z,r=60*Z;g.save();g.globalAlpha=.85*solarLamp830();g.drawImage(lampGlow87(true),x-r,y-r,r*2,r*2);g.restore()}for(let [xx,yy] of [[22.1,28],[26.6,28.4],[21.5,30.8],[27.7,32.4],[20.5,33.4]]){let x=W/2+(xx*TX8-cx)*Z,y=H*.55+(yy*TY8-cy)*Z,r=48*Z;g.save();g.globalAlpha=.7*solarLamp830();g.drawImage(lampGlow87(true),x-r,y-r,r*2,r*2);g.restore()}}};
@@ -1603,7 +1713,7 @@ function vfProp806(q,o,t){let [sx,sy]=o.scale_tiles||[1,1],w=sx*vfTX806,h=sy*vfT
 function vfBridge806(q,b,foreground=false){vfDraw806(q,foreground?'bridge847_front':'bridge847_base',(b.x-1)*vfTX806,(b.y-1)*vfTY806,2*vfTX806,2*vfTY806);}
 function vfLocked806(q,x,y,label){let xx=x*vfTX806,yy=y*vfTY806;q.fillStyle='#62482d';if(x>50){q.fillRect(xx-6,yy-26,9,52);q.fillStyle='#3c3024';q.fillRect(xx-10,yy-30,16,10);q.fillRect(xx-10,yy+20,16,10);}else{q.fillRect(xx-31,yy-13,62,6);q.fillRect(xx-31,yy+1,62,6);q.fillStyle='#3c3024';for(let i of [-31,26])q.fillRect(xx+i,yy-19,6,31);}nameplate(xx,yy-32,label,'#ffe6a6',12);}
 function vfRender806(t,moving){nameplates=[];g.fillStyle='#254d35';g.fillRect(0,0,W,H);if(!vfReady806){g.fillStyle='#e4f3d7';g.font='bold 18px system-ui';g.textAlign='center';g.fillText('Loading Verdant Fields…',W/2,H/2);return;}let [cx,cy]=project(cam.x,cam.y),l=cx-W/Z/2-180,r=cx+W/Z/2+180,u=cy-H*.55/Z-200,v=cy+H*.45/Z+200;g.save();g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;visibleRaster919(g,vfGround806,-vfTX806/2,-vfTY806/2,vfGround806.width,vfGround806.height,cx,cy);livingPaintGround900(g,'verdant',56,44,vfTX806,vfTY806,'wood',(x,y)=>!vfData806.overlays[y][x]&&vfData806.ground[y][x].includes('grass'),cx,cy);
- verdantWater919(g,l,r,u,v,t);
+ verdantWater919(g,tvPerf?cx-W/Z/2-2*vfTX806:l,tvPerf?cx+W/Z/2+2*vfTX806:r,tvPerf?cy-H*.55/Z-2*vfTY806:u,tvPerf?cy+H*.45/Z+2*vfTY806:v,t);
  
  floraPaint901(g,'verdant',cx,cy,vfTX806,vfTY806);lightRaster931(g,'verdant',cx,cy);for(let b of vfData806.bridges)vfBridge806(g,b);wildlingsPaint909(g,t,'verdant');
  
@@ -1611,8 +1721,8 @@ function vfRender806(t,moving){nameplates=[];g.fillStyle='#254d35';g.fillRect(0,
  // Composite the cave behind actors and above the trees embedded in its cliff.
  const cliff920=!!riftState812()?.trace;
  if(cliff920&&near({x:31,y:5}))rootMouthDraw889(g,31*vfTX806,5.23*vfTY806,t);
- let items=vfData806.objects.filter(o=>near(o)&&!(cliff920&&o.x>=29&&o.x<=33&&o.y<=4&&o.y>=2)).map(o=>({...o,...(o.asset==='props/maze/rune_stone'&&o.x===31&&o.y===5&&riftState812()?.trace?{x:30,riftStone8658:true}:{}),k:'prop'})).concat(wild.filter(o=>available(o)&&near(o)).map(o=>({...o,k:'wild'})),fieldActors832().concat(nestActors8607()).filter(near).map(o=>({...o,k:'field832'})),questForestActors856().filter(near),questFieldItems8510().filter(near),treasureActors848('verdant').filter(near),vfData806.bridges.map(b=>({k:'bridgeRail847',b,x:b.x,y:b.y+.48})),(rockslide929(trails894[9])?.cells||[]).map(([x,y],i)=>({x,y,i,k:'rockslide929'})).filter(near),[{...p,k:'hero'},...(companionOn||companionFx?[{...pet,k:'pet'}]:[])]).sort((a,b)=>a.y-b.y||a.x-b.x);
- for(let o of items){let [x,y]=project(o.x,o.y);if(o.k==='rockslide929')rockPaint929(g,x,y,'vale',o.i);else if(o.k==='treasure848')drawTreasure848(g,o,x,y,t);else if(o.k==='bridgeRail847')vfBridge806(g,o.b,true);else if(o.k==='hero')hero(g,x,y,moving);else if(o.k==='pet')paintCompanion84(g,o,x,y);else if(o.k==='wild')monster(g,o.id,x,y-bridgeLift847(o.x,o.y),.65,o.face,o.phase,o.moving,false,testDirection(o));else if(o.k==='field832')fieldDraw832(g,o,x,y,t);else if(o.k==='questHerb8510')drawHerb(g,x,y,t);else if(o.k==='questSurvey8510')questCollectDraw8510(g,o.asset,x,y,t);else if(o.k==='questCrystal856')questStone856(g,'Cracked_Purple_Rift_Crystal',o.active,x,y-8);else if(o.riftStone8658){if(!questStone856(g,'Moss_Covered_Runestone',!!riftState812()?.entrance,x,y))vfProp806(g,o,t);}else if(o.asset==='props/maze/rune_stone'&&o.x===31&&o.y===5){if(!questStone856(g,'Moss_Covered_Runestone',false,x,y))vfProp806(g,o,t);}else vfProp806(g,o,t);}
+ let items=vfData806.objects.filter(o=>near(o)&&tvVerdantVisible940(o,cx,cy)&&!(cliff920&&o.x>=29&&o.x<=33&&o.y<=4&&o.y>=2)).map(o=>({...o,...(o.asset==='props/maze/rune_stone'&&o.x===31&&o.y===5&&riftState812()?.trace?{x:30,riftStone8658:true}:{}),k:'prop'})).concat(wild.filter(o=>available(o)&&near(o)).map(o=>({...o,k:'wild'})),fieldActors832().concat(nestActors8607()).filter(near).map(o=>({...o,k:'field832'})),questForestActors856().filter(near),questFieldItems8510().filter(near),treasureActors848('verdant').filter(near),vfData806.bridges.map(b=>({k:'bridgeRail847',b,x:b.x,y:b.y+.48})),(rockslide929(trails894[9])?.cells||[]).map(([x,y],i)=>({x,y,i,k:'rockslide929'})).filter(near),[{...p,k:'hero'},...(companionOn||companionFx?[{...pet,k:'pet'}]:[])]).sort((a,b)=>a.y-b.y||a.x-b.x);
+ for(let o of tvStaticItems940(items,'verdant')){if(o.k==='tvBand940'){g.drawImage(o.c,o.x,o.y,o.w,o.h);continue;}let [x,y]=project(o.x,o.y);if(o.k==='rockslide929')rockPaint929(g,x,y,'vale',o.i);else if(o.k==='treasure848')drawTreasure848(g,o,x,y,t);else if(o.k==='bridgeRail847')vfBridge806(g,o.b,true);else if(o.k==='hero')hero(g,x,y,moving);else if(o.k==='pet')paintCompanion84(g,o,x,y);else if(o.k==='wild')monster(g,o.id,x,y-bridgeLift847(o.x,o.y),.65,o.face,o.phase,o.moving,false,testDirection(o));else if(o.k==='field832')fieldDraw832(g,o,x,y,t);else if(o.k==='questHerb8510')drawHerb(g,x,y,t);else if(o.k==='questSurvey8510')questCollectDraw8510(g,o.asset,x,y,t);else if(o.k==='questCrystal856')questStone856(g,'Cracked_Purple_Rift_Crystal',o.active,x,y-8);else if(o.riftStone8658){if(!questStone856(g,'Moss_Covered_Runestone',!!riftState812()?.entrance,x,y))vfProp806(g,o,t);}else if(o.asset==='props/maze/rune_stone'&&o.x===31&&o.y===5){if(!questStone856(g,'Moss_Covered_Runestone',false,x,y))vfProp806(g,o,t);}else vfProp806(g,o,t);}
  storyCircleDraw811(g,t);riftDraw812(g,t);if(!crUnlocked816())vfLocked806(g,15,.25,'Crossroads Rest · Closed');else nameplate(15*vfTX806,.25*vfTY806-24,'Crossroads Rest · Open','#ffe8b5',12);
  for(let o of vfGateServices806)if(o.k!=='riverLocked806'&&Math.hypot(o.x-p.x,o.y-p.y)<4.5)nameplate(o.x*vfTX806,o.y*vfTY806-40,o.name,'#ffe8b5',12);
  // Low-cost ambient fog only at distant boundaries, with the south entrance kept clear.
@@ -1700,13 +1810,43 @@ function pausePanel811(page,title,sub,entries){
  tvFocus(list.firstElementChild);return el;
 }
 function pauseRoute811(fn){close();fn();}
-function pauseSettings811(){pausePanel811('settings','Settings','Choose an option · Back to more options',[
+const instagramURL939='https://www.instagram.com/taurewild/';
+function configureInstagram939(a){
+ a.href=instagramURL939;
+ // Native wrappers open user-activated top-level HTTPS links in the
+ // system browser. The web edition instead leaves the expedition open.
+ a.target=location.origin==='https://appassets.androidplatform.net'||location.protocol==='taurewild:'?'_self':'_blank';
+ a.rel='noopener noreferrer';a.dataset.socialLink939='true';
+ a.addEventListener('click',e=>{if(tvNative){e.preventDefault();instagramTV939(a);}});
+ return a;
+}
+function instagramTV939(returnFocus){
+ if(tvConfirm)return;
+ const box=document.createElement('div');box.className='tvDialog';box.setAttribute('role','dialog');box.setAttribute('aria-label','Follow Taurewild on Instagram');
+ const heading=document.createElement('h2');heading.textContent='Follow Taurewild on Instagram';
+ const note=document.createElement('p');note.textContent='Scan this code on your phone or visit instagram.com/taurewild. Your expedition stays open.';
+ const qr=document.createElement('img');qr.src='social939/taurewild-instagram.png';qr.alt='QR code for instagram.com/taurewild';qr.style.cssText='display:block;width:min(230px,42vh);height:auto;margin:10px auto;background:white;padding:8px;border-radius:5px';
+ const closeButton=document.createElement('button');closeButton.textContent='Back';closeButton.onclick=()=>{box.remove();tvConfirm=null;tvFocus(returnFocus,false);};
+ box.append(heading,note,qr,closeButton);(mode==='title'?$('titleScreen'):$('overlay')).append(box);tvConfirm=box;tvFocus(closeButton);
+}
+function createInstagram939(){
+ const a=configureInstagram939(document.createElement('a'));
+ a.className='pauseItem811 instagramLink939';a.id='pauseInstagram939';
+ a.setAttribute('aria-label','Follow Taurewild on Instagram (@taurewild)');
+ const copy=document.createElement('span');copy.className='pauseLabel8550';copy.textContent='Instagram · @taurewild';
+ a.append(pauseIcon8550('more'),copy);
+ return a;
+}
+configureInstagram939($('titleInstagram939'));
+function pauseSettings811(){const el=pausePanel811('settings','Settings','Choose an option · Back to more options',[
  ['Music: '+(musicOn?'On':'Off'),b=>{$('musicToggle').click();pauseSetLabel8550(b,'Music: '+(musicOn?'On':'Off'));},'music'],
  ['Sound effects: '+(sound?'On':'Off'),b=>{$('sound').click();pauseSetLabel8550(b,'Sound effects: '+(sound?'On':'Off'));},'sound'],
  [$('worldQualitySetting').textContent,b=>{cycleWorldQuality();pauseSetLabel8550(b,$('worldQualitySetting').textContent);},'graphics'],
  [battleQualityLabel86(),b=>{pauseSetLabel8550(b,cycleBattleQuality86());},'battle'],
  ['Back',pauseExit811,'back']
- ]);}
+ ]);
+ if(el){const list=el.querySelector('.pauseList811');list.insertBefore(createInstagram939(),list.lastElementChild);}
+}
 function pauseExit811(){let entries=[];if(tiActive809())entries.push(['Return to Tidewake',()=>pauseRoute811(tiLeave809),'home']);entries.push(
  ['Save & exit to title',()=>pauseRoute811(()=>$('toTitle').click()),'exit'],
  ['Save expedition',()=>pauseRoute811(()=>save()),'save'],
@@ -2273,15 +2413,39 @@ safe=(x,y)=>rlActive820()?rlSafe820(x,y):rlBase820.safe(x,y);
 haven=(x,y)=>rlActive820()?null:rlBase820.haven(x,y);village=(x,y)=>rlActive820()?{name:'Riverlands Road'}:rlBase820.village(x,y);
 biome=(x,y)=>rlActive820()?'Riverlands':rlBase820.biome(x,y);habitat=(x,y)=>rlActive820()?rlHab820(x,y):rlBase820.habitat(x,y);musicRegion=(x,y)=>rlActive820()?'Riverlands Road':rlBase820.musicRegion(x,y);
 normalField811=()=>!rlActive820()&&rlBase820.normalField811();qtick=()=>{if(!rlActive820())rlBase820.qtick();};
-function stairHere820(x,y){if(rlActive820())return rlStair820(x,y);return vfRegion806==='tidewake'&&!tiActive809()&&!rbFloor813&&!dungeonActive91&&tide8.roles[Math.round(y)]?.[Math.round(x)]==='stairs';}
+function tideStairFlight951(x,y){
+ if(!coastRegion838()||x<22||x>27||!tideStairPaved951(x,y))return 0;
+ // Native stair pixels: first tread y54..180, landing y180..242;
+ // second flight y245..296, then flat beach apron.
+ if(y>=28.35&&y<31.50)return 1;
+ if(y>=33.125&&y<34.40)return 2;
+ return 0;
+}
+function tideStairCadence951(x,y,dy){
+ const flight=tideStairFlight951(x,y);if(!flight||Math.abs(dy)<.0001)return 1;
+ const a=flight===1?28.35:33.125,b=flight===1?31.50:34.40;
+ const ease=Math.max(0,Math.min(1,(y-a)/.18,(b-y)/.18));
+ // Ascent feels heavier, descent easier; the flat landing is unrestricted.
+ return 1-ease*(dy<0?.28:.14);
+}
+function tideStepLift951(x,y,moving,amplitude){
+ const flight=moving?tideStairFlight951(x,y):0;if(!flight)return 0;
+ const a=flight===1?28.35:33.125,b=flight===1?31.50:34.40,n=flight===1?8:7;
+ const ease=Math.max(0,Math.min(1,(y-a)/.12,(b-y)/.12));
+ // Feet lift and settle on individual treads; no floating offset on
+ // stationary actors, landing, approach, beach or unrelated maps.
+ return Math.abs(Math.sin((y-a)/(b-a)*n*Math.PI))*amplitude*ease;
+}
+function stairHere820(x,y){if(rlActive820())return rlStair820(x,y);return coastRegion838()&&y>=27&&y<35&&tideStairPaved951(x,y)&&!tideBlocked8(x,y);}
+
 function vfDeck820(x,y){return vfActive806()&&!rbFloor813&&vfData806.bridges.some(b=>Math.abs(x-b.x)<.57&&Math.abs(y-b.y)<.47);}
-move=(o,dx,dy)=>{let stair=stairHere820(o.x,o.y);if(stair&&o===p){dx*=.76;dy*=.76;}
+move=(o,dx,dy)=>{if(o===p){const scale=rlActive820()&&rlStair820(o.x,o.y)?.76:tideStairCadence951(o.x,o.y,dy);dx*=scale;dy*=scale;}
  if(rlActive820()){let x=o.x,y=o.y;if(climbOK(x,y,x+dx,y+dy)){o.x+=dx;o.y+=dy;}else{if(climbOK(x,y,x+dx,y))o.x+=dx;if(climbOK(o.x,y,o.x,y+dy))o.y+=dy;}let d=o.x-x;if(Math.abs(d)>.001)o.face=d>0?1:-1;if(Math.abs(d)+Math.abs(o.y-y)>.001)o.worldDir=Math.abs(d*FX94)>Math.abs((o.y-y)*FY94)?(d>0?2:1):(o.y-y>0?0:3);if(o===p&&mode==='world'&&!modal&&dx<0&&o.x<=rlO820+.25&&Math.abs(o.y-rlO820-28)<.55){rlLeave820();return true;}return Math.hypot(d,o.y-y)>.0001;}
  return rlBase820.move(o,dx,dy);};
 function rampLift847(x,a,b){return 10*Math.max(0,Math.min(1,(x-a)*2,(b-x)*2));}
 function bridgeLift847(x,y){if(rlActive820()){let lx=x-rlO820,ly=y-rlO820;for(let [a,c,d,e,axis] of rlData820.bridges)if(ly>=c-.5&&ly<=e+.5&&lx>=a-.5&&lx<=d+.5)return rampLift847(lx,a-.5,d+.5);return 0;}if(vfActive806()&&!rbFloor813){for(let b of vfData806.bridges)if(Math.abs(y-b.y)<.5&&Math.abs(x-b.x)<1)return rampLift847(x,b.x-1,b.x+1);return 0;}if(vfRegion806==='tidewake'&&!tiActive809()&&!rbFloor813&&!dungeonActive91&&tide8.roles[Math.round(y)]?.[Math.round(x)]==='dock')return 8*FY94/48;return 0;}
-hero=(q,x,y,moving)=>{let stair=stairHere820(p.x,p.y);let step=stair&&moving?Math.abs(Math.sin((p.y+p.x*.15)*Math.PI*3))*4:0;return rlBase820.hero(q,x,y-bridgeLift847(p.x,p.y)-step,moving);};
-paintCompanion84=(q,o,x,y)=>rlBase820.paintCompanion84(q,o,x,y-bridgeLift847(o.x,o.y)-(stairHere820(o.x,o.y)&&o.moving?Math.abs(Math.sin(o.y*Math.PI*3))*3:0));
+hero=(q,x,y,moving)=>{let step=rlActive820()&&rlStair820(p.x,p.y)&&moving?Math.abs(Math.sin((p.y+p.x*.15)*Math.PI*3))*4:tideStepLift951(p.x,p.y,moving,4);return rlBase820.hero(q,x,y-bridgeLift847(p.x,p.y)-step,moving);};
+paintCompanion84=(q,o,x,y)=>rlBase820.paintCompanion84(q,o,x,y-bridgeLift847(o.x,o.y)-(rlActive820()&&rlStair820(o.x,o.y)&&o.moving?Math.abs(Math.sin(o.y*Math.PI*3))*3:tideStepLift951(o.x,o.y,o.moving,3)));
 nearest=()=>{if(!rlActive820())return rlBase820.nearest();return rlServices820.filter(o=>Math.hypot(p.x-o.x,p.y-o.y)<1.85).sort((a,b)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(p.x-b.x,p.y-b.y))[0]||wild.filter(o=>available(o)&&rlHab820(p.x,p.y)===o.habitat&&Math.hypot(o.x-p.x,o.y-p.y)<1.8).sort((a,b)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(p.x-b.x,p.y-b.y))[0]||null;};
 function rlUse820(o){let s=rlState820();switch(o.id){case 'exit':rlLeave820();return;case 'camp':{s.camp=true;save(true);update();let el=questPanel('Willowbank Fishing Camp','The river has been behaving strangely. Rest your creatures before travelling further.');questServiceButton8512(el,'Healers_Herb_Station','Rest and heal party',()=>{healParty();close();say('Your party is fully healed.');});qButton(el,'Leave',close);return;}case 'merchant':s.merchant=true;save(true);update();open('market');return;case 'heights':case 'reeds':if(s.loot[o.id]){say('The chest is empty.');return;}questChestStart8511('river_'+o.id);s.loot[o.id]=true;bag.basic+=o.id==='heights'?3:2;coins+=o.id==='heights'?80:50;save(true);update();if(!sfxSample828('chest'))sfx('success');say('Treasure recovered · Capture Crystals and gold!');return;case 'temple':s.temple=true;save(true);update();{let el=questPanel('Temple Basin','The ancient archway glows with unstable Rift energy. The passage is sealed; further investigation will open the Drowned Temple.');qButton(el,'Return to the riverbank',close);}return;}}
 interact=()=>{if(!rlActive820())return rlBase820.interact();if(mode!=='world'||modal)return;let o=nearest();if(o?.service)rlUse820(o);else if(o&&encounterGrace<=0&&o!==ignoredEncounter)startEncounter(o);else say('Explore Riverlands. Follow the paths and look for the river camps.');};$('interact').onclick=interact;$('mobileInteract').onclick=interact;
@@ -2338,7 +2502,7 @@ const lifeNativeSuspend826=window.RiftTV.suspend;window.RiftTV.suspend=function(
 // V8.2.7: accepted player-trail follower, companion emotes and pacing.
 let trail827=[],trailRegion827='',petEmote827=null,trailLead827=null;
 function trailKey827(){return [vfRegion806,rbFloor813,!!dungeonActive91,tiActive809(),rlActive820()].join('|');}
-function follow827(dt){let key=trailKey827(),last=trail827.at(-1),id=party[lead]?.id;pet.moving=false;if(!companionOn||!id){trail827=[];petEmote827=null;return;}let step=last?Math.hypot(p.x-last.x,p.y-last.y):Infinity;if(key!==trailRegion827||id!==trailLead827||step>1.15||!last){trailRegion827=key;trailLead827=id;petEmote827=null;let a=playerDir*Math.PI/4;let candidates=[[p.x-Math.sin(a),p.y-Math.cos(a)], [p.x-1,p.y],[p.x+1,p.y],[p.x,p.y+1],[p.x,p.y-1]];let v=candidates.find(([x,y])=>!blocked(x,y)&&!blocked((p.x+x)/2,(p.y+y)/2))||[p.x,p.y];trail827=[{x:v[0],y:v[1]},{x:p.x,y:p.y}];pet.x=v[0];pet.y=v[1];last=trail827.at(-1);step=0;}if(step>.0001)trail827.push({x:p.x,y:p.y});let remaining=1,index=trail827.length-1,goal=trail827[index];while(index>0){let a=trail827[index],b=trail827[index-1],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>=remaining&&d>.00001){let f=remaining/d;goal={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};break;}remaining-=d;index--;goal=b;}if(index>1)trail827.splice(0,index-1);let dx=goal.x-pet.x,dy=goal.y-pet.y;if(!blocked(goal.x,goal.y)){pet.x=goal.x;pet.y=goal.y;}else if(Math.hypot(pet.x-p.x,pet.y-p.y)>1.6){trail827=[];pet.x=p.x;pet.y=p.y;}let moved=Math.hypot(dx,dy);if(!blocked(goal.x,goal.y)&&moved>.001){pet.moving=true;pet.phase+=moved*3.4;pet.burrowDir8561=walkHeading930(dx*48,dy*40,pet.burrowDir8561??8);pet.walkDir930=pet.burrowDir8561;pet.worldDir=Math.abs(dx*FX94)>Math.abs(dy*FY94)?(dx>0?2:1):(dy>0?0:3);pet.face=dx<0?-1:1;petEmote827=null;}}
+function follow827(dt){if(coastRegion838()&&tideTerraceSolid951(pet.x,pet.y)&&!blocked(p.x,p.y)){pet.x=p.x;pet.y=p.y;trail827=[];}let key=trailKey827(),last=trail827.at(-1),id=party[lead]?.id;pet.moving=false;if(!companionOn||!id){trail827=[];petEmote827=null;return;}let step=last?Math.hypot(p.x-last.x,p.y-last.y):Infinity;if(key!==trailRegion827||id!==trailLead827||step>1.15||!last){trailRegion827=key;trailLead827=id;petEmote827=null;let a=playerDir*Math.PI/4;let candidates=[[p.x-Math.sin(a),p.y-Math.cos(a)], [p.x-1,p.y],[p.x+1,p.y],[p.x,p.y+1],[p.x,p.y-1]];let v=candidates.find(([x,y])=>!blocked(x,y)&&!blocked((p.x+x)/2,(p.y+y)/2))||[p.x,p.y];trail827=[{x:v[0],y:v[1]},{x:p.x,y:p.y}];pet.x=v[0];pet.y=v[1];last=trail827.at(-1);step=0;}if(step>.0001)trail827.push({x:p.x,y:p.y});let remaining=1,index=trail827.length-1,goal=trail827[index];while(index>0){let a=trail827[index],b=trail827[index-1],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>=remaining&&d>.00001){let f=remaining/d;goal={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};break;}remaining-=d;index--;goal=b;}if(index>1)trail827.splice(0,index-1);let dx=goal.x-pet.x,dy=goal.y-pet.y;if(!blocked(goal.x,goal.y)){pet.x=goal.x;pet.y=goal.y;}else if(Math.hypot(pet.x-p.x,pet.y-p.y)>1.6){trail827=[];pet.x=p.x;pet.y=p.y;}let moved=Math.hypot(dx,dy);if(!blocked(goal.x,goal.y)&&moved>.001){pet.moving=true;pet.phase+=moved*3.4;pet.burrowDir8561=walkHeading930(dx*48,dy*40,pet.burrowDir8561??8);pet.walkDir930=pet.burrowDir8561;pet.worldDir=Math.abs(dx*FX94)>Math.abs(dy*FY94)?(dx>0?2:1):(dy>0?0:3);pet.face=dx<0?-1:1;petEmote827=null;}}
 const hallClose827=close;close=function(){$('overlay').classList.remove('hallOverlay827');return hallClose827();};$('close').onclick=close;
 const petTalkBase827=interact;interact=function(){if(mode==='world'&&!modal&&companionOn&&!unbonded810()&&!storyWalking811()&&party[lead]){let dx=pet.x-p.x,dy=pet.y-p.y,d=Math.hypot(dx,dy),a=playerDir*Math.PI/4;if(d>.15&&d<1.55&&(dx*Math.sin(a)+dy*Math.cos(a))/d>.55){let c=party[lead],name=species(c).name,moods=[['♥','looks delighted to be travelling with you.'],['♪','is full of energy!'],['…','is quietly watching the surroundings.'],['!','seems curious about the road ahead.'],['✦','rubs against your leg affectionately.']];if(c.hp<statsFor(c).hp*.4)moods.push(['…','looks a little tired.']);let m=moods[Math.floor(Math.random()*moods.length)];pet.worldDir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:2):(dy>0?3:0);pet.burrowDir8561=walkHeading930(-dx*48,-dy*40,pet.burrowDir8561??8);pet.walkDir930=pet.burrowDir8561;petEmote827={symbol:m[0],until:clock+3};say(name+' '+m[1]);if(!sfxSample828('companion'))tone(660,880,.12,.025,'sine');lastPaint=-Infinity;return;}}return petTalkBase827();};$('interact').onclick=interact;$('mobileInteract').onclick=interact;
 const petPaintBase827=paintCompanion84;paintCompanion84=function(q,o,x,y){petPaintBase827(q,o,x,y);if(petEmote827&&clock<petEmote827.until&&companionOn){q.save();let yy=y-55-Math.sin(clock*5)*2;q.fillStyle='#f8eac9';q.strokeStyle='#714b8d';q.lineWidth=1.5;q.beginPath();q.roundRect(x-13,yy-16,26,24,6);q.fill();q.stroke();q.fillStyle='#7b429e';q.font='bold 19px system-ui';q.textAlign='center';q.fillText(petEmote827.symbol,x,yy+2);q.restore();}};
@@ -2633,7 +2797,7 @@ for(let [i,[x,y]] of [[7,40],[24,41],[33,42],[41,39],[20,43.5]].entries()){let p
 vfTideWild806.push(...swimWild838);if(coastRegion838())wild.push(...swimWild838);
 const oldAvailable838=available;available=function(o){if(o.fishing838)return coastEnabled838()&&o.respawn<=0;if(o.aqua838)return coastRegion838()&&!o.removed&&o.respawn<=0&&seaTile838(o.x,o.y);return oldAvailable838(o);};
 const oldWander838=wander;
-function roamOK838(o,x,y){if(o.aqua838)return seaTile838(x,y);return !blocked(x,y)&&!safe(x,y)&&habitat(x,y)===o.habitat;}
+function roamOK838(o,x,y){if(o.aqua838)return seaTile838(x,y)&&!shadowStairWild9040(x,y);return !blocked(x,y)&&!safe(x,y)&&habitat(x,y)===o.habitat;}
 function roamLine838(o,x,y){let dx=x-o.x,dy=y-o.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.32));for(let i=1;i<=n;i++)if(!roamOK838(o,o.x+dx*i/n,o.y+dy*i/n))return false;return true;}
 wander=function(o,dt){if(o.test809||o.myth||o.reef||o.removed||o.respawn>0||!o.pool?.length||!available(o))return oldWander838(o,dt);o.rotate=(o.rotate||0)+dt;if(o.rotate>50&&Math.hypot(o.x-p.x,o.y-p.y)>5){o.rotate=0;o.index=(o.index+1)%o.pool.length;assignEncounter(o);}o.wait=(o.wait||0)-dt;let dx=o.tx-o.x,dy=o.ty-o.y,l=Math.hypot(dx,dy);let near=(x,y)=>wild.some(v=>v!==o&&Math.abs(v.x-x)<1.05&&Math.abs(v.y-y)<1.05&&Math.hypot(v.x-x,v.y-y)<1.05&&available(v));if(l<.16&&o.wait<=0){let radius=o.aqua838?3.4:3.8;for(let i=0;i<16;i++){let a=Math.random()*Math.PI*2,r=.85+Math.random()*(radius-.85),x=o.hx+Math.cos(a)*r,y=o.hy+Math.sin(a)*r;if(Math.hypot(x-o.x,y-o.y)<.8||near(x,y)||!roamLine838(o,x,y))continue;o.tx=x;o.ty=y;break;}dx=o.tx-o.x;dy=o.ty-o.y;l=Math.hypot(dx,dy);if(l<.16)o.wait=.25;}o.moving=false;if(l>.16){let type=byId[o.id]?.type,speed=o.aqua838?1.05:type==='Air'?1.18:type==='Stone'?.65:.90,f=Math.min(l,dt*speed)/l,nx=o.x+dx*f,ny=o.y+dy*f;if(roamOK838(o,nx,ny)&&!near(nx,ny)){o.x=nx;o.y=ny;o.moving=true;o.face=dx>=0?1:-1;o.worldDir=Math.abs(dx*FX94)>Math.abs(dy*FY94)?(dx>0?2:1):(dy>0?0:3);}else{o.tx=o.x;o.ty=o.y;o.wait=.25;}if(l<.24){o.tx=o.x;o.ty=o.y;o.wait=.25+Math.random()*.65;}}o.phase+=dt*(o.moving?10:3);};
 // A fishing catch uses the normal capture / battle pipeline, not a separate minigame save.
@@ -4911,7 +5075,7 @@ function aquaticActors8555(r){
  let pool=waterPool8534(r,false).filter(a=>r==='fen'?['Tadlily','Brookip','Ripplekit','Puddcroak'].includes(a.name):aquatic8555(a));
  if(r==='coast')pool=all.filter(a=>aquatic8555(a)&&!a.myth&&!a.rift837&&a.s===0&&(!a.standalone||coastFish838.includes(a.id)||coastSwim838.includes(a.id)));
  if(!pool.length)return [];
- let cells=[];for(let y=bounds[2];y<=bounds[3];y++)for(let x=bounds[0];x<=bounds[1];x++)if(waterCell8534(x,y,r)&&!waterSolid8534(x,y))cells.push({x,y});
+ let cells=[];for(let y=bounds[2];y<=bounds[3];y++)for(let x=bounds[0];x<=bounds[1];x++)if(waterCell8534(x,y,r)&&!waterSolid8534(x,y)&&(r!=='coast'||!shadowStairWild9040(x,y)))cells.push({x,y});
  let result=[],band=waterBands8534[r],count=Math.min(7,Math.ceil(cells.length/12));
  // Spread actors across valid water, rather than concentrating all of them in one pool.
  for(let i=0;i<count;i++){let options=cells.filter(v=>result.every(o=>Math.hypot(v.x-o.x,v.y-o.y)>2.3)&&(!r.startsWith('coast')||swimWild838.every(o=>Math.hypot(v.x-o.x,v.y-o.y)>1.5)));if(!options.length)break;let v=options[Math.floor((i+.5)*options.length/count)%options.length],o={...v,hx:v.x,hy:v.y,tx:v.x,ty:v.y,aqua8555:true,water8534:true,region8555:r,pool,index:i,slots:1,base:band[0]+i%3,riverMax8521:band[1],face:1,phase:0,wait:.5+i*.2,respawn:0,myth:false,habitat:{name:waterNames8534[r],type:'Water'}};assignEncounter(o);result.push(o);}
@@ -4922,7 +5086,7 @@ wander=function(o,dt){
  if(!o.aqua8555)return aquaticWander8555(o,dt);
  if(o.region8555!==waterRegion8534())return;
  if(o.respawn>0){o.respawn=Math.max(0,o.respawn-dt);if(!o.respawn){o.index++;assignEncounter(o);}return;}
- let can=(x,y)=>waterCell8534(x,y,o.region8555)&&!waterSolid8534(x,y),dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);o.moving=false;o.wait-=dt;
+ let can=(x,y)=>waterCell8534(x,y,o.region8555)&&!waterSolid8534(x,y)&&(o.region8555!=='coast'||!shadowStairWild9040(x,y)),dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);o.moving=false;o.wait-=dt;
  if(d<.05&&o.wait<=0){for(let i=0;i<8;i++){let a=Math.random()*Math.PI*2,x=o.hx+Math.cos(a)*1.2,y=o.hy+Math.sin(a)*1.2;if(can(x,y)&&can((x+o.x)/2,(y+o.y)/2)){o.tx=x;o.ty=y;break;}}o.wait=.7+Math.random();dx=o.tx-o.x;dy=o.ty-o.y;d=Math.hypot(dx,dy);}
  if(d>.05){let f=Math.min(d,dt*.8)/d,x=o.x+dx*f,y=o.y+dy*f;if(can(x,y)){o.x=x;o.y=y;o.moving=true;o.face=dx>=0?1:-1;o.worldDir=Math.abs(dx)>Math.abs(dy)?dx>0?2:1:dy>0?0:3;}else{o.tx=o.x;o.ty=o.y;}}
  o.phase+=dt*(o.moving?6:2);
@@ -5103,7 +5267,13 @@ function restorePosition8558(v){
  // Some collision predicates (the laboratory in particular) consult the current player location.
  dungeonWarp91(v.x,v.y);
  if(labActive8556())labAssets8556();
- let point=safePosition8558(v.x,v.region==='verdant'&&!v.def&&!v.rootFloor&&riftState812()?.trace&&rootMouthSolid889(v.x,v.y)?5.88:v.y,(x,y)=>!blocked(x,y));if(!point)return rollback();
+ let point=safePosition8558(v.x,v.region==='verdant'&&!v.def&&!v.rootFloor&&riftState812()?.trace&&rootMouthSolid889(v.x,v.y)?5.88:v.y,(x,y)=>!blocked(x,y));
+ if(!point&&v.region==='tidewake'&&!v.def&&!v.rootFloor&&tideTerraceSolid951(v.x,v.y)){
+  // Exceptional old cliff save: choose nearest reachable beach/grass/paving
+  // coordinate, never change the slot or its inventory/quests.
+  let best=Infinity;for(let y=26.5;y<=36.5;y+=.25)for(let x=4.5;x<=43.5;x+=.25){const d=(x-v.x)**2+(y-v.y)**2;if(d>=best||blocked(x,y))continue;best=d;point={x,y};}
+ }
+ if(!point)return rollback();
  dungeonWarp91(point.x,point.y);trail827=[];encounterGrace=4;setMusicScene('world');update();drawMap(mg,180,145);lastPaint=-Infinity;return true;
 }
 const priorBegin8558=beginWorld;
@@ -7947,7 +8117,7 @@ wander=function(o,dt){
  if(!o||o.myth||o.reef||o.fishing838||o.removed||o.respawn>0||!available(o))return wildWanderBase8623(o,dt);
  const water=!!(o.aqua8555||o.aqua838),hx=Number.isFinite(o.hx)?o.hx:o.x,hy=Number.isFinite(o.hy)?o.hy:o.y;
  const d=Math.hypot(p.x-o.x,p.y-o.y);
- let can=water?(x,y)=>o.aqua8555?waterCell8534(x,y,o.region8555)&&!waterSolid8534(x,y):seaTile838(x,y):
+ let can=water?(x,y)=>!shadowStairWild9040(x,y)&&(o.aqua8555?waterCell8534(x,y,o.region8555)&&!waterSolid8534(x,y):seaTile838(x,y)):
   (x,y,px,py)=>!blocked(x,y)&&!blocked(x+.10,y)&&!blocked(x-.10,y)&&!blocked(x,y+.10)&&!blocked(x,y-.10)&&climbOK(px,py,x,y)&&!safe(x,y)&&!haven(x,y);
  let same=water?mountValid838()&&(o.aqua8555?waterSwim8534(p.x,p.y,o.region8555):seaTile838(p.x,p.y)):!mount838;
  if(d<=4.2&&Math.hypot(p.x-hx,p.y-hy)<=5.5&&same&&o!==ignoredEncounter&&wildApproachReady8623()&&wildLine8623(o.x,o.y,p.x,p.y,can)){
@@ -8063,6 +8233,35 @@ function tint24(im,kind,style=look24(),row=0){
  }
  q.putImageData(data,0,0);if(cache.size>=5)cache.delete(cache.keys().next().value);cache.set(key,c);return c;
 }
+// Wardrobe art normalization: 128 authored alternate poses measured against
+// the matching original hero frame, with aspect ratio and shoe contact preserved.
+// One cached transform per tinted source; no per-frame pixel readback.
+const wardrobeMetrics941={"male1":[[-11,-31,149,224,179,149],[-12,-32,150,225,179,149],[-12,-34,151,227,179,149],[-10,-29,148,222,179,149],[-13,-35,154,230,180,150],[-11,-30,149,224,180,147],[-14,-42,158,236,180,149],[-8,-26,147,220,180,147],[-13,-35,152,228,179,145],[-10,-27,146,219,179,144],[-11,-32,149,224,178,140],[-8,-24,144,216,179,144],[-11,-35,152,229,179,150],[-11,-32,150,226,179,148],[-12,-36,153,229,179,148],[-10,-28,147,220,179,148],[-13,-38,154,231,179,154],[-13,-36,152,229,178,150],[-14,-39,155,233,179,154],[-11,-31,149,223,178,150],[-11,-30,150,224,179,146],[-11,-30,148,223,179,145],[-11,-33,151,226,179,145],[-9,-27,146,219,179,145],[-8,-20,142,213,179,140],[-7,-21,142,213,179,140],[-9,-24,145,217,179,140],[-6,-18,140,210,179,140],[-11,-30,149,224,180,147],[-10,-27,147,221,180,145],[-12,-33,152,228,180,147],[-9,-24,145,218,180,145]],"male2":[[-11,-31,149,224,179,149],[-12,-32,150,225,179,149],[-14,-38,155,233,179,149],[-10,-26,147,220,179,149],[-12,-36,154,230,180,150],[-11,-31,151,226,180,147],[-13,-38,155,233,180,149],[-9,-25,146,219,180,147],[-12,-30,150,225,179,145],[-11,-30,149,223,179,144],[-9,-27,146,219,178,140],[-10,-27,146,219,179,144],[-11,-34,151,227,179,150],[-11,-32,150,226,179,148],[-12,-38,154,231,179,148],[-10,-29,148,222,179,148],[-13,-38,154,231,179,154],[-12,-35,151,227,178,150],[-15,-45,159,238,179,154],[-12,-33,150,225,178,150],[-10,-28,147,221,179,146],[-12,-32,151,226,179,145],[-10,-33,151,226,179,145],[-9,-27,146,219,179,145],[-9,-23,143,215,179,140],[-8,-21,142,213,179,140],[-9,-26,147,220,179,140],[-8,-18,140,210,179,140],[-13,-35,153,229,180,147],[-11,-27,147,221,180,145],[-14,-37,154,231,180,147],[-10,-24,145,218,180,145]],"female1":[[-15,-43,158,237,179,159],[-16,-48,162,242,179,159],[-17,-52,164,246,179,159],[-16,-48,162,242,179,159],[-18,-50,163,245,179,158],[-14,-41,156,235,179,154],[-20,-60,170,254,179,159],[-15,-42,157,236,179,155],[-14,-42,157,235,179,152],[-12,-35,152,228,179,151],[-16,-49,162,243,179,152],[-13,-37,153,230,179,151],[-14,-46,158,238,177,156],[-14,-40,155,233,178,154],[-19,-51,162,244,177,156],[-15,-42,156,235,178,154],[-16,-46,159,239,178,157],[-18,-48,161,241,178,157],[-18,-52,163,245,178,157],[-18,-50,162,243,178,157],[-15,-42,157,235,178,153],[-14,-41,155,233,178,153],[-18,-49,162,242,178,154],[-14,-39,154,232,178,152],[-10,-33,151,226,179,146],[-11,-31,149,224,179,147],[-14,-38,156,233,179,147],[-11,-31,149,224,179,147],[-18,-51,163,245,179,157],[-15,-41,156,235,179,154],[-21,-58,169,253,179,157],[-14,-41,156,235,179,154]],"female2":[[-15,-41,157,235,179,159],[-17,-50,163,244,179,159],[-13,-38,154,231,179,159],[-15,-45,159,238,179,159],[-15,-43,158,237,179,158],[-15,-43,158,237,179,154],[-13,-41,157,235,179,159],[-14,-41,156,234,179,155],[-12,-35,152,228,179,152],[-12,-37,153,230,179,151],[-11,-31,150,224,179,152],[-12,-35,152,228,179,151],[-13,-39,154,230,177,156],[-14,-42,156,235,178,154],[-13,-39,154,230,177,156],[-13,-40,155,233,178,154],[-14,-38,153,230,178,157],[-18,-48,161,241,178,157],[-13,-38,153,230,178,157],[-16,-45,158,237,178,157],[-12,-35,152,228,178,153],[-15,-42,157,235,178,153],[-12,-35,152,227,178,154],[-13,-37,153,230,178,152],[-8,-26,146,219,179,146],[-11,-31,149,224,179,147],[-9,-25,145,217,179,147],[-11,-29,148,222,179,147],[-14,-42,157,236,179,157],[-15,-45,159,238,179,154],[-13,-38,155,232,179,157],[-14,-41,156,235,179,154]]};
+const wardrobeWalkCache941=new WeakMap(),wardrobePortraitCache941=new WeakMap();
+function wardrobeWalk941(im,key,index){
+ if(!im||!im.width||!wardrobeMetrics941[key])return im;
+ const hit=wardrobeWalkCache941.get(im);if(hit)return hit;
+ const [x,y,w,h,foot]=wardrobeMetrics941[key][index],c=document.createElement('canvas');
+ c.width=128;c.height=192;const q=c.getContext('2d');q.imageSmoothingEnabled=false;
+ q.drawImage(im,x,y,w,h);wardrobeWalkCache941.set(im,c);
+ // Original and alternative frame contact metadata uses the same alpha threshold.
+ groundFrameCache930.set(c,new Map([['0,0,128,192',foot]]));
+ return c;
+}
+// All portrait sources share one logical 128-pixel art grid (including the
+// higher-resolution original), then use nearest-neighbor when drawn in the UI.
+// Keep the authored face, hair, clothing and saved dye mapping intact.
+function wardrobePortrait941(im,style){
+ const tinted=tint24(im,'face',style);if(!tinted?.width||im?.tagName==='IMG'&&!im.naturalWidth)return tinted;
+ const hit=wardrobePortraitCache941.get(tinted);if(hit)return hit;
+ const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');
+ q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';
+ q.drawImage(tinted,0,0,128,128);
+ // All surfaces show the same pixel density; the 512px UI canvas is merely an integer nearest raster.
+ const full=document.createElement('canvas');full.width=full.height=512;
+ const out=full.getContext('2d');out.imageSmoothingEnabled=false;out.drawImage(c,0,0,512,512);
+ wardrobePortraitCache941.set(tinted,full);return full;
+}
 function walk24(dir,f,style=look24()){
  const set=wear893(style);
  if(set?.ready){
@@ -8072,10 +8271,10 @@ function walk24(dir,f,style=look24()){
    c.getContext('2d').drawImage(set.art[0],col*128,d*192,128,192,0,0,128,192);
    set.cache.set(key,c);
   }
-  return tint24(set.cache.get(key),'walk',style,[0,2,2,3,3,3,1,1][d]);
+  return wardrobeWalk941(tint24(set.cache.get(key),'walk',style,[0,2,2,3,3,3,1,1][d]),profile.gender+style[2],key);
  }
 const row=[0,2,2,3,3,3,1,1][((dir%8)+8)%8];return tint24(cachedPlayerArt(profile.gender,dir,f),'walk',style,row)}
-function portrait24(){let im=face893(),c=tint24(im,'face');return c===im?im.src:(c.url24??=c.toDataURL())}
+function portrait24(){let im=face893(),c=wardrobePortrait941(im);return c===im?im.src:(c.url24??=c.toDataURL())}
 function wardrobe24(){
  let el=questPanel('Wardrobe','Tidewake · Your bedroom','menu'),draft=[...look24()];modal='wardrobe24';
  el.innerHTML='<div style="display:flex;align-items:center;gap:3%;max-width:640px;margin:auto"><div style="width:37%;background:#162636;border:1px solid #56727a;border-radius:12px"><canvas width="512" height="512" style="display:block;width:100%;height:min(24vh,210px);object-fit:contain"></canvas><canvas width="384" height="192" style="display:block;width:100%;height:min(12vh,80px);object-fit:contain"></canvas></div><div style="width:60%;display:grid;gap:5px;color:#ffe3a1"></div></div>';
@@ -8085,7 +8284,7 @@ function wardrobe24(){
  const set=wear893(draft);
  if(set&&!set.ready)set.render=render;
  $('overlaySub').textContent=set?.error?'Outfit unavailable · choose another or reopen to retry':set&&!set.ready?'Loading outfit…':'Tidewake · Your wardrobe';
- let im=face893(draft),q=face.getContext('2d');q.clearRect(0,0,512,512);if(im.naturalWidth)q.drawImage(tint24(im,'face',draft),0,0,512,512);let t=walk.getContext('2d');t.clearRect(0,0,384,192);[0,2,4].forEach((dir,i)=>t.drawImage(walk24(dir,0,draft),128*i,0,128,192))}
+ let im=face893(draft),q=face.getContext('2d');q.imageSmoothingEnabled=false;q.clearRect(0,0,512,512);if(im.naturalWidth)q.drawImage(wardrobePortrait941(im,draft),0,0,512,512);let t=walk.getContext('2d');t.imageSmoothingEnabled=false;t.clearRect(0,0,384,192);[0,2,4].forEach((dir,i)=>t.drawImage(walk24(dir,0,draft),128*i,0,128,192))}
  function field(label,tag){let lab=document.createElement('label'),input=document.createElement(tag);lab.textContent=label;lab.style.fontSize='13px';input.style.cssText='display:block;width:100%;box-sizing:border-box;background:#142132;color:#fff2db;border:1px solid #798b98;border-radius:6px;font-size:16px;padding:6px;margin:2px 0';lab.append(input);form.append(lab);input.onkeydown=e=>e.stopPropagation();return input}
  let name=field('Player name','input');name.id='wardrobeName25';name.maxLength=20;name.value=profile.name;
  for(const [key,v] of sets893)if(v.error)sets893.delete(key);
@@ -8619,7 +8818,8 @@ const finOffset=a=>finO+a*100;
 const finNow=()=>finSteps[finStage()]||null;
 const finUnlocked=a=>finStage()>=finSteps.findIndex(s=>s.a===a);
 const finCompleted=()=>finStage()===finSteps.length;
-function finImg(path){if(!finImages[path]){let im=finImages[path]=new Image();im.onload=()=>{lastPaint=-Infinity};im.src=path}return finImages[path]}
+let terrainRev938=0;
+function finImg(path){if(!finImages[path]){let im=finImages[path]=new Image();im.onload=()=>{if(/terrain\/|black_grass|ancient_floor|broken_paving/.test(path))terrainRev938++;lastPaint=-Infinity};im.src=path}return finImages[path]}
 function finTile(key){return finImg('duskshore8628/terrain/'+key+'.png')}
 function finProp(key){return finImg('duskshore8628/props/'+key+'.png')}
 function finArt(key){return finImg('finale8629/'+key+'.png')}
@@ -8638,7 +8838,7 @@ function finInit(){
    for(let x=4;x<31;x+=2)if(x<13||x>21)prop('black_conifer',x,3,118);
    for(let x of [11,13,21,23])for(let y of [12,24,31])if(rows[y][x]==='g')prop('mossy_dead_tree',x,y,94,false,.48);
    for(let x of [10,24])for(let y of [9,19,30])prop('violet_crystal_growth',x,y,63,false,.28);
-   prop('gothic_chapel',17,4,250);prop('arch',17,9,140,2);
+   prop('gothic_chapel',17,4,250);
    for(let [x,y,n,w] of [[8,34,'ancient',230],[26,35,'willow_colossal',260],[6,22,'hollow',200],[29,22,'trapped',170],[12,23,'ancient',195],[23,23,'willow_colossal',205],[9,10,'memorial_tree',210],[27,11,'hollow',200],[12,6,'ancient',220],[23,6,'trapped',200]])prop(n,x,y,w,2,.48);
    for(let x of [8,11,23,27])for(let y of [32,23,10])prop('roots',x,y,75,2);
    prop('monument',7,26,94,2);prop('ancient_bell',17,5,112,2);
@@ -8654,7 +8854,6 @@ function finInit(){
    for(let [x,y] of [[5,24],[11,24],[27,24],[33,24],[5,15],[11,15],[27,15],[33,15],[11,35],[27,35]])prop('crypt',x,y,105,2,.42);
    for(let x of [12,26]){prop('guardian_statue',x,9,116,2,.4);prop('crystals',x,12,90,2,.36)}
    prop('ceremonial',19,5,170,2);
-   for(let y of [32,23,14])prop('arch',19,y,125,2);
    for(let y of [14,22,31])for(let x of [15,23])prop('violet_lantern',x,y,36);
   }else{
    fill(4,34,36,40,'p');fill(18,34,22,42,'p');fill(18,8,22,39,'p');
@@ -8695,7 +8894,7 @@ function finWalk(a,x,y){
  if(a===0&&j===11&&finStage()<5&&i>=14&&i<=20)return false;
  if(a===1&&j===14&&finStage()<12&&i>=15&&i<=23)return false;
  if(a===2&&j===14&&finStage()<21&&i>=16&&i<=24)return false;
- return !finProps[a].some(o=>!(a===2&&finStage()>=17&&['prison','crystal_containment_cages'].includes(o.key))&&o.solid&&Math.abs(x-o.x)<o.solid&&Math.abs(y-o.y)<.36);
+ const rescued=a===2&&finStage()>=17;return !finProps[a].some(o=>!(rescued&&['prison','crystal_containment_cages'].includes(o.key))&&o.solid&&Math.abs(x-o.x)<o.solid&&Math.abs(y-o.y)<.36);
 }
 function finWarp(a,x,y){
  if(a<0||a>=3||!finUnlocked(a))return false;
@@ -8863,7 +9062,7 @@ function finActor(q,s,t){
   let o=kind==='rowan'?{id:'rowan',name:'Rowan',gender:'male'}:kind==='alison'?alison811:{id:'fin_order',name:s.name,orderRole:s.role,gender:s.role?.endsWith('F')?'female':'male'};
   if(kind==='rowan')casualDraw8603(q,{...o,x:s.x,y:s.y},x,y,finOffset(finArea()),finOffset(finArea()));else drawNPCArt(q,o,x-27,y-68,54,66,0,0);return;
  }
- if(kind==='exit'||kind==='forward'){let im=finProp('ruined_archway');if(im.naturalWidth)q.drawImage(im,x-62,y-72,124,72);dsGlow(q,x,y-24,82,'#a799db',.31);return}
+ if(kind==='exit'||kind==='forward'){if(finArea()<2)return;let im=finProp('ruined_archway');if(im.naturalWidth)q.drawImage(im,x-62,y-72,124,72);dsGlow(q,x,y-24,82,'#a799db',.31);return}
  if(kind==='heal')return;
  if(kind==='relay'||kind==='rune'){
   let im=kind==='relay'&&finArea()===2?finArt('panel'):kind==='rune'?finArt(s.name.includes('memorial')?'monument':'tablet'):finProp('rune_standing_stone');
@@ -8871,11 +9070,56 @@ function finActor(q,s,t){
  }
  if(kind==='seal'){let restored=finSteps.indexOf(s)<finStage(),im=finArt(restored?'restored_seal':'seal');if(im.naturalWidth){q.drawImage(im,x-74,y-43,148,86);dsGlow(q,x,y,115,restored?'#9de7d4':'#b991ff',.48);if(finArea()===2){let gs=['nature','water','stone','air','flame','storm','shadow'];for(let i=0;i<7;i++){let gl=finArt('glyph_'+gs[i]),ang=i*Math.PI*2/7;if(gl.naturalWidth)q.drawImage(gl,x+Math.cos(ang)*80-13,y+Math.sin(ang)*48-13,26,26)}}return}q.save();q.strokeStyle='#d3c3ff';q.lineWidth=3;for(let r of [22,31,46]){q.beginPath();q.ellipse(x,y,r,r*.57,0,0,Math.PI*2);q.stroke()}q.fillStyle='#bdb3ee';for(let i=0;i<7;i++){let a=i*Math.PI*2/7;q.fillRect(x+Math.cos(a)*47-3,y+Math.sin(a)*27-3,6,6)}q.restore();dsGlow(q,x,y,115,'#b991ff',.48+.08*Math.sin(t*2))}
 }
-function finRender(t,moving){
- let a=finArea(),m=finAreas[a],o=finOffset(a),cx=cam.x-o,cy=cam.y-o,q=g,rx=W/(96*Z)+4,ry=H/(65*Z)+6,n=finStage(),current=finNow();
- nameplates=[];q.save();q.fillStyle=a===0?'#0c111d':a===1?'#100c1b':'#08141d';q.fillRect(0,0,W,H);q.translate(Math.round(W/2-cx*48*Z),Math.round(H*.55-cy*40*Z));q.scale(Z,Z);q.imageSmoothingEnabled=false;
+const finPassageFloorCache9038=[];
+function finPassageFloor9038(out,a,m,rows){
+ if(a>=2)return;
+ const tile=finArt(a===0?'broken_paving':'ancient_floor'),ready=!!tile.naturalWidth;
+ let cached=finPassageFloorCache9038[a];
+ if(cached&&cached.ready===ready){out.drawImage(cached.canvas,m.exit[0]*48-114,m.exit[1]*40-22);return;}
+ const canvas=document.createElement('canvas');canvas.width=228;canvas.height=82;
+ const q=canvas.getContext('2d',{alpha:true});q.imageSmoothingEnabled=false;
+ const x=114,y=22;
+ const stone=a===0?['#777581','#656572','#565765','#414452']:['#807b91','#706b82','#57536a','#39364b'];
+ q.save();
+ // Five broad stone treads descend into the existing map edge. Side cheeks tie into the flanking floor,
+ // and narrow staggered masonry joints use the same scale as the surrounding tilework.
+ q.fillStyle=stone[3];q.fillRect(x-114,y-22,228,82);
+ q.fillStyle=stone[0];q.fillRect(x-114,y-22,228,5);
+ for(let i=0;i<5;i++){
+  const top=y-17+i*15, left=x-91, width=182;
+  q.fillStyle=i%2?stone[2]:stone[1];q.fillRect(left,top,width,11);
+  if(ready){q.globalAlpha=.5;for(let bx=0;bx<width;bx+=46){let w=Math.min(46,width-bx);q.drawImage(tile,(i*7)%10,5+(i%3)*11,w*tile.naturalWidth/48,Math.min(11,tile.naturalHeight-5-(i%3)*11),left+bx,top,w,11)}q.globalAlpha=1;}
+  q.fillStyle=stone[0];q.fillRect(left,top,width,2);
+  q.fillStyle=stone[3];q.fillRect(left,top+11,width,4);
+  q.fillStyle=stone[2];
+  for(let sx=left+20+(i%2)*24;sx<left+width-7;sx+=45)q.fillRect(sx,top+2,2,9);
+ }
+ // Low inlaid side curbs frame the stair at floor level; nothing sits on or conceals the hero.
+ for(let sign of [-1,1]){
+  const cheek=sign<0?x-114:x+91;
+  q.fillStyle=stone[2];q.fillRect(cheek,y-17,23,77);
+  q.fillStyle=stone[0];q.fillRect(cheek,y-17,23,3);
+  q.fillStyle=stone[3];q.fillRect(cheek+(sign<0?20:0),y-17,3,77);
+  for(let i=0;i<5;i++){q.fillStyle=stone[3];q.fillRect(cheek,y-5+i*15,23,2);}
+ }
+ // The lowest sill darkens into the actual void rather than a detached doorway on the paving.
+ q.fillStyle='#252238';q.fillRect(x-91,y+56,182,4);
+ q.restore();
+ finPassageFloorCache9038[a]={canvas,ready};out.drawImage(canvas,m.exit[0]*48-114,m.exit[1]*40-22);
+}
+// Retain only the active finale area. Props remain depth sorted with the player.
+let finCache938=null;
+function releaseFin938(){
+ if(finCache938)for(const c of [finCache938.ground,finCache938.mini,finCache938.fog])if(c)c.width=c.height=0;
+ finCache938=null
+}
+function areaCache938(a){
+ if(finCache938?.a!==a){releaseFin938();finCache938={a}}
+ return finCache938
+}
+function finTerrain938(q,a,m){
  let rows=finMaps[a],tileKeys={g:'forest_litter',p:'old_cobblestone',d:'graveyard_soil',r:'rift_veined_stone',m:'dark_pavers'};
- for(let j=Math.floor(cy-ry);j<=cy+ry;j++)for(let i=Math.floor(cx-rx);i<=cx+rx;i++){
+ for(let j=0;j<m.h;j++)for(let i=0;i<m.w;i++){
   let k=rows[j]?.[i]||'#',x=i*48-24,y=j*40-20;
   if(k==='#'){
    if(i>=0&&j>=0&&i<m.w&&j<m.h&&[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>rows[j+dy]?.[i+dx]&&rows[j+dy][i+dx]!=='#')){
@@ -8888,6 +9132,22 @@ function finRender(t,moving){
   if(a===2){q.fillStyle='#143c5058';q.fillRect(x,y,48,40);if(k==='p'&&i%3===0){q.fillStyle='#70c4cc77';q.fillRect(x+4,y+5,3,30)}}
   if(k==='r'){q.fillStyle=a===2?'#17243855':'#451b7150';q.fillRect(x,y,48,40);if((i+j)%5===0){q.fillStyle='#b496e366';q.fillRect(x+16,y+12,4,2)}}
  }
+ if(a<2)finPassageFloor9038(q,a,m,finMaps[a]);
+}
+function finFog938(q,t,cx,cy){
+ q.save();let gr=q.createRadialGradient(W/2,H*.55,0,W/2,H*.55,Math.max(W,H)*.68);gr.addColorStop(0,'#090e1b05');gr.addColorStop(.5,'#13152c30');gr.addColorStop(1,'#050611e0');q.fillStyle=gr;q.fillRect(0,0,W,H);
+ let fog=dsFogTex(),drift=weatherReduced829.matches?0:t;for(let i=0;i<3;i++){let w=W*.76,h=H*(.32+i*.06),dx=((drift*(i%2?-11:9)-cx*9+i*154)%(w*.72)+w*.72)%(w*.72);for(let j=-2;j<3;j++)for(let row=0;row<2;row++){if(dx+j*w*.72>=W||dx+j*w*.72+w<=0)continue;q.globalAlpha=.18+i*.05;q.drawImage(fog,dx+j*w*.72,(row*.63+i*.11)*H-cy*.35,w,h)}}q.restore();
+}
+function finRender(t,moving){
+ let a=finArea(),m=finAreas[a],o=finOffset(a),cx=cam.x-o,cy=cam.y-o,q=g,rx=W/(96*Z)+4,ry=H/(65*Z)+6,n=finStage(),current=finNow();
+ nameplates=[];q.save();q.fillStyle=a===0?'#0c111d':a===1?'#100c1b':'#08141d';q.fillRect(0,0,W,H);q.translate(Math.round(W/2-cx*48*Z),Math.round(H*.55-cy*40*Z));q.scale(Z,Z);q.imageSmoothingEnabled=false;
+ const cache=areaCache938(a);
+ if(!cache.ground||cache.rev!==terrainRev938){
+   const base=cache.ground||(cache.ground=livingCanvas900(m.w*48,m.h*40)),z=base.getContext('2d');
+   z.clearRect(0,0,base.width,base.height);z.save();z.imageSmoothingEnabled=false;z.translate(24,20);
+   finTerrain938(z,a,m);z.restore();cache.rev=terrainRev938;
+ }
+ regionalRaster926(q,cache.ground,-24,-20,cx*48,cy*40);
  let actors=finProps[a].filter(v=>Math.abs(v.x-cx)<rx&&Math.abs(v.y-cy)<ry).map(prop=>({x:prop.x,y:prop.y,prop}));
  // Persistent interactive stations and the current NPC/guardian are rendered with depth sorting.
  for(let s of finSteps)if(s.a===a&&(s===current||['rune','relay','seal'].includes(s.kind)&&finSteps.indexOf(s)<n))actors.push({x:s.x,y:s.y,actor:s});
@@ -8913,18 +9173,31 @@ function finRender(t,moving){
   if(/lantern|brazier|crystal|powered|extractor|spirit_lamp/.test(prop.key)&&!(a===2&&n>=23&&/powered|extractor|crystal/.test(prop.key)))dsGlow(q,x,y-h*.65,a===2?88:72,prop.key.includes('brazier')?'#6bdeef':a===2?'#6ac9d6':'#a075df',.24+.06*Math.sin(t*3+x));
  }
  q.restore();if(a<2){
- q.save();let gr=q.createRadialGradient(W/2,H*.55,0,W/2,H*.55,Math.max(W,H)*.68);gr.addColorStop(0,'#090e1b05');gr.addColorStop(.5,'#13152c30');gr.addColorStop(1,'#050611e0');q.fillStyle=gr;q.fillRect(0,0,W,H);
- let fog=dsFogTex(),drift=weatherReduced829.matches?0:t;for(let i=0;i<3;i++){let w=W*.76,h=H*(.32+i*.06),dx=((drift*(i%2?-11:9)-cx*9+i*154)%(w*.72)+w*.72)%(w*.72);for(let j=-2;j<3;j++)for(let row=0;row<2;row++){q.globalAlpha=.18+i*.05;q.drawImage(fog,dx+j*w*.72,(row*.63+i*.11)*H-cy*.35,w,h)}}q.restore();
+ const fw=Math.min(W,tvPerf?384:640),fh=Math.max(1,Math.round(H*fw/W));
+ if(!cache.fog||cache.fog.width!==fw||cache.fog.height!==fh){
+  cache.fog=livingCanvas900(fw,fh);cache.at=-Infinity
+ }
+ if(t<cache.at||t-cache.at>=(tvPerf?.08:.04)||Math.abs(cx-cache.cx)>1.5||Math.abs(cy-cache.cy)>2){
+  const z=cache.fog.getContext('2d');z.setTransform(fw/W,0,0,fh/H,0,0);z.clearRect(0,0,W,H);
+  finFog938(z,t,cx,cy);cache.at=t;cache.cx=cx;cache.cy=cy
+ }
+ q.save();q.imageSmoothingEnabled=true;q.drawImage(cache.fog,0,0,W,H);q.restore();
  }else{
   q.save();let gr=q.createRadialGradient(W/2,H*.55,0,W/2,H*.55,Math.max(W,H)*.7);gr.addColorStop(0,'#11292f08');gr.addColorStop(1,'#071016c9');q.fillStyle=gr;q.fillRect(0,0,W,H);
   if(!weatherReduced829.matches)for(let i=0;i<22;i++){q.fillStyle=i%2?'#a9eced80':'#b3a1f899';q.fillRect((i*109+t*7)%W,H-(i*87+t*(7+i%4))%H,2,2)}q.restore();
  }
- if(target){let x=clamp(W/2+(target.x-cx)*48*Z,30,W-30),y=clamp(H*.55+(target.y-cy)*40*Z-67*Z,54,H-40);q.save();q.translate(x,y+3*Math.sin(t*3));q.fillStyle='#ffe5a0';q.strokeStyle='#252039';q.lineWidth=2;q.beginPath();q.moveTo(0,-11);q.lineTo(8,0);q.lineTo(0,11);q.lineTo(-8,0);q.closePath();q.fill();q.stroke();q.restore()}
+ if(target){let x=clamp(W/2+(target.x-cx)*48*Z,30,W-30),y=clamp(H*.55+(target.y-cy)*40*Z-(a<2&&(target.kind==='exit'||target.kind==='forward')?29:67)*Z,54,H-40);q.save();q.translate(x,y+3*Math.sin(t*3));q.fillStyle='#ffe5a0';q.strokeStyle='#252039';q.lineWidth=2;q.beginPath();q.moveTo(0,-11);q.lineTo(8,0);q.lineTo(0,11);q.lineTo(-8,0);q.closePath();q.fill();q.stroke();q.restore()}
 }
 function finMap(q,w,h){
  let a=finArea(),m=finAreas[a],rows=finMaps[a],k=Math.min((w-14)/m.w,(h-24)/m.h),ox=(w-m.w*k)/2,oy=17,o=finOffset(a);
- q.fillStyle='#111726';q.fillRect(0,0,w,h);q.fillStyle='#d9dbf0';q.font='bold 10px system-ui';q.textAlign='center';q.fillText(m.name,w/2,11);
- for(let j=0;j<m.h;j++)for(let i=0;i<m.w;i++)if(rows[j][i]!=='#'){q.fillStyle=finWalk(a,i,j)?rows[j][i]==='p'?'#6b687d':'#4e4b61':'#302d42';q.fillRect(ox+i*k,oy+j*k,k+.3,k+.3)}
+ const cache=areaCache938(a),key=w+','+h+','+finStage();
+ if(cache.mapKey!==key){
+  const canvas=livingCanvas900(w,h),z=canvas.getContext('2d');
+ z.fillStyle='#111726';z.fillRect(0,0,w,h);z.fillStyle='#d9dbf0';z.font='bold 10px system-ui';z.textAlign='center';z.fillText(m.name,w/2,11);
+ for(let j=0;j<m.h;j++)for(let i=0;i<m.w;i++)if(rows[j][i]!=='#'){z.fillStyle=finWalk(a,i,j)?rows[j][i]==='p'?'#6b687d':'#4e4b61':'#302d42';z.fillRect(ox+i*k,oy+j*k,k+.3,k+.3)}
+  cache.mapKey=key;cache.mini=canvas
+ }
+ q.drawImage(cache.mini,0,0);
  let mark=(x,y,col,r)=>E(q,ox+(x+.5)*k,oy+(y+.5)*k,r,r,col);mark(...m.exit,'#b28fff',4);mark(...m.heal,'#74e7df',4);let s=finTarget();if(s)mark(s.x,s.y,'#ffdc79',5);mark(p.x-o,p.y-o,'#ffffff',3)
 }
 function finHealer(a){let m=finAreas[a];if(!m)return null;let o=finOffset(a);return {region:'finale8629_'+a,x:o+m.heal[0],y:o+m.heal[1]+.7,name:m.name+' · Recovery station'}}
@@ -8949,7 +9222,11 @@ touchEncounter=dt=>finOn()?roamTick8528(finWild[finArea()],dt,o=>o.respawn<=0,fi
 recordCreature84=function(id,lv,method){if(finOn()){if(!creatureNotes[id])creatureNotes[id]={level:lv,method,region:'Shadow Realm',area:finAreas[finArea()].name};return}return finBase.recordCreature84(id,lv,method)};
 restorePosition8558=function(v){if(v?.def!==finDef.id)return finBase.restorePosition8558(v);let a=v.floor-1;if(!validPosition8558(v)||v.region!=='tidewake'||a<0||a>=3||!finUnlocked(a))return false;let o=finOffset(a);if(!finWarp(a,v.x-o,v.y-o))return false;update();drawMap(mg,180,145);return true};
 handoffReady8552=()=>finOn()?Object.values(finImages).every(im=>im.complete):finBase.handoffReady8552();
-questNavTarget=function(){if(finStage()<0)return finBase.questNavTarget();let s=finTarget(),a=finArea(),o=a>=0?finOffset(a):dsOn()?dsO:0;if(finCompleted()&&!finOn()&&!dsOn())return trackedQuestId?finBase.questNavTarget():null;if(s)return {x:s.x+o,y:s.y+o,quest:{title:finTitle,name:finGoal()},transfer:['entry','exit','forward'].includes(s.kind)};return finBase.questNavTarget()};
+questNavTarget=function(){if(finStage()<0)return finBase.questNavTarget();let s=finTarget(),a=finArea(),o=a>=0?finOffset(a):dsOn()?dsO:0;if(finCompleted()&&!finOn()&&!dsOn())return trackedQuestId?finBase.questNavTarget():null;if(s){
+ const next=s.kind==='entry'?0:s.kind==='forward'?s.next:s.kind==='exit'?a-1:null;
+ const destination=next===null?'':next<0?'Duskshore':finAreas[next]?.name;
+ return {x:s.x+o,y:s.y+o,name:s.name||'Passage',destination,quest:{title:finTitle,name:finCompleted()&&destination?destination:finGoal()},transfer:!!destination}
+}return finBase.questNavTarget()};
 rbQuest813=function(){if(finStage()<0)return finBase.rbQuest813();if(finOn()||dsOn()||hud27())return [finTitle,finGoal(),finStage(),finSteps.length];return finBase.rbQuest813()};
 update=function(){if(finStage()<0)return finBase.update();if(!finOn())finBase.update();else{let c=party[lead],m=finAreas[finArea()];$('playerTag').textContent=profile.name+' · '+m.name;$('stats').textContent=c?coins+' gold · '+species(c).name+' Lv. '+c.lv+' · HP '+c.hp+'/'+statsFor(c).hp:'';$('zone').textContent=m.name.toUpperCase();$('weather').textContent=finArea()===0?'Mirror fog':finArea()===1?'Rift echoes':'Stored Rift energy';$('target').textContent=finTarget()?.name||m.name;$('prompt').hidden=true}if(finOn()||dsOn()||homeTown8567()){$('quest').textContent=finGoal();let s=finNear();if(s){$('prompt').hidden=false;$('prompt').textContent='Interact · '+s.name}}};
 journalData8593=function(){let rows=finBase.journalData8593(),n=finStage();if(n<0)return rows;for(let [a,title] of [[0,'Where the Shadows Go'],[1,'The Seventh Seal'],[2,'The Last Light'],[3,'Welcome Home']]){let steps=finSteps.filter(s=>s.a===a),start=finSteps.indexOf(steps[0]),done=Math.max(0,Math.min(steps.length,n-start));if(n<start)continue;rows.push({id:'fin8629_'+a,title,category:'Main story',status:done===steps.length?'completed':'active',from:a===3?'Alison':'Nessa',location:finAreas[a]?.name||'Tidewake Village',description:steps[done]?.goal||'Chapter completed.',objectives:steps.map((s,i)=>({text:i<=done?s.goal:'Undiscovered objective',done:i<done})),n:done,total:steps.length,rewards:a===1?['Shadow Seal fragment','7,000 G','8 Ancient Capture Crystals','8 Dawnroot']:a===3?['Main story complete','15,000 G','12 Ancient Capture Crystals','20 Greater Capture Crystals']:['Main story progression'],track:'main'})}return rows};
@@ -15206,7 +15483,10 @@ function trailAtmos908(r,t,cx,cy){
  }g.restore()
 }
 function duskGround908(q,t,cx,cy){
- const tick922=Math.floor(Math.max(0,t)*4)%4;if(!duskTerrainReady922(tick922))return false;
+ if(tvPerf&&['auto','performance'].includes(worldQuality)&&!duskTerrainImage9040)duskLoadTerrain9040();
+ const tick922=Math.floor(Math.max(0,t)*4)%4,
+ baked9040=tvPerf&&['auto','performance'].includes(worldQuality)&&duskTerrainImage9040?.naturalWidth?duskTerrainImage9040:null;
+ if(!baked9040&&!duskTerrainReady922(tick922))return false;
  // Single repeated animated water layer; original terrain/pixel detail
  // is cached in 8x8 tile chunks, not one enormous full-map canvas.
  const tick=Math.floor(Math.max(0,t)*4)%4,im=dsImages['animations/brackish_water_0'+tick];
@@ -15214,6 +15494,8 @@ function duskGround908(q,t,cx,cy){
  if(!dsWater908[tick]){const c=livingCanvas900(48,40),z=c.getContext('2d');z.drawImage(im,0,0,48,40);z.fillStyle='#070a1eb0';z.fillRect(0,0,48,40);dsWater908[tick]=c}
  const l=cx*48-W/(2*Z)-10,u=cy*40-H*.55/Z-10,r=cx*48+W/(2*Z)+10,b=cy*40+H*.45/Z+10;
  q.save();q.imageSmoothingEnabled=false;q.translate(-24,-20);q.fillStyle=twPattern(q,dsWater908[tick]);q.fillRect(l+24,u+20,r-l,b-u);q.restore();
+ if(baked9040){visibleRaster919(q,baked9040,-24,-20,48*48,46*40,cx*48,cy*40,2)}
+ else{
  const block=tvPerf?16:8,limit=Math.ceil(48/block)*Math.ceil(46/block);
  if(duskBlock924!==block){duskBlock924=block;for(const c of dsChunks908.values())c.width=c.height=1;dsChunks908.clear()}
  const x0=Math.max(0,Math.floor((l+24)/(block*48))),x1=Math.min(Math.ceil(48/block)-1,Math.floor((r+24)/(block*48))),
@@ -15239,6 +15521,7 @@ function duskGround908(q,t,cx,cy){
    dsChunks908.set(k,c)
   }
   q.drawImage(c,bx*block*48-24,by*block*40-20)
+ }
  }
  // Thin, broken surf just offshore; no luminous circle under the actor.
  const tt=weatherReduced829.matches?0:t;
@@ -15294,6 +15577,7 @@ function eastBack908(q,t,cx,cy){
  q.stroke();q.restore()
 }
 function regionalTrim908(){
+ if(!finOn()&&finCache938)releaseFin938();
  if(!dsOn()&&dsChunks908.size){for(const c of dsChunks908.values())c.width=0;dsChunks908.clear()}
  if(!trailOn894()&&regionDecor908.canvas){regionDecor908.canvas.width=0;regionDecor908.canvas=null;regionDecor908.owner=null;regionDecor908.keys=[];regionDecor908.key=''}
  const r=trailOn894();if(shoreCache908.owner&&shoreCache908.owner!==(ewOn8660()?'eastwatch908':r)){shoreCache908.owner=null;shoreCache908.edges=[]}
@@ -15313,7 +15597,7 @@ function wildlingProfile909(key,r){
  const grass=(x,y)=>{let a=Math.round(x),b=Math.round(y);return (tideRole8(a,b)==='grass_light'||tideRole8(a,b)==='grass_dark')&&!tideBlocked8(x,y)&&!paving902()(x,y,.14,.14)};
  const types=(kind,fn)=>({kind,valid:fn});
  const a=(ox,oy,w,h,types,drawOx=0,drawOy=0,minX=1,minY=1)=>({ox,oy,w,h,types,drawOx,drawOy,minX,minY});
- if(key==='tide')return a(0,0,48,46,[types(0,grass),types(1,grass),types(2,(x,y)=>seaTile838(x,y))]);
+ if(key==='tide')return a(0,0,48,46,[types(0,grass),types(1,grass),types(2,(x,y)=>seaTile838(x,y)&&!shadowStairWild9040(x,y))]);
  if(key==='verdant'){
   const f=(x,y)=>{let u=Math.round(x),v=Math.round(y);return !vfBlocked806(x,y)&&vfData806.ground[v]?.[u]?.includes('grass')&&!vfData806.overlays[v]?.[u]};
   return a(0,0,56,44,[types(0,f),types(1,f),types(2,(x,y)=>waterCell8534(x,y,'verdant'))])
@@ -15420,6 +15704,7 @@ function wildlingsPaint909(q,t,key,r=null){
   .sort((a,b)=>(a.x-cx)**2+(a.y-cy)**2-(b.x-cx)**2-(b.y-cy)**2).slice(0,limit);
  data.drawn=0;q.save();q.imageSmoothingEnabled=false;
  for(const o of near){
+  if(key==='tide'&&o.kind===2&&shadowStairWild9040(o.x,o.y))continue;
   wildlingAdvance909(o,dt,px,py,t);
   let alpha=wildlingAllowed909(o.kind,key,t)*(o.hide>0?.12:1),frame=Math.floor(o.phase)%4,
    size=o.kind===0?22:o.kind===2?24:22,bob=o.kind===0||o.kind===1||o.kind===4?4+Math.sin(o.phase*.8)*3:o.kind===5&&o.flee>0?Math.abs(Math.sin(o.phase))*4:0,
@@ -15851,7 +16136,7 @@ function shopDetail911(i){
  function render(){
   if(token!==shopPreviewToken911||pausePage811!=='shopDetail911'||!face.isConnected)return;
   const im=face893(style),q=face.getContext('2d');q.imageSmoothingEnabled=false;q.clearRect(0,0,256,256);
-  if(im?.naturalWidth)q.drawImage(tint24(im,'face',style),0,0,256,256);
+  if(im?.naturalWidth)q.drawImage(wardrobePortrait941(im,style),0,0,256,256);
   const t=walk.getContext('2d');t.imageSmoothingEnabled=false;t.clearRect(0,0,128,192);
   const w=walk24(0,0,style);if(w?.width&&w?.height)t.drawImage(w,0,0,128,192);
  }
@@ -16430,7 +16715,7 @@ function cosPreview917(el,item){
   let q=c.getContext('2d');q.clearRect(0,0,320,150);q.imageSmoothingEnabled=false;let grad=q.createLinearGradient(0,0,320,150);grad.addColorStop(0,'#153643');grad.addColorStop(1,'#232037');q.fillStyle=grad;q.fillRect(0,0,320,150);
   if(item.category==='style'){
    let style=cosLook917();style[item.slot==='coat'?0:1]=item.dyeIndex;let im=face893(style);
-   if(im?.naturalWidth)q.drawImage(tint24(im,'face',style),15,5,172,142);
+   if(im?.naturalWidth)q.drawImage(wardrobePortrait941(im,style),15,5,172,142);
    let w=walk24(0,0,style);if(w?.width)q.drawImage(w,205,6,96,144);
   }else if(item.slot==='home'){let rug=rug917(180,100,item);q.fillStyle='#6c5141';q.fillRect(53,12,214,126);for(let y=12;y<138;y+=12){q.fillStyle=y%24?'#80624b':'#947357';q.fillRect(53,y,214,11)}q.drawImage(rug,70,25);}
   else if(item.slot==='charm'||item.slot==='capture'||item.slot==='entry'){
@@ -16585,6 +16870,136 @@ function tidePattern919(q,f){
  else{const legacy=document.createElement('canvas');legacy.width=TX8;legacy.height=TY8;let ctx=legacy.getContext('2d');ctx.imageSmoothingEnabled=false;tideWaterDraw825(ctx,0,0,0,0,f);pattern=q.createPattern(legacy,'repeat')}
  if(pattern)ocean919.tiles.set(f,{a,b,pattern});return pattern
 }
+
+// Native TV: only submit scenery rasters which can touch the viewport.
+// Keep large wall runs and unknown/animated assets on the original path.
+function tvRectVisible940(x,y,w,h,cx,cy){
+ const pad=6;
+ return x+w>=cx-W/(2*Z)-pad&&x<=cx+W/(2*Z)+pad&&y+h>=cy-H*.55/Z-pad&&y<=cy+H*.45/Z+pad
+}
+function tvTideVisible940(o,cx,cy){
+ if(!tvPerf)return true;
+ if(o.asset==='wall_run803')return tvRectVisible940(Math.min(o.ax,o.bx)*TX8-48,Math.min(o.ay,o.by)*TY8-112,Math.abs(o.bx-o.ax)*TX8+96,Math.abs(o.by-o.ay)*TY8+144,cx,cy);
+ if(['village_boat','hanging_lantern','tide_hanging_lantern803','fountain824_0'].includes(o.asset))return true;
+ const im=tideImages8[o.asset];if(!im?.naturalWidth)return true;
+ let w=(o.w||1)*TX8;
+ if(o.asset.startsWith('tree_')||o.asset.startsWith('palm_'))w=TX8*1.65;
+ if(o.asset.startsWith('flowers_'))w=TX8*.75;
+ if(o.asset==='gate_large')w=TX8*5.25;
+ if(o.asset==='gate_small')w=TX8*3.75;
+ // Tide object pass offsets the original prop anchors by half a tile/one tile.
+ // Add generous pad for roof smoke, pane art, variant flora and oversized props.
+ const h=w*im.naturalHeight/im.naturalWidth;
+ return tvRectVisible940(o.x*TX8-w/2-24,o.y*TY8-h-48,w+48,h+72,cx,cy)
+}
+function tvVerdantVisible940(o,cx,cy){
+ if(!tvPerf)return true;
+ const [sx,sy]=o.scale_tiles||[1,1],w=sx*vfTX806,
+ h=o.asset.startsWith('props/trees/')?w*1.5:sy*vfTY806,
+ x=o.x*vfTX806+(o.offset_px?.[0]||0)*vfTX806/64,
+ y=(o.y+.40)*vfTY806+(o.offset_px?.[1]||0)*vfTY806/64;
+ return tvRectVisible940(x-w/2-12,y-h-12,w+24,h+24,cx,cy)
+}
+// Native world label canvas stays dormant if no nameplates/quest marker is visible.
+// Leave all normal label drawing, including minimap and menus, untouched.
+
+
+// A bounded set of static scenery bands. Dynamic props, story markers and
+// actors are never baked: they split runs in the already depth-sorted list.
+// No asset sampling or alpha readback, and no impact on collision/state.
+const tvStaticBands940={map:new Map(),seen:new Map(),pixels:0,builds:0,frameBudget:0,key:""};
+function tvBandClear940(){
+ for(const e of tvStaticBands940.map.values())e.c.width=e.c.height=1;
+ tvStaticBands940.map.clear();tvStaticBands940.seen.clear();tvStaticBands940.pixels=0;tvStaticBands940.key='';
+}
+function tvBandRelease940(){
+ while(tvStaticBands940.pixels>3600000||tvStaticBands940.map.size>80){
+  const [key,e]=tvStaticBands940.map.entries().next().value;
+  tvStaticBands940.map.delete(key);tvStaticBands940.pixels-=e.c.width*e.c.height;
+  e.c.width=e.c.height=1;
+ }
+}
+function tvStaticTide940(o){
+ if(o.k!=='prop'||!o.asset||!tideImages8[o.asset]?.naturalWidth)return false;
+ // Skip anything animated, with weather/solar animation, or whose width
+ // is derived from geometry. Dry rocks and flora variants are safe below.
+ if(o.asset==='wall_run803'||o.asset==='village_boat'||o.asset==='fountain824_0'||o.asset==='hanging_lantern'||o.asset==='tide_hanging_lantern803'||lifeTideChimneys826[o.asset]||paneAssets850[o.asset])return false;
+ if(dryTideRock914(o)&&!dryRockLoad914()?.naturalWidth)return false;
+ if(/^(tree_|flowers_|sett_flower|sett_shrub)/.test(o.asset)&&!floraLoad901()?.naturalWidth)return false;
+ return true
+}
+function tvStaticVerdant940(o){
+ return o.k==='prop'&&!o.riftStone8658&&o.asset!=='props/maze/rune_stone'&&!o.animation&&o.asset!=='animations/lily_overlay/frame_01'&&!(o.asset==='props/plants/grass_tuft'&&(o.x+o.y)%3===0)&&!!vfImages806[o.asset]?.naturalWidth&&!!floraLoad901()?.naturalWidth&&!(vfPath825[o.y]?.[o.x]&&o.asset.includes('moss_'))
+}
+function tvStaticGeometry940(o,key){
+ if(key==='tide'){
+  const im=tideImages8[o.asset];let w=(o.w||1)*TX8;
+  if(/^(tree_|palm_)/.test(o.asset))w=TX8*1.65;
+  if(o.asset.startsWith('flowers_'))w=TX8*.75;
+  if(o.asset==='gate_large')w=TX8*5.25;
+  if(o.asset==='gate_small')w=TX8*3.75;
+  const x=o.x*TX8,y=o.y*TY8,h=w*im.naturalHeight/im.naturalWidth;
+  return {x,y,w,h};
+ }
+ const [sx,sy]=o.scale_tiles||[1,1],w=sx*vfTX806,
+ h=o.asset.startsWith('props/trees/')?w*1.5:sy*vfTY806,
+ x=o.x*vfTX806+(o.offset_px?.[0]||0)*vfTX806/64,
+ y=(o.y+.40)*vfTY806+(o.offset_px?.[1]||0)*vfTY806/64;
+ return {x,y,w,h};
+}
+function tvBandPaintProp940(q,o,key){
+ const {x,y,w,h}=tvStaticGeometry940(o,key);
+ if(key==='tide'){
+  if(floraTideVariant901(q,o,x,y,w))return;
+  const dry=dryTideRock914(o);
+  if(dry)dryRockPaint914(q,dry,o.asset,x,y,w);else tideSprite8(q,o.asset,x,y,w,h);
+ }else{
+  // Match actual Verdant sprite geometry and deterministic art variants.
+  if(floraVerdantVariant901(q,o,x,y,w,h))return;
+  vfDraw806(q,o.asset,x-w/2,y-h,w,h)
+ }
+}
+function tvBandRun940(run,key){
+ if(run.length<4)return null;
+ const token=key+'|'+flora901.state+'|'+run.map(o=>[o.asset,o.x,o.y,o.w||0,...(o.scale_tiles||[]),...(o.offset_px||[])].join(',')).join(';');
+ let e=tvStaticBands940.map.get(token);
+ if(e){tvStaticBands940.map.delete(token);tvStaticBands940.map.set(token,e);return e;}
+ const seen=(tvStaticBands940.seen.get(token)||0)+1;tvStaticBands940.seen.set(token,seen);
+ if(tvStaticBands940.seen.size>128)tvStaticBands940.seen.delete(tvStaticBands940.seen.keys().next().value);
+ if(tvStaticBands940.frameBudget<=0||seen<3)return null;
+ const gg=run.map(o=>tvStaticGeometry940(o,key));
+ // Tight, conservative world-pixel bounds, independent of camera & quality.
+ const l=Math.floor(Math.min(...gg.map(a=>a.x-a.w/2))-24),right=Math.ceil(Math.max(...gg.map(a=>a.x+a.w/2))+24),
+ top=Math.floor(Math.min(...gg.map(a=>a.y-a.h))-40),bottom=Math.ceil(Math.max(...gg.map(a=>a.y))+16);
+ if(right<=l||bottom<=top||(right-l)*(bottom-top)>650000||right-l>3072||bottom-top>1024)return null;
+ tvStaticBands940.frameBudget--;
+ const c=document.createElement('canvas'),w=right-l,h=bottom-top;
+ // Native auto never paints above 960×540. A half-resolution world cache
+ // still has more samples than its final framebuffer; explicit HD/full
+ // quality retains original direct rasters.
+ c.width=Math.ceil(w*.5);c.height=Math.ceil(h*.5);
+ const q=c.getContext('2d');q.imageSmoothingEnabled=false;q.scale(c.width/w,c.height/h);q.translate(-l,-top);
+ for(const o of run)tvBandPaintProp940(q,o,key);
+ e={c,x:l,y:top,w,h,k:'tvBand940'};tvStaticBands940.pixels+=c.width*c.height;tvStaticBands940.map.set(token,e);tvStaticBands940.builds++;
+ return e
+}
+function tvStaticItems940(items,key){
+ if(!tvPerf||!['auto','performance'].includes(worldQuality)||mode!=='world'||area840||worldHandoff8519||transport84)return items;
+ // Avoid large cold-load stalls: at most two new compatible bands per paint.
+ if(tvStaticBands940.key!==key){tvBandClear940();tvStaticBands940.key=key;}
+ tvBandRelease940();tvStaticBands940.frameBudget=1;
+ let out=[],run=[],band=null;
+ const flush=()=>{if(run.length){const e=tvBandRun940(run,key);if(e)out.push(e);else out.push(...run);run=[];band=null}};
+ const staticOK=key==='tide'?tvStaticTide940:tvStaticVerdant940;
+ for(const o of items){
+  const nextBand=Math.floor(o.y/2.5);
+  if(!staticOK(o)){flush();out.push(o);continue;}
+  if(run.length&&nextBand!==band)flush();
+  band=nextBand;run.push(o);
+ }
+ flush();return out
+}
+
 const tideBase919=tideRenderBase8;
 tideRenderBase8=function(q,cx,cy,t){
  // Preserve the original drawing path for contexts that aren't the world canvas.
@@ -16599,7 +17014,23 @@ tideRenderBase8=function(q,cx,cy,t){
  // The repeated deep tile and the same alpha animated water atlas are baked once
  // per animation frame. Land/road tiles are still drawn in their original order.
  if(tideImages8['deep_0'+deep]?.naturalWidth){
-  for(let j=u;j<=v;j++)for(let i=l;i<=r;i++)if(outside(i,j)){
+  if(tvPerf){
+   // Outside is deterministic: northern woodland grass/cobblestone, then sea.
+   // Bake each exact repeat tile into a 48x40 pattern once, then one compound
+   // path per material instead of submitting hundreds of per-tile image draws.
+   for(const id of ['grass_dark','cobblestone']){
+    const im=tideImages8[id];if(!im?.naturalWidth)continue;
+    const cacheKey='north:'+id;
+    let entry=ocean919.tiles.get(cacheKey);
+    if(!entry||entry.im!==im){
+     let tile=document.createElement('canvas');tile.width=TX8;tile.height=TY8;
+     let ctx=tile.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,0,0,TX8,TY8);
+     entry={im,pattern:q.createPattern(tile,'repeat')};ocean919.tiles.set(cacheKey,entry);
+    }
+    const mask=boundedPath919(ocean919.paths,cacheKey+':'+key,()=>{let path=new Path2D();scanWater919(path,l,r,u,v,TX8,TY8,(x,y)=>outside(x,y)&&tideNorthTile807(x,y,deep)===id);return path},36);
+    if(entry.pattern){q.save();q.translate(-TX8/2,-TY8/2);q.fillStyle=entry.pattern;q.fill(mask);q.restore();}
+   }
+  }else for(let j=u;j<=v;j++)for(let i=l;i<=r;i++)if(outside(i,j)){
    let id=tideNorthTile807(i,j,deep);if(!id.startsWith('deep_'))tideDrawTile8(q,id,(i-.5)*TX8,(j-.5)*TY8)
   }
   let path=boundedPath919(ocean919.paths,'outer:'+key,()=>{let a=new Path2D();
@@ -16612,7 +17043,7 @@ tideRenderBase8=function(q,cx,cy,t){
  q.save();q.translate(-TX8/2,-TY8/2);q.fillStyle=pat;q.fill(path);q.restore();
  if(!tideCoast803)tideCoast803=buildCoast803();
  visibleRaster919(q,tideCoast803,-TX8/2,-TY8/2,tideCoast803.width,tideCoast803.height,cx,cy);
- tideDrawTile8(q,'dock847',9.5*TX8,37*TY8,11*TX8,7*TY8);tideNorthForest807(q,cx,cy)
+ if(!tvPerf||tvRectVisible940(9.5*TX8,37*TY8,11*TX8,7*TY8,cx,cy))tideDrawTile8(q,'dock847',9.5*TX8,37*TY8,11*TX8,7*TY8);tideNorthForest807(q,cx,cy)
 };
 // The Riverlands animated texture repeats in the same authored 2x2 pattern.
 // A single clipped path uses the original image/frame with its original phase.
@@ -16865,7 +17296,7 @@ function duskTerrainReady922(tick){
 // edge, no new light source. The separate drifting rounded fog stays original.
 const duskGlows922=new Map(),duskGlowBase922=dsGlow;
 dsGlow=function(q,x,y,r,col,alpha){
- if(!tvPerf||!dsOn())return duskGlowBase922(q,x,y,r,col,alpha);
+ if(!tvPerf||(!dsOn()&&!finOn()))return duskGlowBase922(q,x,y,r,col,alpha);
  const key=r+'|'+col;let c=duskGlows922.get(key);
  if(!c){const size=Math.ceil(r*2);c=livingCanvas900(size,size);let z=c.getContext('2d'),gr=z.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
   gr.addColorStop(0,col);gr.addColorStop(1,'transparent');z.fillStyle=gr;z.fillRect(0,0,size,size);
@@ -17004,9 +17435,9 @@ function welcomeAudio923(s){
  a.addEventListener('error',()=>{if(welcomeSession923===s&&!s.committing&&s.audioRequested){s.audioFailed=true;stopTrack(a);}});
  a.addEventListener('playing',()=>{if(welcomeSession923!==s||!wantedTrack(a))stopTrack(a);else stopOtherTracks(a);});
 }
-function welcomeBegin923(){
+function welcomeBegin923(expectedRaw936){
  if(mode!=='title'||$('titleSelect').hidden||welcomeSession923||boot826.stage!=='ready')return;
- const s=welcomeSession923={id:++welcomeSerial923,index:0,slot:activeSlot,key:saveKey,name:$('playerName').value.trim().slice(0,20)||'Explorer',gender:selectedGender,time:$('startTime').value,previousMusic:musicScene,track:null,audioRequested:false,audioFailed:false,committing:false};
+ const s=welcomeSession923={id:++welcomeSerial923,index:0,slot:activeSlot,key:saveKey,expectedRaw936,name:$('playerName').value.trim().slice(0,20)||'Explorer',gender:selectedGender,time:$('startTime').value,previousMusic:musicScene,track:null,audioRequested:false,audioFailed:false,committing:false};
  keys.clear();touch=[0,0];welcomeAudio923(s);
  titlePage('welcome923');welcomeDrawPortrait923();welcomeShow923(0);
  setMusicScene('welcome923');startMusic();
@@ -17042,6 +17473,12 @@ function welcomeCommit923(){
    welcomeDispose923(s);$('welcome923').hidden=true;
    if(mode==='title'){titlePage('titleSelect');setMusicScene('title');}
    return;
+  }
+  // Another tab may have changed the selected save during the introduction.
+  const current936=slotSnapshot936(s.slot);
+  if(current936.state==='unavailable'||current936.raw!==s.expectedRaw936){
+   welcomeDispose923(s);titlePage('titleSelect');setMusicScene('title');
+   $('newWarning').textContent='This save slot changed or is unavailable. No save has been replaced. Review the slot and try again.';return;
   }
   selectedGender=s.gender;$('playerName').value=s.name;$('startTime').value=s.time;
   // Keep the black welcome cover visible during the synchronous reset, until
@@ -17120,6 +17557,7 @@ function duskSlicesReady924(){
 function duskBatches924(items,view){
  if(!tvPerf)return items;
  const {lookup}=duskSlicesReady924(),seen=new Set(),allowed=new Set(items),actors=items.filter(o=>o.hero||o.pet||o.wild),out=[];
+ let coldBuild9040=0;
  for(const o of items){
   const a=lookup.get(o);
   if(!a||a.rows.length<2){out.push(o);continue}
@@ -17131,7 +17569,8 @@ function duskBatches924(items,view){
   seen.add(a);
   if(!duskVisible922(a.l,a.t,a.r-a.l,a.b-a.t,view))continue;
   if(!a.canvas){const w=a.r-a.l,h=a.b-a.t,bytes=w*h*4;
-   if(duskSliceBytes924+bytes>duskSliceMax924){seen.delete(a);out.push(o);continue}
+   if(coldBuild9040>=1||duskSliceBytes924+bytes>duskSliceMax924){seen.delete(a);out.push(o);continue}
+   coldBuild9040++;
    const c=livingCanvas900(w,h),q=c.getContext('2d');q.imageSmoothingEnabled=false;
    for(const v of a.rows)q.drawImage(v.im,v.l-a.l,v.t-a.t,v.w,v.h);
    a.canvas=c;duskSliceBytes924+=bytes
@@ -17169,7 +17608,7 @@ let duskCap924=false,duskSlowSamples924=[],duskPrevPaint924=0,duskLabelHidden924
 const duskScalePrev924=worldRenderScale, duskMeasurePrev924=worldPerfSample, duskResizePrev924=resize;
 worldRenderScale=function(){
  const scale=duskScalePrev924();
- return tvPerf&&dsOn()&&duskCap924?Math.min(scale,640/Math.max(W,1),360/Math.max(H,1)):scale
+ return tvPerf&&dsOn()&&worldQuality==='auto'&&duskCap924?Math.min(scale,640/Math.max(W,1),360/Math.max(H,1)):scale
 };
 resize=function(){
  duskResizePrev924();
@@ -17181,7 +17620,7 @@ resize=function(){
 };
 worldPerfSample=function(now,cpu,moving){
  duskMeasurePrev924(now,cpu,moving);
- if(!tvPerf||!dsOn()||mode!=='world'||modal||document.hidden){
+ if(!tvPerf||!dsOn()||worldQuality!=='auto'||mode!=='world'||modal||document.hidden){
   duskPrevPaint924=0;duskSlowSamples924.length=0;return
  }
  if(duskPrevPaint924&&now-duskPrevPaint924<1500){
@@ -17417,12 +17856,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.34',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.40',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -17498,7 +17937,6 @@ $('backupFile929').addEventListener('change',async()=>{
  }catch(e){if(epoch===backupEpoch929){backupClear929();backupStatus929(e.message||'Invalid backup. No data changed.')}}
 });
 
-
 // V9.0.33 — Taurewild supporter storefront (optional visual items only).
 // The browser retains its isolated development ledger. Native release staging
 // replaces this exact flag with 'disabled'; Android debug can use 'billing-preview'.
@@ -17534,6 +17972,26 @@ function supporterCheck933(action,key,note){
 }
 // Draw shelf illustrations from the existing game's authored sprites and cosmetic
 // renderers, not a new image pack. A static card has zero ongoing animation cost.
+// Dedicated local catalog art, separate from the real equipped-item preview.
+// One cached image per catalog item; no animation or external requests.
+const supporterImageCache940=new Map();
+function supporterCatalogArt940(item){
+ const c=document.createElement('canvas');c.width=192;c.height=126;
+ c.setAttribute('role','img');c.setAttribute('aria-label',item.name+' catalog illustration');
+ c.dataset.cosmeticArt940=item.key;
+ const q=c.getContext('2d');q.imageSmoothingEnabled=false;
+ const background=()=>{q.clearRect(0,0,192,126);let g=q.createLinearGradient(0,0,0,126);g.addColorStop(0,'#263650');g.addColorStop(1,'#102a36');q.fillStyle=g;q.fillRect(0,0,192,126);};
+ background();
+ let im=supporterImageCache940.get(item.key);
+ if(!im){im=new Image();supporterImageCache940.set(item.key,im);im.src='shop940/'+item.key+'.png';}
+ const paint=()=>{
+  if(!im.naturalWidth||!im.naturalHeight){if(c.isConnected)c.replaceWith(supporterArt933(item));return;}
+  background();const fit=Math.min(154/im.naturalWidth,120/im.naturalHeight);const w=Math.round(im.naturalWidth*fit),h=Math.round(im.naturalHeight*fit);q.drawImage(im,Math.round((192-w)/2),Math.round((126-h)/2),w,h);c.dataset.cosmeticReady940='yes';
+ };
+ if(im.complete){if(im.naturalWidth)paint();else requestAnimationFrame(paint);}
+ else{im.addEventListener('load',paint,{once:true});im.addEventListener('error',()=>{if(c.isConnected)c.replaceWith(supporterArt933(item));},{once:true});}
+ return c;
+}
 function supporterArt933(item){
  const c=document.createElement('canvas');c.width=192;c.height=126;c.setAttribute('role','img');c.setAttribute('aria-label',item.name+' preview');
  const paint=()=>{
@@ -17544,7 +18002,7 @@ function supporterArt933(item){
   if(item.category==='style'){
    const style=cosLook917();style[item.slot==='coat'?0:1]=item.dyeIndex;let w=walk24(0,0,style);
    if(w?.width){let fit=Math.min(104/w.width,109/w.height);q.drawImage(w,96-w.width*fit/2,115-w.height*fit,w.width*fit,w.height*fit)}
-   const face=face893(style);if(face?.naturalWidth){let p=tint24(face,'face',style),fit=Math.min(75/p.width,88/p.height);q.drawImage(p,15,22,p.width*fit,p.height*fit);}
+   const face=face893(style);if(face?.naturalWidth){let p=wardrobePortrait941(face,style),fit=Math.min(75/p.width,88/p.height);q.drawImage(p,15,22,p.width*fit,p.height*fit);}
   }else if(item.slot==='home'){
    const rug=rug917(136,74,item);q.drawImage(rug,28,26);
   }else if(item.items){
@@ -17590,7 +18048,7 @@ function supporterShelf933(category=supporterCategory933){
   const card=supporterEl933('article','supporterCard933'),owned=ownedCos917(item),equipped=item.slot&&equippedCos917(item.slot)?.key===item.key;
   const badge=supporterEl933('span','supporterBadge933',owned?(equipped?'EQUIPPED':'OWNED'):(item.items?'5-ITEM COLLECTION':'VISUAL ONLY'));
   card.style.setProperty('--item-accent',item.color||'#d5b77e');
-  card.append(badge,supporterArt933(item),supporterEl933('h4','',item.name),supporterEl933('p','supporterDesc933',item.description),
+  card.append(badge,supporterCatalogArt940(item),supporterEl933('h4','',item.name),supporterEl933('p','supporterDesc933',item.description),
     supporterButton933(owned?(equipped?'Manage equipped':'View owned'):'Preview · '+supporterPrice933(item),()=>supporterDetail933(item.key,category),'supporterAction933'));
   shelf.append(card);
  }
@@ -17623,7 +18081,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.34';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.40';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -17776,12 +18234,169 @@ function actorShadow931(q,x,y,w,h,kind){
 const lightDrawBase931=drawWorld;
 drawWorld=function(t,moving){
  const tr=trailOn894(),out=weatherOutdoor829()||skyActive8536()||tr&&!['cave','mist'].includes(tr.d.theme),dusk=dsOn();
+ if(tvStaticBands940.key){
+  const key=mode==='world'&&!dungeonActive91&&!rbFloor813&&!tr&&!tiActive809()?(vfActive806()?'verdant':vfRegion806==='tidewake'?'tide':''):'';
+  if(key!==tvStaticBands940.key||!['auto','performance'].includes(worldQuality))tvBandClear940()
+ }
+
  if(mode!=='world'||!out||dusk||transport84||flight8537||worldHandoff8519||area840){sunPass931=null;if(mode==='world'&&(!out||dusk)&&!transport84&&!worldHandoff8519&&!area840)lightSceneClear931();return lightDrawBase931(t,moving)}
  const hour=solarHour830(),sun=sunStrength850(hour,weatherPrev829,weatherCurrent829,weatherMix829()),lamps=solarLamp830(),rain=weatherCurrent829==='Storm'||weatherCurrent829==='Rain';
  const moon=dusk?.11:lamps*.09,soft=rain?.62:1;
  const severe=tvPerf&&worldQuality==='auto'&&worldTier===0,low=tvPerf||worldQuality==='performance'||worldTier===0||weatherReduced829.matches;
  sunPass931={hour,severe,low,actorBudget:severe?0:low?12:100,vector:dusk?{dx:.32,dy:.38,length:.55}:sunVector931(hour),shadowAlpha:Math.min(.61,(.13+.48*sun+moon)*soft),actorAlpha:(dusk?.31:.28+.41*sun)*soft,lamps:dusk?0:lamps};
  try{return lightDrawBase931(t,moving)}finally{sunPass931=null}
+};
+
+// Duskshore native scene lifecycle. Static terrain is an offline bake of the
+// exact original tile/debris path, transparent where animated water belongs.
+let duskTerrainImage9040=null,duskReloadKeys9040=[],duskPrepare9040=null,
+ duskPriorPerf9040=null,duskPendingPerf9040=null,duskWarmUntil9040=0;
+function duskLoadTerrain9040(){
+ if(!duskTerrainImage9040){
+  const im=duskTerrainImage9040=new Image();
+  im.onload=()=>{if(dsOn())lastPaint=-Infinity};
+  im.src='dusk9040/terrain-half.png';
+ }
+ return duskTerrainImage9040;
+}
+const duskInitBase9040=dsInit;
+dsInit=function(){
+ const r=duskInitBase9040();
+ if(tvNative){
+  for(const key of duskReloadKeys9040)dsImg(key);
+  if(['auto','performance'].includes(worldQuality))duskLoadTerrain9040();
+ }
+ return r
+};
+const duskWarpBase9040=dsWarp;
+function duskPerfSnapshot9040(){
+ return {quality:worldQuality,tier:worldTier,hold:Math.max(0,worldHoldUntil-performance.now()),good:worldGoodWindows}
+}
+function duskEnterPerf9040(){
+ if(!tvNative||duskPriorPerf9040)return;
+ const now=performance.now();
+ duskPriorPerf9040=duskPendingPerf9040||duskPerfSnapshot9040();duskPendingPerf9040=null;
+ if(worldQuality===duskPriorPerf9040.quality&&worldQuality==='auto')worldTier=duskPriorPerf9040.tier;
+ // The destination has its own measured pressure, not the previous map's timer.
+ worldHoldUntil=0;worldGoodWindows=0;worldMeasureReset();
+ duskCap924=false;duskPrevPaint924=0;duskSlowSamples924.length=0;
+ duskWarmUntil9040=now+1800;
+}
+dsWarp=function(...args){
+ const entering=tvNative&&!dsOn();
+ if(entering)duskEnterPerf9040();
+ const r=duskWarpBase9040(...args);
+ if(entering&&r&&dsOn()){duskWarmUntil9040=performance.now()+1800;resize();lastPaint=-Infinity;}
+ return r
+};
+function duskClearCanvas9040(c){
+ if(c&&typeof c.width==='number'&&typeof c.getContext==='function'){
+  handoffQueueCanvas926(c)
+ }
+}
+function duskRelease9040(){
+ if(!tvNative||dsOn()||!duskPriorPerf9040)return;
+ // Drop all region-owned raster/decoded image references before revealing the
+ // destination. Retire GPU canvas backings over existing transition frames.
+ for(const c of dsChunks908.values())duskClearCanvas9040(c);
+ dsChunks908.clear();duskAssetSignature922='';
+ if(duskSlices924)for(const e of duskSlices924.groups)if(e.canvas){duskClearCanvas9040(e.canvas);e.canvas=null}
+ duskSliceClear924();
+ for(const k of Object.keys(dsTiles)){duskClearCanvas9040(dsTiles[k]);delete dsTiles[k]}
+ for(const c of dsWater908)duskClearCanvas9040(c);
+ dsWater908.length=0;
+ duskClearCanvas9040(dsShade908.canvas);dsShade908.canvas=null;
+ duskClearCanvas9040(duskHazeLayer922);duskHazeLayer922=null;duskHazeStamp924=null;
+ const ambient=living900.ground.get('dusk');if(ambient){duskClearCanvas9040(ambient);living900.ground.delete('dusk')}
+ // Minimap/lighting caches are small, but not needed on Tidewake.
+ for(const c of duskMini922.values())duskClearCanvas9040(c);duskMini922.clear();
+ for(const c of duskGlows922.values())duskClearCanvas9040(c);duskGlows922.clear();
+ duskReloadKeys9040=Object.keys(dsImages);
+ for(const key of duskReloadKeys9040){const im=dsImages[key];if(im){im.onload=null;im.removeAttribute('src')}delete dsImages[key]}
+ if(duskTerrainImage9040){duskTerrainImage9040.onload=null;duskTerrainImage9040.removeAttribute('src');duskTerrainImage9040=null}
+ if(handoffBattleQueue926.length&&!handoffReleaseScheduled926){handoffReleaseScheduled926=true;requestAnimationFrame(handoffReleaseNext926)}
+ const previous=duskPriorPerf9040;duskPriorPerf9040=null;
+ // A scene-specific temporary pressure downgrade must not leak into the
+ // preceding map. Do not override a deliberate quality preference change.
+ if(worldQuality===previous.quality&&worldQuality==='auto'){
+  worldTier=previous.tier;worldGoodWindows=previous.good;
+  worldHoldUntil=performance.now()+previous.hold
+ }
+ duskCap924=false;duskPrevPaint924=0;duskSlowSamples924.length=0;
+ if(duskLabelHidden924){labelCanvas.style.visibility='';duskLabelHidden924=false;tvLabelsEmpty8656=false}
+ worldMeasureReset();duskWarmUntil9040=performance.now()+2000;resize();g.setTransform(D,0,0,D,0,0);lastPaint=-Infinity
+}
+const duskAreaBase9040=areaRun840;
+areaRun840=function(kind,commit){
+ if(!tvNative)return duskAreaBase9040(kind,commit);
+ const fromDusk=dsOn();
+ return duskAreaBase9040(kind,()=>{const r=commit();if(fromDusk&&!dsOn())duskRelease9040();return r})
+};
+const duskTrimBase9040=regionalTrim908;
+regionalTrim908=function(){if(tvNative&&!dsOn()&&duskPriorPerf9040)duskRelease9040();return duskTrimBase9040()};
+const duskSampleBase9040=worldPerfSample;
+worldPerfSample=function(now,cpu,moving){
+ if(tvNative&&mode==='world'&&(area840||duskPrepare9040||duskPendingPerf9040||now<duskWarmUntil9040)){
+  worldMeasureReset();duskPrevPaint924=0;duskSlowSamples924.length=0;
+  if(handoffDiag926)handoffDiagCount926++;
+  return
+ }
+ return duskSampleBase9040(now,cpu,moving)
+};
+function duskImageDecode9040(im){
+ if(!im)return Promise.resolve();
+ if(typeof im.decode==='function')return im.decode().catch(()=>{});
+ if(im.complete)return Promise.resolve();
+ return new Promise(r=>{im.addEventListener('load',r,{once:true});im.addEventListener('error',r,{once:true})})
+}
+const duskCrossBase9040=dsCross;
+dsCross=function(enter){
+ if(!tvNative||!enter)return duskCrossBase9040(enter);
+ if(duskPrepare9040||dsNear()!==dsSteps[0]||area840||mode!=='world')return false;
+ const state={modal,perf:duskPerfSnapshot9040()};duskPrepare9040=state;
+ dsInit();
+ if(modal&&$('overlaySub'))$('overlaySub').textContent='Preparing Duskshore artwork…';
+ // Finish local decode while still on the original stable scene. No external
+ // calls; a missing/unsupported asset uses the original fallback renderer.
+ const images=[...Object.values(dsImages),duskTerrainImage9040];
+ return Promise.race([Promise.all(images.map(duskImageDecode9040)),new Promise(resolve=>setTimeout(resolve,4000))]).then(()=>{
+  if(duskPrepare9040!==state)return false;
+  duskPrepare9040=null;
+  if(mode!=='world'||area840||dsNear()!==dsSteps[0]||modal!==state.modal){if(!dsOn()){duskPriorPerf9040=state.perf;duskRelease9040()}return false;}
+  duskPendingPerf9040=state.perf;const r=duskCrossBase9040(true);if(!r){duskPendingPerf9040=null;if(!dsOn()){duskPriorPerf9040=state.perf;duskRelease9040()}}return r
+ })
+};
+// The violet east-pier stairs remain fully interactable for the hero. They
+// are not water actor space even though the underlying map tile is water.
+function shadowStairWild9040(x,y){
+ if(!coastRegion838()||phase27()<4)return false;
+ const [sx,sy]=project(east27.x,east27.y),left=sx-54,right=sx+54,
+       top=sy-bridgeLift847(east27.x,east27.y)+Math.round(TY8*.8)-12,
+       bottom=top+112,[px,py]=project(x,y);
+ return px>=left&&px<=right&&py>=top&&py<=bottom
+}
+function shadowRelocateWild9040(o){
+ if(!o||!(o.aqua838||o.aqua8555&&o.region8555==='coast')||!shadowStairWild9040(o.x,o.y))return;
+ const can=(x,y)=>!shadowStairWild9040(x,y)&&(o.aqua8555?waterCell8534(x,y,'coast')&&!waterSolid8534(x,y):seaTile838(x,y));
+ // Protect existing roaming creatures if the passage first opens while one
+ // is standing there. Only transient positions change, never creature identity.
+ let best=null;
+ for(let r=.25;r<=3&&!best;r+=.25)for(let j=0;j<16;j++){
+  const a=j*Math.PI/8,x=o.x+Math.cos(a)*r,y=o.y+Math.sin(a)*r;
+  if(can(x,y)){best={x,y};break}
+ }
+ if(best){o.x=o.tx=best.x;o.y=o.ty=best.y;o.wait=.4;o.moving=false;
+  if(shadowStairWild9040(o.hx,o.hy)){o.hx=best.x;o.hy=best.y}}
+}
+const shadowWanderBase9040=wander;
+wander=function(o,dt){
+ if(coastRegion838())shadowRelocateWild9040(o);
+ return shadowWanderBase9040(o,dt)
+};
+const shadowAvailableBase9040=available;
+available=function(o){
+ if(o&&(o.aqua838||o.aqua8555&&o.region8555==='coast')&&shadowStairWild9040(o.x,o.y))return false;
+ return shadowAvailableBase9040(o)
 };
 
 })();
