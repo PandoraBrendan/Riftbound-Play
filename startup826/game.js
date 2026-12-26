@@ -8784,7 +8784,7 @@ function dsNear(){
  return [dsExit,dsHeal,dsPoint(),dsN()===4?dsWrong:null].find(a=>a&&dsDist(a)<1.65);
 }
 const dsImages={},dsProps=[],dsTiles={},dsWild=[];
-function dsImg(key){if(!dsImages[key]){let im=dsImages[key]=new Image();im.onload=()=>{lastPaint=-Infinity};im.src='duskshore8628/'+key+'.png'}return dsImages[key]}
+function dsImg(key){if(!dsImages[key]){let im=dsImages[key]=new Image();im.onload=()=>{lastPaint=-Infinity};im.src=(/^terrain\/(?:cliff_stone|(?:dead_grass|forest_litter|black_sand)(?:_variant_[123])?)$/.test(key)?'dusk950/':'duskshore8628/')+key+'.png'}return dsImages[key]}
 const dsTree=['black_conifer','crooked_dead_tree','mossy_dead_tree'];
 function dsProp(id,x,y,w,solid=0){dsProps.push({id,x,y,w,solid});if(!id.startsWith('@'))dsImg('props/'+id)}
 function dsInit(){
@@ -11304,7 +11304,7 @@ function ewWarp8660(x=15,y=21.5){
 }
 function ewSail8660(){
  if(!homeTown8567()||storyLocked810()||!ewAllowed8660()||mode!=='world'||area840||Math.hypot(p.x-boat8.x,p.y-boat8.y)>1.9)return false;
- const origin=position8558();return ewFerryRun8661('tidewake',()=>{if(!ewWarp8660())return false;if(!save(true)){restorePosition8558(origin);say('Could not save your arrival.');return false;}update();drawMap(mg,180,145);say('Eastwatch Village · Storm-lashed eastern shore.');return true;});
+ eastPreload950();const origin=position8558();return ewFerryRun8661('tidewake',()=>{if(!ewWarp8660())return false;if(!save(true)){restorePosition8558(origin);say('Could not save your arrival.');return false;}update();drawMap(mg,180,145);say('Eastwatch Village · Storm-lashed eastern shore.');return true;});
 }
 function ewLeave8660(){
  if(!ewOn8660()||mode!=='world'||area840||ewNear8660()?.id!=='dock')return false;
@@ -11530,8 +11530,22 @@ function ewTerrain8660(){
 }
 // Fire TV: single opaque coastal background. Actors and near occluders retain depth.
 let coast875=null,coastKey875=-1;
+// The immutable .49 Eastwatch coast plate includes the storm grade, wet
+// paving, original shoreline, fog, and distant silhouettes exactly as baked.
+// Warm once during the ferry, keep only one shared decoded plate; the existing
+// generator remains available for old packs/offline failure.
+let eastPlate950=null;
+function eastPreload950(){
+ if(eastPlate950)return;
+ const im=eastPlate950=new Image();
+ im.onload=()=>{if(coast875){coast875.width=0;coast875=null;}lastPaint=-Infinity;};
+ im.src='eastwatch950/coast.webp';
+}
+
 const coastProps875=ewProps8660.map(([id,x,y,w,h])=>({id,x,y,w,h,prop:true})).sort((a,b)=>a.y-b.y),coastRain875=Array.from({length:82},(_,i)=>[i*71.673%1,i*93.381%1,12+i%6*3]);
 function eastBase875(){
+ eastPreload950();
+ if(eastPlate950.complete&&eastPlate950.naturalWidth===1080&&eastPlate950.naturalHeight===780)return eastPlate950;
  const key=coastProps875.reduce((v,o)=>v+Number(!!ewArt8661(o.id)),0)*2048+twMask();
  if(coast875&&coastKey875===key)return coast875;
  const c=coast875||ewCanvas8661(1080,780),q=c.getContext('2d');
@@ -11561,13 +11575,18 @@ function eastRain875(q,t){
  q.stroke();q.restore()
 }
 function eastFront875(o){
- const overlaps=a=>a.y<=o.y&&o.y-a.y<Math.max(o.w,o.h)*1.65&&Math.abs(a.x-o.x)<o.w*.55+1;
- return overlaps({x:p.x-ewO8660,y:p.y-ewO8660})||((companionOn||companionFx)&&overlaps({x:pet.x-ewO8660,y:pet.y-ewO8660}))
+ const x=p.x-ewO8660,y=p.y-ewO8660,reach=Math.max(o.w,o.h)*1.65,span=o.w*.55+1;
+ if(y<=o.y&&o.y-y<reach&&Math.abs(x-o.x)<span)return true;
+ const px=pet.x-ewO8660,py=pet.y-ewO8660;
+ return !!(companionOn||companionFx)&&py<=o.y&&o.y-py<reach&&Math.abs(px-o.x)<span
 }
 
 function ewRender8660(t,moving){
- nameplates=[];let cx=cam.x-ewO8660,cy=cam.y-ewO8660,q=g;q.fillStyle='#506376';q.fillRect(0,0,W,H);q.save();q.translate(W/2-cx*48*Z,H*.55-cy*40*Z);q.scale(Z,Z);q.imageSmoothingEnabled=false;eastBack908(q,t,cx*48,cy*40);livingPaintGround900(q,'eastwatch',ewW8660,ewH8660,48,40,'rain',(x,y)=>ewCell8660(x,y)==='g',cx*48,cy*40);wildlingsPaint909(q,t,'east');for(let o of coastProps875)if(Math.abs(o.x-cx)<W/Z/96+4&&Math.abs(o.y-cy)<H/Z/80+4&&!eastFront875(o))eastHouseLight909(q,o);
- let a=coastProps875.filter(eastFront875).concat(ewActors8660,ewFerry8661?.boarded?[]:[{x:p.x-ewO8660,y:p.y-ewO8660,hero:true}]);if(!ewFerry8661?.boarded&&(companionOn||companionFx)&&party[lead])a.push({x:pet.x-ewO8660,y:pet.y-ewO8660,pet:true});
+ nameplates=[];let cx=cam.x-ewO8660,cy=cam.y-ewO8660,q=g;q.fillStyle='#506376';q.fillRect(0,0,W,H);q.save();q.translate(W/2-cx*48*Z,H*.55-cy*40*Z);q.scale(Z,Z);q.imageSmoothingEnabled=false;eastBack908(q,t,cx*48,cy*40);livingPaintGround900(q,'eastwatch',ewW8660,ewH8660,48,40,'rain',(x,y)=>ewCell8660(x,y)==='g',cx*48,cy*40);wildlingsPaint909(q,t,'east');const front=[];for(const o of coastProps875){
+ if(eastFront875(o))front.push(o);
+ else if(Math.abs(o.x-cx)<W/Z/96+4&&Math.abs(o.y-cy)<H/Z/80+4)eastHouseLight909(q,o);
+ }
+ let a=front.concat(ewActors8660,ewFerry8661?.boarded?[]:[{x:p.x-ewO8660,y:p.y-ewO8660,hero:true}]);if(!ewFerry8661?.boarded&&(companionOn||companionFx)&&party[lead])a.push({x:pet.x-ewO8660,y:pet.y-ewO8660,pet:true});
  for(let o of a.sort((a,b)=>a.y-b.y)){let x=o.x*48,y=o.y*40;if(o.prop){if(Math.abs(x-cx*48)>W/(2*Z)+o.w*48||Math.abs(y-cy*40)>H*.55/Z+Math.max(o.h,o.w)*58)continue;tideSprite8(q,o.id,x,y,o.w*48);eastHouseLight909(q,o);continue;}if(o.hero){hero(q,x,y,moving);continue;}if(o.pet){paintCompanion84(q,pet,x,y);continue;}if(o.id!=='dock'&&(Math.abs(x-cx*48)>W/Z/2+120||Math.abs(y-cy*40)>H*.55/Z+110))continue;if(o.kind==='npc'||o.kind==='heal'){drawNPCArt(q,{id:o.id==='captain'?'captain':o.id==='james'?'trainer':o.id==='isla'?'side_isla':'herbalist',name:o.name,gender:o.gender},x-25,y-66,50,66,0,0);}else if(o.id==='manifest')tideSprite8(q,'crate',x,y,44);else if(o.id==='lens')tideSprite8(q,'crate',x,y,44);else if(o.id==='beacon'){tideSprite8(q,'lantern_post',x,y,40);if(ewN8660()>=4||questState.courier?.state==='done')dsGlow(q,x,y-35,100,'#fee3a3',.45);}else if(o.id==='dock'){let f=ewFerry8661?.from==='eastwatch'?ewFerry8661:null;ewVessel8661(q,f?(f.x-ewO8660)*48:ewPierBoat8661.x,f?(f.y-ewO8660)*40:ewPierBoat8661.y,ewPierBoat8661.w,t,f?.progress||0,1);}
   if(o===ewTarget8660()&&questState.courier?.state==='active'){q.fillStyle='#f5d27a';q.font='bold 12px system-ui';q.textAlign='center';q.fillText('◆',x,y-(o.kind==='npc'?76:52));}
   if(Math.hypot(p.x-ewO8660-o.x,p.y-ewO8660-o.y)<3.7){q.font='bold 10px system-ui';q.textAlign='center';let w=Math.min(180,q.measureText(o.name).width+12),yy=y-(o.kind==='npc'||o.kind==='heal'?88:60);q.fillStyle='#10232be8';q.fillRect(x-w/2,yy,w,15);q.fillStyle='#fff4da';q.fillText(o.name,x,yy+11,w-6);}
@@ -18163,12 +18182,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.49',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.50',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -18388,7 +18407,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.49';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.50';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -18562,7 +18581,7 @@ function duskLoadTerrain9040(){
  if(!duskTerrainImage9040){
   const im=duskTerrainImage9040=new Image();
   im.onload=()=>{if(dsOn())lastPaint=-Infinity};
-  im.src='dusk9040/terrain-half.png';
+  im.src='dusk950/terrain-half.png';
  }
  return duskTerrainImage9040;
 }
