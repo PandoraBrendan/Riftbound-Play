@@ -10083,9 +10083,9 @@ const pgChampions=[
 ].map((o,i)=>({...o,id:'pgchamp_'+i,kind:'champion',i}));
 const pgGuardians=[
  {id:'m2',type:'Nature',name:'Sylvarion',sanctuary:'The Rootheart Labyrinth',clue:['tide',15,23,'A green leaf has grown through an old piece of driftwood in the western village lane.'],gate:['verdant',48,32,'The southern end of the eastern forest clearing, beyond the long grass corridors.'],question:'Which bond sustains the wild?',answers:['Possession','Patience and care','A chain of crystal'],answer:1,theme:'forest'},
- {id:'m1',type:'Water',name:'Nerathys',sanctuary:'The Silent Undertow',clue:['cross',34,18,'A water-stained chart rests on the open lane east of the Crossroads fountain.'],gate:['river',59,49,'Temple Basin: follow the open bank south of the temple façade to an ancient stone arch.'],question:'What returns without being captured?',answers:['The tide','A locked cage','A broken seal'],answer:0,theme:'water'},
+ {id:'m1',type:'Water',name:'Nerathys',sanctuary:'The Silent Undertow',clue:['cross',34,18,'A water-stained chart rests on the open lane east of the Crossroads fountain.'],gate:['river',59,49,'Temple Basin: follow the open bank south of the temple façade to the Water portal.'],question:'What returns without being captured?',answers:['The tide','A locked cage','A broken seal'],answer:0,theme:'water'},
  {id:'m8',type:'Stone',name:'Granithor',sanctuary:'The Buried Crown',clue:['river',22,7,'An ancient survey rubbing is hidden near Cascading Heights.'],gate:['ascent',7,13,'The western end of the highest long terrace, above the middle switchback.'],question:'What holds the mountain together?',answers:['A violent tremor','A hollow crown','A foundation'],answer:2,theme:'stone'},
- {id:'m9',type:'Air',name:'Aerovarn',sanctuary:'The Windless Vault',clue:['ascent',31,8,'A wind-carved feather lies on the upper mountain terrace.'],gate:['sky',32,11,'The open meadow west of the paved path to the old wind shrine. Look for a carved wind-stone entrance, well away from the eastern cottage.'],question:'What gives the sky its freedom?',answers:['An open path','A sealed chamber','An anchor forever'],answer:0,theme:'air'},
+ {id:'m9',type:'Air',name:'Aerovarn',sanctuary:'The Windless Vault',clue:['ascent',31,8,'A wind-carved feather lies on the upper mountain terrace.'],gate:['sky',32,11,'The open meadow west of the paved path to the old wind shrine. Look for the wind portal, well away from the eastern cottage.'],question:'What gives the sky its freedom?',answers:['An open path','A sealed chamber','An anchor forever'],answer:0,theme:'air'},
  {id:'m0',type:'Flame',name:'Ignivar',sanctuary:'The Cinderheart Crucible',clue:['sky',10,13,'A warm ember is preserved beside the open western island path, south of the cottages.'],gate:['ash',15,12,'The northern road west of the central gate, on solid stone south of the basalt ridge.'],question:'Which flame should be preserved?',answers:['The flame that devours all','The flame that brings warmth','The flame that burns the innocent'],answer:1,theme:'flame'},
  {id:'m3',type:'Storm',name:'Raikoryn',sanctuary:'The Thunderless Spire',clue:['ash',8,13,'A charged shard lies on the broad western road, north of the western lava pool.'],gate:['storm',47,8,'Stormhold’s far northeastern court, beyond the central gate.'],question:'What grounds the lightning safely?',answers:['More lightning','A broken circuit','A stable earth'],answer:2,theme:'storm'},
  {id:'m4',type:'Shadow',name:'Vesperion',sanctuary:'The Last Reflection',clue:['storm',12,13,'A fragment of mirror has appeared near the western Stormhold shelter.'],gate:['dusk',34,14,'The open lane southeast of Duskshore’s northern road, east of the village square.'],question:'What allows a memory to live?',answers:['Holding it captive','Remembering without possession','Replacing reality'],answer:1,theme:'shadow'}
@@ -10214,7 +10214,7 @@ function pgNearest(){
 function pgSame(o){return pgNearest()?.id===o.id}
 function pgWarp(i,x,y){
  if(!pgUnlocked(i))return false;
- courtLoad954(i);let m=pgLayout(i),o=pgOffset(i),pt=safePosition8558(x??m.entry[0],y??m.entry[1],(u,v)=>pgWalk(i,u,v))||{x:m.entry[0],y:m.entry[1]};
+ courtLoad954(i);if(i>=0&&i<pgGuardians.length)pgPortalImage981(i);let m=pgLayout(i),o=pgOffset(i),pt=safePosition8558(x??m.entry[0],y??m.entry[1],(u,v)=>pgWalk(i,u,v))||{x:m.entry[0],y:m.entry[1]};
  dungeonActive91=null;rbFloor813=0;vfSwitch806('tidewake',undefined,undefined,false);waterReset8534();flightClear8537();
  dungeonActive91={def:pgDef,floor:i+1,returnPoint:{x:24,y:21},layout:{cells:new Set(),enemies:[],treasure:{x:-999,y:-999}}};
  dungeonWarp91(o+pt.x,o+pt.y);trail827=[];encounterGrace=5;lastPaint=-Infinity;setMusicScene('world');return true;
@@ -10248,7 +10248,7 @@ function pgStart(o){
 function pgLedger(){
  let el=questPanel('Ascendant Expedition',pgCount()+' / 8 Elemental Crystal Patches · '+pgCaptured()+' / 7 Guardians','menu');
  if(!pgStarted()){pgText(el,'Meet Rowan in Tidewake after the main story to begin this expedition.');qButton(el,'Close',close);tvEnsure();return}
- pgText(el,'The Guild has stationed the eight champions at specific regional challenge posts. The ancient arches stand sealed in the landscape; a Guardian’s own patch and its trace awaken the sanctuary. Seek the traces without a compass marker, then solve all three echoes and challenge the guardian.');
+ pgText(el,'The Guild has stationed the eight champions at specific regional challenge posts. The ancient elemental portals stand dormant in the landscape; a Guardian’s own patch and its trace awaken the sanctuary. Seek the traces without a compass marker, then solve all three echoes and challenge the guardian.');
  qButton(el,'View ID Card',()=>idCardOpen8631('ledger'));
  let list=document.createElement('ul');list.style.cssText='max-width:720px;margin:12px auto;padding:8px 12px 8px 33px;color:#e8e7ff;line-height:1.45';
  for(let c of pgChampions){let li=document.createElement('li');li.style.margin='6px 0';li.textContent=(pgWon(c.id)?'✓ ':'')+c.name+' · '+pgZones[c.loc]+'. '+c.hint;list.append(li)}el.append(list);
@@ -10323,7 +10323,7 @@ function pgTalk(o){
  if(o.kind==='rowan'){pgText(el,['Rowan: It’s been a while since our first battle. Show me how much we’ve both grown!','Rowan: Three patches already? I’ve revised my team. I’m not falling behind.','Rowan: Six patches. We’ve come further than either of us imagined. Let’s battle above the clouds.','Rowan: Eight patches. This is our last test before the High Champion. No holding back!'][o.i]);qButton(el,'Battle Rowan',()=>pgTrainer(o));return closeBtn()}
  if(['optionalSurvey','optionalRelic'].includes(o.kind)){pgText(el,o.kind==='optionalSurvey'?'Ancient markings describe the sanctuary’s original builders. Record this optional discovery for the researcher.':'A relic from the old roads of New Taured. Restore it by taking a record to the researcher.');qButton(el,'Record discovery',()=>pgSideCollect8634(o));return closeBtn()}
  if(o.kind==='clue'){let v=pgGuardians[o.i];pgText(el,'The trace resonates with the '+v.type+' Seal. It leaves a vision of '+v.sanctuary+'. '+v.gate[2]+' To reveal the door, earn the '+v.type+' Crystal Patch.');qButton(el,'Record the trace',()=>{if(!pgSame(o)||pgState().clues[v.id])return;pgState().clues[v.id]=true;if(!save(true)){delete pgState().clues[v.id];say('Save failed. Please try again.');return}close();update();say(v.name+' · Ancient trace recorded.')});return closeBtn()}
- if(o.kind==='gate'){let v=pgGuardians[o.i];if(!pgUnlocked(o.i)){pgText(el,'An ancient arch stands silent on this site. Its '+v.type+' seal will only awaken when the corresponding Crystal Patch and ancient trace resonate together.');if(!pgPatch(v.type))pgText(el,'Seek the '+v.type+' Champion.');if(!pgState().clues[v.id])pgText(el,v.clue[3]);return closeBtn();}pgText(el,'The '+v.type+' Crystal Patch answers the ancient arch. The trace reveals the way to '+v.sanctuary+'. Once inside, awaken the three echoes in order.');qButton(el,'Descend into the sanctuary',()=>{if(pgSame(o))pgEnter(o.i)});return closeBtn()}
+ if(o.kind==='gate'){let v=pgGuardians[o.i];if(!pgUnlocked(o.i)){pgText(el,'An ancient elemental portal lies dormant on this site. Its '+v.type+' seal will only awaken when the corresponding Crystal Patch and ancient trace resonate together.');if(!pgPatch(v.type))pgText(el,'Seek the '+v.type+' Champion.');if(!pgState().clues[v.id])pgText(el,v.clue[3]);return closeBtn();}pgText(el,'The '+v.type+' Crystal Patch awakens the ancient portal. The trace reveals the way to '+v.sanctuary+'. Once inside, awaken the three echoes in order.');qButton(el,'Descend into the sanctuary',()=>{if(pgSame(o))pgEnter(o.i)});return closeBtn()}
  if(o.kind==='exit'){pgText(el,'Return to where you entered. All echoes, trials and earned patches remain recorded.');qButton(el,'Return to the surface',pgLeave);return closeBtn()}
  if(o.kind==='heal'){let i=pgIndex();pgText(el,i===7?'Rest before the High Champion.':'Rest your party. The ancient inscription reads: “'+(i%2?'East, then west, then heart.':'West, then east, then heart.')+'”');qButton(el,'Restore party · free',()=>{if(!pgSame(o))return;healParty();questState.__healer8547=pgHealer(i);close();roadSave843('The recovery altar restored your companions.')});return closeBtn()}
  if(o.kind==='rune'){let r=pgRiddle(o.i,o.j);pgText(el,r.done?'This echo already resonates with your patch.':r.body);if(!r.done&&!r.blocked)r.answers.forEach((a,i)=>qButton(el,a,()=>pgRuneCommit(o,i)));return closeBtn()}
@@ -10333,6 +10333,27 @@ function pgTalk(o){
  return closeBtn()
 }
 function pgDrawIcon(q,img,x,y,w,h=w,alpha=1){if(!img?.complete||!img.naturalWidth)return false;q.save();q.globalAlpha=alpha;q.imageSmoothingEnabled=false;q.drawImage(img,x-w/2,y-h,w,h);q.restore();return true}
+// V9.0.81 — Elemental Windless Vault / guardian rifts. Seven original
+// pixel atlases with locked, open and return states. Two-image bounded cache.
+const pgPortalAtlas981=new Map();
+function pgPortalImage981(i){
+ const v=pgGuardians[i];if(!v)return null;
+ let im=pgPortalAtlas981.get(i);if(im){pgPortalAtlas981.delete(i);pgPortalAtlas981.set(i,im);return im;}
+ im=new Image();im.onload=()=>{lastPaint=-Infinity};im.src='portals981/'+v.type.toLowerCase()+'.png';pgPortalAtlas981.set(i,im);
+ while(pgPortalAtlas981.size>2){const k=pgPortalAtlas981.keys().next().value,old=pgPortalAtlas981.get(k);pgPortalAtlas981.delete(k);old.onload=null;old.removeAttribute('src')}
+ return im;
+}
+function pgPortalDraw981(q,i,x,y,t,state){
+ const v=pgGuardians[i],im=pgPortalImage981(i);if(!v)return false;
+ if(!im?.complete||im.naturalWidth!==704||im.naturalHeight!==312){
+  // During initial loading keep the seal readable without showing a stale arch.
+  return pgDrawIcon(q,pgGlyph(v.type),x,y-10,38,38,state==='locked'?.55:1);
+ }
+ const reduced=weatherReduced829.matches,slow=tvPerf||worldQuality==='performance'||worldTier===0;
+ const frame=state==='locked'||reduced?0:Math.floor(Math.max(0,Number(t)||0)*(slow?3:6))%8;
+ const row=state==='locked'?2:state==='return'?1:0,w=108,h=128;
+ q.save();q.imageSmoothingEnabled=false;q.drawImage(im,frame*88,row*104,88,104,Math.round(x-w/2),Math.round(y-h),w,h);q.restore();return true;
+}
 function pgDrawActor(q,o,x,y,t,inside=false){
  let type=o.type||pgGuardians[o.i]?.type||'Storm',col=pgPalette[type]||'#dfd1ff';
  if(['champion','hub','rowan','high','warden','researcher','master','keeper','ashton'].includes(o.kind)){
@@ -10343,10 +10364,10 @@ function pgDrawActor(q,o,x,y,t,inside=false){
   else {if(!egSprite8632(q,o,x,y,inside))drawNPCArt(q,{id:o.id,name:o.name,gender:o.gender||'male',design:(o.i||0)%6},x-29,y-70,58,70,0,0);if(['high','champion'].includes(o.kind))pgDrawIcon(q,o.kind==='high'?pgImg('postgame8630/high_patch.png'):pgIcon(o.type),x,y-77,23,23,pgWon(o.id)?.45:1)}
  }else if(['optionalSurvey','optionalRelic'].includes(o.kind)){pgDrawIcon(q,pgImg(o.kind==='optionalSurvey'?'finale8629/tablet.png':'finale8629/ancient.png'),x,y,44);(inside?courtGlow954:dsGlow)(q,x,y-15,44,'#ead8a0',.18);}
  else if(o.kind==='clue'){pgDrawIcon(q,pgImg('finale8629/tablet.png'),x,y,48);pgDrawIcon(q,pgGlyph(type),x,y-38+Math.sin(t*2)*3,28);(inside?courtGlow954:dsGlow)(q,x,y-20,55,col,.22)}
- else if(o.kind==='gate'){let flameAsh=!inside&&pgGuardians[o.i]?.id==='m0'&&pgLocation()==='ash',airSky=!inside&&pgGuardians[o.i]?.id==='m9'&&pgLocation()==='sky';let unlocked=pgUnlocked(o.i);if(airSky&&pgDrawIcon(q,pgImg('sky980/air-gate-'+(unlocked?'open':'locked')+'.png'),x,y,112,112)){}else if(flameAsh&&pgDrawIcon(q,ashImg8586(unlocked?'flame_guardian_gate':'flame_guardian_gate_locked'),x,y,106,100)){}else{let im=pgImg('finale8629/arch.png');pgDrawIcon(q,im,x,y,106,106);(inside?courtGlow954:dsGlow)(q,x,y-24,87,col,unlocked?.46+.1*Math.sin(t*2):.07);pgDrawIcon(q,pgGlyph(type),x,y-45,34,34,unlocked?1:.28)}}
+ else if(o.kind==='gate'){pgPortalDraw981(q,o.i,x,y,t,pgUnlocked(o.i)?'open':'locked')}
  else if(o.kind==='rune'){let lit=pgRune(o.i).includes(o.j);pgDrawIcon(q,pgImg('finale8629/monument.png'),x,y,59);pgDrawIcon(q,pgGlyph(type),x,y-46+Math.sin(t*2)*2,30,30,lit?1:.4);if(lit)(inside?courtGlow954:dsGlow)(q,x,y-25,74,col,.35)}
  else if(o.kind==='guardian'||o.kind==='guardianRest'){let v=pgGuardians[o.i];owGuardian8653(q,v.id,'normal',x,y,8,t,false);(inside?courtGlow954:dsGlow)(q,x,y-34,55,col,.21)}
- else if(o.kind==='exit'){pgDrawIcon(q,pgImg('finale8629/arch.png'),x,y,112);(inside?courtGlow954:dsGlow)(q,x,y-35,64,'#b9a3ff',.25)}
+ else if(o.kind==='exit'){const i=pgIndex();if(inside&&i>=0&&i<pgGuardians.length)pgPortalDraw981(q,i,x,y,t,'return');else{pgDrawIcon(q,pgImg('finale8629/arch.png'),x,y,112);(inside?courtGlow954:dsGlow)(q,x,y-35,64,'#b9a3ff',.25)}}
  // Physical recovery brazier is painted by the terrain props.
  if((!inside&&['rowan','hub'].includes(o.kind)||egData8632(o.id))&&Math.hypot(p.x-(inside?pgOffset(pgIndex()):0)-o.x,p.y-(inside?pgOffset(pgIndex()):0)-o.y)<5){
   q.save();q.fillStyle='#080f20db';q.font='bold 12px system-ui';q.textAlign='center';let w=Math.min(250,q.measureText(o.name).width+16);let ytag=y-(['champion','high'].includes(o.kind)?123:96);q.fillRect(x-w/2,ytag,w,18);q.fillStyle='#f0eaff';q.fillText(o.name,x,ytag+13,w-5);q.restore()
@@ -10391,6 +10412,38 @@ function courtGlow954(q,x,y,r,col,alpha){
  }
  q.save();q.globalAlpha=alpha*.64;q.drawImage(glow954.get(col),x-r,y-r,r*2,r*2);q.restore()
 }
+// V9.0.81: distinctive elemental decorative furniture. The original prop data,
+// collisions, functional rune/gate/guardian actors and floor plates stay exact.
+let vaultDecorAtlas981=null;
+const vaultDecorFrames981=[[[4,14,108,126],[125,6,97,134],[237,6,105,134]],[[4,161,108,123],[133,150,82,134],[237,150,105,134]],[[18,294,79,134],[134,294,79,134],[236,308,108,120]],[[10,438,96,134],[125,438,97,134],[253,438,74,134]],[[8,582,100,134],[120,620,108,96],[252,582,76,134]],[[10,726,95,134],[120,764,108,96],[236,743,108,117]],[[23,870,70,134],[134,870,79,134],[244,870,91,134]]];
+const vaultDecorBase981=['ancient','crystals','pillar','arch','giant_crystal','extractor','trapped'];
+function vaultDecorImage981(){
+ if(!vaultDecorAtlas981){const im=vaultDecorAtlas981=new Image();im.onload=()=>{lastPaint=-Infinity};im.src='vaultdecor981/elemental.webp'}
+ return vaultDecorAtlas981?.naturalWidth===348&&vaultDecorAtlas981.naturalHeight===1008?vaultDecorAtlas981:null
+}
+function vaultDecorPaint981(q,i,prop,x,y){
+ if(i>=7)return false;
+ // Four old zero-collision ornaments were floating in void beyond the actual
+ // platform. Suppress only those ornamental draws, never remove their data.
+ if(prop.solid===0)return true;
+ const key=prop.key,base=key==='finale8629/'+vaultDecorBase981[i]+'.png',
+  statue=key==='finale8629/guardian_statue.png'&&(prop.x===12||prop.x===22),
+  monument=key==='finale8629/monument.png';
+ if(!base&&!statue&&!monument)return false;
+ // Preserve the original dedicated paired guardian crystals on the high dais.
+ if(i===4&&key==='finale8629/giant_crystal.png'&&prop.y===11)return false;
+ const im=vaultDecorImage981();if(!im)return false;
+ // Asymmetrical but purposeful allocation: outer alcoves have different objects;
+ // the paired court instruments and inner display pedestals remain balanced.
+ let k=statue?(prop.x===12?0:2):monument?(prop.x===4?2:0):
+ prop.y===30?(prop.x===11?0:prop.x===23?2:1):
+ prop.y===23?(prop.x===3?1:0):prop.x===11?2:1;
+ const [sx,sy,sw,sh]=vaultDecorFrames981[i][k],factor=Math.min(Math.min(prop.w*.94,110)/sw,(statue?124:prop.w>100?130:114)/sh),
+   w=Math.round(sw*factor),h=Math.round(sh*factor),o=pgOffset(i);
+ q.save();if(p.y-o<prop.y&&p.y-o>prop.y-h/40&&Math.abs(p.x-o-prop.x)<w/96)q.globalAlpha=.45;
+ q.drawImage(im,sx,sy,sw,sh,x-w/2,y-h,w,h);q.restore();return true
+}
+
 function pgSanctuaryRender(t,moving){
  let i=pgIndex(),m=pgLayout(i),o=pgOffset(i),cx=cam.x-o,cy=cam.y-o,q=g,type=i===7?'Storm':pgGuardians[i].type,col=pgPalette[type],r=m.r;
  nameplates=[];q.save();q.fillStyle='#09101b';q.fillRect(0,0,W,H);q.translate(W/2-cx*48*Z,H*.55-cy*40*Z);q.scale(Z,Z);q.imageSmoothingEnabled=false;
@@ -10408,6 +10461,7 @@ function pgSanctuaryRender(t,moving){
   if(v.hero){hero(q,x,y,moving);continue}if(v.pet){paintCompanion84(q,pet,x,y);continue}
   if(v.barrier){q.save();q.fillStyle=col+'55';q.fillRect(x-72,y-55,144,55);q.strokeStyle=col;q.lineWidth=2;for(let j=-70;j<70;j+=15){q.beginPath();q.moveTo(x+j,y-55);q.lineTo(x+j,y);q.stroke()}q.restore();continue}
   if(v.actor){pgDrawActor(q,v.actor,x,y,t,true);continue}
+  if(vaultDecorPaint981(q,i,v.prop,x,y))continue;
   let im=v.prop.key==='finale8629/giant_crystal.png'?courtCrystal954(i):pgImg(v.prop.key),w=v.prop.w;if(im.complete&&im.naturalWidth){let h=w*im.naturalHeight/im.naturalWidth;q.save();if(p.y-o<v.y&&p.y-o>v.y-h/40&&Math.abs(p.x-o-v.x)<w/96)q.globalAlpha=.45;q.drawImage(im,x-w/2,y-h,w,h);q.restore();if(/crystal|lamp|brazier|extractor/.test(v.prop.key))courtGlow954(q,x,y-h*.6,80,col,.22+.06*Math.sin(t*2+x))}
  }
  q.restore();q.save(); // Room lighting is baked; no full-screen gradient each frame.
@@ -19204,12 +19258,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.80',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.81',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19429,7 +19483,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.80';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.81';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
