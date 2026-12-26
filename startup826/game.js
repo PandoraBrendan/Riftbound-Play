@@ -5684,12 +5684,19 @@ function hcFloor8560(x,y){let type=x<15?'maintenance_ribbed':x<30?'machinery_wal
 function hcWallArt8560(x,y){return '02_Walls_and_Structures/'+(x<15?'damaged_wall':x<30?'pipe_wall':'reinforced_glass_wall');}
 const hcObjectArt8560={exit:'09_Transport_and_Navigation/freight_elevator_open',heal:'04_Research_Equipment/healing_station_powered',desk:'04_Research_Equipment/multi_monitor_station_powered',console:'07_Security_Systems/access_terminal_powered'};
 const hcArt8560=[...new Set([...Array.from({length:hcW8560*hcH8560},(_,i)=>hcFloor8560(i%hcW8560,Math.floor(i/hcW8560))),...Array.from({length:45},(_,i)=>hcWallArt8560(i,0)),...hcProps8560.map(o=>o[0]),...Object.values(hcObjectArt8560)])];
-let hcStructure951=null;function hcStructureImage951(){if(!hcStructure951){hcStructure951=new Image();hcStructure951.src='hollow951/structure.png';}return hcStructure951;}
+let hcStructure951=null;function hcStructureImage951(){if(!hcStructure951){hcStructure951=new Image();hcStructure951.src='hollow952/structure.png';}return hcStructure951;}
 function hcPreload8560(){hcStructureImage951();for(let n of hcArt8560)labImg8557(n);labAssets8556();}
-function hcCageDraw8560(o,x,y,t){let done=hcState8560()[o.flag],base='03_Containment_Cages/medium_'+(done?'open':'powered')+'_',w=132,h=88,bx=x-w/2,by=y+16-h;labPaint8557(base+'rear',bx,by,w,h);if(!done){let id=all.find(a=>a.name===o.creature)?.id;if(id)locomotionMonster8555(g,id,x,y-11,.6,1,t*2,false,false,0);labPaint8557(labFrame8557('cage_medium_powered_bars',t),bx,by,w,h);}labPaint8557(base+'front',bx,by,w,h);}
+function hcCageDraw8560(o,x,y,t){let done=hcState8560()[o.flag],base='03_Containment_Cages/medium_'+(done?'open':'powered')+'_',w=132,h=88,bx=x-w/2,by=y+16-h;labPaint8557(base+'rear',bx,by,w,h);if(!done){let id=all.find(a=>a.name===o.creature)?.id;if(id)locomotionMonster8555(g,id,x,y-11,.6,1,t*2,false,false,0);labPaint8557(labFrame8557('cage_medium_powered_bars',t),bx,by,w,h);}labPaint8557(base+'front',bx,by,w,h);
+ if(!done&&!weatherReduced829.matches&&worldQuality!=='performance'&&worldTier!==0){
+  const n=(tvPerf||tvNative)?2:3,tt=Math.max(0,t);
+  g.save();g.fillStyle='rgba(201,166,255,.34)';
+  for(let i=0;i<n;i++){let rise=(tt*7+13*i)%39,dx=(i-1)*19+Math.sin(tt*.8+i*3)*5;
+   g.fillRect(Math.round(x+dx),Math.round(y-48-rise),i===0?2:1,i===0?2:1);
+  }g.restore()
+ }}
 function hcRender8560(t,moving){nameplates=[];g.fillStyle='#10131c';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-hcX8560,cy=cam.y-caveO843-hcY8560;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;const visible=(x,y)=>Math.abs(x-cx)<W/Z/96+5&&Math.abs(y-cy)<H/Z/80+5;let structure=hcStructureImage951(),structureReady=structure.complete&&structure.naturalWidth>0;if(structureReady)ashTerrainViewport8598(structure,-24,-34,hcW8560*48,hcH8560*40+14,cx,cy);else for(let y=0;y<hcH8560;y++)for(let x=0;x<hcW8560;x++){if(!visible(x,y))continue;let px=x*48-24,py=y*40-20;g.fillStyle='#343844';g.fillRect(px,py,48,40);labPaint8557(hcFloor8560(x,y),px,py,48,40);}
 for(let y=0;y<hcH8560;y++)for(let x=0;x<hcW8560;x++){if(!visible(x,y))continue;let px=x*48-24,py=y*40-20;if(hcWall8560(x,y)){if(!structureReady)labPaint8557(hcWallArt8560(x,y),px,py-38,48,78);}else if(hcGate8560(x,y))labPaint8557('07_Security_Systems/electrified_gate_closed_locked',px,py-30,48,70);}
-let actors=hcProps8560.map(a=>({x:a[1],y:a[2],prop:a[0],w:a[3]}));for(let o of hcActors8560())actors.push({...o,x:o.x-hcX8560,y:o.y-hcY8560});actors.push({x:p.x-caveO843-hcX8560,y:p.y-caveO843-hcY8560,hero:true});for(let o of actors.sort((a,b)=>a.y-b.y)){if(!visible(o.x,o.y))continue;let x=o.x*48,y=o.y*40;if(o.hero){hero(g,x,y,moving);continue;}if(o.prop)labBottom8557(o.prop,x,y,o.w);else if(o.object==='cage')hcCageDraw8560(o,x,y,t);else if(hcObjectArt8560[o.object])labBottom8557(hcObjectArt8560[o.object],x,y,o.object==='exit'?116:82);else{drawNPCArt(g,o,x-25,y-60,50,60,0,0);}if(!o.prop&&Math.hypot(o.x-cx,o.y-cy)<4){let [px,py]=project(cam.x,cam.y);nameplate(px+(o.x-cx)*48,py+(o.y-cy)*40-80,o.name,'#e5c9ff',11);}}g.restore();let light=g.createRadialGradient(W*.5,H*.52,H*.12,W*.5,H*.52,W*.8);light.addColorStop(0,'rgba(40,42,65,0)');light.addColorStop(1,'rgba(12,9,24,.42)');g.fillStyle=light;g.fillRect(0,0,W,H);}
+let actors=hcProps8560.map(a=>({x:a[1],y:a[2],prop:a[0],w:a[3]}));for(let o of hcActors8560())actors.push({...o,x:o.x-hcX8560,y:o.y-hcY8560});actors.push({x:p.x-caveO843-hcX8560,y:p.y-caveO843-hcY8560,hero:true});for(let o of actors.sort((a,b)=>a.y-b.y)){if(!visible(o.x,o.y))continue;let x=o.x*48,y=o.y*40;if(o.hero){hero(g,x,y,moving);continue;}if(o.prop)labBottom8557(o.prop,x,y,o.w);else if(o.object==='cage')hcCageDraw8560(o,x,y,t);else if(hcObjectArt8560[o.object])labBottom8557(hcObjectArt8560[o.object],x,y,o.object==='exit'?116:82);else{drawNPCArt(g,o,x-25,y-60,50,60,0,0);}if(!o.prop&&Math.hypot(o.x-cx,o.y-cy)<4){let [px,py]=project(cam.x,cam.y);nameplate(px+(o.x-cx)*48,py+(o.y-cy)*40-80,o.name,'#e5c9ff',11);}}g.restore();}
 const hcOldRender8560=skyRender8536;skyRender8536=function(t,moving){return hcActive8560()?hcRender8560(t,moving):hcOldRender8560(t,moving);};
 const hcOldMap8560=skyMap8536;skyMap8536=function(q,w,h){if(!hcActive8560())return hcOldMap8560(q,w,h);q.fillStyle='#171222';q.fillRect(0,0,w,h);let k=Math.min((w-12)/hcW8560,(h-22)/hcH8560),ox=(w-hcW8560*k)/2,oy=17;for(let y=0;y<hcH8560;y++)for(let x=0;x<hcW8560;x++){q.fillStyle=hcWall8560(x,y)?'#494057':hcGate8560(x,y)?'#b974ed':x<15?'#6d6a7b':x<30?'#747785':'#859198';q.fillRect(ox+x*k,oy+y*k,k-.3,k-.3);}for(let o of hcHealers8560)E(q,ox+(o.x-hcX8560+.5)*k,oy+(o.y-hcY8560+.5)*k,2,2,'#8de5b6');let o=hcTarget8560();if(o)E(q,ox+(o.x-hcX8560+.5)*k,oy+(o.y-hcY8560+.5)*k,4,4,'#ffe185');E(q,ox+(p.x-caveO843-hcX8560+.5)*k,oy+(p.y-caveO843-hcY8560+.5)*k,4,4,'#ff9a66');q.fillStyle='#eee1ff';q.font='bold 11px system-ui';q.textAlign='center';q.fillText('BLACKWIND · HOLLOW CIRCUIT',w/2,12);};
 const hcOldOpen8560=open;open=function(k){if(k==='map'&&hcActive8560()){let el=questPanel('Blackwind · Hollow Circuit','Maintenance · Extraction · Recovery');let c=document.createElement('canvas');c.width=650;c.height=510;c.style.cssText='width:min(100%,650px);height:auto;display:block;margin:auto';skyMap8536(c.getContext('2d'),650,510);el.append(c);qButton(el,'Close',close);tvEnsure();return;}return hcOldOpen8560(k);};
@@ -18183,12 +18190,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.51',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.52',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -18408,7 +18415,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.51';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.52';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
