@@ -3973,10 +3973,10 @@ function ascentTick8525(dt){encounterGrace=Math.max(0,encounterGrace-dt);if(mode
 function ascentInteract8525(){let o=ascentNear8525();if(!o)return say('Follow the stone path towards Hollow Ridge.');if(o.id==='leave')return ascentLeave8525();if(o.id==='market'){open('market');$('overlayTitle').textContent='Ridge Supply Market';return;}if(o.id==='heal'){let el=questPanel('Expedition rest camp','Rest and restore your companions before the climb.');qButton(el,'Rest · free',()=>{healParty();close();say('Your companions are rested.');});qButton(el,'Leave',close);tvEnsure();return;}if(o.id==='summit'){if(!ascentPassed8525()&&!ridgeState8523().inscription)return say('Complete the trail scout and mountain ranger challenges first.');let el=questPanel('Hollow Ridge','The carved opening leads to the old mining chambers.');qButton(el,'Enter Hollow Ridge',()=>areaRun840('dungeon',ridgeEnterNow8523));qButton(el,'Leave',close);tvEnsure();return;}if(o.id==='dame')return dustyTalk8527();if(o.team){let el=questPanel(o.name,ascentWon8525(o.id)?'You have proved yourself. The path is clear.':'A mountain trainer challenges you to test your companions before the ridge.');if(!ascentWon8525(o.id))qButton(el,'Challenge · Lv. '+o.team[0][1]+'–'+o.team[o.team.length-1][1],()=>ascentBattle8525(o,rosterTeam844(o.team)));qButton(el,'Leave',close);tvEnsure();}}
 // Reuse existing stone, cliff and camp art rather than adding untested external dependencies.
 let ascentGround8525=null;
-function ascentGroundBuild8525(){let c=document.createElement('canvas');c.width=ascentW8525*48;c.height=ascentH8525*40;let q=c.getContext('2d');q.imageSmoothingEnabled=false;for(let y=0;y<ascentH8525;y++)for(let x=0;x<ascentW8525;x++){if(!ascentCells8525.has(x+','+y))continue;let px=x*48,py=y*40,stairs=(y>=32&&y<=36)||(y>=17&&y<=21)||(y>=2&&y<=6);q.fillStyle=y>36?'#8b806d':y>21?'#94897a':'#a69d8b';q.fillRect(px,py,48,40);caveDraw843(q,rand(x,y)>.72?'cracked':'floor',px,py,48,40);q.fillStyle='rgba(184,158,113,.27)';q.fillRect(px,py,48,40);if(stairs){for(let v of [0,20]){q.fillStyle='#4f4944';q.fillRect(px,py+v,48,5);q.fillStyle='#c5b8a1';q.fillRect(px,py+v+5,48,3);}}if(!ascentCells8525.has(x+','+(y+1))){q.fillStyle='#403a38';q.fillRect(px,py+40,48,13);caveDraw843(q,'wall',px,py+40,48,16);}if(!ascentCells8525.has(x+','+(y-1))){q.fillStyle='#4f4b49';q.fillRect(px,py-12,48,12);caveDraw843(q,'wall2',px,py-16,48,16);}if(!ascentCells8525.has((x-1)+','+y)||!ascentCells8525.has((x+1)+','+y)){let dx=ascentCells8525.has((x-1)+','+y)?44:0;q.fillStyle='#59534c';q.fillRect(px+dx,py,4,40);}}for(let [x,y] of [[4,39],[37,39],[4,25],[37,25],[4,14],[37,14],[7,36],[13,36],[28,20],[34,20],[16,5],[24,5],[1,8],[3,8],[0,11],[0,14],[1,16],[3,16]]){let px=x*48,py=y*40;rbDraw813(q,y<17&&x<5?'tiles/moss_rock.png':'tiles/boulder.png',px,py-12,48,52);}return c;}
+function ascentGroundBuild8525(){let c=document.createElement('canvas');c.width=ascentW8525*48;c.height=ascentH8525*40;let q=c.getContext('2d');q.imageSmoothingEnabled=false;for(let y=0;y<ascentH8525;y++)for(let x=0;x<ascentW8525;x++){if(!ascentCells8525.has(x+','+y))continue;let px=x*48,py=y*40,stairs=(y>=32&&y<=36)||(y>=17&&y<=21)||(y>=2&&y<=6);q.fillStyle=y>36?'#8b806d':y>21?'#94897a':'#a69d8b';q.fillRect(px,py,48,40);caveDraw843(q,rand(x,y)>.72?'cracked':'floor',px,py,48,40);q.fillStyle='rgba(184,158,113,.27)';q.fillRect(px,py,48,40);if(stairs){for(let v of [0,20]){q.fillStyle='#4f4944';q.fillRect(px,py+v,48,5);q.fillStyle='#c5b8a1';q.fillRect(px,py+v+5,48,3);}}if(!ascentCells8525.has(x+','+(y+1))){q.fillStyle='#403a38';q.fillRect(px,py+40,48,13);caveDraw843(q,'wall',px,py+40,48,16);}if(!ascentCells8525.has(x+','+(y-1))){q.fillStyle='#4f4b49';q.fillRect(px,py-12,48,12);caveDraw843(q,'wall2',px,py-16,48,16);}if(!ascentCells8525.has((x-1)+','+y)||!ascentCells8525.has((x+1)+','+y)){let dx=ascentCells8525.has((x-1)+','+y)?44:0;q.fillStyle='#59534c';q.fillRect(px+dx,py,4,40);}}return c;}
 // V8.5.31 Cairnstone Ascent. Art only; all positions and collision unchanged.
-const cairnArt8531=Object.create(null),cairnFiles8531=["anchor_inactive.png","heal_legacy.png","journal.png","lower_cloud.png","lower_far.png","lower_near.png","market_legacy.png","middle_cloud.png","middle_far.png","middle_near.png","summit.png","terrain.png","upper_cloud.png","upper_far.png","upper_near.png"];
-function cairnImage8531(n){if(!cairnArt8531[n]){let im=new Image();im.src='cairn8531/'+n;cairnArt8531[n]=im;}return cairnArt8531[n];}
+const cairnArt8531=Object.create(null),cairnFiles8531=["ravine946.png","anchor_inactive.png","heal_legacy.png","journal.png","lower_cloud.png","lower_far.png","lower_near.png","market_legacy.png","middle_cloud.png","middle_far.png","middle_near.png","summit.png","terrain.png","upper_cloud.png","upper_far.png","upper_near.png"];
+function cairnImage8531(n){if(!cairnArt8531[n]){let im=new Image();im.src=n==='ravine946.png'?'cairn946/ravine.png':n==='terrain.png'?'cairn946/terrain.png':'cairn8531/'+n;cairnArt8531[n]=im;}return cairnArt8531[n];}
 function cairnReady8531(im){return !!(im.complete&&im.naturalWidth);}
 function cairnDraw8531(q,n,x,y,w,h){let im=cairnImage8531(n);if(!cairnReady8531(im))return false;q.drawImage(im,x,y,w,h);return true;}
 function cairnPreload8531(){for(let n of cairnFiles8531)cairnImage8531(n);}
@@ -3986,7 +3986,60 @@ function cairnLayer8531(q,n,w,h,cx,cy,t,f,cloud=false){let im=cairnImage8531(n);
 function cairnStage8531(q,stage,w,h,cx,cy,t){if(!cairnLayer8531(q,stage+'_far.png',w,h,cx,cy,t,.12))return false;cairnLayer8531(q,stage+'_near.png',w,h,cx,cy,t,.29);cairnLayer8531(q,stage+'_cloud.png',w,h,cx,cy,t,.18,true);return true;}
 function cairnSky8531(q,w,h,cx,cy,t){let [lo,hi,m]=cairnMix8531(cy);q.save();q.imageSmoothingEnabled=false;if(m>=.999){if(!cairnStage8531(q,hi,w,h,cx,cy,t))cairnStage8531(q,lo,w,h,cx,cy,t);}else{cairnStage8531(q,lo,w,h,cx,cy,t);if(m>.001&&cairnReady8531(cairnImage8531(hi+'_far.png'))){if(!cairnBlendCanvas8531){cairnBlendCanvas8531=document.createElement('canvas');cairnBlendCanvas8531.width=960;cairnBlendCanvas8531.height=540;}let b=cairnBlendCanvas8531.getContext('2d');b.clearRect(0,0,960,540);b.imageSmoothingEnabled=false;if(cairnStage8531(b,hi,960,540,cx,cy,t)){q.globalAlpha=m;q.drawImage(cairnBlendCanvas8531,0,0,w,h);}}}q.restore();}
 
-function ascentRender8525(t,moving){nameplates=[];g.fillStyle=G(g,0,0,H,'#597680','#a9b3af');g.fillRect(0,0,W,H);let cx=cam.x-caveO843,cy=cam.y-caveO843;cairnSky8531(g,W,H,cx,cy,t);g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;{const im=cairnImage8531('terrain.png');if(cairnReady8531(im))regionalRaster926(g,im,-24,-20,cx*48,cy*40,ascentW8525*48,ascentH8525*40);else regionalRaster926(g,ascentGround8525??=ascentGroundBuild8525(),-24,-20,cx*48,cy*40);}mountainPaint905(g,'ascent',cx,cy,t,ascentW8525,ascentH8525,mountainCells905(ascentCells8525),mountainNone905,'ascent');wildlingsPaint909(g,t,'ascent');let actors=anchorList8528().map(o=>({...o,kind:'event'}));actors.push({kind:'serviceBuilding8602',id:'market',x:27,y:43},{kind:'serviceBuilding8602',id:'heal',x:31,y:43});for(let o of ascentWild8525)if(o.respawn<=0)actors.push({...o,kind:'wild',x:o.x-caveO843,y:o.y-caveO843});actors.push({kind:'hero',x:p.x-caveO843,y:p.y-caveO843});if(companionOn||companionFx)actors.push({kind:'pet',x:pet.x-caveO843,y:pet.y-caveO843});for(let o of actors.sort((a,b)=>a.y-b.y)){let x=o.x*48,y=o.y*40;if(Math.abs(o.x-cx)>W/Z/96+4||Math.abs(o.y-cy)>H/Z/80+4)continue;if(o.kind==='hero')hero(g,x,y,moving);else if(o.kind==='pet')paintCompanion84(g,pet,x,y);else if(o.kind==='wild')monster(g,o.id,x,y,.75,1,o.roamPhase8528||0,!!o.roamMoving8528,false,o.roamDir8528??0);else if(o.kind==='serviceBuilding8602'){if(o.id==='market'){if(!cairnDraw8531(g,'market_legacy.png',x-40,y-80,80,80))questServiceDraw8512(g,'Merchant_Supply_Stand',x,y,80);}else if(!cairnDraw8531(g,'heal_legacy.png',x-44,y-88,88,88))questServiceDraw8512(g,'Healers_Herb_Station',x,y,80);}else{if(o.npc){let pose=casualPose8603(o,p.x-caveO843,p.y-caveO843);drawNPCArt(g,o,x-25,y-59,50,60,pose.dir,pose.frame);}else if(o.anchor){if(o.id==='anchor_journal8528'){let im=anchorJournalImage8528();if(!cairnDraw8531(g,'journal.png',x-24,y-34,48,48)&&im.complete&&im.naturalWidth)g.drawImage(im,x-24,y-34,48,48);}else{let active=o.id==='anchor_mid8528'?anchorState8528().west:anchorState8528().upper;if(active||!cairnDraw8531(g,'anchor_inactive.png',x-24,y-72,48,72))questStone856(g,'Highland_Runestone',active,x,y);}}else if(o.id==='dame'){dustyDraw8527(g,x,y,t);}else if(o.id==='summit'){if(!cairnDraw8531(g,'summit.png',x-72,y-120,144,120))rbDraw813(g,'tiles/root_cave.png',x-58,y-82,116,82);}else gem(g,x,y-12,7,'#f5d090');if(Math.hypot(o.x-cx,o.y-cy)<5)nameplate((o.x+caveO843)*48,(o.y+caveO843)*40-83,o.name,'#f5dfbb',12);}}
+// Cairnstone decor cleanup: an explicit sparse inland plan replaces the old generic back-wall stamper.
+// The old non-solid rim tents/trees are removed from the static terrain; actual supply/rest buildings
+// and their authored solid footprints stay where they were. Nothing new blocks the player.
+const ascentProps946=[
+ [11,44,1,27],[17,45,1,29],[34,39,1,26],
+ [8,24,1,29],[12,25,3,25],[25,24,1,30],[34,28,1,27],
+ [9,9,2,29],[14,14,1,27],[25,9,3,24],[33,10,2,28]
+];
+function ascentPath946(x,y){
+ return (y===40&&x>=10&&x<=31)||(x===10&&y>=29&&y<=40)||(x===20&&y>=40&&y<=47)||
+  (y===29&&x>=10&&x<=31)||(x===31&&y>=14&&y<=29)||(y===14&&x>=20&&x<=31)||
+  (x===20&&y>=2&&y<=14)||(y===11&&x>=1&&x<=20)||
+  (x>=23&&x<=33&&y>=41&&y<=45)||(x>=8&&x<=12&&y>=32&&y<=36)||
+  (x>=29&&x<=33&&y>=17&&y<=21)||(x>=17&&x<=23&&y>=2&&y<=6);
+}
+let ascentPropsPlan946=null;
+function ascentPropPlan946(){
+ if(ascentPropsPlan946)return ascentPropsPlan946;
+ const reserved=ascentEvents8525.concat(anchorObjects8528,[{x:8,y:40},{x:27,y:43},{x:31,y:43}]);
+ const spawns=ascentWildSpecs8525.map(a=>({x:a[0],y:a[1]}));
+ // A two-cell terrain margin keeps the whole tiny sprite well behind every cliff edge.
+ // Keep a one-cell clear shoulder around the authored paved lanes and a wider event clearance.
+ ascentPropsPlan946=ascentProps946.filter(([x,y,id,w])=>{
+  for(let yy=y-2;yy<=y+2;yy++)for(let xx=x-2;xx<=x+2;xx++)if(!ascentCells8525.has(xx+','+yy))return false;
+  for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++)if(ascentPath946(xx,yy))return false;
+  if(reserved.some(o=>Math.hypot(x-o.x,y-o.y)<2.4))return false;
+  if(spawns.some(o=>Math.hypot(x-o.x,y-o.y)<1.9))return false;
+  return true;
+ });
+ return ascentPropsPlan946;
+}
+const ascentPebbleCache946=new Map();
+function ascentPropsPaint946(q,cx,cy){
+ if(!mountainImage905){mountainImage905=new Image();mountainImage905.src='living905/mountain-sanctuary.png'}
+ if(!mountainImage905.complete||!mountainImage905.naturalWidth)return;
+ for(let [x,y,id,w] of ascentPropPlan946()){
+  if(Math.abs(x-cx)>W/Z/96+1||Math.abs(y-cy)>H/Z/80+1)continue;
+  let key=id+':'+w,im=ascentPebbleCache946.get(key);
+  if(!im){
+   const [sx,sy,sw,sh]=mountainRects905[id],k=Math.min(w/sw,21/sh);
+   im=document.createElement('canvas');im.width=Math.max(1,Math.round(sw*k));im.height=Math.max(1,Math.round(sh*k));
+   const b=im.getContext('2d');b.imageSmoothingEnabled=false;b.drawImage(mountainImage905,sx,sy,sw,sh,0,0,im.width,im.height);
+   ascentPebbleCache946.set(key,im);
+  }
+  // Tiny passable ground accents, not big collision structures; anchor at their base inside the cell.
+  q.drawImage(im,Math.round(x*48-im.width/2),y*40+11-im.height);
+ }
+}
+function ascentRender8525(t,moving){nameplates=[];g.fillStyle=G(g,0,0,H,'#597680','#a9b3af');g.fillRect(0,0,W,H);let cx=cam.x-caveO843,cy=cam.y-caveO843;cairnSky8531(g,W,H,cx,cy,t);g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;
+// One static map-space ravine raster with descending rock anchored to the
+// actual cell edges. Draw behind the unchanged floor/bridge/steps and actors.
+{const ravine=cairnImage8531('ravine946.png');
+if(cairnReady8531(ravine))regionalRaster926(g,ravine,-24-96,-20-80,cx*48,cy*40,2208,2160);}
+{const im=cairnImage8531('terrain.png');if(cairnReady8531(im))regionalRaster926(g,im,-24,-20,cx*48,cy*40,ascentW8525*48,ascentH8525*40);else regionalRaster926(g,ascentGround8525??=ascentGroundBuild8525(),-24,-20,cx*48,cy*40);}ascentPropsPaint946(g,cx,cy);wildlingsPaint909(g,t,'ascent');let actors=anchorList8528().map(o=>({...o,kind:'event'}));actors.push({kind:'serviceBuilding8602',id:'market',x:27,y:43},{kind:'serviceBuilding8602',id:'heal',x:31,y:43});for(let o of ascentWild8525)if(o.respawn<=0)actors.push({...o,kind:'wild',x:o.x-caveO843,y:o.y-caveO843});actors.push({kind:'hero',x:p.x-caveO843,y:p.y-caveO843});if(companionOn||companionFx)actors.push({kind:'pet',x:pet.x-caveO843,y:pet.y-caveO843});for(let o of actors.sort((a,b)=>a.y-b.y)){let x=o.x*48,y=o.y*40;if(Math.abs(o.x-cx)>W/Z/96+4||Math.abs(o.y-cy)>H/Z/80+4)continue;if(o.kind==='hero')hero(g,x,y,moving);else if(o.kind==='pet')paintCompanion84(g,pet,x,y);else if(o.kind==='wild')monster(g,o.id,x,y,.75,1,o.roamPhase8528||0,!!o.roamMoving8528,false,o.roamDir8528??0);else if(o.kind==='serviceBuilding8602'){if(o.id==='market'){if(!cairnDraw8531(g,'market_legacy.png',x-40,y-80,80,80))questServiceDraw8512(g,'Merchant_Supply_Stand',x,y,80);}else if(!cairnDraw8531(g,'heal_legacy.png',x-44,y-88,88,88))questServiceDraw8512(g,'Healers_Herb_Station',x,y,80);}else{if(o.npc){let pose=casualPose8603(o,p.x-caveO843,p.y-caveO843);drawNPCArt(g,o,x-25,y-59,50,60,pose.dir,pose.frame);}else if(o.anchor){if(o.id==='anchor_journal8528'){let im=anchorJournalImage8528();if(!cairnDraw8531(g,'journal.png',x-24,y-34,48,48)&&im.complete&&im.naturalWidth)g.drawImage(im,x-24,y-34,48,48);}else{let active=o.id==='anchor_mid8528'?anchorState8528().west:anchorState8528().upper;if(active||!cairnDraw8531(g,'anchor_inactive.png',x-24,y-72,48,72))questStone856(g,'Highland_Runestone',active,x,y);}}else if(o.id==='dame'){dustyDraw8527(g,x,y,t);}else if(o.id==='summit'){if(!cairnDraw8531(g,'summit.png',x-72,y-120,144,120))rbDraw813(g,'tiles/root_cave.png',x-58,y-82,116,82);}else gem(g,x,y-12,7,'#f5d090');if(Math.hypot(o.x-cx,o.y-cy)<5)nameplate((o.x+caveO843)*48,(o.y+caveO843)*40-83,o.name,'#f5dfbb',12);}}
 for(let [id,x,y] of [['t1',8,34],['t2',29,19]])if(!ascentGate8525(id)){g.fillStyle='#766555';g.fillRect((x-.5)*48,y*40-10,5*48,20);for(let i=0;i<5;i++)gem(g,(x+i)*48,y*40-12,6,'#d7b579');}g.restore();if(timeOfDay==='Night'){g.fillStyle='#15294b66';g.fillRect(0,0,W,H);}else if(timeOfDay==='Evening'){g.fillStyle='#c47d3022';g.fillRect(0,0,W,H);}}
 function ascentMap8525(q,w,h){q.fillStyle='#2d3941';q.fillRect(0,0,w,h);let k=Math.min((w-12)/ascentW8525,(h-24)/ascentH8525),ox=(w-ascentW8525*k)/2,oy=18;for(let v of ascentCells8525){let [x,y]=v.split(',').map(Number);q.fillStyle='#b4a58e';q.fillRect(ox+x*k,oy+y*k,k+.2,k+.2);}for(let o of anchorList8528())E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,3,3,o.anchor?'#c4a6ee':'#e9c987');E(q,ox+(p.x-caveO843+.5)*k,oy+(p.y-caveO843+.5)*k,4,4,'#ffb376');q.fillStyle='#f1d7ae';q.font='bold 11px system-ui';q.textAlign='center';q.fillText('CAIRNSTONE ASCENT',w/2,12);}
 const ascCaveBase8525=caveActive843;caveActive843=function(){return ascentActive8525()||ascCaveBase8525();};
@@ -18088,12 +18141,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.45',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.46',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -18313,7 +18366,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.45';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.46';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
