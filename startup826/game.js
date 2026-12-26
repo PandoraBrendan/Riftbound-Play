@@ -10085,7 +10085,7 @@ const pgGuardians=[
  {id:'m2',type:'Nature',name:'Sylvarion',sanctuary:'The Rootheart Labyrinth',clue:['tide',15,23,'A green leaf has grown through an old piece of driftwood in the western village lane.'],gate:['verdant',48,32,'The southern end of the eastern forest clearing, beyond the long grass corridors.'],question:'Which bond sustains the wild?',answers:['Possession','Patience and care','A chain of crystal'],answer:1,theme:'forest'},
  {id:'m1',type:'Water',name:'Nerathys',sanctuary:'The Silent Undertow',clue:['cross',34,18,'A water-stained chart rests on the open lane east of the Crossroads fountain.'],gate:['river',59,49,'Temple Basin: follow the open bank south of the temple façade to an ancient stone arch.'],question:'What returns without being captured?',answers:['The tide','A locked cage','A broken seal'],answer:0,theme:'water'},
  {id:'m8',type:'Stone',name:'Granithor',sanctuary:'The Buried Crown',clue:['river',22,7,'An ancient survey rubbing is hidden near Cascading Heights.'],gate:['ascent',7,13,'The western end of the highest long terrace, above the middle switchback.'],question:'What holds the mountain together?',answers:['A violent tremor','A hollow crown','A foundation'],answer:2,theme:'stone'},
- {id:'m9',type:'Air',name:'Aerovarn',sanctuary:'The Windless Vault',clue:['ascent',31,8,'A wind-carved feather lies on the upper mountain terrace.'],gate:['sky',38,7,'The northeastern edge of the high island, above the old wind shrine.'],question:'What gives the sky its freedom?',answers:['An open path','A sealed chamber','An anchor forever'],answer:0,theme:'air'},
+ {id:'m9',type:'Air',name:'Aerovarn',sanctuary:'The Windless Vault',clue:['ascent',31,8,'A wind-carved feather lies on the upper mountain terrace.'],gate:['sky',32,11,'The open meadow west of the paved path to the old wind shrine. Look for a carved wind-stone entrance, well away from the eastern cottage.'],question:'What gives the sky its freedom?',answers:['An open path','A sealed chamber','An anchor forever'],answer:0,theme:'air'},
  {id:'m0',type:'Flame',name:'Ignivar',sanctuary:'The Cinderheart Crucible',clue:['sky',10,13,'A warm ember is preserved beside the open western island path, south of the cottages.'],gate:['ash',15,12,'The northern road west of the central gate, on solid stone south of the basalt ridge.'],question:'Which flame should be preserved?',answers:['The flame that devours all','The flame that brings warmth','The flame that burns the innocent'],answer:1,theme:'flame'},
  {id:'m3',type:'Storm',name:'Raikoryn',sanctuary:'The Thunderless Spire',clue:['ash',8,13,'A charged shard lies on the broad western road, north of the western lava pool.'],gate:['storm',47,8,'Stormhold’s far northeastern court, beyond the central gate.'],question:'What grounds the lightning safely?',answers:['More lightning','A broken circuit','A stable earth'],answer:2,theme:'storm'},
  {id:'m4',type:'Shadow',name:'Vesperion',sanctuary:'The Last Reflection',clue:['storm',12,13,'A fragment of mirror has appeared near the western Stormhold shelter.'],gate:['dusk',34,14,'The open lane southeast of Duskshore’s northern road, east of the village square.'],question:'What allows a memory to live?',answers:['Holding it captive','Remembering without possession','Replacing reality'],answer:1,theme:'shadow'}
@@ -10228,7 +10228,12 @@ function pgEnter(i){
 }
 function pgLeave(){
  if(!pgOn()||mode!=='world')return false;let pos=position8558(),origin=pgState().origin,originHealer=pgState().originHealer,innerHealer=questState.__healer8547;close();
- let ok=origin&&origin.def!==pgDef.id&&restorePosition8558(origin);
+ let returnOrigin=origin;
+ if(pgIndex()===3&&origin?.def===skyDef8536.id&&Math.hypot(origin.x-caveO843-38,origin.y-caveO843-7)<=2.25){
+  const gate=pgGuardians[3].gate;
+  returnOrigin={...origin,x:caveO843+gate[1],y:caveO843+gate[2]+1};
+ }
+ let ok=returnOrigin&&returnOrigin.def!==pgDef.id&&restorePosition8558(returnOrigin);
  if(!ok){dungeonActive91=null;vfSwitch806('tidewake',24,21,false);dungeonWarp91(24,21);trail827=[];setMusicScene('world')}
  pgState().origin=null;pgState().originHealer=null;if(originHealer)questState.__healer8547=originHealer;else if(questState.__healer8547?.region?.startsWith('postgame8630_'))delete questState.__healer8547;if(!save(true)){pgState().origin=origin;pgState().originHealer=originHealer;questState.__healer8547=innerHealer;restorePosition8558(pos);say('Could not save your departure. Please try again.');return false}
  update();drawMap(mg,180,145);say('Returned to the surface.');courtRelease954();return true;
@@ -10338,7 +10343,7 @@ function pgDrawActor(q,o,x,y,t,inside=false){
   else {if(!egSprite8632(q,o,x,y,inside))drawNPCArt(q,{id:o.id,name:o.name,gender:o.gender||'male',design:(o.i||0)%6},x-29,y-70,58,70,0,0);if(['high','champion'].includes(o.kind))pgDrawIcon(q,o.kind==='high'?pgImg('postgame8630/high_patch.png'):pgIcon(o.type),x,y-77,23,23,pgWon(o.id)?.45:1)}
  }else if(['optionalSurvey','optionalRelic'].includes(o.kind)){pgDrawIcon(q,pgImg(o.kind==='optionalSurvey'?'finale8629/tablet.png':'finale8629/ancient.png'),x,y,44);(inside?courtGlow954:dsGlow)(q,x,y-15,44,'#ead8a0',.18);}
  else if(o.kind==='clue'){pgDrawIcon(q,pgImg('finale8629/tablet.png'),x,y,48);pgDrawIcon(q,pgGlyph(type),x,y-38+Math.sin(t*2)*3,28);(inside?courtGlow954:dsGlow)(q,x,y-20,55,col,.22)}
- else if(o.kind==='gate'){let flameAsh=!inside&&pgGuardians[o.i]?.id==='m0'&&pgLocation()==='ash';let unlocked=pgUnlocked(o.i);if(flameAsh&&pgDrawIcon(q,ashImg8586(unlocked?'flame_guardian_gate':'flame_guardian_gate_locked'),x,y,106,100)){}else{let im=pgImg('finale8629/arch.png');pgDrawIcon(q,im,x,y,106,106);(inside?courtGlow954:dsGlow)(q,x,y-24,87,col,unlocked?.46+.1*Math.sin(t*2):.07);pgDrawIcon(q,pgGlyph(type),x,y-45,34,34,unlocked?1:.28)}}
+ else if(o.kind==='gate'){let flameAsh=!inside&&pgGuardians[o.i]?.id==='m0'&&pgLocation()==='ash',airSky=!inside&&pgGuardians[o.i]?.id==='m9'&&pgLocation()==='sky';let unlocked=pgUnlocked(o.i);if(airSky&&pgDrawIcon(q,pgImg('sky980/air-gate-'+(unlocked?'open':'locked')+'.png'),x,y,112,112)){}else if(flameAsh&&pgDrawIcon(q,ashImg8586(unlocked?'flame_guardian_gate':'flame_guardian_gate_locked'),x,y,106,100)){}else{let im=pgImg('finale8629/arch.png');pgDrawIcon(q,im,x,y,106,106);(inside?courtGlow954:dsGlow)(q,x,y-24,87,col,unlocked?.46+.1*Math.sin(t*2):.07);pgDrawIcon(q,pgGlyph(type),x,y-45,34,34,unlocked?1:.28)}}
  else if(o.kind==='rune'){let lit=pgRune(o.i).includes(o.j);pgDrawIcon(q,pgImg('finale8629/monument.png'),x,y,59);pgDrawIcon(q,pgGlyph(type),x,y-46+Math.sin(t*2)*2,30,30,lit?1:.4);if(lit)(inside?courtGlow954:dsGlow)(q,x,y-25,74,col,.35)}
  else if(o.kind==='guardian'||o.kind==='guardianRest'){let v=pgGuardians[o.i];owGuardian8653(q,v.id,'normal',x,y,8,t,false);(inside?courtGlow954:dsGlow)(q,x,y-34,55,col,.21)}
  else if(o.kind==='exit'){pgDrawIcon(q,pgImg('finale8629/arch.png'),x,y,112);(inside?courtGlow954:dsGlow)(q,x,y-35,64,'#b9a3ff',.25)}
@@ -10622,7 +10627,7 @@ const pgSide8634=[
 const pgRelics8634=[
  {id:'relic8634_tide',loc:'tide',x:14,y:21,name:'Weathered tide relic',hint:'The western lanes of Tidewake, near the shore path.'},
  {id:'relic8634_river',loc:'river',x:49,y:36,name:'River-worn relic',hint:'The eastern Riverlands banks, above the old temple basin.'},
- {id:'relic8634_ash',loc:'ash',x:16,y:25,name:'Obsidian road relic',hint:'The western approach to Ashfall’s market.'}
+ {id:'relic8634_ash',loc:'ash',x:25,y:24,name:'Obsidian road relic',hint:'Ashfall Village: follow the broad road east from the western landing. Look for the gold-marked relic on the open paved road, south of Ronan and just west of the market.'}
 ];
 function pgSideState8634(key){return questState.__exploration8634?.[key]||null}
 function pgSideStart8634(key){
@@ -10642,8 +10647,8 @@ function pgSideCollect8634(o){
 function pgSideClaim8634(key){
  let d=pgSide8634.find(v=>v.id===key),s=pgSideState8634(key);
  if(!d||!s||s.claimed||s.found.length!==d.goal||!pgStarted())return false;
- let old=bag.ancient;s.claimed=true;coins+=d.gold;bag.ancient=(bag.ancient||0)+d.crystals;
- if(!save(true)){s.claimed=false;coins-=d.gold;bag.ancient=old;say('Could not save reward. Please try again.');return false}
+ let old=bag.ancient,oldTrack=trackedQuestId;s.claimed=true;coins+=d.gold;bag.ancient=(bag.ancient||0)+d.crystals;if(key==='relics'&&trackedQuestId==='explore8634_relics')trackedQuestId=null;
+ if(!save(true)){s.claimed=false;coins-=d.gold;bag.ancient=old;trackedQuestId=oldTrack;say('Could not save reward. Please try again.');return false}
  close();update();sfx('success');say(d.title+' complete · '+d.gold+' G · '+d.crystals+' Ancient Capture Crystals');return true;
 }
 function pgSideMenu8634(el,o){
@@ -10651,6 +10656,7 @@ function pgSideMenu8634(el,o){
   let s=pgSideState8634(d.id);pgText(el,d.title+' · '+(s?s.found.length+'/'+d.goal:'Available')+' — '+d.description+' Reward: '+d.gold+' G and '+d.crystals+' Ancient Capture Crystals.');
   if(!s)qButton(el,'Accept '+d.title,()=>{if(pgSame(o))pgSideStart8634(d.id)});
   else if(!s.claimed&&s.found.length===d.goal)qButton(el,'Claim '+d.title+' reward',()=>{if(pgSame(o))pgSideClaim8634(d.id)});
+  if(d.id==='relics'&&s&&!s.claimed&&s.found.length<d.goal)qButton(el,trackedQuestId==='explore8634_relics'?'Stop tracking relics':'Locate next relic',()=>{if(pgSame(o))relicTrack980()});
  }
 }
 function pgSideOutdoor8634(zone){
@@ -19198,12 +19204,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.79',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.80',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19423,7 +19429,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.79';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.80';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -20908,5 +20914,59 @@ function dirFlyChildren979(a){
  line.hidden=!nearby.length
 }
 const dirStyle979=document.createElement('style');dirStyle979.textContent='.dirRegion979{flex-shrink:0}.dirGroup979{width:100%;text-align:left!important;padding:8px!important;border:1px solid #907a55!important;color:#f1d79f!important;background:#243847!important;border-radius:6px!important;font-weight:bold}.dirMembers979:not([hidden]){display:flex;flex-direction:column;gap:3px;padding:4px 0 3px 9px}.dirPlace979{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:7px;align-items:start;width:100%;margin:0!important}.dirPlace979[hidden],.dirRegion979[hidden],.dirMembers979[hidden]{display:none!important}.dirName979{overflow-wrap:anywhere;font-weight:700}.dirBadge979{font-size:10px;color:#b8dddb;background:#183746;padding:2px 4px;border-radius:3px}.dirBadge979.locked{color:#efbd97;background:#493341}.dirBadge979.unvisited{color:#dfd5b1;background:#394556}.dirParent979{grid-column:1/-1;font-size:11px;color:#c3cdd1}.dirSearch979{flex-shrink:0;min-width:0;min-height:34px;border:1px solid #788f96;border-radius:5px;background:#142b37;color:#fff0cf;padding:6px 8px}.dirFlyNear979{font-size:12px;color:#d6dfd4;line-height:1.3;margin-top:4px}.dirFlyOpen979{border-color:#b9a36f!important;color:#ffe7aa!important}.guidePlaceList972{max-height:36vh!important}.guideVisualPin972{width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important}.guideVisualDot972{width:14px!important;height:14px!important;font-size:9px!important;box-shadow:0 1px 2px #15252c!important}.guideVisualLabel972{display:none!important;font-size:9px!important;max-width:95px!important;top:16px!important;padding:1px 3px!important}.guideVisualPin972.chosen .guideVisualLabel972,.guideVisualPin972:focus-visible .guideVisualLabel972,.guideVisualPin972:hover .guideVisualLabel972,.guideVisualPin972.tvSelected .guideVisualLabel972{display:block!important}.guideVisualPin972:focus-visible .guideVisualDot972,.guideVisualPin972.tvSelected .guideVisualDot972{outline-width:2px!important;outline-offset:1px!important}.dirRouteStrip979{font-size:11px;color:#ffe3a1;line-height:1.3;background:#213e49;border:1px solid #947c51;border-radius:4px;padding:4px 6px;margin:4px 0 0}.dirFlyToolbar979{display:flex;align-items:center;justify-content:space-between;gap:5px}.dirFlyToolbar979 .flyLegend8654,.dirFlyToolbar979 .flyZoom8654{position:static!important;max-width:none!important;box-shadow:none!important;padding:3px 6px!important;font-size:10px!important}.dirFlyToolbar979 .flyZoom8654 button{width:24px;height:24px;min-width:24px!important;min-height:24px!important;font-size:15px!important}.dirFlyToolbar979 .flyZoom8654 span{min-width:32px}.flyViewport8654{height:clamp(170px,49vh,600px)!important}@media(max-width:600px) and (orientation:portrait){.flyViewport8654{height:39vh!important}.dirFlyToolbar979{flex-wrap:wrap} .dirFlyToolbar979 .flyLegend8654{font-size:9px!important}.flyDetails8654{flex-direction:column;align-items:stretch!important;gap:7px!important}.flyActions8654{justify-content:flex-start!important}.flyStatus8654{width:100%}}@media(max-height:480px){.flyViewport8654{height:42vh!important}}@media(max-width:600px){.guidePlaceList972{max-height:46vh!important}}';document.head.append(dirStyle979);
+
+// Fragments of the Old Roads: tangible road relic and opt-in map directions.
+// The save ID, prerequisite, discoveries, rewards and map collision remain unchanged.
+const relicTrackId980='explore8634_relics',relicRegion980={tide:'Tidewake Village',river:'Riverlands Road',ash:'Ashfall Village'};
+function relicGoal980(){
+ const state=pgSideState8634('relics');if(!pgStarted()||!state||state.claimed)return null;
+ const missing=pgRelics8634.filter(o=>!state.found.includes(o.id)),here=pgLocation();
+ const o=missing.find(v=>v.loc===here)||missing[0]||pgResearcher8632;
+ const destination=guidePlaces972.get(o.loc),local=here===o.loc,[ox,oy]=pgZoneOffset(o.loc);
+ const claim=o===pgResearcher8632,name=o.name,goal=claim?'Return to the Rare Creature Researcher to claim your reward':'Record '+name;
+ return {name,goal,destination,text:claim?'Return to the Rare Creature Researcher in Tidewake Village.':o.hint,nav:local?{x:o.x+ox,y:o.y+oy,name,transfer:false,quest:{title:'Fragments of the Old Roads',name,quest:'relics'}}:null,o};
+}
+function relicTrack980(){
+ const goal=relicGoal980();if(!goal)return false;const old=trackedQuestId;
+ trackedQuestId=old===relicTrackId980?null:relicTrackId980;
+ if(!save(true)){trackedQuestId=old;say('Could not save quest tracking.');return false;}
+ close();update();questCompassUpdate(performance.now(),true);
+ say(trackedQuestId?'Tracking Fragments of the Old Roads · '+relicRegion980[goal.o.loc]:'Relic tracking stopped.');return true;
+}
+const relicJournal980=pgSideJournal8634;
+pgSideJournal8634=function(){
+ const rows=relicJournal980(),r=rows.find(v=>v.id===relicTrackId980),goal=relicGoal980();
+ if(r&&goal&&r.status==='active'){
+   r.track='relic980';r.location=relicRegion980[goal.o.loc];
+   r.description+=' · Next discovery: '+goal.text;
+ }
+ return rows;
+};
+const relicTrackBase980=journalTrack8593;
+journalTrack8593=function(row){return row?.id===relicTrackId980?relicTrack980():relicTrackBase980(row)};
+const relicNavBase980=questNavTarget;
+questNavTarget=function(){
+ if(trackedQuestId===relicTrackId980)return relicGoal980()?.nav||null;
+ return relicNavBase980();
+};
+const relicGuideBase980=trackGoal978;
+trackGoal978=function(){
+ if(trackedQuestId===relicTrackId980)return relicGoal980();
+ return relicGuideBase980();
+};
+guideQuest972=trackGoal978;
+const relicDrawBase980=pgDrawActor;
+pgDrawActor=function(q,o,x,y,t,inside=false){
+ relicDrawBase980(q,o,x,y,t,inside);
+ if(o.id!=='relic8634_ash'||inside)return;
+ // A small static diamond and label are readable on both mobile and TV.
+ // No new textures, particles, lighting passes or per-frame map scans.
+ q.save();q.strokeStyle='#241c1a';q.lineWidth=2;q.fillStyle='#f8dd86';q.beginPath();q.moveTo(x,y-59);q.lineTo(x+8,y-49);q.lineTo(x,y-39);q.lineTo(x-8,y-49);q.closePath();q.stroke();q.fill();
+ if(Math.hypot(p.x-o.x,p.y-o.y)<4.2){
+  const text='Obsidian road relic';q.font='bold 12px system-ui';q.textAlign='center';const w=q.measureText(text).width+14;
+  q.fillStyle='#19242de8';q.fillRect(x-w/2,y-84,w,18);q.strokeStyle='#e7ca7c';q.lineWidth=1;q.strokeRect(x-w/2+.5,y-83.5,w-1,17);q.fillStyle='#ffe8a6';q.fillText(text,x,y-71);
+ }
+ q.restore();
+};
 
 })();
