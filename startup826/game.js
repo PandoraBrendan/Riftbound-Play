@@ -5814,7 +5814,7 @@ function restorePosition8558(v){
  else vfSwitch806(v.region,undefined,undefined,false);
  if(v.rootFloor){rbFloor813=v.rootFloor;rbLoad813().then(()=>{rbGround813[rbFloor813]=null;lastPaint=-Infinity;}).catch(()=>{});}
  if(info){
-  if(info.def===skyDef8536){if(skyStage8536()<1)return rollback();cloudSync8546();outpostSync8551();skyPreload8536();}
+  if(info.def===skyDef8536){if(skyStage8536()<1)return rollback();cloudSync8546();outpostSync8551();skyPreload8536(v);}
   else if(info.def===ascentDef8525||info.def===ridgeDef8523){ridgePreload8530();cairnPreload8531();caveLoadArt843().catch(()=>{});}
   else if(info.def===emberDef8527){/* images load on demand */}
   else if(info.def===caveDef843||info.def===tideDef844)caveLoadArt843().catch(()=>{});
@@ -9100,6 +9100,7 @@ function dsImg(key){if(!dsImages[key]){let im=dsImages[key]=new Image();im.onloa
 const dsTree=['black_conifer','crooked_dead_tree','mossy_dead_tree'];
 function dsProp(id,x,y,w,solid=0){dsProps.push({id,x,y,w,solid});if(!id.startsWith('@'))dsImg('props/'+id)}
 function dsInit(){
+ dsImg('props/apparition_atlas975');
  if(dsProps.length)return;
  for(let i=0;i<4;i++)dsImg('animations/brackish_water_0'+i);
  for(let key of ['dead_grass','forest_litter','black_sand','dark_pavers','old_cobblestone','weathered_dock','cliff_stone','cracked_earth','graveyard_soil','rift_veined_stone'])dsImg('terrain/'+key);
@@ -9222,7 +9223,21 @@ function dsSprite(o){
  let c=document.createElement('canvas');c.width=o.w;c.height=Math.round(o.w*im.naturalHeight/im.naturalWidth);
  let q=c.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(im,0,0,c.width,c.height);q.globalCompositeOperation='source-atop';q.fillStyle='#191732a8';q.fillRect(0,0,c.width,c.height);return dsTiles[o.id]=c;
 }
-function dsShade(q,x,y,t,scale=1){
+// Human apparitions have the same authored anchors and event windows; the
+// tiny transparent atlas replaces the generic geometric silhouette.
+function duskGhostAlpha975(v,edge){const u=clamp((v-edge)/.22,0,1);return u*u*(3-2*u)}
+function duskWaterTick975(t){return weatherReduced829.matches?0:Math.floor(Math.max(0,t)*.5)%4}
+function dsShade(q,x,y,t,scale=1,variant=0,alpha=1){
+ if(dsOn()){
+  const im=dsImg('props/apparition_atlas975');
+  if(im?.naturalWidth&&im.naturalHeight){
+   const ww=44.8*scale,hh=56*scale,tt=weatherReduced829.matches?0:t;
+   const pulse=.87+.07*Math.sin(tt*.85+variant*.8);
+   q.save();q.globalAlpha*=alpha*pulse;q.imageSmoothingEnabled=false;
+   q.drawImage(im,variant*64,0,64,80,x-ww/2,y-hh+(weatherReduced829.matches?0:Math.sin(tt*.72)*1.3),ww,hh);
+   q.restore();return;
+  }
+ }
  q.save();q.translate(x,y+Math.sin(t*2)*2);q.scale(scale,scale);q.fillStyle='#090716ed';
  q.beginPath();q.moveTo(-6,-28);q.lineTo(-13,0);q.lineTo(12,0);q.lineTo(6,-28);q.fill();
  q.beginPath();q.arc(0,-33,9,0,7);q.fill();
@@ -9231,14 +9246,17 @@ function dsShade(q,x,y,t,scale=1){
 function dsRender(t,moving){
  nameplates=[];let cx=cam.x-dsO,cy=cam.y-dsO,n=dsN(),q=g,rx=W/(96*Z)+4,ry=H/(65*Z)+6;
  q.save();q.fillStyle='#080e1c';q.fillRect(0,0,W,H);q.translate(Math.round(W/2-cx*48*Z),Math.round(H*.55-cy*40*Z));q.scale(Z,Z);q.imageSmoothingEnabled=false;
- let tick=Math.floor(t*4),view922={l:cx*48-W/(2*Z)-3,r:cx*48+W/(2*Z)+3,t:cy*40-H*.55/Z-3,b:cy*40+H*.45/Z+3};
+ let tick=duskWaterTick975(t),view922={l:cx*48-W/(2*Z)-3,r:cx*48+W/(2*Z)+3,t:cy*40-H*.55/Z-3,b:cy*40+H*.45/Z+3};
  if(!duskGround908(q,t,cx,cy))for(let j=Math.floor(cy-ry);j<=cy+ry;j++)for(let i=Math.floor(cx-rx);i<=cx+rx;i++){
   let k=dsTile(i,j),seed=Math.abs((i*8713^j*17389^i*j*3943)>>3),variant=seed%4;
   if(variant&&['dead_grass','black_sand','forest_litter'].includes(k))k+='_variant_'+variant;
-  let im=k?dsImages['terrain/'+k]:dsImages['animations/brackish_water_0'+((tick+seed)%4)],x=i*48-24,y=j*40-20;
-  if(im?.naturalWidth)q.drawImage(im,x,y,48,40);
+  let im=k?dsImages['terrain/'+k]:dsImages['animations/brackish_water_0'+tick],x=i*48-24,y=j*40-20;
+  if(im?.naturalWidth){
+   if(!k&&im.naturalWidth>=192&&im.naturalHeight>=160)q.drawImage(im,((i%4+4)%4)*48,((j%4+4)%4)*40,48,40,x,y,48,40);
+   else q.drawImage(im,x,y,48,40);
+  }
   else if(k){q.fillStyle=({'dead_grass':'#3c3b46','forest_litter':'#343541','black_sand':'#48434e','dark_pavers':'#596071','old_cobblestone':'#616575','weathered_dock':'#53555f','cliff_stone':'#282838','cracked_earth':'#48404b','graveyard_soil':'#454653','rift_veined_stone':'#494158'})[k.replace(/_variant_[123]$/,'')]||'#444853';q.fillRect(x,y,48,40);}
-  if(!k){q.fillStyle='#070a1eb0';q.fillRect(x,y,48,40);if(j===38&&i>=5&&i<=43){q.fillStyle='#78a6b466';q.fillRect(x,y,48,2+Math.round(Math.sin(t*2+i)*2))}}
+  if(!k){q.fillStyle='#070a1eb0';q.fillRect(x,y,48,40);if(j===38&&i>=5&&i<=43){q.fillStyle='#5d74804b';q.fillRect(x,y,48,1)}}
   if(k==='dark_pavers'&&j>26){q.fillStyle='#0d0a21aa';q.fillRect(x,y,48,6);q.fillStyle='#9a96ab';q.fillRect(x,y+6,48,2)}
  }
  livingPaintGround900(q,'dusk',48,46,48,40,'mist',(x,y)=>['dead_grass','forest_litter'].includes(dsTile(x,y)),cx*48,cy*40);q.fillStyle='#0a0c2533';q.fillRect((cx-rx)*48,(cy-ry)*40,rx*96,ry*80);
@@ -9250,7 +9268,7 @@ function dsRender(t,moving){
   if(o.duskSlice924){const a=o.duskSlice924;q.drawImage(a.canvas,a.l,a.t);continue}
   let x=Math.round(o.x*48),y=Math.round(o.y*40);
   if(o.pet){paintCompanion84(q,pet,x,y);continue}
-  if(o.hero){if(n===6)dsShade(q,x-26,y-5,t,.83);hero(q,x,y,moving);continue}
+  if(o.hero){if(n===6)dsShade(q,x-26,y-5,t,.83,0);hero(q,x,y,moving);continue}
   if(o.wild){let f=o.wild;monster(q,f.id,x,y,.75,1,f.roamPhase8528||t*2,!!f.roamMoving8528,false,f.roamDir8528||0);continue}
   let im=dsSprite(o);if(!im?.width)continue;
   let h=Math.round(o.w*im.height/im.width),lamp=o.id==='violet_lantern',out=lamp&&o.y===14&&n>=(o.x===18?5:6);
@@ -9265,17 +9283,17 @@ function dsRender(t,moving){
    let light=.68+.1*Math.sin(t*4)+.06*Math.cos(t*9);
    dsGlow(q,x-13,y-98,91,'#ffac50',light);
    q.fillStyle='#ffe0a2';for(let a of [-20,-11])for(let b of [-104,-95])q.fillRect(x+a,y+b,6,5);
-   if(n<7&&Math.sin(t*.87)>.42)dsShade(q,x-12,y-88,t,.4);
-   if(n<3)dsShade(q,x,y-6,t,.86);
+   if(n<7&&(weatherReduced829.matches||Math.sin(t*.87)>.42))dsShade(q,x-12,y-88,t,.4,0,weatherReduced829.matches?.62:duskGhostAlpha975(Math.sin(t*.87),.42));
+   if(n<3)dsShade(q,x,y-6,t,.86,1);
   }
  }
  if(n>=3&&n<=5)dsGlow(q,24*48,18*40,136,'#7335cb',.32+.14*Math.cos(t*2));
- if(n===3)dsShade(q,24*48+25,19*40,t,.78);
- if(n===4||n===5)dsShade(q,24*48,18*40,t,.76);
- if(n>=7&&n<9)dsShade(q,24*48+40,5*40,t,1.6);
+ if(n===3)dsShade(q,24*48+25,19*40,t,.78,0);
+ if(n===4||n===5)dsShade(q,24*48,18*40,t,.76,0);
+ if(n>=7&&n<9)dsShade(q,24*48+40,5*40,t,1.6,2);
  if(!weatherReduced829.matches&&Math.sin(t*.51)>.7){
   let x=24+Math.cos(Math.floor(t*.51/6.283)*5)*9;
-  if(Math.abs(x-cx)>3)dsShade(q,x*48,13*40,t,1.8);
+  if(Math.abs(x-cx)>3)dsShade(q,x*48,13*40,t,1.8,1+Math.floor(t*.51/6.283)%2,duskGhostAlpha975(Math.sin(t*.51),.7));
  }
  q.restore();duskHaze908(q,t,cx,cy);
  let dest=dsPoint();
@@ -16516,14 +16534,14 @@ function trailAtmos908(r,t,cx,cy){
 }
 function duskGround908(q,t,cx,cy){
  if(tvPerf&&['auto','performance'].includes(worldQuality)&&!duskTerrainImage9040)duskLoadTerrain9040();
- const tick922=Math.floor(Math.max(0,t)*4)%4,
+ const tick922=duskWaterTick975(t),
  baked9040=tvPerf&&['auto','performance'].includes(worldQuality)&&duskTerrainImage9040?.naturalWidth?duskTerrainImage9040:null;
  if(!baked9040&&!duskTerrainReady922(tick922))return false;
  // Single repeated animated water layer; original terrain/pixel detail
  // is cached in 8x8 tile chunks, not one enormous full-map canvas.
- const tick=Math.floor(Math.max(0,t)*4)%4,im=dsImages['animations/brackish_water_0'+tick];
+ const tick=tick922,im=dsImages['animations/brackish_water_0'+tick];
  if(!im?.naturalWidth&&!baked9040)return false;
- if(im?.naturalWidth&&!dsWater908[tick]){const c=livingCanvas900(48,40),z=c.getContext('2d');z.drawImage(im,0,0,48,40);z.fillStyle='#070a1eb0';z.fillRect(0,0,48,40);dsWater908[tick]=c}
+ if(im?.naturalWidth&&!dsWater908[tick]){const c=livingCanvas900(im.naturalWidth,im.naturalHeight),z=c.getContext('2d');z.drawImage(im,0,0);z.fillStyle='#070a1eb0';z.fillRect(0,0,c.width,c.height);dsWater908[tick]=c}
  const l=cx*48-W/(2*Z)-10,u=cy*40-H*.55/Z-10,r=cx*48+W/(2*Z)+10,b=cy*40+H*.45/Z+10;
  q.save();q.imageSmoothingEnabled=false;q.translate(-24,-20);q.fillStyle=dsWater908[tick]?twPattern(q,dsWater908[tick]):'#172735';q.fillRect(l+24,u+20,r-l,b-u);q.restore();
  if(baked9040){visibleRaster919(q,baked9040,-24,-20,48*48,46*40,cx*48,cy*40,2)}
@@ -16557,7 +16575,7 @@ function duskGround908(q,t,cx,cy){
  }
  // Thin, broken surf just offshore; no luminous circle under the actor.
  const tt=weatherReduced829.matches?0:t;
- q.fillStyle='#78a6b466';for(let x=5;x<=43;x++)if(x*48>l-48&&x*48<r+48&&!dsTile(x,38))q.fillRect(x*48-24,38*40-20,48,2+Math.round(Math.sin(tt*2+x)*1.6));
+ q.fillStyle='#5d74804b';for(let x=5;x<=43;x++)if(x*48>l-48&&x*48<r+48&&!dsTile(x,38))q.fillRect(x*48-24,38*40-20,48,1);
  return true
 }
 function duskHaze908(q,t,cx,cy,fogOnly922=false){
@@ -18933,12 +18951,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.74',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.75',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19158,7 +19176,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.74';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.75';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -20224,4 +20242,184 @@ guideCss972.textContent='#overlay.guideAtlas972 #overlayBody,#overlay.guideLocal
 +'@media(max-width:600px){.guideAtlasLayout972{grid-template-columns:1fr}.guideVisualLabel972{font-size:9px}.guideVisualPin972:not(.chosen):not(.current):not(.objective) .guideVisualLabel972{display:none}.guidePlaceList972{max-height:35vh}.guideLocalHeader972{flex-wrap:wrap}.guideLocalHeader972 .guideMapStatus972{flex-basis:100%}.guideLocalHeader972 .guideAtlasButton972{max-width:none;min-height:35px;width:100%}.guideLocalCanvas972{max-height:45vh!important}}'
 +'@media(max-height:500px) and (orientation:landscape){.guideLocalHeader972 .guideLocalCanvas972{max-height:49vh!important}.guideLocalHeader972 .guideMapStatus972 p:not(.guideAccent972){display:none}.guideVisualLabel972{font-size:10px}.guideVisualPin972:not(.chosen):not(.current):not(.objective) .guideVisualLabel972{display:none}.guideLocalHeader972 .guideMapStatus972 h3{font-size:13px}}';
 document.head.append(guideCss972);
+// Native Fire TV: preload the actual saved destination, not every story
+// region unlocked in an endgame save. Renderers still lazily request their
+// exact authored artwork when visible; desktop preload remains unchanged.
+const nativeSkyPreloadBase975=skyPreload8536;
+skyPreload8536=function(destination){
+ if(!tvNative)return nativeSkyPreloadBase975(destination);
+ const x=Number.isFinite(destination?.x)?destination.x-caveO843:skyActive8536()?p.x-caveO843:skyData8536.start[0],
+       y=Number.isFinite(destination?.y)?destination.y-caveO843:skyActive8536()?p.y-caveO843:skyData8536.start[1];
+ const inside=(rx,ry,w,h)=>x>=rx-1&&x<rx+w&&y>=ry-1&&y<ry+h;
+ // The existing entry/handoff functions are still responsible for their
+ // individual region. Native Continue only warms the relevant chapter.
+ const loaders=[
+  [labX8556,labY8556,labW8556,labH8556,labAssets8556],
+  [hcX8560,hcY8560,hcW8560,hcH8560,hcPreload8560],
+  [fiX8566,fiY8566,fiW8566,fiH8566,fiPreload8566],
+  [wsX8572,wsY8572,wsW8572,wsH8572,wsPreload8572],
+  [tpX8574,tpY8574,tpW8574,tpH8574,tpPreload8574],
+  [ashX8586,ashY8586,ashW8586,ashH8586,ashPreload8586],
+  [edX8587,edY8587,edW8587,edH8587,edPreload8587],
+  [caX8588,caY8588,caW8588,caH8588,caPreload8588],
+  [hvX8590,hvY8590,hvW8590,hvH8590,hvPreload8590],
+  [awX8592,awY8592,awW8592,awH8592,awPreload8592],
+  [cdX8596,cdY8596,cdW8596,cdH8596,cdPreload8596],
+  [eaX8601,eaY8601,eaW8601,eaH8601,eaPreload8601]
+ ];
+ const found=loaders.find(a=>inside(a[0],a[1],a[2],a[3]));
+ if(found){found[4]();return}
+ if([ [stX8608,stY8608,stW8608,stH8608],[moX8613,moY8613,moW8613,moH8613],[lcX8615,lcY8615,lcW8615,lcH8615],[shX8616,shY8616,shW8616,shH8616],[csX8617,csY8617,csW8617,csH8617],[trX8618,trY8618,trW8618,trH8618],[sfX8620,sfY8620,sfW8620,sfH8620] ].some(a=>inside(...a)))return;
+ const variant=outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain';
+ for(const old of ['terrain','terrain8546','terrain8551'])if(old!==variant)for(const n of [old,'edge8599_'+old]){
+  const im=skyArt8536[n];if(im){im.onload=null;im.removeAttribute('src');delete skyArt8536[n]}
+ }
+ const names=new Set([variant,'edge8599_'+variant,'cloudsea','large_island','flight_only_islet','village892','sky_landmarks890','bridge_approach_west890','bridge_approach_east890','bridge_base8562','bridge_front8562','verdant8562_oak_green','verdant8562_oak_lime','verdant8562_pine','verdant8562_blossom_pink','balloon_arrival','cloud_puff','floating_debris']);
+ for(const a of skyData8536.props)if(a[0]!=='sky890_meadow_house'&&Math.abs(a[1]-x)<15&&Math.abs(a[2]-y)<13){
+  if(a[6])for(let f=0;f<4;f++)names.add(a[6]+'_'+String(f).padStart(2,'0'));
+  else names.add(a[0]);
+ }
+ for(const n of names)skyImage8536(n);
+};
+
+// V9.0.75: exterior Skyreach rendering recovery. Optional assets must never
+// strand the player on a valid landing square or stop the animation loop.
+// No movement, gate, inventory, quest, slot or save-position change.
+let skyPaintActive975=false,skySeenExterior975=false,skyBaseMode975=false,skyThrowLayer975=null;
+let skySkip975=new Set(),skyWarn975=new Set(),skyFallbackHero975=false,skyFallbackActor975=false,skyFallbackTerrain975=false;
+function skyExterior975(){
+ if(!skyActive8536())return false;
+ const x=p.x-caveO843,y=p.y-caveO843;
+ return Number.isFinite(x)&&Number.isFinite(y)&&x>-25&&x<85&&y>-25&&y<85
+}
+function skyWarnOnce975(key,error){
+ if(skyWarn975.has(key))return;
+ skyWarn975.add(key);console.warn('Skyreach rendering fallback ['+key+']:',error?.message||String(error))
+}
+function skyRetryReset975(){
+ skySkip975.clear();skyWarn975.clear();skyBaseMode975=false;skyThrowLayer975=null;skyFallbackHero975=false;skyFallbackActor975=false;skyFallbackTerrain975=false
+}
+function skyResetContext975(){
+ // A failing optional asset may throw between save() and restore(). Unwind
+ // any outstanding stack entries, then restore the renderer's ordinary D
+ // transform. Canvas restore() on an empty stack is specified as a no-op.
+ for(let i=0;i<24;i++)g.restore();
+ g.setTransform(D,0,0,D,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ g.imageSmoothingEnabled=false;g.shadowBlur=0;g.setLineDash([]);g.beginPath()
+}
+function skyOptionalWrap975(key,fn,options={}){
+ return function(...args){
+  if(!skyPaintActive975||args[0]!==g||options.only&&!options.only(args))return fn(...args);
+  const label=options.key?options.key(args):key;
+  if(skySkip975.has(label))return options.fallback?.(...args);
+  try{return fn(...args)}catch(e){
+   skySkip975.add(label);skyWarnOnce975(label,e);
+   // Returning false is safe only for drawing helpers with an existing
+   // tile/sprite fallback and no unbalanced canvas saves.
+   if(options.returnFallback)return options.fallback?.(...args);
+   skyThrowLayer975=label;throw e
+  }
+ }
+}
+skyVista907=skyOptionalWrap975('sky vista',skyVista907,{fallback:q=>{q.fillStyle='#547eae';q.fillRect(0,0,W,H)}});
+skyUndercliffs907=skyOptionalWrap975('cliff decoration',skyUndercliffs907);
+flightIslandsDraw8537=skyOptionalWrap975('flight island decoration',flightIslandsDraw8537);
+freightGround929=skyOptionalWrap975('freight floor decoration',freightGround929);
+skyMeadow907=skyOptionalWrap975('meadow decoration',skyMeadow907);
+lightRaster931=skyOptionalWrap975('sunlight cache',lightRaster931,{only:a=>a[1]==='sky'});
+wildlingsPaint909=skyOptionalWrap975('ambient wildlings',wildlingsPaint909,{only:a=>a[2]==='sky'});
+flightGroundDraw8537=skyOptionalWrap975('flight pad decoration',flightGroundDraw8537);
+skyAtmosphere8548=skyOptionalWrap975('sky atmosphere',skyAtmosphere8548);
+regionalImage926=skyOptionalWrap975('sky terrain',regionalImage926,{returnFallback:true,fallback:()=>false});
+const skyEdgeOld975=ashTerrainViewport8598;
+ashTerrainViewport8598=function(im,...args){if(!skyPaintActive975||!String(im?.src||'').includes('edge8599'))return skyEdgeOld975(im,...args);
+ if(skySkip975.has('sky edge art'))return false;
+ try{return skyEdgeOld975(im,...args)}catch(e){skySkip975.add('sky edge art');skyWarnOnce975('sky edge art',e);skyThrowLayer975='sky edge art';throw e}
+};
+skyDraw8536=skyOptionalWrap975('sky sprite',skyDraw8536,{key:a=>'sky sprite '+a[1],returnFallback:true,fallback:()=>false});
+skyLandmark890=skyOptionalWrap975('sky landmark',skyLandmark890,{key:a=>'sky landmark '+a[1],returnFallback:true,fallback:()=>false});
+function skyFallbackTransform975(){
+ skyResetContext975();g.translate(W/2-(cam.x-caveO843)*48*Z,H*.55-(cam.y-caveO843)*40*Z);g.scale(Z,Z)
+}
+function skyFallbackFrame975(t,moving){
+ nameplates=[];
+ skyResetContext975();g.fillStyle='#547eae';g.fillRect(0,0,W,H);
+ const cx=cam.x-caveO843,cy=cam.y-caveO843,rx=W/(2*Math.max(.01,Z)*48)+2,ry=H/Math.max(.01,Z)/40+2;
+ const visible=(x,y)=>Math.abs(x-cx)<rx&&Math.abs(y-cy)<ry;
+ skyFallbackTransform975();
+ // Authored terrain remains the primary image if it is usable. If not,
+ // draw precisely existing cells; no additional walkable land is invented.
+ let terrain=false;
+ if(!skyFallbackTerrain975){
+  try{const im=skyImage8536(outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain');terrain=regionalImage926(g,im,-24,-20,cx*48,cy*40,skyData8536.width*48,skyData8536.height*40)}
+  catch(e){skyFallbackTerrain975=true;skyWarnOnce975('essential terrain',e);skyFallbackTransform975()}
+ }
+ if(!terrain){
+  for(const s of skyCells8536){const [x,y]=s.split(',').map(Number);if(!visible(x,y))continue;
+   // Draw walkable grass and real bridge/paving separately.
+   g.fillStyle=skyData8536.rows[y]?.[x]==='b'?'#c5bbb0':'#8cb67b';g.fillRect(x*48-24,y*40-20,48,40)
+  }
+ }
+ // Retain the real, interactable landing pads and actors in reduced scenery.
+ for(const a of flightPads8537){if(!visible(a.x,a.y))continue;const x=a.x*48,y=a.y*40;
+  g.fillStyle='#3b6177';g.fillRect(x-31,y-16,62,30);g.fillStyle='#c6ebed';g.fillRect(x-20,y-4,40,7);g.fillRect(x-4,y-13,8,25)
+ }
+ for(const o of skyEvents8536){if(!o.npc||!skyRowanVisible870(o)||!visible(o.x,o.y))continue;
+  const x=o.x*48,y=o.y*40;
+  if(!skyFallbackActor975)try{drawNPCArt(g,o,x-25,y-60,50,60,0,0)}catch(e){skyFallbackActor975=true;skyWarnOnce975('essential NPC',e);skyFallbackTransform975()}
+  if(skyFallbackActor975){g.fillStyle='#dfcba6';g.fillRect(x-8,y-32,16,32);g.fillStyle='#6a598d';g.fillRect(x-9,y-21,18,18)}
+ }
+ const x=(p.x-caveO843)*48,y=(p.y-caveO843)*40-skyBridgeLift8562(p.x-caveO843,p.y-caveO843);
+ if(!skyFallbackHero975)try{
+  if(flight8537)flightCreatureDraw8537(g,t,moving);else hero(g,x,y,moving)
+ }catch(e){skyFallbackHero975=true;skyWarnOnce975('essential player sprite',e);skyFallbackTransform975()}
+ if(skyFallbackHero975){
+  // Last-resort visible player marker rather than an invisible, immovable-
+  // looking hero. Position and interaction are still the same real player.
+  g.fillStyle='#142b44';g.fillRect(x-11,y-42,22,42);g.fillStyle='#f9e1ad';g.fillRect(x-7,y-38,14,14);g.fillStyle='#6fc0ce';g.fillRect(x-8,y-24,16,20)
+ }
+ skyResetContext975()
+}
+const skyDrawBefore975=drawWorld;
+drawWorld=function(t,moving){
+ const exterior=skyExterior975();
+ if(!exterior){if(skySeenExterior975){skySeenExterior975=false;skyRetryReset975()}return skyDrawBefore975(t,moving)}
+ skySeenExterior975=true;skyPaintActive975=true;skyThrowLayer975=null;
+ try{
+  if(skyBaseMode975)return skyFallbackFrame975(t,moving);
+  return skyDrawBefore975(t,moving)
+ }catch(e){
+  // Each optional layer gets at most one failed attempt per exterior visit.
+  // If an unknown renderer stage fails, use the conservative authored-map
+  // fallback instead of generating the same fatal exception every frame.
+  if(!skyThrowLayer975){skyBaseMode975=true;skyWarnOnce975('exterior world renderer',e)}
+  try{return skyFallbackFrame975(t,moving)}catch(f){skyWarnOnce975('fallback frame',f);try{skyResetContext975()}catch(_){}}
+ }finally{skyPaintActive975=false;skyThrowLayer975=null}
+};
+// A failed minimap or label layer must not stop movement or a successful
+// landing save. Only these nonessential layers are suppressed on Skyreach.
+const skyMapBefore975=drawMap;
+drawMap=function(...args){
+ if(!skyExterior975())return skyMapBefore975(...args);
+ if(skySkip975.has('minimap')&&args[0]===mg)return;
+ try{return skyMapBefore975(...args)}catch(e){if(args[0]!==mg)throw e;skySkip975.add('minimap');skyWarnOnce975('minimap',e)}
+};
+const skyLabelsBefore975=renderLabels;
+renderLabels=function(...args){
+ if(!skyExterior975())return skyLabelsBefore975(...args);
+ if(skySkip975.has('labels'))return;
+ try{return skyLabelsBefore975(...args)}catch(e){skySkip975.add('labels');skyWarnOnce975('labels',e)}
+};
+// Restoring an existing expedition is based on authored coordinates, not on
+// every optional late-game image decoding. The world fallback above is valid
+// even with a missing terrain image. Preserve the existing bounded handoff.
+const skyHandoffBefore975=handoffReady8552;
+handoffReady8552=function(){
+ if(!skyExterior975())return skyHandoffBefore975();
+ try{
+  const terrain=skyImage8536(outpostUnlocked8551()?'terrain8551':cloudUnlocked8546()?'terrain8546':'terrain');
+  return !!(terrain?.complete||skyBaseMode975||skySkip975.has('sky terrain'))
+ }catch(e){skyWarnOnce975('loading readiness',e);return true}
+};
+
 })();
