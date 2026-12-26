@@ -7063,13 +7063,13 @@ const hvExit8590=hvActor8590('exit','Return to Ashfall',19,36,{object:'exit'});
 const hvHealers8590=[hvActor8590('heal1','Sanctuary camp healer',15,34,{object:'heal'}),hvActor8590('heal2','Covenant rest station',29,21,{object:'heal'}),hvActor8590('heal3','Upper sanctuary recovery',22,6,{object:'heal'})];
 const hvAmbient8590=[hvActor8590('porter','Fergus · Pilgrim guide',28,32,{copy:'The old sanctuary was once open to every traveller.'}),hvActor8590('medic','Niamh · Rescue medic',11,34,{gender:'female',copy:'Rest here before tackling the upper passage.'}),hvActor8590('worker','Calum · Sanctuary caretaker',30,16,{copy:'The Crown is a promise, not a weapon.'})];
 const hvStory8590=hvSteps8590.filter(s=>s.x!==undefined).map(s=>hvActor8590(s.id,s.name,s.x,s.y,{step:s,object:s.object,gender:s.gender||'male',cloudRole8546:s.role}));
-const hvProps8590=[["brazier", 16, 26, 40, 0.32], ["brazier", 22, 26, 40, 0.32], ["brazier", 22, 11, 40, 0.32], ["brazier", 28, 11, 40, 0.32], ["brazier", 20, 4, 40, 0.32], ["brazier", 29, 4, 40, 0.32], ["cart", 6, 31, 72, 0.48], ["cart", 35, 21, 72, 0.48]];
+const hvProps8590=[["brazier", 16, 26, 40, 0.32], ["brazier", 22, 26, 40, 0.32], ["brazier", 22, 11, 40, 0.32], ["brazier", 20, 4, 40, 0.32], ["cart", 6, 31, 72, 0.48], ["cart", 35, 21, 72, 0.48]];
 function hvActors8590(){let s=hvSteps8590[hvStage8590()];return [hvExit8590,...hvHealers8590,...hvAmbient8590,...hvStory8590.filter(o=>(!o.step.team||o.step===s)&&(!['witness'].includes(o.step.id)||!hvState8590()[o.step.id]))];}
 function hvCell8590(x,y){return hvRows8590[Math.round(y)]?.[Math.round(x)]||'.';}
 function hvOpen8590(x,y){let k=hvCell8590(x,y);if(!'ftujab'.includes(k)||k==='a'&&!hvState8590().vent||k==='b'&&!hvState8590().gate)return false;if(hvProps8590.some(o=>Math.hypot(x-o[1],y-o[2])<o[4]))return false;return !hvActors8590().some(o=>!floorControl8601(o)&&Math.hypot(x-o.x,y-o.y)<.48);}
 function hvNear8590(){let x=p.x-caveO843-hvX8590,y=p.y-caveO843-hvY8590;return hvActors8590().filter(o=>Math.hypot(x-o.x,y-o.y)<1.55).sort((a,b)=>Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0]||null;}
 const hvImages8590={};function hvImg8590(n){if(!hvImages8590[n]){let im=new Image();im.src='sanctuary8590/'+n+'.png';hvImages8590[n]=im;}return hvImages8590[n];}
-function hvPreload8590(){ashRegionalPreload8597();for(let n of ['terrain','cart','support'])hvImg8590(n);for(let i=1;i<=4;i++){emberImg8527('ember_pool_f0'+i+'.png');emberImg8527('lit_fire_brazier_f0'+i+'.png');emberImg8527('heat_channel_receiver_active_f0'+i+'.png');}}
+function hvPreload8590(){ashRegionalPreload8597();for(let n of ['terrain','cart','support','recovery','regulator','warmth_covenant','restraint_covenant','crown','heartstone_socket','restraint_tablet','seal_inactive','seal_active','brazier_anim'])hvImg8590(n);for(let i=1;i<=4;i++){emberImg8527('ember_pool_f0'+i+'.png');emberImg8527('lit_fire_brazier_f0'+i+'.png');emberImg8527('heat_channel_receiver_active_f0'+i+'.png');}}
 function hvWarp8590(x,y){dungeonWarp91(caveO843+hvX8590+x,caveO843+hvY8590+y);trail827=[];encounterGrace=4;}
 function hvEnter8590(){if(hvStage8590()<1||!ashActive8586()||ashNear8586()!==hvPortal8590||mode!=='world'||area840)return false;hvState8590().entry=true;hvPreload8590();close();hvWarp8590(19,34);setMusicScene('world');roadSave843('Entered Flame Sanctuary.');return true;}
 function hvLeave8590(){if(!hvActive8590()||hvNear8590()!==hvExit8590||mode!=='world'||area840)return false;let pt=safePosition8558(hvPortal8590.x-1,hvPortal8590.y,ashOpen8586);if(!pt)return false;close();ashPreload8586();ashWarp8586(pt.x,pt.y);setMusicScene('world');roadSave843('Returned to the Ashfall sanctuary trail.');return true;}
@@ -7098,7 +7098,7 @@ healerWarp8547=function(c){if(c?.region!=='sanctuary8590')return hvBase8590.warp
 healerRegion8547=()=>hvActive8590()?'sanctuary8590':hvBase8590.region();healerSite8547=function(region){if(region==='sanctuary8590'){let o=hvHealers8590[0];return {region,name:o.name,x:caveO843+hvX8590+o.x,y:caveO843+hvY8590+o.y+1};}return hvBase8590.site(region);};
 function hvDraw8590(n,x,y,w,h){let im=hvImg8590(n);if(im.complete&&im.naturalWidth){g.drawImage(im,x,y,w,h);return true;}return false;}
 function hvRender8590(t,moving){nameplates=[];g.fillStyle='#171418';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-hvX8590,cy=cam.y-caveO843-hvY8590;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+5&&Math.abs(y-cy)<H/Z/80+5;let terrain=ashTerrainViewport8598(hvImg8590('terrain'),-24,-20,hvW8590*48,hvH8590*40,cx,cy);const molten=moltenSurface968(g,hvRows8590,t,cx,cy,'hvRows8590');let bounds=ashVisibleBounds8598(cx,cy,hvW8590,hvH8590);for(let y=bounds.y0;y<bounds.y1;y++)for(let x=bounds.x0;x<bounds.x1;x++){if(!visible(x,y))continue;let k=hvRows8590[y][x];if(!terrain&&k!=='.'&&!(molten&&k==='l')){g.fillStyle=k==='r'?'#382c2d':k==='l'?'#b54829':'#694d3f';g.fillRect(x*48-24,y*40-20,48,40);}if(k==='l'&&!molten)ashLava8597(t,x*48-24,y*40-20);if(k==='a'&&!hvState8590().vent||k==='b'&&!hvState8590().gate){g.fillStyle='#392f31';g.fillRect(x*48-24,y*40-35,48,42);g.fillStyle='#c39162';for(let a=0;a<48;a+=12)g.fillRect(x*48-24+a,y*40-35,4,42);g.fillRect(x*48-24,y*40-35,48,5);}}
-let actors=hvProps8590.map(o=>({x:o[1],y:o[2],prop:o}));actors.push(...hvActors8590());for(let o of hvWild8590)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-hvX8590,y:o.y-caveO843-hvY8590,wild:true});actors.push({x:p.x-caveO843-hvX8590,y:p.y-caveO843-hvY8590,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-hvX8590,y:pet.y-caveO843-hvY8590,pet:true});for(let o of actors.sort(actorDepth8601)){if(!visible(o.x,o.y))continue;let x=o.x*48,y=o.y*40;if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.prop){let [n,,,w]=o.prop;if(n==='brazier')emberDraw8527(g,emberFrame8527('lit_fire_brazier_f01.png',t),x-w/2,y-66,w,68);else hvDraw8590(n,x-w/2,y-w+7,w,w);continue;}if(o.object==='cart')hvDraw8590('cart',x-36,y-65,72,72);else if(o.object==='exit')hvDraw8590('support',x-72,y-130,144,144);else if(o.object==='flameGuardian8605'){owGuardian8653(g,'m0',flameState8605().victory?'normal':'rift',x,y,8,t,false);}else if(o.object==='flameSeal8605'){if(!questSealDraw859(g,'Flame',!!flameState8605().restored,x,y))ashRegionalBottom8597('covenant',x,y,80);}else if(o.object==='trialCreature'){let id=rosterTeam844([['Cinderhog',1]])[0]?.[0];if(id)monster(g,id,x,y,.78,1,t*2,false,false,0);}else if(floorControl8601(o)){ashRegionalDraw8597((o.trial8604?trialState8604()[o.step.id]:hvState8590()[o.step.id])?'rune_on':'rune',x-24,y-20,48,40);continue;}else if(['vent','pump','gate'].includes(o.object))ashRegionalBottom8597(hvState8590()[o.step.id]?'pressure_on':'pressure',x,y,48);else if(o.object==='altar')ashRegionalBottom8597('covenant',x,y,80);else if(o.object==='heal')labBottom8557('04_Research_Equipment/healing_station_powered',x,y,64);else{casualDraw8603(g,o,x,y,caveO843+hvX8590,caveO843+hvY8590);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+hvX8590)*48,(o.y+caveO843+hvY8590)*40-(casualRowan8618(o)?86:80),o.name,'#ffe1b0',12);}
+let actors=hvProps8590.map(o=>({x:o[1],y:o[2],prop:o}));actors.push(...hvActors8590());for(let o of hvWild8590)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-hvX8590,y:o.y-caveO843-hvY8590,wild:true});actors.push({x:p.x-caveO843-hvX8590,y:p.y-caveO843-hvY8590,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-hvX8590,y:pet.y-caveO843-hvY8590,pet:true});for(let o of actors.sort(actorDepth8601)){if(!visible(o.x,o.y))continue;let x=o.x*48,y=o.y*40;if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.prop){let [n,,,w]=o.prop;if(n==='brazier'){let im=hvImg8590('brazier_anim');if(im.complete&&im.naturalWidth){let f=Math.floor(Math.max(0,t)*(ashLowEffects8598()?2:4))%4;g.drawImage(im,f*40,0,40,68,x-w/2,y-68,w,68);}else emberDraw8527(g,emberFrame8527('lit_fire_brazier_f01.png',t),x-w/2,y-66,w,68);}else hvDraw8590(n,x-w/2,y-w+7,w,w);continue;}if(o.object==='cart')hvDraw8590('cart',x-36,y-65,72,72);else if(o.object==='exit')hvDraw8590('support',x-72,y-130,144,144);else if(o.object==='flameGuardian8605'){owGuardian8653(g,'m0',flameState8605().victory?'normal':'rift',x,y,8,t,false);}else if(o.object==='flameSeal8605'){if(!questSealDraw859(g,'Flame',!!flameState8605().restored,x,y))ashRegionalBottom8597('covenant',x,y,80);}else if(o.object==='trialCreature'){let id=rosterTeam844([['Cinderhog',1]])[0]?.[0];if(id)monster(g,id,x,y,.78,1,t*2,false,false,0);}else if(floorControl8601(o)){let lit=o.trial8604?trialState8604()[o.step.id]:hvState8590()[o.step.id];if(!hvDraw8590(lit?'seal_active':'seal_inactive',x-24,y-20,48,40))ashRegionalDraw8597(lit?'rune_on':'rune',x-24,y-20,48,40);continue;}else if(o.object==='vent'){if(!hvDraw8590('regulator',x-24,y-78,48,78))ashRegionalBottom8597(hvState8590()[o.step.id]?'pressure_on':'pressure',x,y,48);}else if(['pump','gate'].includes(o.object))ashRegionalBottom8597(hvState8590()[o.step.id]?'pressure_on':'pressure',x,y,48);else if(o.object==='altar'){let id=o.step?.id,a=id==='key'?['warmth_covenant',72,48]:id==='pump'?['restraint_covenant',72,50]:id==='heartstone'?['heartstone_socket',56,42]:id==='inscription'?['restraint_tablet',56,82]:['crown',92,88];if(!hvDraw8590(a[0],x-a[1]/2,y-a[2],a[1],a[2]))ashRegionalBottom8597('covenant',x,y,80);}else if(o.object==='heal'){if(!hvDraw8590('recovery',x-32,y-74,64,74))labBottom8557('04_Research_Equipment/healing_station_powered',x,y,64);}else{casualDraw8603(g,o,x,y,caveO843+hvX8590,caveO843+hvY8590);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+hvX8590)*48,(o.y+caveO843+hvY8590)*40-(casualRowan8618(o)?86:80),o.name,'#ffe1b0',12);}
 g.restore();g.save();g.fillStyle='rgba(115,38,15,.10)';g.fillRect(0,0,W,H);g.fillStyle='#f2a25e';g.globalAlpha=.35;for(let i=0;i<(ashLowEffects8598()?6:tvPerf?12:30);i++){let x=(rand(i,8590)*W+t*(3+i%4))%W,y=(H+rand(i,8590)*H-t*(4+i%3)%H)%H;g.fillRect(x,y,1.5,1.5);}g.restore();}
 skyRender8536=function(t,moving){return hvActive8590()?hvRender8590(t,moving):hvBase8590.render(t,moving);};
 function hvMap8590(q,w,h){let k=Math.min((w-12)/hvW8590,(h-22)/hvH8590),ox=(w-hvW8590*k)/2,oy=17;ashMapBase8598(q,'hv',w,h,Number(!!hvState8590().vent)+2*Number(!!hvState8590().gate),q=>{q.fillStyle='#211c23';q.fillRect(0,0,w,h);for(let y=0;y<hvH8590;y++)for(let x=0;x<hvW8590;x++){let c=hvRows8590[y][x];if(c==='.')continue;q.fillStyle=({r:'#4a393b',l:'#d95b30',t:'#ac8b70',u:'#ac8b70',j:'#ac8b70',f:'#80614e',a:hvState8590().vent?'#80614e':'#e0ab60',b:hvState8590().gate?'#80614e':'#e0ab60'})[c];q.fillRect(ox+x*k,oy+y*k,k+.15,k+.15);}});for(let o of hvHealers8590)E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,2,2,'#92e6aa');let o=hvTarget8590();if(o)E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,4,4,'#ffe185');E(q,ox+(p.x-caveO843-hvX8590+.5)*k,oy+(p.y-caveO843-hvY8590+.5)*k,4,4,'#ff9a66');q.fillStyle='#ffe5bf';q.font='bold 11px system-ui';q.textAlign='center';q.fillText('ASHFALL · SANCTUARY',w/2,12);}
@@ -11108,7 +11108,7 @@ function flyDraw8654(force=false){
  q.font='600 11px system-ui';const boxes=[];
  for(const m of marked.sort((u,v)=>(v.active-u.active)||(v.current-u.current)||(v.known-u.known))){
   if(!m.active&&!m.current&&!m.known&&a.zoom<1.65)continue;
-  const size=m.active?13:Math.max(10,Math.min(12,w*.011)),name=m.d.name;q.font='600 '+size+'px system-ui';const tw=q.measureText(name).width+10;
+  const size=m.active?13:Math.max(10,Math.min(12,w*.011)),name=m.known||m.current?m.d.name:'Undiscovered';q.font='600 '+size+'px system-ui';const tw=q.measureText(name).width+10;
   let tx=clamp(m.x,tw/2+3,w-tw/2-3),ty=m.y+20;if(ty>h-10)ty=m.y-19;
   const b={l:tx-tw/2,r:tx+tw/2,t:ty-8,b:ty+8};
   if(!m.active&&!m.current&&boxes.some(z=>b.l<z.r&&b.r>z.l&&b.t<z.b&&b.b>z.t))continue;
@@ -18881,12 +18881,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.72',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.73',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19106,7 +19106,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.72';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.73';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -19778,4 +19778,382 @@ journalRender8593=function(...args){
  return r;
 };
 
+// V9.0.72 — Expedition Atlas: discover named areas and find real routes.
+// Saves only a visited flag. Never advances story, opens gates or moves players.
+const guidePlaces972=new Map();
+function gp972(id,name,parent,enter,leave,here,seen,aliases=[]){
+ const d={id,name,parent,enter,leave,here,seen,aliases};guidePlaces972.set(id,d);return d
+}
+gp972('tide','Tidewake Village',null,'','',()=>homeTown8567()&&!homeActive8567(),()=>true);
+gp972('verdant','Verdant Fields','tide','Follow the northern road out of Tidewake Village.','Follow the southern path back to Tidewake.',vfActive806,()=>!!(questState.__crossroads816?.arrived||questState.__verdant806));
+gp972('root','Rootbound Ruins','verdant','Follow the forest path to the ruins at the north-east of Verdant Fields.','Use the return passage to Verdant Fields.',()=>!!rbFloor813,()=>!!riftState812()?.seals?.Nature);
+gp972('crossroads','Crossroads Rest','verdant','Continue north from Verdant Fields.','Take the southern road to Verdant Fields.',()=>crActive816()&&p.x>=crOffset816,()=>!!questState.__crossroads816?.arrived);
+gp972('briarfen','Briarfen','crossroads','Follow the western road from Crossroads Rest.','Follow the eastern road to Crossroads Rest.',()=>crActive816()&&p.x<crOffset816,()=>false,['crossroads west']);
+gp972('river','Riverlands Road','crossroads','Follow the east road from Crossroads Rest.','Follow the western road to Crossroads Rest.',rlActive820,()=>!!rlState820().arrived,['temple basin','cascading heights']);
+gp972('temple','Drowned Temple · Tideway Hall','river','Go to Temple Basin in Riverlands and enter the temple.','Use the southern doorway to return to Temple Basin.',()=>caveActive843()&&!deepActive851()&&!sanctuaryActive854(),()=>!!tideState844().opened,['drowned temple','tideway hall']);
+gp972('archive','Submerged Archive','temple','Take the northern stairs from Tideway Hall.','Take the south stairs to Tideway Hall.',deepActive851,()=>!!deepState851().complete);
+gp972('tidal','Tidal Sanctuary','archive','Continue through the northern staircase of Submerged Archive.','Use the southern stairs to Submerged Archive.',sanctuaryActive854,()=>!!riftState812()?.seals?.Water);
+gp972('ascent','Cairnstone Ascent','river','Go north from the Cascading Heights survey camp in Riverlands.','Follow the southern trail back to Cascading Heights.',ascentActive8525,()=>!!questState.__ascent8525?.visited);
+gp972('ridge','Hollow Ridge','ascent','Climb Cairnstone Ascent to the northern cave entrance.','Use the entrance passage to Cairnstone Ascent.',()=>ridgeActive8523()&&!crystalActive8535(),()=>!!ridgeState8523().reported);
+gp972('crystal','Crystalheart Caverns','ridge','Use the northern inner cavern entrance at Hollow Ridge.','Take the southern passage to Hollow Ridge.',crystalActive8535,()=>!!riftState812()?.seals?.Stone);
+gp972('ember','Emberthorn Hollow','ascent','Speak to Dusty on Cairnstone Ascent and use the hidden passage.','Return through the entrance to Cairnstone Ascent.',emberActive8527,()=>false);
+gp972('sky','Skyreach Landing','river','Speak to Ailsa at the Riverlands mountain lookout and board the balloon.','Speak to the landing transport guide to return to Riverlands.',()=>skyActive8536()&&flyHere8607()==='sky',()=>!!skyState8536().arrived,['skyreach']);
+gp972('meadow','Cloud Meadow','sky','Cross the Skyreach wind bridge to the eastern island.','Cross the wind bridge west to Skyreach Landing.',()=>flyHere8607()==='meadow',()=>!!flyVisited8607().meadow);
+gp972('whisper','Whisperwind Isle','meadow','Use the flight pad to reach Whisperwind Isle.','Fly back to the Cloud Meadow landing pad.',()=>flyHere8607()==='whisper',()=>!!flyVisited8607().whisper);
+gp972('zephyr','Zephyr Rest','meadow','Fly from Cloud Meadow to Zephyr Rest.','Fly back to Cloud Meadow.',()=>flyHere8607()==='zephyr',()=>!!flyVisited8607().zephyr);
+gp972('gale','Galeveil Watch','sky','Use a Skyreach flight pad to reach Galeveil Watch.','Fly back to Skyreach Landing.',()=>flyHere8607()==='gale',()=>!!flyVisited8607().gale);
+gp972('outpost','Blackwind Outpost','sky','Speak to Cairn about the freight landing and use the Skyreach flight route.','Return on the flight route to Skyreach Landing.',()=>flyHere8607()==='outpost',()=>!!flyVisited8607().outpost);
+gp972('lab','Blackwind Lower Laboratory','outpost','Use the secured laboratory door at Blackwind Outpost.','Use the entrance lift to Blackwind Outpost.',labActive8556,()=>!!labState8556().entered,['blackwind laboratory']);
+gp972('hc','Hollow Circuit','lab','Use the Hollow Circuit lift in the Lower Laboratory.','Return through the lift to the Lower Laboratory.',hcActive8560,()=>!!hcState8560().entry);
+gp972('fallen','Fallen Islands','sky','Speak to Cairn at Skyreach and select the Fallen Islands expedition.','Use the return balloon to Skyreach Landing.',fiActive8566,()=>!!fiState8566().entry);
+gp972('windward','Windward Sanctuary','sky','Speak to Cairn at Skyreach and select Windward Sanctuary.','Use the return balloon to Skyreach Landing.',wsActive8572,()=>!!wsState8572().entry);
+gp972('skytemple','Skyreach Temple','sky','Speak to Cairn at Skyreach and select Skyreach Temple.','Use the return balloon to Skyreach Landing.',tpActive8574,()=>!!tpState8574().entry);
+gp972('ash','Ashfall Village','sky','Speak to Cairn at Skyreach Landing and travel to Ashfall.','Use the return airship at the south-west of Ashfall.',ashActive8586,()=>!!ashState8586().arrival,['ashfall','cinder flats']);
+gp972('mines','Emberdeep Mines','ash','Speak to the mine entrance guide in Ashfall Village.','Use the mine entrance back to Ashfall Village.',edActive8587,()=>!!edState8587().entry);
+gp972('caldera','Caldera · Forgotten Forge','ash','In Ashfall Village follow the eastern path past the market to Darragh, the Caldera trail guide. Interact and choose Travel to the caldera.','Use the southern exit at the Caldera camp to return to Ashfall Village.',caActive8588,()=>!!caState8588().entry,['caldera','forgotten forge']);
+gp972('flame','Flame Sanctuary','ash','Follow the western trail of Ashfall to Saira, the sanctuary guide.','Use the southern sanctuary exit to return to Ashfall.',hvActive8590,()=>!!hvState8590().entry);
+gp972('wastes','Ashen Wastes','ash','Speak to Iain on Ashfall’s western caravan trail.','Follow the southern path back to Ashfall.',awActive8592,()=>!!awState8592().entry);
+gp972('crimson','Crimson Depths','wastes','Follow the north route through Ashen Wastes to the cave entrance.','Use the southern cave entrance to return to Ashen Wastes.',cdActive8596,()=>!!cdState8596().entry);
+gp972('ascendant','Ember Ascendant','crimson','Use the portal inside Crimson Depths.','Use the southern exit to return to Crimson Depths.',eaActive8601,()=>!!eaState8601().entry);
+gp972('stormwatch','Stormwatch Coast','ash','Speak to Mara in Ashfall to board the Stormwatch airship.','Speak to the airship guide at the harbour to return to Ashfall.',stActive8608,()=>!!stState8608().arrival);
+gp972('moor','Thunderstep Moor','stormwatch','Follow the northern road from Stormwatch Coast.','Take the southern road back to Stormwatch Coast.',moActive8613,()=>!!moState8613().arrival);
+gp972('conductor','Lightning Conductor','moor','Follow the north-eastern route from Thunderstep Moor to the entrance.','Use the entrance to return to Thunderstep Moor.',lcActive8615,()=>!!lcState8615().arrival);
+gp972('stormhold','Stormhold','moor','Follow the northern Stormhold road from Thunderstep Moor.','Use the southern road to Thunderstep Moor.',shActive8616,()=>!!shState8616().arrival);
+gp972('pilgrim','Celestial Pilgrim Road','stormhold','Take the northern route out of Stormhold.','Follow the southern route back to Stormhold.',csActive8617,()=>!!csState8617().arrival);
+gp972('celestial','Celestial Sanctum','pilgrim','Follow the northern route through Celestial Pilgrim Road.','Use the southern exit to return to Celestial Pilgrim Road.',trActive8618,()=>!!trState8618().arrival);
+gp972('inner','Stormlands Inner Sanctum','celestial','Use the northern inner-sanctum gate inside Celestial Sanctum.','Use the southern passage back to Celestial Sanctum.',sfActive8620,()=>!!sfState8620().arrival,['inner sanctum']);
+gp972('eastwatch','Eastwatch Village','tide','Speak to the ferry guide at Tidewake harbour and choose Eastwatch.','Use Eastwatch harbour ferry to return to Tidewake.',ewOn8660,()=>questState.courier?.state==='done',['eastwatch']);
+gp972('dusk','Duskshore','tide','Follow the Shadow expedition directions from Tidewake Village Hall.','Use the Duskshore exit to return to Tidewake.',dsOn,()=>!!questState.__dusk28);
+for(let i=0;i<finAreas.length;i++)gp972('final'+i,finAreas[i].name,i===0?'dusk':'final'+(i-1),i===0?'Use Duskshore’s northern passage.':'Use the northern passage after the current story objective.','Use the southern return passage.',()=>finOn()&&finArea()===i,()=>finStage()>finSteps.findIndex(s=>s.a===i));
+for(const d of trails894){
+ const parent=[...guidePlaces972.values()].find(v=>v.name===d.parent||v.aliases.includes(d.parent.toLowerCase()))?.id;if(!parent)continue;
+ gp972('trail:'+d.id,d.name,parent,d.hint+' · Interact at the trail marker.','Use the marked return gate to '+d.parent+'.',()=>trailOn894()?.d===d,()=>!!progress894(d).active);
+ const s=south919[d.i];if(s)gp972('south:'+d.id,s.name,'trail:'+d.id,'Follow the route south of the return gate.','Return north on the local path.',()=>trailOn894()?.d===d&&p.y-trailO894>=32,()=>!!progress894(d).south);
+}
+const guideHereOrder972=[...guidePlaces972.values()].reverse();
+function guideHere972(){
+ for(const d of guideHereOrder972)if(d.here())return d;
+ if(dungeonActive91?.def&&!tiActive809())return {id:'other:'+dungeonActive91.def.id+':'+dungeonActive91.floor,name:dungeonActive91.def.name||'Dungeon',parent:null};
+ return null
+}
+function guideDiscover972(){
+ if(mode!=='world'||!questState||area840||worldHandoff8519||transport84||flight8537||mount838||restoring8558||tiActive809()||guReplay814)return;
+ const d=guideHere972();if(!d||!guidePlaces972.has(d.id))return;
+ let found=questState.__travelAtlas972;
+ if(!found||typeof found!=='object'||Array.isArray(found))found=questState.__travelAtlas972={};
+ let id=d.id;const walked=new Set();while(id&&!walked.has(id)){walked.add(id);found[id]=true;id=guidePlaces972.get(id)?.parent}
+}
+function guideLegacyDiscover972(){
+ // Established entry/arrival/completion flags prove the region was visited.
+ // Its real route ancestors were necessarily reached in the existing save.
+ const old=questState.__travelAtlas972;
+ if(!old||typeof old!=='object'||Array.isArray(old))questState.__travelAtlas972={};
+ const found=questState.__travelAtlas972;
+ for(const d of guidePlaces972.values())if(found[d.id]||d.seen?.()){
+  let id=d.id,guard=new Set();while(id&&!guard.has(id)){guard.add(id);found[id]=true;id=guidePlaces972.get(id)?.parent}
+ }
+}
+function guideKnown972(d,here=guideHere972()){
+ return !!(d&&(questState.__travelAtlas972?.[d.id]||d.seen?.()||here?.id===d.id))
+}
+function guidePath972(from,to){
+ if(!from||!to||!guidePlaces972.has(from)||!guidePlaces972.has(to))return [];
+ const ancestors=id=>{let a=[];while(id&&guidePlaces972.has(id)&&!a.includes(id)){a.push(id);id=guidePlaces972.get(id).parent}return a};
+ const a=ancestors(from),b=ancestors(to),join=a.find(id=>b.includes(id));return join?a.slice(0,a.indexOf(join)+1).concat(b.slice(0,b.indexOf(join)).reverse()):[]
+}
+function guideFind972(value){
+ const s=String(value||'').trim().toLowerCase();if(!s)return null;
+ const matches=[...guidePlaces972.values()].flatMap(d=>[d.name,...d.aliases].map(n=>({d,n:n.toLowerCase()}))).filter(v=>s===v.n||s.includes(v.n));
+ matches.sort((a,b)=>b.n.length-a.n.length);return matches[0]?.d||null
+}
+function guideDirection972(x,y){
+ const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);if(d<1.7)return 'Nearby · Interact at the marker';
+ const labels=['north','north-east','east','south-east','south','south-west','west','north-west'];
+ return labels[(Math.round(Math.atan2(dx,-dy)*4/Math.PI)+8)%8]+' · '+Math.max(1,Math.round(d))+' map units'
+}
+function guideCaldera972(){
+ const n=caStage8588();if(n<0||n>=caSteps8588.length)return null;
+ const s=caSteps8588[n];
+ if(s.id==='entry')return {destination:guidePlaces972.get('caldera'),goal:'Travel to the Caldera · Forgotten Forge',text:guidePlaces972.get('caldera').enter};
+ if(s.id==='brief'||s.id==='report')return {destination:guidePlaces972.get('ash'),goal:s.goal,text:'Find Mara at Ashfall Village.'};
+ return {destination:guidePlaces972.get('caldera'),goal:s.goal,text:caActive8588()?'Follow the gold objective marker in the local map.':guidePlaces972.get('caldera').enter}
+}
+function guideQuest972(){
+ const here=guideHere972(),nav=questNavTarget();
+ if(!trackedQuestId){const c=guideCaldera972();if(c)return {...c,nav}}
+ const all=journalData8593(),row=trackedQuestId?all.find(r=>r.id===trackedQuestId&&r.status!=='completed'):all.find(r=>r.category==='Main story'&&r.title===nav?.quest?.title&&r.status!=='completed')||all.find(r=>r.category==='Main story'&&r.status==='active')||all.find(r=>r.category==='Main story'&&r.status==='available');
+ if(!row&&!nav)return null;
+ let dest=guideFind972(row?.location)||guideFind972(nav?.destination);
+ if(row?.id==='research')dest=guidePlaces972.get('tide');
+ if(!dest&&nav&&!nav.transfer)dest=here;
+ return {destination:dest,goal:row?.objectives?.find(o=>!o.done)?.text||row?.description||nav?.quest?.title||nav?.name||'Current objective',text:nav&&nav.name!=='Main quest'?'Find '+nav.name+'.':'Follow your current quest marker.',nav}
+}
+function guideRoute972(here,dest){
+ if(!here||!dest)return '';
+ if(here.id===dest.id)return 'You are already in '+dest.name+'. Use the local map to find the objective.';
+ const path=guidePath972(here.id,dest.id),next=guidePlaces972.get(path[1]);
+ if(!next)return 'Use the local map’s marked exit to return to a known route.';
+ const text=next.parent===here.id?next.enter:here.parent===next.id?here.leave:'';
+ const rest=path.slice(1).map(id=>guidePlaces972.get(id)).filter(d=>d.id===dest.id||guideKnown972(d,here)).map(d=>d.name);
+ return text+(rest.length>1?' Route: '+rest.join(' → ')+'.':'')
+}
+function guideElement972(el,tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;el.append(n);return n}
+function guideMapStatus972(el,here,objective){
+ const card=guideElement972(el,'section','guideMapStatus972');
+ guideElement972(card,'small','guideKicker972','CURRENT LOCATION');
+ guideElement972(card,'h3','',here?.name||'Exploring');
+ if(objective){
+  guideElement972(card,'div','guideObjective972','◆ '+objective.goal);
+  const route=guideRoute972(here,objective.destination);
+  const text=here?.id===objective.destination?.id?objective.text:route||objective.text;
+  if(text)guideElement972(card,'p','',text);
+  if(objective.nav&&(!objective.destination||here?.id===objective.destination?.id||objective.destination.id==='caldera'&&here?.id==='ash')&&Math.hypot(objective.nav.x-p.x,objective.nav.y-p.y)<150)guideElement972(card,'p','guideAccent972','Gold marker · '+guideDirection972(objective.nav.x,objective.nav.y)+' · '+objective.nav.name)
+ }
+ return card
+}
+// Regional overview artwork shares the established Fly atlas geography.
+// Pocket regions use their parent location, rather than fictitious landmarks.
+const guideAtlasPoints972=new Map(flyDefs8607.map(d=>[d.id,[d.px,d.py]]));
+guideAtlasPoints972.set('caldera',[54.5,15.5]);
+guideAtlasPoints972.set('mines',[46,8.5]);
+guideAtlasPoints972.set('flame',[39,16]);
+guideAtlasPoints972.set('briarfen',[32,47]);
+function guideAtlasPin972(d){
+ if(!d)return null;
+ let id=d.id,seen=new Set();
+ while(id&&!seen.has(id)){seen.add(id);const xy=guideAtlasPoints972.get(id);if(xy)return {x:xy[0],y:xy[1],anchor:id};id=guidePlaces972.get(id)?.parent}
+ return null
+}
+function guideAtlasVisual972(parent,known,here,dest,objective){
+ const shell=guideElement972(parent,'section','guideVisual972');
+ const map=guideElement972(shell,'div','guideVisualMap972');map.setAttribute('aria-label','Illustrated regional map of New Taured');
+ const art=guideElement972(map,'img','guideVisualArt972');art.src='atlas8654/regional_atlas_972.webp';art.alt='Illustrated map of New Taured’s regions';art.onerror=()=>{art.onerror=null;art.src='atlas8654/regional_atlas.webp'};
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 1500 960');svg.setAttribute('aria-hidden','true');svg.classList.add('guideVisualRoute972');map.append(svg);
+ // Dim distant unmapped regions with a subtle static mist. Terrain remains
+ // scenic; no unknown labels or hidden quest destinations are exposed.
+ const NS=svg.namespaceURI,defs=document.createElementNS(NS,'defs'),grad=document.createElementNS(NS,'radialGradient');
+ grad.setAttribute('id','guideMist972');for(const [offset,color,opacity] of [[0,'#a5c3c7',.40],[.55,'#789aa8',.30],[1,'#527884',0]]){const stop=document.createElementNS(NS,'stop');stop.setAttribute('offset',String(offset));stop.setAttribute('stop-color',color);stop.setAttribute('stop-opacity',String(opacity));grad.append(stop)}defs.append(grad);svg.append(defs);
+ const revealed=[...known,here,dest,objective?.destination].map(guideAtlasPin972).filter(Boolean);
+ for(const group of [{x:36,y:17,rx:27,ry:18,visible:a=>a.x<58&&a.y<30},{x:68,y:9,rx:19,ry:14,visible:a=>a.x>=58&&a.y<17},{x:83,y:50,rx:24,ry:44,visible:a=>a.x>67&&a.y>=17}]){
+  if(revealed.some(group.visible))continue;const fog=document.createElementNS(NS,'ellipse');for(const [k,v] of Object.entries({cx:group.x*15,cy:group.y*9.6,rx:group.rx*15,ry:group.ry*9.6,fill:'url(#guideMist972)'}))fog.setAttribute(k,String(v));svg.append(fog)
+ }
+
+ const path=guidePath972(here?.id,dest?.id).map(id=>guidePlaces972.get(id));let previous=null;
+ for(const d of path){
+  const a=guideAtlasPin972(d);if(!a)continue;
+  if(d.id!==dest?.id&&d.id!==here?.id&&!guideKnown972(d,here)){previous=null;continue}
+  if(previous&&(a.x!==previous.x||a.y!==previous.y)){
+   const x1=previous.x*15,y1=previous.y*9.6,x2=a.x*15,y2=a.y*9.6;
+   for(const [color,size,dash] of [['#142431',9,''],['#ffe6a0',4,'12 8']]){const line=document.createElementNS(svg.namespaceURI,'line');for(const [k,v] of Object.entries({x1,y1,x2,y2,stroke:color,'stroke-width':size,'stroke-linecap':'round','stroke-dasharray':dash}))line.setAttribute(k,String(v));svg.append(line)}
+  }
+  previous=a
+ }
+ const anchors=new Map();
+ const add=(d,priority)=>{
+  const at=guideAtlasPin972(d);if(!at)return;
+  const old=anchors.get(at.anchor);if(old&&old.priority>=priority)return;
+  anchors.set(at.anchor,{d,at,priority})
+ };
+ for(const d of known)add(d,d.id===guideAtlasPin972(d)?.anchor?2:1);
+ if(here)add(here,3);if(objective?.destination)add(objective.destination,4);if(dest)add(dest,5);
+ for(const {d,at,priority} of anchors.values()){
+  const selected=d.id===dest?.id,current=at.anchor===guideAtlasPin972(here)?.anchor,quest=d.id===objective?.destination?.id;
+  const b=guideElement972(map,'button','guideVisualPin972'+(selected?' chosen':'')+(current?' current':'')+(quest?' objective':''));b.type='button';b.style.left=at.x+'%';b.style.top=at.y+'%';b.title=d.name;b.setAttribute('aria-label',d.name+(current?' · Current region':'')+(quest?' · Quest destination':''));b.dataset.guideId=d.id;b.dataset.guideAnchor=at.anchor;b.onclick=()=>guideOpen972(d.id);
+  guideElement972(b,'span','guideVisualDot972',current?'●':quest?'◆':'✦');
+  // Compact region name avoids overlapping labels. Selected destinations
+  // always have their full name in the accompanying route details.
+  let label=d.name.split(' · ')[0];if(label.length>19)label=label.split(' ').slice(0,2).join(' ');
+  guideElement972(b,'span','guideVisualLabel972',label)
+ }
+ guideElement972(shell,'p','guideVisualLegend972','● Current region     ◆ Quest destination     ✦ Discovered place     – – Regional route');
+ return shell
+}
+function guideOpen972(selected=null){
+ if(mode!=='world')return;guideDiscover972();guideLegacyDiscover972();
+ const here=guideHere972(),objective=guideQuest972(),known=[...guidePlaces972.values()].filter(d=>guideKnown972(d,here));
+ let dest=guidePlaces972.get(selected)||objective?.destination||here;
+ if(dest&&!guideKnown972(dest,here)&&objective?.destination!==dest)dest=here;
+ const el=questPanel('Expedition Atlas','Discovered locations · Travel directions','menu');
+ const overlay=$('overlay');overlay.classList.remove('dialogue8588','cinematicDialogue915','storyOverlay811','pauseOverlay811');overlay.classList.add('guideAtlas972');
+ const root=guideElement972(el,'div','guideAtlasBody972');guideMapStatus972(root,here,objective);
+ const layout=guideElement972(root,'div','guideAtlasLayout972'),left=guideElement972(layout,'div','guideVisualColumn972'),right=guideElement972(layout,'div','guideDetailsColumn972');guideAtlasVisual972(left,known,here,dest,objective);const detail=guideElement972(right,'section','guideRoute972'),list=guideElement972(right,'section','guidePlaceList972');
+ guideElement972(list,'h3','','Discovered places · '+known.length);
+ guideElement972(list,'p','','Places appear as you explore. Select one for directions.');
+ let focus=null;
+ const add=(d,quest=false)=>{const b=guideElement972(list,'button','guidePlace972'+(dest?.id===d.id?' chosen':'')+(here?.id===d.id?' current':''),(here?.id===d.id?'● ':quest?'◆ ':'')+d.name+(here?.id===d.id?' · You are here':quest?' · Quest destination':''));b.type='button';b.onclick=()=>guideOpen972(d.id);if(dest?.id===d.id)focus=b};
+ if(objective?.destination&&!guideKnown972(objective.destination,here))add(objective.destination,true);
+ for(const d of known)add(d);
+ if(dest){
+  guideElement972(detail,'small','guideKicker972',guideKnown972(dest,here)?'DISCOVERED DESTINATION':'CURRENT QUEST DESTINATION');
+  guideElement972(detail,'h2','',dest.name);
+  guideElement972(detail,'p','guideRouteText972',guideRoute972(here,dest)||'Check the local map for the nearest available route.');
+  const path=guidePath972(here?.id,dest.id);
+  if(path.length>1){guideElement972(detail,'h3','','Route overview');const steps=guideElement972(detail,'ol','guideSteps972');for(const id of path){const d=guidePlaces972.get(id);if(id===here?.id||id===dest.id||guideKnown972(d,here))guideElement972(steps,'li','',d.name);else if(!steps.lastChild||steps.lastChild.textContent!=='Unexplored route')guideElement972(steps,'li','','Unexplored route')}}
+  if(dest.id===here?.id){const routes=exitRoutes8618();if(routes.length){guideElement972(detail,'h3','','Local exits');for(const r of routes){const d=guideFind972(r.name);const visible=!d||guideKnown972(d,here)||objective?.destination?.id===d.id;guideElement972(detail,'p','',(visible?r.name:'Unexplored route')+' · '+(r.open?guideDirection972(r.x,r.y):'Locked until the story opens it'))}}}
+ }
+ const foot=guideElement972(root,'div','guideFooter972');qButton(foot,'‹ Local map',()=>open('map'));qButton(foot,'Close',close);
+ tvEnsure();tvFocus(root.querySelector('.guideVisualPin972.chosen')||focus||foot.querySelector('button'))
+}
+const guideOldPanel972=questPanel;questPanel=function(...args){$('overlay').classList.remove('guideAtlas972','guideLocal972');return guideOldPanel972(...args)};
+const guideOldClose972=close;close=function(...args){$('overlay').classList.remove('guideAtlas972','guideLocal972');return guideOldClose972(...args)};
+$('close').onclick=()=>close();
+const guideOldOpen972=open;
+open=function(k){
+ $('overlay').classList.remove('guideAtlas972','guideLocal972');
+ const result=guideOldOpen972(k);
+ if(k!=='map'||mode!=='world'||$('overlay').hidden||!['map','quests'].includes(modal))return result;
+ const body=$('overlayBody');if(!body.querySelector('canvas')||body.querySelector('.guideMapStatus972'))return result;
+ guideDiscover972();guideLegacyDiscover972();
+ const overlay=$('overlay'),here=guideHere972(),objective=guideQuest972(),atlas=body.querySelector('.atlasPanel'),canvas=body.querySelector('canvas');
+ const target=atlas||body,box=document.createElement('div');box.className='guideLocalHeader972';
+ guideMapStatus972(box,here,objective);
+ const btn=qButton(box,'Travel atlas'+(atlas?' (Options)':'')+' · '+[...guidePlaces972.values()].filter(d=>guideKnown972(d,here)).length+' places',()=>guideOpen972());btn.classList.add('guideAtlasButton972');
+ target.insertBefore(box,target.firstChild);
+ if(!atlas){overlay.classList.remove('dialogue8588','cinematicDialogue915','storyOverlay811','pauseOverlay811');overlay.classList.add('guideLocal972');canvas.classList.add('guideLocalCanvas972');const legend=guideElement972(body,'p','guideLegend972','Gold ◆ Quest objective · White / orange ● You · Green + Healing · North ↑'+(['ash','caldera','mines','flame','wastes','crimson','ascendant'].includes(here?.id)?' · Dashed line: walkable route':''));body.insertBefore(legend,canvas.nextSibling)}
+ tvEnsure();if(tvNative&&!atlas)tvFocus(btn);return result
+};
+// Full map only: a readable cartographic view of the authored terrain with
+// real collision-safe route, healer / exit labels and objective marker.
+// Tiny HUD minimaps keep their previous inexpensive drawing path.
+function guideMapPath972(cfg,sx,sy,tx,ty){
+ const w=cfg.w,h=cfg.h,key=(x,y)=>x+y*w,inBounds=(x,y)=>x>=0&&x<w&&y>=0&&y<h;
+ let x=Math.round(sx),y=Math.round(sy);if(!inBounds(x,y))return [];
+ const start=key(x,y),prev=new Map([[start,-1]]),queue=[start];let goal=-1;
+ for(let i=0;i<queue.length;i++){
+  const k=queue[i],a=k%w,b=Math.floor(k/w);
+  if(Math.hypot(a-tx,b-ty)<1.49&&cfg.walk(a,b)){goal=k;break}
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=a+dx,yy=b+dy,kk=key(xx,yy);if(inBounds(xx,yy)&&!prev.has(kk)&&cfg.walk(xx,yy)){prev.set(kk,k);queue.push(kk)}}
+ }
+ if(goal<0)return [];
+ let path=[];for(let k=goal;k!==-1;k=prev.get(k))path.push([k%w,Math.floor(k/w)]);return path.reverse()
+}
+function guidePaintMap972(q,w,h,cfg){
+ const im=cfg.image();if(!im?.complete||!im.naturalWidth||!im.naturalHeight)return false;
+ const k=Math.min((w-22)/cfg.w,(h-34)/cfg.h),ox=(w-cfg.w*k)/2,oy=24;
+ const X=x=>ox+(x+.5)*k,Y=y=>oy+(y+.5)*k,px=p.x-caveO843-cfg.x,py=p.y-caveO843-cfg.y;
+ const srcH=im.naturalHeight*(cfg.h*40)/(cfg.h*40+(cfg.extraBottom||0));
+ q.save();q.fillStyle='#14212c';q.fillRect(0,0,w,h);q.imageSmoothingEnabled=true;
+ q.drawImage(im,0,0,im.naturalWidth,srcH,ox,oy,cfg.w*k,cfg.h*k);
+ q.fillStyle='#17232c24';q.fillRect(ox,oy,cfg.w*k,cfg.h*k);
+ // Preserve terrain detail while simplifying hazardous and traversable bands.
+ const pathCells=cfg.id==='ash'?'pv':'tuj',state=cfg.state();
+ for(let y=0;y<cfg.h;y++)for(let x=0;x<cfg.w;x++){
+  const c=cfg.rows[y][x];
+  const fill=c==='.'?'#14212c':c==='r'?'#16222b40':c==='l'?'#73291299':pathCells.includes(c)?'#ebe0ac24':c==='g'&&!state.gate||c==='a'&&!state.vent||c==='b'&&!state.gate?'#e2b55b99':null;
+  if(fill){q.fillStyle=fill;q.fillRect(ox+x*k,oy+y*k,k+.2,k+.2)}
+ }
+ let nav=questNavTarget(),target=nav&&!nav.transfer?{x:nav.x-caveO843-cfg.x,y:nav.y-caveO843-cfg.y,name:nav.name}:null;
+ if(!target||target.x<0||target.x>=cfg.w||target.y<0||target.y>=cfg.h)target=trackedQuestId?null:cfg.target();
+ if(target){
+  const path=guideMapPath972(cfg,px,py,target.x,target.y);
+  if(path.length>1){
+   q.strokeStyle='#1a2530d9';q.lineWidth=5;q.lineJoin='round';q.lineCap='round';q.beginPath();path.forEach(([x,y],i)=>i?q.lineTo(X(x),Y(y)):q.moveTo(X(x),Y(y)));q.stroke();
+   q.setLineDash([5,5]);q.strokeStyle='#f8dd8a';q.lineWidth=2.5;q.stroke();q.setLineDash([])
+  }
+ }
+ const tags=[];
+ function pin(o,type,label){
+  if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.y))return;
+  const x=X(o.x),y=Y(o.y),R=type==='goal'?8:type==='you'?8:5;
+  if(x<ox||x>ox+cfg.w*k||y<oy||y>oy+cfg.h*k)return;
+  q.fillStyle='#182330';q.strokeStyle='#182330';q.lineWidth=3;
+  if(type==='goal'){q.beginPath();q.moveTo(x,y-R);q.lineTo(x+R,y);q.lineTo(x,y+R);q.lineTo(x-R,y);q.closePath();q.stroke();q.fillStyle='#ffdc7e';q.fill()}
+  else{q.beginPath();q.arc(x,y,R,0,Math.PI*2);q.stroke();q.fillStyle=type==='you'?'#fff7e4':type==='heal'?'#94e8b8':type==='port'?'#98d7de':'#d7c1a0';q.fill();if(type==='heal'){q.strokeStyle='#214638';q.lineWidth=2;q.beginPath();q.moveTo(x-3,y);q.lineTo(x+3,y);q.moveTo(x,y-3);q.lineTo(x,y+3);q.stroke()}}
+  if(label)tags.push({x,y,label,type,priority:type==='goal'?0:type==='you'?1:type==='port'?2:3})
+ }
+ for(const o of cfg.healers)pin(o,'heal',cfg.id==='ash'?(o===cfg.healers[0]?'Healer':'Rest station'):'');
+ if(cfg.exit)pin(cfg.exit,'port','Return exit');
+ if(cfg.id==='ash'){
+  pin(ashMarket8586,'point','Market');
+  if(caStage8588()>=1&&(caState8588().entry||caStage8588()<caSteps8588.length))pin(caPortal8588,target&&Math.hypot(target.x-caPortal8588.x,target.y-caPortal8588.y)<.8?'goal':'port','Caldera trail · Darragh');
+ }
+ if(target&&!(cfg.id==='ash'&&Math.hypot(target.x-caPortal8588.x,target.y-caPortal8588.y)<.8))pin(target,'goal',target.name||'Quest objective');
+ pin({x:px,y:py},'you','YOU');
+ q.font='700 14px system-ui';q.textBaseline='middle';q.textAlign='center';
+ const used=[];
+ for(const a of tags.sort((a,b)=>a.priority-b.priority)){
+  let txt=a.label.length>33?a.label.slice(0,31)+'…':a.label,tw=q.measureText(txt).width+15;
+  for(const [dy,dx] of [[-17,0],[19,0],[-17,-tw/2],[19,tw/2],[-34,0],[34,0]]){
+   const x=clamp(a.x+dx,tw/2+4,w-tw/2-4),y=clamp(a.y+dy,34,h-14),b={l:x-tw/2,t:y-10,r:x+tw/2,b:y+10};
+   if(used.some(r=>b.l<r.r&&b.r>r.l&&b.t<r.b&&b.b>r.t))continue;
+   q.fillStyle='#142330ed';q.fillRect(b.l,b.t,tw,20);q.strokeStyle=a.type==='goal'?'#ebcd82':'#80979a';q.lineWidth=1;q.strokeRect(b.l+.5,b.t+.5,tw-1,19);
+   q.fillStyle=a.type==='goal'?'#fff0c3':a.type==='you'?'#fffdf3':'#d4e9de';q.fillText(txt,x,y+.5);used.push(b);break
+  }
+ }
+ q.fillStyle='#f2ddac';q.font='700 14px Georgia';q.textAlign='left';q.fillText(cfg.name.toUpperCase(),10,12);
+ q.textAlign='right';q.font='700 12px system-ui';q.fillText('N ↑',w-10,13);q.restore();
+ return true
+}
+function guideMapWrap972(base,cfg){
+ return function(q,w,h){
+  if(w<300||h<220)return base(q,w,h);
+  if(guidePaintMap972(q,w,h,cfg))return;
+  base(q,w,h);
+  const im=cfg.image(),canvas=q.canvas;
+  if(cfg.id==='ash'&&caStage8588()===1){
+   const k=Math.min((w-12)/ashW8586,(h-22)/ashH8586),x=(w-ashW8586*k)/2+(caPortal8588.x+.5)*k,y=17+(caPortal8588.y+.5)*k;
+   q.fillStyle='#ffe19a';q.beginPath();q.moveTo(x,y-7);q.lineTo(x+7,y);q.lineTo(x,y+7);q.lineTo(x-7,y);q.closePath();q.fill();
+   q.font='700 13px system-ui';q.textAlign='right';q.fillStyle='#152331';q.fillRect(x-150,y-24,145,18);q.fillStyle='#ffe19a';q.fillText('Caldera trail · Darragh',x-9,y-11)
+  }
+  if(im&&!im.complete)im.addEventListener('load',()=>{if(mode==='world'&&modal&&canvas.isConnected&&guideHere972()?.id===({ash:'ash',ed:'mines',ca:'caldera',hv:'flame',aw:'wastes',cd:'crimson',ea:'ascendant'})[cfg.id])guidePaintMap972(q,w,h,cfg)},{once:true})
+ }
+}
+ashMap8586=guideMapWrap972(ashMap8586,{id:'ash',name:'Ashfall Village',x:ashX8586,y:ashY8586,w:ashW8586,h:ashH8586,rows:ashRows8586,walk:ashOpen8586,image:()=>ashImg8586('terrain'),state:ashState8586,target:()=>ashTarget8586(),healers:ashHealers8586,exit:ashExit8586,extraBottom:480});
+edMap8587=guideMapWrap972(edMap8587,{id:'ed',name:'Emberdeep Mines',x:edX8587,y:edY8587,w:edW8587,h:edH8587,rows:edRows8587,walk:edOpen8587,image:()=>edImg8587('terrain'),state:edState8587,target:()=>edTarget8587(),healers:edHealers8587,exit:edExit8587});
+caMap8588=guideMapWrap972(caMap8588,{id:'ca',name:'Caldera · Forgotten Forge',x:caX8588,y:caY8588,w:caW8588,h:caH8588,rows:caRows8588,walk:caOpen8588,image:()=>caImg8588('terrain'),state:caState8588,target:()=>caTarget8588(),healers:caHealers8588,exit:caExit8588});
+hvMap8590=guideMapWrap972(hvMap8590,{id:'hv',name:'Flame Sanctuary',x:hvX8590,y:hvY8590,w:hvW8590,h:hvH8590,rows:hvRows8590,walk:hvOpen8590,image:()=>hvImg8590('terrain'),state:hvState8590,target:()=>hvTarget8590(),healers:hvHealers8590,exit:hvExit8590});
+awMap8592=guideMapWrap972(awMap8592,{id:'aw',name:'Ashen Wastes',x:awX8592,y:awY8592,w:awW8592,h:awH8592,rows:awRows8592,walk:awOpen8592,image:()=>awImg8592('terrain'),state:awState8592,target:()=>awTarget8592(),healers:awHealers8592,exit:awExit8592});
+cdMap8596=guideMapWrap972(cdMap8596,{id:'cd',name:'Crimson Depths',x:cdX8596,y:cdY8596,w:cdW8596,h:cdH8596,rows:cdRows8596,walk:cdOpen8596,image:()=>cdImg8596('terrain'),state:cdState8596,target:()=>cdTarget8596(),healers:cdHealers8596,exit:cdExit8596});
+eaMap8601=guideMapWrap972(eaMap8601,{id:'ea',name:'Ember Ascendant',x:eaX8601,y:eaY8601,w:eaW8601,h:eaH8601,rows:eaRows8601,walk:eaOpen8601,image:()=>eaImg8601('terrain'),state:eaState8601,target:()=>eaTarget8601(),healers:eaHealers8601,exit:eaExit8601});
+// Both atlas interfaces share the original geographic layout; load the new
+// illustration only when the player opens Fly. A missing art file falls back.
+const guideOldTV972=tvAction;
+tvAction=function(action){if(!tvPaused&&mode==='world'&&modal==='map'&&atlasState&&action==='options'){guideOpen972();return}return guideOldTV972(action)};
+const guideOldFly972=flyMap8607,guideFlyInfo972=flyUpdateInfo8654;
+flyMap8607=function(...args){if(!flyAtlasImg8654.src.endsWith('/regional_atlas_972.webp')){flyAtlasImg8654.onerror=()=>{flyAtlasImg8654.onerror=null;flyAtlasImg8654.src='atlas8654/regional_atlas.webp'};flyAtlasImg8654.src='atlas8654/regional_atlas_972.webp'}return guideOldFly972(...args)};
+flyUpdateInfo8654=function(a){guideFlyInfo972(a);if(a.point&&!flyKnown8607(a.point)&&a.title.textContent!=='Undiscovered landing point')a.title.textContent='Undiscovered landing point'};
+const guideJournalBefore972=journalData8593;
+journalData8593=function(){
+ const rows=guideJournalBefore972(),here=guideHere972();
+ for(const r of rows){
+  if(!['active','available'].includes(r.status))continue;
+  if(/^ca-/.test(r.id)){const c=guideCaldera972();if(c)r.description+=' · Directions: '+(here?.id===c.destination.id?c.text:guideRoute972(here,c.destination)||c.text);continue}
+  const dest=guideFind972(r.location);if(!dest||!here||dest.id===here.id)continue;
+  const route=guideRoute972(here,dest);if(route&&r.status==='active')r.description+=' · Directions: '+route
+ }
+ return rows
+};
+const guideSaveBefore972=save;save=function(...args){guideDiscover972();return guideSaveBefore972(...args)};
+let guideNext972=0;
+const guideUpdateBefore972=update;
+update=function(...args){
+ const result=guideUpdateBefore972(...args);
+ if(mode==='world'){
+  const now=performance.now();if(now>=guideNext972){guideNext972=now+600;guideDiscover972()}
+  if(!trackedQuestId&&ashActive8586()&&questState.__sky8536?.caldera8588?.brief&&!questState.__sky8536?.caldera8588?.entry){const s='Ashfall east trail · Find Darragh and choose Travel to the caldera';if($('quest').textContent!==s)$('quest').textContent=s}
+ }
+ return result
+};
+const guideCss972=document.createElement('style');
+guideCss972.textContent='#overlay.guideAtlas972 #overlayBody,#overlay.guideLocal972 #overlayBody{min-height:0;overflow:auto}'
++'.guideMapStatus972,.guideRoute972,.guidePlaceList972{color:#eef1e7;background:linear-gradient(135deg,#233346,#172330);border:1px solid #8e7855;border-radius:8px;padding:12px;box-sizing:border-box}'
++'.guideMapStatus972 h3,.guidePlaceList972 h3,.guideRoute972 h2,.guideRoute972 h3{margin:3px 0 7px;color:#f2dfb1}'
++'.guideMapStatus972 p,.guideRoute972 p,.guidePlaceList972 p{margin:4px 0;line-height:1.35;font-size:14px}'
++'.guideKicker972{color:#b8c8c9;font-weight:700;font-size:10px;letter-spacing:1.1px}'
++'.guideObjective972,.guideAccent972{font-weight:700;color:#f6d78c}'
++'#overlay.guideAtlas972 .guideMapStatus972 p:not(.guideAccent972){display:none}.guideAtlasBody972{display:flex;flex-direction:column;gap:10px;padding:4px}'
++'.guideAtlasLayout972{display:grid;grid-template-columns:minmax(280px,1.85fr) minmax(240px,1fr);gap:10px;align-items:start}'
++'.guidePlaceList972{display:flex;flex-direction:column;gap:4px;max-height:24vh;overflow:auto}'
++'.guidePlaceList972 .guidePlace972{flex-shrink:0;background:#283b4d!important;border:1px solid #5f6b74!important;border-radius:5px;min-height:38px;text-align:left;padding:7px 10px;color:#e3ebe4!important;font-size:14px}'
++'.guidePlaceList972 .guidePlace972.chosen{background:#4a483b!important;border-color:#e7c47a!important;color:#fff0bb!important}'
++'.guidePlaceList972 .guidePlace972.current{font-weight:700}.guideRouteText972{color:#ffe4ac;font-weight:600}.guideSteps972{padding-left:22px;line-height:1.5;margin:7px 0;color:#d6e3df}'
++'.guideVisualColumn972,.guideDetailsColumn972{min-width:0;display:flex;flex-direction:column;gap:8px}.guideVisual972{border:1px solid #8e7855;border-radius:8px;overflow:hidden;background:#192d3b;padding:5px}.guideVisualMap972{position:relative;width:min(100%,84vh);margin:auto;aspect-ratio:1500/960;overflow:hidden;background:#203a48}.guideVisualArt972,.guideVisualRoute972{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}.guideVisualPin972{position:absolute!important;z-index:2;transform:translate(-50%,-50%);display:grid!important;justify-items:center;place-content:center;gap:0;background:none!important;border:0!important;padding:0!important;margin:0!important;min-width:24px!important;min-height:24px!important;width:24px!important;height:24px!important;overflow:visible!important;box-shadow:none!important}.guideVisualDot972{width:22px;height:22px;display:grid;place-items:center;border:1px solid #e2ddaa;border-radius:50%;font-size:13px;font-weight:700;background:#244c55;color:#d9f3e5;text-shadow:0 1px 2px #102534;box-shadow:0 1px 3px #15252c}.guideVisualPin972.current .guideVisualDot972{color:#fff8da;background:#176c80;border-color:#fff2cf}.guideVisualPin972.objective .guideVisualDot972,.guideVisualPin972.chosen .guideVisualDot972{color:#382318;background:#ffe2a0;border-color:#fff5d1}.guideVisualPin972.tvSelected .guideVisualDot972,.guideVisualPin972:focus-visible .guideVisualDot972{outline:3px solid #fff8ce;outline-offset:3px}.guideVisualLabel972{position:absolute;top:24px;left:50%;transform:translateX(-50%);width:max-content;max-width:145px;pointer-events:none;background:#152734e8;color:#edf0db;border-radius:3px;padding:2px 4px;font-size:11px;font-weight:600;line-height:1.2;text-shadow:0 1px 2px #101b25;white-space:nowrap}.guideVisualPin972.chosen .guideVisualLabel972,.guideVisualPin972.objective .guideVisualLabel972{background:#3a352a;color:#fff3c5;border:1px solid #dcc68d}.guideVisualPin972[data-guide-anchor=ash] .guideVisualLabel972{left:auto;right:7px;transform:none}.guideVisualPin972[data-guide-anchor=caldera] .guideVisualLabel972{left:7px;transform:none}.guideVisualPin972[data-guide-anchor=mines] .guideVisualLabel972{top:auto;bottom:24px}.guideVisualLegend972{text-align:center;margin:6px 2px 1px!important;font-size:11px;color:#e2dcc8;line-height:1.35}'
++'.guideFooter972{display:flex;justify-content:center;gap:6px;flex-shrink:0}'
++'.guideLocalHeader972{display:flex;align-items:center;gap:7px;flex:0 0 auto;margin:3px 0 8px}.guideLocalHeader972 .guideMapStatus972{flex:1;padding:8px 10px}'
++'.guideLocalHeader972 .guideMapStatus972 h3{margin:2px 0;font-size:16px}.guideLocalHeader972 .guideMapStatus972 p{font-size:12px;margin:2px 0;line-height:1.22}.guideLocalHeader972 .guideObjective972{font-size:13px}'
++'.guideLocalHeader972 .guideAtlasButton972{font-size:12px;white-space:normal;margin:0!important;max-width:185px}.guideLocalCanvas972{border:1px solid #a89569;border-radius:7px;max-height:56vh!important}.guideLegend972{font-size:12px;font-weight:600;text-align:center;color:#dce7db;margin:6px 0}'
++'#overlay.atlasOverlay .guideLocalHeader972{margin:0;max-height:100px}#overlay.atlasOverlay .guideLocalHeader972 .guideMapStatus972 p{display:none}'
++'@media(max-width:600px){.guideAtlasLayout972{grid-template-columns:1fr}.guideVisualLabel972{font-size:9px}.guideVisualPin972:not(.chosen):not(.current):not(.objective) .guideVisualLabel972{display:none}.guidePlaceList972{max-height:35vh}.guideLocalHeader972{flex-wrap:wrap}.guideLocalHeader972 .guideMapStatus972{flex-basis:100%}.guideLocalHeader972 .guideAtlasButton972{max-width:none;min-height:35px;width:100%}.guideLocalCanvas972{max-height:45vh!important}}'
++'@media(max-height:500px) and (orientation:landscape){.guideLocalHeader972 .guideLocalCanvas972{max-height:49vh!important}.guideLocalHeader972 .guideMapStatus972 p:not(.guideAccent972){display:none}.guideVisualLabel972{font-size:10px}.guideVisualPin972:not(.chosen):not(.current):not(.objective) .guideVisualLabel972{display:none}.guideLocalHeader972 .guideMapStatus972 h3{font-size:13px}}';
+document.head.append(guideCss972);
 })();
