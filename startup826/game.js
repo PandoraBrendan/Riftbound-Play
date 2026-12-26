@@ -6531,7 +6531,7 @@ function ashActors8586(){let n=ashStage8586(),s=ashSteps8586[n];return [ashExit8
 function ashCell8586(x,y){return ashRows8586[Math.round(y)]?.[Math.round(x)]||'.';}
 function ashOpen8586(x,y){let k=ashCell8586(x,y);if(!'spvg'.includes(k)||k==='g'&&!ashState8586().gate)return false;if(ashProps8586.some(o=>Math.abs(x-o[1])<o[5]&&y<=o[2]+.45&&y>o[2]-(o[0]==='brazier'?.65:1.4)))return false;return !ashCollisionActors8600().some(o=>Math.hypot(x-o.x,y-o.y)<.48);}
 function ashNear8586(){let x=p.x-caveO843-ashX8586,y=p.y-caveO843-ashY8586;return ashActors8586().filter(o=>Math.hypot(x-o.x,y-o.y)<1.55).sort((a,b)=>Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0]||null;}
-const ashImages8586={};function ashImg8586(n){if(!ashImages8586[n]){let im=new Image();im.src='ashfall8586/'+n+'.png';ashImages8586[n]=im;}return ashImages8586[n];}
+const ashImages8586={};function ashImg8586(n){if(!ashImages8586[n]){let im=new Image();im.src=n==='terrain'?'ash949/terrain.png':'ashfall8586/'+n+'.png';ashImages8586[n]=im;}return ashImages8586[n];}
 function ashPreload8586(){ashRegionalPreload8597();for(let n of ['terrain','cottage','cottage2','market','mine'])ashImg8586(n);for(let i=1;i<=4;i++){emberImg8527('ember_pool_f0'+i+'.png');emberImg8527('lit_fire_brazier_f0'+i+'.png');}}
 function ashWarp8586(x,y){dungeonWarp91(caveO843+ashX8586+x,caveO843+ashY8586+y);trail827=[];encounterGrace=4;}
 function ashEnter8586(){if(ashStage8586()<1||!skyActive8536()||ashActive8586()||skyNear8536()?.id!=='cairn'||mode!=='world'||flight8537||area840)return false;ashState8586().arrival=true;ashPreload8586();close();flightClear8537();ashWarp8586(9,30);setMusicScene('world');roadSave843('Ashfall Village · A new expedition begins.');return true;}
@@ -6565,9 +6565,19 @@ healerWarp8547=function(c){if(c?.region!=='ashfall8586')return ashBase8586.heale
 const ashHealerRegionBase8586=healerRegion8547;healerRegion8547=()=>ashActive8586()?'ashfall8586':ashHealerRegionBase8586();
 const ashHealerSiteBase8586=healerSite8547;healerSite8547=function(region){if(region==='ashfall8586'){let o=ashHealers8586[0];return {region,name:o.name,x:caveO843+ashX8586+o.x,y:caveO843+ashY8586+o.y+1};}return ashHealerSiteBase8586(region);};
 function ashDrawImage8586(n,x,y,w,h){let im=ashImg8586(n);if(im.complete&&im.naturalWidth){g.drawImage(im,x,y,w,h);return true;}return false;}
-function ashRender8586(t,moving){nameplates=[];g.fillStyle='#4a4141';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-ashX8586,cy=cam.y-caveO843-ashY8586;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+5&&Math.abs(y-cy)<H/Z/80+5;let terrain=ashTerrainViewport8598(ashImg8586('terrain'),-24,-20,ashW8586*48,ashH8586*40,cx,cy);let gateOpen=!!ashState8586().gate;let cells=terrain?ashDynamicCells8600:ashAllCells8600;for(let [x,y,k] of cells){if(!visible(x,y))continue;if(!terrain&&k!=='.'){g.fillStyle=k==='r'?'#49373c':k==='p'||k==='g'?'#976c50':k==='v'?'#886c59':k==='l'?'#bd4b30':'#78544a';g.fillRect(x*48-24,y*40-20,48,40);}if(k==='l'&&typeof Path2D!=='function')ashLava8597(t,x*48-24,y*40-20);if(k==='g'&&!gateOpen){g.fillStyle='#372c36';g.fillRect(x*48-24,y*40-20,48,36);g.fillStyle='#d48e5a';for(let a=0;a<48;a+=12)g.fillRect(x*48-24+a,y*40-28,5,42);}}
-ashLandscape907(g,t,cx,cy);livingPaintGround900(g,'ash',ashW8586,ashH8586,48,40,'ash',(x,y)=>ashCell8586(x,y)==='s',cx*48,cy*40);wildlingsPaint909(g,t,'ash');let actors=ashProps8586.map(o=>({x:o[1],y:o[2],prop:o}));actors.push(...ashActors8586());for(let o of ashWild8586)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-ashX8586,y:o.y-caveO843-ashY8586,wild:true});actors.push({x:p.x-caveO843-ashX8586,y:p.y-caveO843-ashY8586,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-ashX8586,y:pet.y-caveO843-ashY8586,pet:true});for(let o of actors.filter(o=>visible(o.x,o.y)).sort((a,b)=>a.y-b.y)){let x=o.x*48,y=o.y*40;if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.prop){let [n,,,w,h]=o.prop;if(n==='brazier')emberDraw8527(g,emberFrame8527('lit_fire_brazier_f01.png',t),x-w/2,y-h,w,h);else{let art=o.x===12&&o.y===30?'small_house':o.x===18?'healing_house':o.x===33?'medium_house':o.x===29?'shop':o.x===35?'elder':'smith_house';if(!ashBuilding8597(art,x,y,w,h))ashDrawImage8586(n,x-w/2,y-h,w,h);}continue;}if(o.object==='mine')ashDrawImage8586('mine',x-72,y-140,144,144);else if(o.object==='regulator')ashRegionalBottom8597(ashState8586().regulator?'regulator_on':'regulator',x,y,64);else if(o.step?.id==='survey')ashRegionalBottom8597('monitor',x,y,64);else if(o.object==='console'||o.object==='archive')labBottom8557(o.object==='console'?'07_Security_Systems/access_terminal_powered':'04_Research_Equipment/multi_monitor_station_powered',x,y,64);else if(o.object==='exit')skyDraw8536(g,'balloon_dock',x-50,y-90,100,108);else if(o.object==='heal'&&o!==ashHealers8586[0])labBottom8557('04_Research_Equipment/healing_station_powered',x,y,64);else{casualDraw8603(g,o,x,y,caveO843+ashX8586,caveO843+ashY8586);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+ashX8586)*48,(o.y+caveO843+ashY8586)*40-(casualRowan8618(o)?86:80),o.name,'#ffe1b0',12);}
-g.restore();g.save();g.fillStyle='rgba(120,48,25,.08)';g.fillRect(0,0,W,H);g.fillStyle='#e7a06a';g.globalAlpha=.45;for(let i=0;i<(ashLowEffects8598()?10:tvPerf?20:55);i++){let x=(rand(i,8586)*W+t*(5+i%4))%W,y=(H+rand(i,8587)*H-t*(5+i%4)%H)%H;g.fillRect(x,y,1.5,1.5);}g.restore();}
+function ashRender8586(t,moving){nameplates=[];g.fillStyle='#4a4141';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-ashX8586,cy=cam.y-caveO843-ashY8586;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+5&&Math.abs(y-cy)<H/Z/80+5;let terrain=ashTerrainViewport8598(ashImg8586('terrain'),-24,-20,ashW8586*48,ashH8586*40+480,cx,cy);let gateOpen=!!ashState8586().gate;let cells=terrain?ashDynamicCells8600:ashAllCells8600;for(let [x,y,k] of cells){if(!visible(x,y))continue;if(!terrain&&k!=='.'){g.fillStyle=k==='r'?'#49373c':k==='p'||k==='g'?'#976c50':k==='v'?'#886c59':k==='l'?'#bd4b30':'#78544a';g.fillRect(x*48-24,y*40-20,48,40);}if(k==='l'&&typeof Path2D!=='function')ashLava8597(t,x*48-24,y*40-20);if(k==='g'&&!gateOpen){g.fillStyle='#372c36';g.fillRect(x*48-24,y*40-20,48,36);g.fillStyle='#d48e5a';for(let a=0;a<48;a+=12)g.fillRect(x*48-24+a,y*40-28,5,42);}}
+ashLandscape907(g,t,cx,cy);livingPaintGround900(g,'ash',ashW8586,ashH8586,48,40,'ash',(x,y)=>ashCell8586(x,y)==='s',cx*48,cy*40);wildlingsPaint909(g,t,'ash');let actors=ashProps8586.map(o=>({x:o[1],y:o[2],prop:o}));actors.push(...ashActors8586());for(let o of ashWild8586)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-ashX8586,y:o.y-caveO843-ashY8586,wild:true});actors.push({x:p.x-caveO843-ashX8586,y:p.y-caveO843-ashY8586,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-ashX8586,y:pet.y-caveO843-ashY8586,pet:true});for(let o of actors.filter(o=>visible(o.x,o.y)).sort((a,b)=>a.y-b.y)){let x=o.x*48,y=o.y*40;if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.prop){let [n,,,w,h]=o.prop;if(n==='brazier')emberDraw8527(g,emberFrame8527('lit_fire_brazier_f01.png',t),x-w/2,y-h,w,h);else{let art=o.x===12&&o.y===30?'small_house':o.x===16&&o.y===27?'healing_house':o.x===33?'medium_house':o.x===29?'shop':o.x===35?'elder':'smith_house';if(!ashBuilding8597(art,x,y,w,h))ashDrawImage8586(n,x-w/2,y-h,w,h);}continue;}if(o.object==='mine')ashDrawImage8586('mine',x-72,y-140,144,144);else if(o.object==='regulator')ashRegionalBottom8597(ashState8586().regulator?'regulator_on':'regulator',x,y,64);else if(o.step?.id==='survey')ashRegionalBottom8597('monitor',x,y,64);else if(o.object==='console'||o.object==='archive')labBottom8557(o.object==='console'?'07_Security_Systems/access_terminal_powered':'04_Research_Equipment/multi_monitor_station_powered',x,y,64);else if(o.object==='exit')skyDraw8536(g,'balloon_dock',x-50,y-90,100,108);else if(o.object==='heal'&&o!==ashHealers8586[0])labBottom8557('04_Research_Equipment/healing_station_powered',x,y,64);else{casualDraw8603(g,o,x,y,caveO843+ashX8586,caveO843+ashY8586);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+ashX8586)*48,(o.y+caveO843+ashY8586)*40-(casualRowan8618(o)?86:80),o.name,'#ffe1b0',12);}
+g.restore();g.save();g.fillStyle='rgba(120,48,25,.065)';g.fillRect(0,0,W,H);
+ // A restrained atmospheric drift; keep the existing scene tint and no
+ // particles at severe resource tier/reduced motion. TV uses eight tiny
+ // rects maximum; timing is independent of lava and gameplay.
+ const emberN=weatherReduced829.matches||ashLowEffects8598()?0:(tvPerf||tvNative?8:24);
+ if(emberN){const et=Math.max(0,t);g.fillStyle='#e3a16e';g.globalAlpha=.31;
+ for(let i=0;i<emberN;i++){let vx=1.7+(i%4)*.55,vy=2.7+(i%3)*.48;
+  let x=(rand(i,8586)*W+et*vx)%W,y=(H+rand(i,8587)*H-et*vy%H)%H;
+  g.fillRect(Math.floor(x),Math.floor(y),i%5===0?2:1,i%5===0?2:1);
+ }}
+ g.restore();}
 skyRender8536=function(t,moving){return ashActive8586()?ashRender8586(t,moving):ashBase8586.render(t,moving);};
 function ashMap8586(q,w,h){let k=Math.min((w-12)/ashW8586,(h-22)/ashH8586),ox=(w-ashW8586*k)/2,oy=17;ashMapBase8598(q,'ash',w,h,Number(!!ashState8586().gate),q=>{q.fillStyle='#34262b';q.fillRect(0,0,w,h);for(let y=0;y<ashH8586;y++)for(let x=0;x<ashW8586;x++){let c=ashRows8586[y][x];if(c==='.')continue;q.fillStyle=({r:'#443a40',l:'#de5e36',p:'#b28b63',v:'#a18d79',g:ashState8586().gate?'#b28b63':'#c98747',s:'#845e51'})[c];q.fillRect(ox+x*k,oy+y*k,k+.15,k+.15);}});for(let o of ashHealers8586)E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,2,2,'#92e6aa');let o=ashTarget8586();if(o)E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,4,4,'#ffe185');E(q,ox+(p.x-caveO843-ashX8586+.5)*k,oy+(p.y-caveO843-ashY8586+.5)*k,4,4,'#ff9a66');q.fillStyle='#ffe5bf';q.font='bold 11px system-ui';q.textAlign='center';q.fillText('ASHFALL · CINDER FLATS',w/2,12);}
 skyMap8536=function(q,w,h){return ashActive8586()?ashMap8586(q,w,h):ashBase8586.map(q,w,h);};
@@ -7024,7 +7034,9 @@ const cdOldAshTarget8596=ashTarget8586;ashTarget8586=function(n){let stage=cdSta
 
 // V8.5.97 Ashfall regional art: render-only, no save or collision changes.
 const ashRegionalImages8597={};
-function ashRegionalImg8597(n){if(!ashRegionalImages8597[n]){let im=new Image();im.src='ashfall8597/'+n+'.png';ashRegionalImages8597[n]=im;}return ashRegionalImages8597[n];}
+// Dedicated Ashfall architecture only. Existing base/glow draw count and time-of-day fade unchanged.
+const ashArchitecture949=new Set(['elder','healing_house','smith_house','small_house','medium_house','shop','elder_glow','healing_house_glow','smith_house_glow','small_house_glow','medium_house_glow','shop_glow']);
+function ashRegionalImg8597(n){if(!ashRegionalImages8597[n]){let im=new Image();im.src=(ashArchitecture949.has(n)?'ash949/':'ashfall8597/')+n+'.png';ashRegionalImages8597[n]=im;}return ashRegionalImages8597[n];}
 function ashRegionalDraw8597(n,x,y,w,h){let im=ashRegionalImg8597(n);if(im.complete&&im.naturalWidth){g.drawImage(im,x,y,w,h);return true;}return false;}
 function ashRegionalBottom8597(n,x,y,w){let im=ashRegionalImg8597(n);if(im.complete&&im.naturalWidth&&im.naturalHeight){let h=w*im.naturalHeight/im.naturalWidth;g.drawImage(im,x-w/2,y-h,w,h);return true;}return false;}
 function ashLava8597(t,x,y){let frame=1+Math.floor(Math.max(0,t)*(ashLowEffects8598()?4:7))%8;if(!ashRegionalDraw8597('lava'+frame,x,y,48,40))emberDraw8527(g,emberFrame8527('ember_pool_f01.png',t),x,y,48,40);}
@@ -15577,7 +15589,6 @@ function ashRockTiles907(){
  });return ashRock907.tiles
 }
 function ashMap907(){
- const rocks=ashRockTiles907();
  if(lava907.map)return lava907.map;
  const w=ashW8586*24,h=ashH8586*20,c=livingCanvas900(w,h),q=c.getContext('2d');
  const clip=typeof Path2D==='function'?new Path2D():null;let rockCount=0,edges=0;
@@ -15585,9 +15596,7 @@ function ashMap907(){
  const isL=(x,y)=>ashRows8586[y]?.[x]==='l';
  for(let y=0;y<ashH8586;y++)for(let x=0;x<ashW8586;x++){
   const k=ashRows8586[y][x],px=x*24,py=y*20;
-  if(k==='r'){
-   basalt907(q,px,py,24,20,livingHash900(x,y,907));if(rocks){const i=Math.floor(livingHash900(x,y,918)*3);q.imageSmoothingEnabled=false;q.drawImage(rocks[i],px,py,24,20)}rockCount++;continue
-  }
+  if(k==='r'){rockCount++;continue} // Original solid cell now baked into ash949/terrain.png.
   if(k!=='l')continue;
   clip?.rect(x*48-24,y*40-20,48,40);
   // Jagged lava shore, cut entirely INSIDE the original hazardous cell.
@@ -18154,12 +18163,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.48',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.49',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -18379,7 +18388,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.48';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.49';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
