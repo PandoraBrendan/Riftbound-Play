@@ -8573,7 +8573,7 @@ skyTick8536=function(dt){if(sfActive8620())return;return sfBase8620.tick(dt);};
 recordCreature84=function(id,lv,method){if(sfActive8620()){if(!creatureNotes[id])creatureNotes[id]={level:lv,method,region:'Stormlands',area:'Inner Sanctum'};return;}return sfBase8620.record(id,lv,method);};
 const sfTerrain8620=new Image();sfTerrain8620.onload=()=>{lastPaint=-Infinity;};sfTerrain8620.src='stormfinal8619/terrain.png';
 function sfDraw8620(t,moving){nameplates=[];g.fillStyle='#1b2238';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-sfX8620,cy=cam.y-caveO843-sfY8620,s=sfState8620();g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;
- if(stormReady8609(sfTerrain8620))g.drawImage(sfTerrain8620,-24,-20);else{g.fillStyle='#53616b';g.fillRect(168,100,1728,1520);}
+ if(stormReady8609(sfTerrain8620))regionalRaster926(g,sfTerrain8620,-24,-20,cx*48,cy*40);else{g.fillStyle='#53616b';g.fillRect(168,100,1728,1520);}
  let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+6&&Math.abs(y-cy)<H/Z/80+6;
  let actors=sfProps8620.map(a=>({x:a[1],y:a[2],prop:a})).concat(sfList8620());if(!s.master)actors.push({x:22,y:20,barrier:true});if(!s.release)actors.push({x:22,y:15,barrier:true});actors.push({x:p.x-caveO843-sfX8620,y:p.y-caveO843-sfY8620,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-sfX8620,y:pet.y-caveO843-sfY8620,pet:true});
  // The floor plates, circuits and seal are rendered before the characters.
@@ -18881,12 +18881,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.70',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.71',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19106,7 +19106,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.70';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.71';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
