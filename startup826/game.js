@@ -18819,12 +18819,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.68',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.69',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19044,7 +19044,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.68';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.69';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -19578,5 +19578,74 @@ function stormPowerDraw967(q,o,t){
  }
  q.restore();
 }
+
+// 9.0.69 Riftfire: independently generated procedural elemental animation.
+// A single quality is selected during the first world scene, not during combat.
+const fireMotion969=window.matchMedia('(prefers-reduced-motion: reduce)');
+let fireAtlas969=null,fireWarmQueued969=false,fireEntry969=null,fireCoverActive969=false;
+function fireIdle969(fn){if(typeof requestIdleCallback==='function')requestIdleCallback(fn,{timeout:350});else setTimeout(fn,30)}
+function fireWarm969(){
+ if(fireAtlas969||fireMotion969.matches||battleFxPref==='low')return;
+ let native=tvNative||tvPerf,w=native?384:512,h=native?216:288,base=native?'native_':'';
+ const a=fireAtlas969={w,h,frames:27,native,images:[],veil:null,ready:false,failed:false};
+ const files=[base+'flame_0.webp',base+'flame_1.webp',base+'flame_2.webp',base+'ember_veil.webp'];
+ // Stagger actual decode work through idle callbacks. No loading or pixel reads
+ // in the transition hot path; a first battle before readiness uses its old cover.
+ function step(i){if(i===files.length){a.ready=true;return;}fireIdle969(()=>{
+   let im=new Image();im.decoding='async';
+   im.onload=()=>{const done=()=>{if(i<3)a.images.push(im);else a.veil=im;step(i+1)};if(typeof im.decode==='function')im.decode().then(done,()=>{a.failed=true});else done();};
+   im.onerror=()=>{a.failed=true};im.src='fire969/'+files[i];
+ });}step(0);
+}
+const fireWarmDrawBase969=drawWorld;
+drawWorld=function(t,moving){
+ if(mode==='world'&&!fireAtlas969&&!fireWarmQueued969&&!fireMotion969.matches&&battleFxPref!=='low'){
+  fireWarmQueued969=true;fireIdle969(()=>{fireWarmQueued969=false;fireWarm969()});
+ }
+ return fireWarmDrawBase969(t,moving);
+};
+const fireCoverOriginal969=paintBattleCover842,fireHideOriginal969=hideBattleCover842;
+function fireResetCover969(){
+ if(!fireCoverActive969)return;fireCoverActive969=false;
+ battleCover842.style.imageRendering='pixelated';battleCover842.style.objectFit='cover';
+ battleCover842.style.backgroundColor='transparent';
+ if(battleCover842.width!==418||battleCover842.height!==234){battleCover842.width=418;battleCover842.height=234;}
+ coverQ842.setTransform(1,0,0,1,0,0);
+}
+hideBattleCover842=function(){fireResetCover969();fireEntry969=null;return fireHideOriginal969()};
+function firePlainFade969(f){
+ const q=coverQ842,w=418,h=234;fireCoverActive969=true;
+ if(battleCover842.width!==w||battleCover842.height!==h){battleCover842.width=w;battleCover842.height=h}
+ battleCover842.style.display='block';battleCover842.style.objectFit='cover';
+ battleCover842.style.imageRendering='auto';battleCover842.style.backgroundColor='transparent';
+ q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,w,h);
+ let a=clamp(Math.min(f,1-f)/.43,0,1);a=a*a*(3-2*a);
+ q.fillStyle='rgba(35,22,18,'+a+')';q.fillRect(0,0,w,h);
+}
+function firePaint969(f,a){
+ const q=coverQ842,portrait=innerWidth<innerHeight,w=a.w,h=a.h,Wp=portrait?h:w,Hp=portrait?w:h;
+ fireCoverActive969=true;
+ if(battleCover842.width!==Wp||battleCover842.height!==Hp){battleCover842.width=Wp;battleCover842.height=Hp;}
+ battleCover842.style.display='block';battleCover842.style.objectFit='cover';
+ battleCover842.style.imageRendering='auto';battleCover842.style.backgroundColor='transparent';
+ q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,Wp,Hp);q.imageSmoothingEnabled=true;
+ q.save();if(portrait){q.translate(h,0);q.rotate(Math.PI/2);}
+ // A quiet original ember veil covers exactly the world/battle handoff.
+ // The original flame sheet has transparent areas, preserving the game view.
+ let v=clamp(1-Math.abs(f-.5)/.19,0,1);v=v*v*(3-2*v);
+ if(v>0){q.globalAlpha=v;q.drawImage(a.veil,0,0,w,h);q.globalAlpha=1;}
+ let i=Math.round(clamp(f,0,1)*(a.frames-1)),sheet=a.images[Math.floor(i/9)],cell=i%9;
+ q.drawImage(sheet,(cell%3)*w,Math.floor(cell/3)*h,w,h,0,0,w,h);q.restore();
+}
+paintBattleCover842=function(f,entering){
+ const w=battle?.w,tr=w?.trainer?.id,special=tr==='ashton963'||!!w?.order8540||!!egData8632(tr);
+ if(!entering||special){fireResetCover969();fireEntry969=null;return fireCoverOriginal969(f,entering);}
+ if(!fireEntry969||fireEntry969.battle!==battle){
+   fireEntry969={battle,kind:fireMotion969.matches||battleFxPref==='low'?'fade':fireAtlas969?.ready?'fire':'original'};
+ }
+ if(fireEntry969.kind==='fire')return firePaint969(f,fireAtlas969);
+ if(fireEntry969.kind==='fade')return firePlainFade969(f);
+ fireResetCover969();return fireCoverOriginal969(f,entering);
+};
 
 })();
