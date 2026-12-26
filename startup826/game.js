@@ -9755,6 +9755,8 @@ drawArena=function(t){finBase.drawArena(t);if(!battle?.w?.finGuardian8629||reduc
 // V8.6.32 — supplied Endgame Character Asset Pack; native eight-direction atlas mapping.
 const egRows8632=[4,3,2,1,0,7,6,5];
 const egArt8632={"pgchamp_0":{"name":"Elder Briar","role":"Nature Champion","gender":"male","engine_id":"pgchamp_0","accent":"#83b85a","files":{"full_body":"characters/elder_briar/full_body_artwork.png","full_body_rear":"characters/elder_briar/full_body_rear.png","portrait":"characters/elder_briar/dialogue_portrait.png","battle_front":"characters/elder_briar/battle_front.png","battle_rear":"characters/elder_briar/battle_rear.png","atlas8":"characters/elder_briar/walking_atlas_8dir.png","atlas4":"characters/elder_briar/walking_atlas_4dir.png","idle8":"characters/elder_briar/idle_atlas_8dir.png","idle4":"characters/elder_briar/idle_atlas_4dir.png"}},"pgchamp_1":{"name":"Iona Vale","role":"Bug Champion","gender":"female","engine_id":"pgchamp_1","accent":"#e2b14d","files":{"full_body":"characters/iona_vale/full_body_artwork.png","full_body_rear":"characters/iona_vale/full_body_rear.png","portrait":"characters/iona_vale/dialogue_portrait.png","battle_front":"characters/iona_vale/battle_front.png","battle_rear":"characters/iona_vale/battle_rear.png","atlas8":"characters/iona_vale/walking_atlas_8dir.png","atlas4":"characters/iona_vale/walking_atlas_4dir.png","idle8":"characters/iona_vale/idle_atlas_8dir.png","idle4":"characters/iona_vale/idle_atlas_4dir.png"}},"pgchamp_2":{"name":"Captain Maren","role":"Water Champion","gender":"female","engine_id":"pgchamp_2","accent":"#49b9bb","files":{"full_body":"characters/captain_maren/full_body_artwork.png","full_body_rear":"characters/captain_maren/full_body_rear.png","portrait":"characters/captain_maren/dialogue_portrait.png","battle_front":"characters/captain_maren/battle_front.png","battle_rear":"characters/captain_maren/battle_rear.png","atlas8":"characters/captain_maren/walking_atlas_8dir.png","atlas4":"characters/captain_maren/walking_atlas_4dir.png","idle8":"characters/captain_maren/idle_atlas_8dir.png","idle4":"characters/captain_maren/idle_atlas_4dir.png"}},"pgchamp_3":{"name":"Torvik","role":"Stone Champion","gender":"male","engine_id":"pgchamp_3","accent":"#bda48c","files":{"full_body":"characters/torvik/full_body_artwork.png","full_body_rear":"characters/torvik/full_body_rear.png","portrait":"characters/torvik/dialogue_portrait.png","battle_front":"characters/torvik/battle_front.png","battle_rear":"characters/torvik/battle_rear.png","atlas8":"characters/torvik/walking_atlas_8dir.png","atlas4":"characters/torvik/walking_atlas_4dir.png","idle8":"characters/torvik/idle_atlas_8dir.png","idle4":"characters/torvik/idle_atlas_4dir.png"}},"pgchamp_4":{"name":"Aeryn","role":"Air Champion","gender":"female","engine_id":"pgchamp_4","accent":"#9ed6ed","files":{"full_body":"characters/aeryn/full_body_artwork.png","full_body_rear":"characters/aeryn/full_body_rear.png","portrait":"characters/aeryn/dialogue_portrait.png","battle_front":"characters/aeryn/battle_front.png","battle_rear":"characters/aeryn/battle_rear.png","atlas8":"characters/aeryn/walking_atlas_8dir.png","atlas4":"characters/aeryn/walking_atlas_4dir.png","idle8":"characters/aeryn/idle_atlas_8dir.png","idle4":"characters/aeryn/idle_atlas_4dir.png"}},"pgchamp_5":{"name":"Forgekeeper Rhuan","role":"Flame Champion","gender":"male","engine_id":"pgchamp_5","accent":"#ef8a46","files":{"full_body":"characters/forgekeeper_rhuan/full_body_artwork.png","full_body_rear":"characters/forgekeeper_rhuan/full_body_rear.png","portrait":"characters/forgekeeper_rhuan/dialogue_portrait.png","battle_front":"characters/forgekeeper_rhuan/battle_front.png","battle_rear":"characters/forgekeeper_rhuan/battle_rear.png","atlas8":"characters/forgekeeper_rhuan/walking_atlas_8dir.png","atlas4":"characters/forgekeeper_rhuan/walking_atlas_4dir.png","idle8":"characters/forgekeeper_rhuan/idle_atlas_8dir.png","idle4":"characters/forgekeeper_rhuan/idle_atlas_4dir.png"}},"pgchamp_6":{"name":"Thalia","role":"Storm Champion","gender":"female","engine_id":"pgchamp_6","accent":"#ecc85e","files":{"full_body":"characters/thalia/full_body_artwork.png","full_body_rear":"characters/thalia/full_body_rear.png","portrait":"characters/thalia/dialogue_portrait.png","battle_front":"characters/thalia/battle_front.png","battle_rear":"characters/thalia/battle_rear.png","atlas8":"characters/thalia/walking_atlas_8dir.png","atlas4":"characters/thalia/walking_atlas_4dir.png","idle8":"characters/thalia/idle_atlas_8dir.png","idle4":"characters/thalia/idle_atlas_4dir.png"}},"pgchamp_7":{"name":"The Lantern Keeper","role":"Shadow Champion","gender":"male","engine_id":"pgchamp_7","accent":"#aa82dd","files":{"full_body":"characters/lantern_keeper/full_body_artwork.png","full_body_rear":"characters/lantern_keeper/full_body_rear.png","portrait":"characters/lantern_keeper/dialogue_portrait.png","battle_front":"characters/lantern_keeper/battle_front.png","battle_rear":"characters/lantern_keeper/battle_rear.png","atlas8":"characters/lantern_keeper/walking_atlas_8dir.png","atlas4":"characters/lantern_keeper/walking_atlas_4dir.png","idle8":"characters/lantern_keeper/idle_atlas_8dir.png","idle4":"characters/lantern_keeper/idle_atlas_4dir.png"}},"pghigh":{"name":"High Champion Aedran","role":"High Champion","gender":"male","engine_id":"pghigh","accent":"#d8ba6b","files":{"full_body":"characters/high_champion_aedran/full_body_artwork.png","full_body_rear":"characters/high_champion_aedran/full_body_rear.png","portrait":"characters/high_champion_aedran/dialogue_portrait.png","battle_front":"characters/high_champion_aedran/battle_front.png","battle_rear":"characters/high_champion_aedran/battle_rear.png","atlas8":"characters/high_champion_aedran/walking_atlas_8dir.png","atlas4":"characters/high_champion_aedran/walking_atlas_4dir.png","idle8":"characters/high_champion_aedran/idle_atlas_8dir.png","idle4":"characters/high_champion_aedran/idle_atlas_4dir.png"}},"rift_tower_master":{"name":"Rift Tower Master","role":"Battle Strategist","gender":"male","engine_id":"rift_tower_master","accent":"#57b5ab","files":{"full_body":"characters/rift_tower_master/full_body_artwork.png","full_body_rear":"characters/rift_tower_master/full_body_rear.png","portrait":"characters/rift_tower_master/dialogue_portrait.png","battle_front":"characters/rift_tower_master/battle_front.png","battle_rear":"characters/rift_tower_master/battle_rear.png","atlas8":"characters/rift_tower_master/walking_atlas_8dir.png","atlas4":"characters/rift_tower_master/walking_atlas_4dir.png","idle8":"characters/rift_tower_master/idle_atlas_8dir.png","idle4":"characters/rift_tower_master/idle_atlas_4dir.png"}},"rare_creature_researcher":{"name":"Rare Creature Researcher","role":"Expedition Scientist","gender":"female","engine_id":"rare_creature_researcher","accent":"#b1c67a","files":{"full_body":"characters/rare_creature_researcher/full_body_artwork.png","full_body_rear":"characters/rare_creature_researcher/full_body_rear.png","portrait":"characters/rare_creature_researcher/dialogue_portrait.png","battle_front":"characters/rare_creature_researcher/battle_front.png","battle_rear":"characters/rare_creature_researcher/battle_rear.png","atlas8":"characters/rare_creature_researcher/walking_atlas_8dir.png","atlas4":"characters/rare_creature_researcher/walking_atlas_4dir.png","idle8":"characters/rare_creature_researcher/idle_atlas_8dir.png","idle4":"characters/rare_creature_researcher/idle_atlas_4dir.png"}},"hall_of_legends_keeper":{"name":"Hall of Legends Keeper","role":"Historian","gender":"female","engine_id":"hall_of_legends_keeper","accent":"#e6d5a4","files":{"full_body":"characters/hall_of_legends_keeper/full_body_artwork.png","full_body_rear":"characters/hall_of_legends_keeper/full_body_rear.png","portrait":"characters/hall_of_legends_keeper/dialogue_portrait.png","battle_front":"characters/hall_of_legends_keeper/battle_front.png","battle_rear":"characters/hall_of_legends_keeper/battle_rear.png","atlas8":"characters/hall_of_legends_keeper/walking_atlas_8dir.png","atlas4":"characters/hall_of_legends_keeper/walking_atlas_4dir.png","idle8":"characters/hall_of_legends_keeper/idle_atlas_8dir.png","idle4":"characters/hall_of_legends_keeper/idle_atlas_4dir.png"}}};
+// V9.0.63: original child adventurer art, using the established endgame atlas format.
+egArt8632.ashton963={name:'Ashton',role:'Elite Young Trainer',gender:'male',engine_id:'ashton963',accent:'#e7a457',files:{full_body:'characters/ashton963/battle_front.png',battle_front:'characters/ashton963/battle_front.png',battle_rear:'characters/ashton963/battle_rear.png',portrait:'characters/ashton963/dialogue_portrait.png',atlas8:'characters/ashton963/walking_atlas_8dir.png',idle8:'characters/ashton963/idle_atlas_8dir.png'}};
 const egData8632=id=>egArt8632[id]||null;
 const egPath8632=(id,k)=>egData8632(id)?.files[k]?'endgame8632/'+egData8632(id).files[k]:null;
 const egImage8632=(id,k)=>{let path=egPath8632(id,k);return path?pgImg(path):null};
@@ -9769,15 +9771,15 @@ function egSprite8632(q,o,x,y,inside=false){
  if(!egData8632(o.id))return false;
  let pose=egPose8632(o,inside),im=egImage8632(o.id,pose.moving?'atlas8':'idle8');
  if(!im?.complete||!im.naturalWidth)return false;
- let sw=128,sh=192,row=egRows8632[pose.dir],col=pose.moving?pose.frame:0,w=52,h=78;
+ let sw=128,sh=192,row=egRows8632[pose.dir],col=pose.moving?pose.frame:0,w=o.id==='ashton963'?44:52,h=o.id==='ashton963'?66:78;
  q.save();q.imageSmoothingEnabled=false;q.drawImage(im,col*sw,row*sh,sw,sh,Math.round(x-w*.5),Math.round(y-h*176/192),w,h);q.restore();return true;
 }
 // Casual, small-radius walks on the existing maps. No movement while talking/close to the hero.
 function egTick8632(dt){
- if(mode!=='world'||modal||area840||tvPaused||pgOn()||!pgStarted()||flight8537||mount838)return;
+ if(mode!=='world'||modal||area840||tvPaused||pgOn()||!pgEligible()||flight8537||mount838)return;
  let list=pgOutdoor(),step=Math.max(0,Math.min(.10,dt));
  for(let o of list){
-  if(!egData8632(o.id)||o.kind!=='researcher')continue;
+  if(!egData8632(o.id)||!(o.kind==='ashton'||o.kind==='researcher'&&pgStarted()))continue;
   let s=egWalk8632.get(o);if(!s){s={hx:o.x,hy:o.y,tx:o.x,ty:o.y,wait:1+Math.random()*1.8,dir:0,phase:0,moving:false};egWalk8632.set(o,s)}
   s.moving=false;let d=Math.hypot(o.x-p.x,o.y-p.y);if(d<2.1||d>12)continue;
   let clear=(x,y)=>Math.hypot(x-s.hx,y-s.hy)<=.96&&Math.hypot(x-p.x,y-p.y)>.9&&[[0,0],[.16,0],[-.16,0],[0,.16],[0,-.16]].every(([a,b])=>!pgBase.blocked(x+a,y+b))&&list.every(v=>v===o||Math.hypot(x-v.x,y-v.y)>.9);
@@ -9819,7 +9821,7 @@ function egIntro8632(q,f,w,h,d,trainer,teamSize){
  q.fillStyle=d.accent+'22';for(let j=0;j<5;j++){let x=(j*100+f*20)%w;q.beginPath();q.moveTo(x,0);q.lineTo(x+42,0);q.lineTo(x-14,h);q.lineTo(x-56,h);q.closePath();q.fill()}
  q.strokeStyle=d.accent+'99';q.lineWidth=2;q.beginPath();q.arc(w*.73,h*.43,h*.34,0,Math.PI*2);q.stroke();q.beginPath();q.arc(w*.73,h*.43,h*.31,0,Math.PI*2);q.stroke();
  let im=egImage8632(d.engine_id,'battle_front');if(im?.complete&&im.naturalWidth){let size=h*.78;q.imageSmoothingEnabled=false;q.drawImage(im,w*.74-size/2,4,size,size)}
- q.fillStyle=d.accent;q.font='bold 10px system-ui';q.textAlign='left';q.fillText('ASCENDANT EXPEDITION',18,27);q.fillStyle='#fff5d9';q.font='bold 19px system-ui';q.fillText('TRAINER CHALLENGE',18,50,w*.53);q.font='bold 12px system-ui';q.fillStyle=d.accent;q.fillText(d.role.toUpperCase(),18,70,w*.52);
+ q.fillStyle=d.accent;q.font='bold 10px system-ui';q.textAlign='left';q.fillText(d.engine_id==='ashton963'?'CROSSROADS EXHIBITION':'ASCENDANT EXPEDITION',18,27);q.fillStyle='#fff5d9';q.font='bold 19px system-ui';q.fillText('TRAINER CHALLENGE',18,50,w*.53);q.font='bold 12px system-ui';q.fillStyle=d.accent;q.fillText(d.role.toUpperCase(),18,70,w*.52);
  q.fillStyle='#e6e7e6';q.font='bold 9px system-ui';q.fillText('OPPOSING CREATURES',18,103);
  for(let i=0;i<Math.min(6,teamSize);i++){let x=23+i*14,y=116;q.fillStyle=d.accent;q.beginPath();q.moveTo(x,y-5);q.lineTo(x+4,y);q.lineTo(x,y+5);q.lineTo(x-4,y);q.closePath();q.fill()}
  q.fillStyle='#101925ee';q.fillRect(9,h-45,w-18,36);q.strokeStyle=d.accent;q.strokeRect(9,h-45,w-18,36);q.fillStyle='#fff7e9';q.font='bold 13px system-ui';q.fillText('Challenged by '+trainer+'!',18,h-23,w-36);q.restore()
@@ -9865,6 +9867,8 @@ const pgRowan=[
 ].map((o,i)=>({...o,kind:'rowan',i,gender:'male'}));
 const pgHub={id:'pghub',loc:'tide',x:27.5,y:15.5,kind:'hub',name:'Rowan · Guild Expedition',gender:'male'};
 const pgHigh={id:'pghigh',loc:'hall',x:17,y:7,kind:'high',name:'High Champion Aedran',gender:'male',lv:112,preferred:['Canopace','Vulcaris','Tiderogue','Cragfang','Voltitan','Noctmaw']};
+// Optional elite trainer; a small clearing east of the existing Training Grounds.
+const pgAshton963={id:'ashton963',loc:'cross',x:13,y:6.5,kind:'ashton',name:'Ashton',gender:'male',lv:94,preferred:['Pyravane','Tempestroo','Tiderogue','Canopace','Terradillo','Noctmaw']};
 const pgResearcher8632={id:'rare_creature_researcher',loc:'tide',x:20.5,y:17.5,kind:'researcher',name:'Rare Creature Researcher',gender:'female'};
 const pgTower8632={id:'rift_tower_master',loc:'hall',x:10,y:26,kind:'master',name:'Rift Tower Master',gender:'male',lv:115,preferred:['Seraphlora','Vulcaris','Tiderogue','Terradillo','Voltitan','Noctmaw']};
 const pgKeeper8632={id:'hall_of_legends_keeper',loc:'hall',x:24,y:26,kind:'keeper',name:'Hall of Legends Keeper',gender:'female'};
@@ -9910,7 +9914,7 @@ function pgAnchor(o){
 function pgOutdoor(){
  if(!pgEligible()||pgOn()||flight8537||mount838)return [];
  let zone=pgLocation();if(!zone)return [];let stamp=[zone,pgStarted(),trainerWins.size,caught.size,Object.keys(questState.__postgame8630?.clues||{}).length,pgSideState8634('relics')?.found.length??-1].join('|');if(pgOutdoorCache?.state===questState&&pgOutdoorCache.stamp===stamp)return pgOutdoorCache.list;let raw=[];
- if(zone===pgHub.loc)raw.push(pgHub);
+ if(zone===pgHub.loc)raw.push(pgHub);if(zone===pgAshton963.loc)raw.push(pgAshton963);
  if(pgStarted()){
   raw.push(...pgChampions.filter(o=>o.loc===zone),...pgSideOutdoor8634(zone));if(zone===pgResearcher8632.loc)raw.push(pgResearcher8632);
   let row=pgRowNext();if(row&&row.need<=pgCount()&&row.loc===zone&&row.id!==pgRowan[0].id)raw.push(row);
@@ -10027,7 +10031,8 @@ function pgTeam(type,lv,preferred=[],count=6){
  return list.map((id,j)=>[id,lv+Math.min(4,Math.floor(j*5/count))]);
 }
 function pgTrainer(o){
- if(!pgStarted()||!(pgSame(o)||o.id===pgRowan[0].id&&pgSame(pgHub))||mode!=='world'||area840||pgWon(o.id))return false;
+ const ashton=o.id===pgAshton963.id,repeatAshton=ashton&&pgWon(o.id);
+ if((ashton?!pgEligible():!pgStarted())||!(pgSame(o)||o.id===pgRowan[0].id&&pgSame(pgHub))||mode!=='world'||area840||pgWon(o.id)&&!repeatAshton)return false;
  if(o.kind==='high'&&pgCount()!==8)return false;if(o.kind==='master'&&!pgWon(pgHigh.id))return false;
  if(o.kind==='rowan'&&(pgRowNext()?.id!==o.id||pgCount()<o.need))return false;
  if(o.kind==='warden'&&(pgRune(o.i).length!==3||pgTrialWon(o.i)))return false;
@@ -10035,8 +10040,8 @@ function pgTrainer(o){
  let type=o.kind==='warden'?pgGuardians[o.i].type:o.type,team=pgTeam(type,pgLevel8634(o),o.preferred||[],o.kind==='warden'?3:6);
  if(team.length!==(o.kind==='warden'?3:6)){say('Unable to assemble the challenge team.');return false}
  close();unlock();keys.clear();touch=[0,0];let [id,lv]=team[0],e=create(id,lv);
- battle={w:{trainer:{id:o.id,name:o.name,gender:o.gender||'male',rowan:o.kind==='rowan'},team,id,lv,x:p.x,y:p.y,myth:false,pgTrainer8630:o.kind,pgType:o.type||type},enemy:e,max:e.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false,_arenaArt:pgArena(type)};
- testArt(id,'front');testArt(party[lead].id,'back');egImage8632(o.id,'battle_front');suppliedArenaImage();mode='enter';transition=0;setMusicScene(o.id===pgHigh.id?'champion884':['high','rowan','master'].includes(o.kind)?'boss':'battle');sfx('glitch');say(o.name+' challenges you!');return true;
+ battle={w:{trainer:{id:o.id,name:o.name,gender:o.gender||'male',rowan:o.kind==='rowan'},team,id,lv,x:p.x,y:p.y,myth:false,pgTrainer8630:o.kind,pgType:o.type||type,rematch832:repeatAshton},enemy:e,max:e.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false,_arenaArt:pgArena(type)};
+ testArt(id,'front');testArt(party[lead].id,'back');egImage8632(o.id,'battle_front');suppliedArenaImage();mode='enter';transition=0;setMusicScene(o.id===pgHigh.id?'champion884':['high','rowan','master','ashton'].includes(o.kind)?'boss':'battle');sfx('glitch');say(o.name+' challenges you!');return true;
 }
 function pgArena(type){return type==='Nature'||type==='Bug'?'Neutral':type==='Storm'?'Air':suppliedBattleArt[type]?type:'Neutral'}
 function pgGuardian(o){
@@ -10061,6 +10066,12 @@ function pgHealer(i){if(i<0||i>7)return null;let o=pgOffset(i);return {region:'p
 function pgTalk(o){
  if(!o||!pgSame(o))return false;
  let el=questPanel(o.name,pgTitle),closeBtn=()=>{if(egData8632(o.id))qButton(el,'Character profile',()=>egProfile8632(o));qButton(el,'Leave',close);tvEnsure();return true};egPortrait8632(el,o);
+ if(o.kind==='ashton'){
+  const won=pgWon(o.id),lv=pgLevel8634(o);
+  pgText(el,won?'That was brilliant! My team and I have been practicing. Fancy another battle?':'Hey! I’m Ashton. My creatures and I have trained all over New Taured. I reckon we’re ready to take on someone as strong as you!');
+  pgText(el,'Elite exhibition · Six fully evolved companions · Recommended level '+lv+'–'+(lv+4)+'. This challenge is optional and does not count toward the eight Elemental Crystal Patches.');
+  qButton(el,won?'Rematch Ashton':'Challenge Ashton',()=>pgTrainer(o));return closeBtn()
+ }
  if(o.kind==='hub'){
   if(!pgStarted()){pgText(el,'Rowan: We’ve restored the seals, but I’ve learned that seven ancient sanctuaries are hidden across New Taured. The Guardians have withdrawn to test those who would bond with them. Eight elemental champions have also agreed to challenge us. I’m not going to let you become the strongest without a fight!');pgText(el,'Alison’s prototype Rift Resonator can safely bring a bonded Guardian, Luna, Violet or Vulkaroth into its Rift form for three actions in a single battle. It never forces a permanent transformation.');qButton(el,'Begin the Ascendant Expedition',()=>pgStart(o));}
   else{pgText(el,'Rowan: The champions are waiting all across the region. The patches are also resonance keys. The Guardians won’t answer until you can prove you are worthy.');let row=pgRowNext();if(row?.id===pgRowan[0].id&&pgCount()>=row.need){pgText(el,'Rowan: It’s been a while since our first battle. Show me how much we’ve both grown!');qButton(el,'Battle Rowan',()=>pgTrainer(row));}qButton(el,'Open expedition ledger',pgLedger);if(pgCount()===8)qButton(el,'Enter the Hall of Ascendants',()=>{if(pgSame(o))pgEnter(7)});else pgText(el,'Hall of Ascendants: '+pgCount()+'/8 patches.');}
@@ -10086,7 +10097,7 @@ function pgTalk(o){
 function pgDrawIcon(q,img,x,y,w,h=w,alpha=1){if(!img?.complete||!img.naturalWidth)return false;q.save();q.globalAlpha=alpha;q.imageSmoothingEnabled=false;q.drawImage(img,x-w/2,y-h,w,h);q.restore();return true}
 function pgDrawActor(q,o,x,y,t,inside=false){
  let type=o.type||pgGuardians[o.i]?.type||'Storm',col=pgPalette[type]||'#dfd1ff';
- if(['champion','hub','rowan','high','warden','researcher','master','keeper'].includes(o.kind)){
+ if(['champion','hub','rowan','high','warden','researcher','master','keeper','ashton'].includes(o.kind)){
   // Keep the overhead patch icon, not the obsolete ground circle under champions.
   
   if(o.kind==='hub'||o.kind==='rowan'){if(!drawRowan8664(q,0,0,x-26,y-75,52,75))drawNPCArt(q,{id:'rowan',name:'Rowan',gender:'male'},x-25,y-65,50,65,0,0)}
@@ -10107,7 +10118,7 @@ function pgOutdoorDraw(t,moving){
  let list=pgOutdoor();if(!list.length)return;g.save();g.translate(W/2,H*.55);g.scale(Z,Z);
  for(let o of list){let x=(o.x-cam.x)*48,y=(o.y-cam.y)*40;if(Math.abs(x)>W/Z/2+110||Math.abs(y)>H/Z*.65+130)continue;
   // Keep sprites behind a hero standing just south of them without changing base map renderers.
-  pgDrawActor(g,o,x,y,t);if(Math.hypot(p.x-o.x,p.y-o.y)<1.25&&p.y>o.y&&['champion','rowan','hub','high','gate','researcher','master','keeper'].includes(o.kind)){let hx=(p.x-cam.x)*48,hy=(p.y-cam.y)*40;hero(g,hx,hy,moving)}
+  pgDrawActor(g,o,x,y,t);if(Math.hypot(p.x-o.x,p.y-o.y)<1.25&&p.y>o.y&&['champion','rowan','hub','high','gate','researcher','master','keeper','ashton'].includes(o.kind)){let hx=(p.x-cam.x)*48,hy=(p.y-cam.y)*40;hero(g,hx,hy,moving)}
  }
  g.restore();
 }
@@ -10202,7 +10213,7 @@ const pgBase={blocked,land,climbOK,move,project,safe,village,haven,habitat,biome
 blocked=function(x,y){
  if(pgOn()){let i=pgIndex(),o=pgOffset(i);return !pgWalk(i,x-o,y-o)||pgLocalActors().some(v=>['high','rowan','warden','guardian','guardianRest','master','keeper'].includes(v.kind)&&Math.hypot(x-o-v.x,y-o-v.y)<.48)}
  if(pgBase.blocked(x,y)||rlActive820()&&templeFacade8660(x-rlO820,y-rlO820))return true;
- return pgOutdoor().some(v=>['champion','hub','rowan','gate','researcher'].includes(v.kind)&&Math.hypot(x-v.x,y-v.y)<.46)
+ return pgOutdoor().some(v=>['champion','hub','rowan','gate','researcher','ashton'].includes(v.kind)&&Math.hypot(x-v.x,y-v.y)<.46)
 };
 land=(x,y)=>pgOn()?!blocked(x,y):pgBase.land(x,y);
 project=(x,y)=>pgOn()?[x*48,y*40]:pgBase.project(x,y);
@@ -10292,8 +10303,8 @@ win=function(captured){
  }
  if(b?.w?.pgTrainer8630&&!captured&&b.enemy.hp<=0&&b.teamIndex+1===b.w.team.length&&!pgWon(b.w.trainer.id)&&!b.pgRewarded8630){
   b.pgRewarded8630=true;let k=b.w.pgTrainer8630;
-  let prize=k==='champion'?{g:6000,a:6}:k==='rowan'?{g:4500,a:3}:k==='high'?{g:40000,a:20}:k==='master'?{g:8000,a:3}:{g:800,a:1};if(k==='high'&&!questState.__ascendantRecord8632)questState.__ascendantRecord8632={name:profile.name,team:party.map(c=>({id:c.id,lv:c.lv}))};coins+=prize.g;bag.ancient=(bag.ancient||0)+prize.a;
-  let ret=pgBase.win(false);if(k==='champion')say(b.w.pgType+' Crystal Patch earned! · '+pgCount()+'/8 · '+prize.g+' G · '+prize.a+' Ancient Capture Crystals');else if(k==='high')say('NEW TAURED’S ASCENDANT CHAMPION! · Crest earned · 40,000 G · 20 Ancient Capture Crystals');else if(k==='master')say('Rift Tower exhibition won! · 8,000 G · 3 Ancient Capture Crystals');else if(k==='rowan')say('Rowan: Brilliant battle! I’ll keep training. · '+prize.g+' G · '+prize.a+' Ancient Capture Crystals');return ret
+  let prize=k==='champion'?{g:6000,a:6}:k==='rowan'?{g:4500,a:3}:k==='high'?{g:40000,a:20}:k==='master'?{g:8000,a:3}:k==='ashton'?{g:4000,a:3}:{g:800,a:1};if(k==='high'&&!questState.__ascendantRecord8632)questState.__ascendantRecord8632={name:profile.name,team:party.map(c=>({id:c.id,lv:c.lv}))};coins+=prize.g;bag.ancient=(bag.ancient||0)+prize.a;
+  let ret=pgBase.win(false);if(k==='champion')say(b.w.pgType+' Crystal Patch earned! · '+pgCount()+'/8 · '+prize.g+' G · '+prize.a+' Ancient Capture Crystals');else if(k==='high')say('NEW TAURED’S ASCENDANT CHAMPION! · Crest earned · 40,000 G · 20 Ancient Capture Crystals');else if(k==='master')say('Rift Tower exhibition won! · 8,000 G · 3 Ancient Capture Crystals');else if(k==='rowan')say('Rowan: Brilliant battle! I’ll keep training. · '+prize.g+' G · '+prize.a+' Ancient Capture Crystals');else if(k==='ashton')say('Ashton: Great battle! Let’s go again sometime! · '+prize.g+' G · '+prize.a+' Ancient Capture Crystals');return ret
  }
  return pgBase.win(captured)
 };
@@ -10440,6 +10451,7 @@ function pgLevel8634(o){
  if(kind==='rowan')return clamp(p+2+o.i,86+o.i*3,Math.max(base,Math.min(115,p+4+o.i)));
  if(kind==='high')return clamp(p+7,103,120);
  if(kind==='master')return clamp(p+9,108,125);
+ if(kind==='ashton')return clamp(p+4,88,115);
  return base;
 }
 function pgGuardianLevel8634(i){return clamp(pgPartyLevel8634()+4,92+i,110+i%3)}
@@ -18710,12 +18722,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.62',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.63',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -18935,7 +18947,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.62';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.63';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
