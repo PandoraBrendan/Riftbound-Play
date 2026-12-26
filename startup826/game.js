@@ -18551,12 +18551,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.58',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.59',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -18776,7 +18776,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.58';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.59';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -19125,4 +19125,15 @@ owLayout8653=function(id,dir){if(originality958[id]){
 byId['308-0'].lore='Warm light shines through the seams of its paddle tail just after it hatches.';
 byId['308-1'].lore='It practises climbing warm ridges, and the plates along its back release excess heat.';
 byId['308-2'].lore='It shelters sleeping hatchlings behind its broad ceramic shoulder plates on cold nights.';
+
+// V9.0.59 - Cindlet family: restore the charming winged dragon identity with original motifs.
+const originality959 = {"308-0":{"name":"cindlet","front":"originality959/cindlet/front.png","back":"originality959/cindlet/back.png","walk":"originality959/cindlet/walk.png","meta":[192,384,4,8,[[38,23.5,44,[[12,6,23,38],[12,6,23,38],[12,6,23,38],[12,6,23,38]]],[36,23.625,44,[[11,8,25,36],[11,8,25,36],[11,8,26,36],[11,8,25,36]]],[42,24.0,44,[[3,9,42,35],[3,10,42,34],[3,10,42,34],[3,9,42,35]]],[42,23.625,44,[[3,10,41,34],[3,10,41,34],[3,10,42,34],[3,11,41,33]]],[36,23.875,44,[[8,8,32,36],[7,8,33,36],[8,8,32,36],[7,8,34,36]]],[35,23.625,44,[[7,9,33,35],[7,9,33,35],[8,9,32,35],[7,9,33,35]]],[36,23.75,44,[[6,10,35,34],[6,11,35,33],[6,10,36,34],[6,11,36,33]]],[35,23.875,44,[[7,11,34,33],[7,11,34,33],[7,11,34,33],[6,12,35,32]]]]],"feet":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44]},"308-1":{"name":"scorwing","front":"originality959/scorwing/front.png","back":"originality959/scorwing/back.png","walk":"originality959/scorwing/walk.png","meta":[192,384,4,8,[[39,23.5,44,[[11,5,25,39],[11,5,25,39],[11,5,25,39],[11,5,25,39]]],[35,24.0,44,[[12,9,24,35],[12,9,24,35],[12,9,24,35],[12,9,24,35]]],[42,23.875,44,[[3,13,41,31],[3,13,42,31],[3,13,42,31],[3,13,42,31]]],[42,24.0,44,[[3,13,42,31],[3,13,42,31],[3,13,42,31],[3,13,42,31]]],[34,24.0,44,[[8,10,32,34],[8,10,32,34],[8,10,32,34],[8,10,32,34]]],[34,23.75,44,[[7,10,33,34],[7,10,34,34],[7,10,33,34],[7,12,34,32]]],[38,24.0,44,[[5,11,38,33],[5,10,38,34],[5,11,38,33],[5,10,38,34]]],[38,23.625,44,[[5,11,37,33],[5,12,38,32],[5,12,37,32],[5,12,37,32]]]]],"feet":[44,44,44,43,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44]},"308-2":{"name":"pyravane","front":"originality959/pyravane/front.png","back":"originality959/pyravane/back.png","walk":"originality959/pyravane/walk.png","meta":[192,384,4,8,[[42,23.5,44,[[11,2,25,42],[11,3,25,41],[11,2,25,42],[11,2,25,42]]],[36,23.5,44,[[11,8,25,36],[11,8,25,36],[11,8,25,36],[11,8,25,36]]],[39,23.5,44,[[4,12,39,32],[4,12,39,32],[4,12,39,32],[4,12,39,32]]],[40,23.75,44,[[4,12,40,32],[4,11,39,33],[4,12,40,32],[4,12,39,32]]],[36,23.875,44,[[9,9,29,35],[9,8,30,36],[10,9,28,35],[10,8,28,36]]],[36,23.875,44,[[9,8,30,36],[8,8,31,36],[9,8,30,36],[9,8,30,36]]],[35,23.5,44,[[6,11,35,33],[6,10,35,34],[6,11,35,33],[6,10,35,34]]],[35,23.5,44,[[6,11,35,33],[6,9,35,35],[6,11,35,33],[6,10,35,34]]]]],"feet":[43,43,43,43,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44]}};
+for (const entry of Object.values(originality959)) {
+ testArtData[entry.name]={front:entry.front,back:entry.back,walk:entry.walk};
+ for (const pose of ['front','back','walk'])testArtCache.delete(entry.name+':'+pose);
+ owAtlasMeta8653[entry.walk]=entry.meta;walkFeet930.walk[entry.walk]=entry.feet;
+}
+byId['308-0'].lore='An affectionate ember hatchling. Its crown crystal warms as it grows excited.';
+byId['308-1'].lore='It practises short glides above warm ridges, following rising air with its scalloped wings.';
+byId['308-2'].lore='It folds its broad, copper-veined wings around sleeping hatchlings on cold nights.';
 })();
