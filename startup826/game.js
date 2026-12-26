@@ -2460,7 +2460,7 @@ function rlBridgeDraw820(q,b,foreground=false){let [a,c,d,e,axis]=b,n=d-a+1;rlDr
 function rlStairsDraw820(q){/* elevation faces and aligned staircase are baked into the terrain cache, not drawn over the player */}
 function rlProp820(q,o){if(o.asset==='stall'&&Math.abs(o.x-41)<.01&&Math.abs(o.y-20)<.01&&questServiceDraw8512(q,'Merchant_Supply_Stand',o.x*FX94,(o.y+.35)*FY94,96))return;let w=o.w*FX94,h=o.h*FY94;if(q===g&&riverVariant903(q,o))return;rlDraw820(q,o.asset,o.x*FX94-w/2,(o.y+.35)*FY94-h,w,h);}
 function rlFog820(t,x0,y0,w,h){let [cx,cy]=project(cam.x,cam.y),left=W/2+(x0*FX94-cx)*Z,right=W/2+((x0+w)*FX94-cx)*Z,top=H*.55+(y0*FY94-cy)*Z,bottom=H*.55+((y0+h)*FY94-cy)*Z;let thick=(rlActive820()?240:140)*Z;g.save();g.imageSmoothingEnabled=true;let rgb=timeOfDay==='Night'?'85,111,133':'174,200,207';function band(a,b,vertical,reverse){let start=reverse?b:a,end=reverse?a:b;if(end===start)return;let gr=vertical?g.createLinearGradient(start,0,end,0):g.createLinearGradient(0,start,0,end);gr.addColorStop(0,`rgba(${rgb},.78)`);gr.addColorStop(.52,`rgba(${rgb},.40)`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;if(vertical)g.fillRect(Math.max(0,Math.min(a,b)),0,Math.abs(b-a),H);else g.fillRect(0,Math.max(0,Math.min(a,b)),W,Math.abs(b-a));}if(true){function edge(x1,y1,x2,y2,x,y,w,h){if(w<=0||h<=0)return;let gr=g.createLinearGradient(x1,y1,x2,y2);gr.addColorStop(0,`rgba(${rgb},.96)`);gr.addColorStop(.45,`rgba(${rgb},.48)`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;g.fillRect(x,y,w,h);}if(left+thick>0)edge(left,0,left+thick,0,0,0,Math.min(W,left+thick),H);if(right-thick<W)edge(right,0,right-thick,0,Math.max(0,right-thick),0,W-Math.max(0,right-thick),H);if(top+thick>0)edge(0,top,0,top+thick,0,0,W,Math.min(H,top+thick));if(bottom-thick<H)edge(0,bottom,0,bottom-thick,0,Math.max(0,bottom-thick),W,H-Math.max(0,bottom-thick));}else{if(left+thick>0)band(0,Math.min(W,left+thick),true,false);if(right-thick<W)band(Math.max(0,right-thick),W,true,true);if(top+thick>0)band(0,Math.min(H,top+thick),false,false);if(bottom-thick<H)band(Math.max(0,bottom-thick),H,false,true);}let im=tideFog805.wisp_b;if(im?.naturalWidth){g.globalAlpha=.32;for(let i=0;i<4;i++){let drift=Math.sin(t*.13+i*1.8)*35;if(top+thick>0)g.drawImage(im,i*W/3-100+drift,Math.min(top+8,H*.2)-60,330,110);if(bottom-thick<H)g.drawImage(im,i*W/3-100+drift,Math.max(bottom-70,H*.72),330,110);if(left+thick>0)g.drawImage(im,left-130+drift,i*H/3-50,230,120);if(right-thick<W)g.drawImage(im,right-100+drift,i*H/3-50,230,120);}}g.restore();}
-function rlRender820(t,moving){nameplates=[];g.fillStyle='#315b66';g.fillRect(0,0,W,H);if(!rlReady820){g.fillStyle='#e4f3d7';g.font='bold 18px system-ui';g.textAlign='center';g.fillText('Loading Riverlands…',W/2,H/2);return;}let [cx,cy]=project(cam.x-rlO820,cam.y-rlO820),l=cx-W/Z/2-180,r=cx+W/Z/2+180,u=cy-H*.55/Z-180,v=cy+H*.45/Z+180;g.save();g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let f=1+Math.floor(t*1000/140)%6;for(let by=Math.floor(u/FY94)-1;by<=Math.ceil(v/FY94)+1;by++)for(let bx=Math.floor(l/FX94)-1;bx<=Math.ceil(r/FX94)+1;bx++)if(bx<0||by<0||bx>=rlW820||by>=rlH820)rlDraw820(g,'deepgrass',(bx-.5)*FX94,(by-.5)*FY94,FX94,FY94);riverWater919(g,l,r,u,v,f);visibleRaster919(g,rlGround820,-FX94/2,-FY94/2,rlGround820.width,rlGround820.height,cx,cy);visibleRaster919(g,rlImage820('shore822'),-FX94/2,-FY94/2,rlW820*FX94,rlH820*FY94,cx,cy);livingPaintGround900(g,'river',rlW820,rlH820,FX94,FY94,'river',(x,y)=>riverGrass903(x,y,1),cx,cy);drawBankGround903(g,cx,cy);rlWaterDecor821(g,l,r,u,v);rlStairsDraw820(g);for(let [x,y] of rlData820.falls)drawRiverFall848(g,x,y,t);for(let b of rlData820.bridges){rlBridgeDraw820(g,b);riverBridge903(g,b);}lightRaster931(g,'river',cx,cy);wildlingsPaint909(g,t,'river');let near=(x,y)=>x*FX94>=l&&x*FX94<=r&&y*FY94>=u&&y*FY94<=v;for(let o of rlData820.props)if(near(o.x,o.y)&&groundProp8558(o))rlProp820(g,o);let items=rlData820.props.filter(o=>near(o.x,o.y)&&!groundProp8558(o)).map(o=>({...o,k:'prop'}));for(let b of rlData820.bridges)items.push({k:'rail821',b,x:b[0],y:b[3]+.48});for(let o of rlServices820.filter(o=>['camp','merchant','lodge904'].includes(o.id)))items.push({...o,x:o.x-rlO820,y:o.y-rlO820,k:'npc'});let roadActors=roadRenderActors843().filter(o=>near(o.x,o.y));for(let o of roadActors)if(o.k==='roadPoint843'&&o.kind==='sluice')roadActor843(g,o,o.x*FX94,o.y*FY94,t);items.push(...roadActors.filter(o=>!(o.k==='roadPoint843'&&o.kind==='sluice')),...treasureActors848('river').map(o=>({...o,x:o.x-rlO820,y:o.y-rlO820})).filter(o=>near(o.x,o.y)));for(let o of wild)if(available(o)&&near(o.x-rlO820,o.y-rlO820))items.push({...o,x:o.x-rlO820,y:o.y-rlO820,k:'wild'});items.push({...p,x:p.x-rlO820,y:p.y-rlO820,k:'hero'});if(companionOn||companionFx)items.push({...pet,x:pet.x-rlO820,y:pet.y-rlO820,k:'pet'});items.sort((a,b)=>a.y-b.y||a.x-b.x);for(let o of items){let x=o.x*FX94,y=o.y*FY94;if(o.k==='treasure848')drawTreasure848(g,o,x,y,t);else if(o.k==='rail821')rlBridgeDraw820(g,o.b,true);else if(o.k==='prop'){if(o.asset==='chest'){let id=o.y<10?'heights':'reeds',opened=!!rlState820().loot[id];if(!questChestDraw8511(g,'Silver_Banded_Chest','river_'+id,opened,x,y))rlProp820(g,{...o,asset:opened?'chest_open':'chest'});}else rlProp820(g,o);}else if(o.k==='roadNPC843'||o.k==='roadPoint843')roadActor843(g,o,x,y,t);else if(o.k==='hero')hero(g,x,y,moving);else if(o.k==='pet')paintCompanion84(g,pet,x,y);else if(o.k==='wild')monster(g,o.id,x,y-bridgeLift847(o.x+rlO820,o.y+rlO820),.65,o.face,o.phase,o.moving,false,testDirection(o));else{if(o.k==='npc'&&o.id==='camp')questServiceDraw8512(g,'Expedition_Campsite_Marker',x+34,y,42);drawNPCArt(g,{...o,id:'rl_person_'+o.id},x-25,y-59,50,60,serviceFacing8602(o,rlO820,rlO820),0);}}
+function rlRender820(t,moving){nameplates=[];g.fillStyle='#315b66';g.fillRect(0,0,W,H);if(!rlReady820){g.fillStyle='#e4f3d7';g.font='bold 18px system-ui';g.textAlign='center';g.fillText('Loading Riverlands…',W/2,H/2);return;}let [cx,cy]=project(cam.x-rlO820,cam.y-rlO820),l=cx-W/Z/2-180,r=cx+W/Z/2+180,u=cy-H*.55/Z-180,v=cy+H*.45/Z+180;g.save();g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let f=1+Math.floor(t*1000/140)%6;for(let by=Math.floor(u/FY94)-1;by<=Math.ceil(v/FY94)+1;by++)for(let bx=Math.floor(l/FX94)-1;bx<=Math.ceil(r/FX94)+1;bx++)if(bx<0||by<0||bx>=rlW820||by>=rlH820)rlDraw820(g,'deepgrass',(bx-.5)*FX94,(by-.5)*FY94,FX94,FY94);riverWater919(g,l,r,u,v,f,t);visibleRaster919(g,rlGround820,-FX94/2,-FY94/2,rlGround820.width,rlGround820.height,cx,cy);visibleRaster919(g,rlImage820('shore822'),-FX94/2,-FY94/2,rlW820*FX94,rlH820*FY94,cx,cy);livingPaintGround900(g,'river',rlW820,rlH820,FX94,FY94,'river',(x,y)=>riverGrass903(x,y,1),cx,cy);drawBankGround903(g,cx,cy);rlWaterDecor821(g,l,r,u,v);rlStairsDraw820(g);for(let [x,y] of rlData820.falls)if(x*FX94+125>=l&&x*FX94-125<=r&&y*FY94+65>=u&&y*FY94-280<=v)drawRiverFall848(g,x,y,t);for(let b of rlData820.bridges){rlBridgeDraw820(g,b);riverBridge903(g,b);}lightRaster931(g,'river',cx,cy);wildlingsPaint909(g,t,'river');let near=(x,y)=>x*FX94>=l&&x*FX94<=r&&y*FY94>=u&&y*FY94<=v;for(let o of rlData820.props)if(near(o.x,o.y)&&groundProp8558(o))rlProp820(g,o);let items=rlData820.props.filter(o=>near(o.x,o.y)&&!groundProp8558(o)).map(o=>({...o,k:'prop'}));for(let b of rlData820.bridges)items.push({k:'rail821',b,x:b[0],y:b[3]+.48});for(let o of rlServices820.filter(o=>['camp','merchant','lodge904'].includes(o.id)))items.push({...o,x:o.x-rlO820,y:o.y-rlO820,k:'npc'});let roadActors=roadRenderActors843().filter(o=>near(o.x,o.y));for(let o of roadActors)if(o.k==='roadPoint843'&&o.kind==='sluice')roadActor843(g,o,o.x*FX94,o.y*FY94,t);items.push(...roadActors.filter(o=>!(o.k==='roadPoint843'&&o.kind==='sluice')),...treasureActors848('river').map(o=>({...o,x:o.x-rlO820,y:o.y-rlO820})).filter(o=>near(o.x,o.y)));for(let o of wild)if(available(o)&&near(o.x-rlO820,o.y-rlO820))items.push({...o,x:o.x-rlO820,y:o.y-rlO820,k:'wild'});items.push({...p,x:p.x-rlO820,y:p.y-rlO820,k:'hero'});if(companionOn||companionFx)items.push({...pet,x:pet.x-rlO820,y:pet.y-rlO820,k:'pet'});items.sort((a,b)=>a.y-b.y||a.x-b.x);for(let o of items){let x=o.x*FX94,y=o.y*FY94;if(o.k==='treasure848')drawTreasure848(g,o,x,y,t);else if(o.k==='rail821')rlBridgeDraw820(g,o.b,true);else if(o.k==='prop'){if(o.asset==='chest'){let id=o.y<10?'heights':'reeds',opened=!!rlState820().loot[id];if(!questChestDraw8511(g,'Silver_Banded_Chest','river_'+id,opened,x,y))rlProp820(g,{...o,asset:opened?'chest_open':'chest'});}else rlProp820(g,o);}else if(o.k==='roadNPC843'||o.k==='roadPoint843')roadActor843(g,o,x,y,t);else if(o.k==='hero')hero(g,x,y,moving);else if(o.k==='pet')paintCompanion84(g,pet,x,y);else if(o.k==='wild')monster(g,o.id,x,y-bridgeLift847(o.x+rlO820,o.y+rlO820),.65,o.face,o.phase,o.moving,false,testDirection(o));else{if(o.k==='npc'&&o.id==='camp')questServiceDraw8512(g,'Expedition_Campsite_Marker',x+34,y,42);drawNPCArt(g,{...o,id:'rl_person_'+o.id},x-25,y-59,50,60,serviceFacing8602(o,rlO820,rlO820),0);}}
  g.restore();for(let o of rlServices820)if(Math.hypot(o.x-p.x,o.y-p.y)<4.2)nameplate(o.x*FX94,o.y*FY94-55,o.name,'#ffe8b5',12);drawCloudCoverage813(g,t,cx,cy);tideGrade804(g,t);rlFog820(t,rlO820,rlO820,rlW820,rlH820);}
 drawWorld=(t,moving)=>{if(rlActive820())return rlRender820(t,moving);rlBase820.drawWorld(t,moving);if(vfActive806()&&!rbFloor813){rlFog820(t,0,0,56,44);}else if(crActive816())rlFog820(t,crOffset816-fenO885,crOffset816,crData816.width+fenO885,36);else if(tiActive809())rlFog820(t,0,0,41,43);else if(vfRegion806==='tidewake'&&!rbFloor813&&!dungeonActive91)rlFog820(t,0,0,48,46);};
 function rlMap820(q,w,h,full=false){q.fillStyle='#132f39';q.fillRect(0,0,w,h);let s=Math.min((w-12)/rlW820,(h-24)/rlH820),x=(w-rlW820*s)/2,y=(h-rlH820*s)/2+6;if(!rlMini820){let c=document.createElement('canvas');c.width=rlW820;c.height=rlH820;let a=c.getContext('2d');for(let j=0;j<rlH820;j++)for(let i=0;i<rlW820;i++){a.fillStyle=rlData820.deck[j][i]?'#c59b62':rlData820.land[j][i]?(rlData820.mountain822[j][i]?'#857d6b':rlData820.forest822[j][i]?'#31593a':rlData820.paths[`${i},${j}`]?'#d2b880':'#5a944e'):'#286b91';a.fillRect(i,j,1,1);}rlMini820=c;}q.imageSmoothingEnabled=false;q.drawImage(rlMini820,x,y,rlW820*s,rlH820*s);q.fillStyle='#ffefc9';q.textAlign='center';q.font='bold '+(full?15:10)+'px system-ui';q.fillText('RIVERLANDS ROAD',w/2,full?18:12);for(let o of rlServices820){let xx=x+(o.x-rlO820+.5)*s,yy=y+(o.y-rlO820+.5)*s;E(q,xx,yy,full?3:2,full?3:2,'#ffe08c');if(full){q.font='bold 11px system-ui';q.fillStyle='#fff2cd';q.fillText(o.name.split(' · ')[0],xx,yy-7);}}for(let o of roadSurfaceObjects843.filter(roadObjectVisible843)){let xx=x+(o.x-rlO820+.5)*s,yy=y+(o.y-rlO820+.5)*s;E(q,xx,yy,full?3:1.5,full?3:1.5,roadNPC843.includes(o)?'#93dacf':'#d4a9ff');if(full&&roadNPC843.includes(o)){q.font='bold 10px system-ui';q.fillStyle='#d7f7e7';q.fillText(o.name,xx,yy+12);}}E(q,x+(p.x-rlO820+.5)*s,y+(p.y-rlO820+.5)*s,full?5:3,full?5:3,'#ff7c58');}
@@ -3127,8 +3127,24 @@ function collectTreasure848(o){if(picked.has(o.id)){say('This chest is empty.');
 const nearBase848=nearest;nearest=function(){let o=treasureNear848();return o?{...o,dungeonAction:true,name:picked.has(o.id)?'Opened treasure chest':'Open treasure chest'}:nearBase848();};
 const interactBase848=interact;interact=function(){if(mode==='world'&&!modal){let o=treasureNear848();if(o)return collectTreasure848(o);}return interactBase848();};$('interact').onclick=interact;$('mobileInteract').onclick=interact;
 // The river source is placed on the blocked northern cliff bank at (32,5–6), not in mid-river.
-function drawRiverFall848(q,x,y,t){let px=x*FX94,py=y*FY94,frame=1+Math.floor(t*1000/130)%4;for(let i=-2;i<=2;i++){let xx=px+i*FX94-FX94/2;if(Math.abs(i)===2&&banksSprite903(q,5,xx+FX94/2,py-FY94,FX94,2*FY94))continue;rlDraw820(q,'ridge_face',xx,py-3*FY94,FX94,2*FY94);rlDraw820(q,'ridge_rock',xx,py-2*FY94,FX94,FY94);}
-let top=py-2.58*FY94,ww=FX94*1.66;let course=[[px-FX94*.55,py-6.4*FY94],[px-FX94*.45,py-5.2*FY94],[px+FX94*.14,py-4.45*FY94],[px+FX94*.10,py-3.5*FY94],[px,top-4]];q.save();q.lineJoin='round';q.lineCap='round';L(q,course,'#394c4a',FX94*.95);L(q,course,'#28778a',FX94*.69);L(q,course,'#57a9ba',FX94*.48);for(let i=0;i<7;i++){let f=((t*.55+i/7)%1+1)%1,j=Math.max(0,Math.min(3,Math.floor(f*4))),u=f*4-j,xx=course[j][0]*(1-u)+course[j+1][0]*u,yy=course[j][1]*(1-u)+course[j+1][1]*u;L(q,[[xx-6,yy-3],[xx+5,yy+3]],'#b4e4e2',2);}q.restore();shadow(q,px,py+FY94*.62,ww*.64,FY94*.27);P(q,[[px-ww*.60,top-13],[px+ww*.60,top-13],[px+ww*.49,top+3],[px-ww*.49,top+3]],'#276e83','#4d6058');L(q,[[px-ww*.40,top-9],[px+ww*.39,top-9]],'#8ce0e3',2);rlDraw820(q,`animations/waterfall/frame_0${frame}`,px-ww/2,top,ww,3.2*FY94);for(let i=0;i<6;i++){let a=t*2.2+i,xx=px+Math.sin(a)*ww*.45,yy=py+FY94*.55+Math.cos(a)*7;E(q,xx,yy,6,2,'#dcfbff99');}riverSpray903(q,x,y,t);}
+// V9.0.43: one predecoded transparent waterfall atlas per Riverlands map.
+const fallCourses943=new Map();
+function drawRiverFall848(q,x,y,t){
+ const px=x*FX94,py=y*FY94,top=py-2.58*FY94,key=x+','+y;
+ let course=fallCourses943.get(key);
+ if(!course){
+  course=[[px-FX94*.55,py-6.4*FY94],[px-FX94*.45,py-5.2*FY94],[px+FX94*.14,py-4.45*FY94],[px+FX94*.10,py-3.5*FY94],[px,top-4]];
+  fallCourses943.set(key,course)
+ }
+ // The authored grey stone terrace already provides rock banks; don't repaint
+ // the superseded vertical timber-like ridge tiles over that coherent rockwork.
+ riverHeadwater9043(q,course,t);
+ const im=rlImages820.waterfall943;
+ if(im?.complete&&im.naturalWidth){
+  const frame=Math.floor(Math.max(0,t)*6.25)%8;
+  q.drawImage(im,(frame%4)*120,Math.floor(frame/4)*160,120,160,px-60,top-12,120,160)
+ }
+}
 function evoCharge848(q,e,f,x,y,sz,col,reduce){let d=EVO_REVEAL-f;if(d<0||d>6)return;let k=1-d/6;q.save();q.globalAlpha=.18+k*.36;q.strokeStyle=col;q.lineWidth=2+3*k;for(let i=0;i<(reduce?2:5);i++){let a=f*.75+i*1.26,r=sz*(.65+.12*i)*(1-.26*k);q.beginPath();q.ellipse(x,y,r,r*.58,a,0,Math.PI*1.62);q.stroke();}if(!reduce){for(let i=0;i<16;i++){let a=i*Math.PI/8+f*.12,r=sz*(1.1-k*.60),xx=x+Math.cos(a)*r,yy=y+Math.sin(a)*r*.72;L(q,[[xx,yy],[x+Math.cos(a)*sz*.36,y+Math.sin(a)*sz*.25]],i%3===0?'#fff5d9':col,1+k*2);}}q.restore();}
 function evoBurst848(q,e,f,x,y,sz,col,reduce){let dt=f-EVO_REVEAL;if(dt<0||dt>3.6)return;if(!e.bigReveal848){e.bigReveal848=true;if(sound&&!reduce){tone(130,62,.65,.055,'sine');tone(440,880,.72,.027,'triangle');}}q.save();let fade=Math.max(0,1-dt/2.8);for(let i=0;i<(reduce?2:4);i++){let t=dt-i*.16;if(t<0)continue;let r=sz*(.18+t*.75);evoRing85(x,y,r,r*.68,i%2?col:'#fff3ce',fade*.55,Math.max(1,4-t));}for(let i=0;i<(reduce?16:48);i++){let a=rand(i,848)*Math.PI*2,r=sz*(.32+dt*(.40+rand(i,849)*.3)),xx=x+Math.cos(a)*r,yy=y+Math.sin(a)*r*.72;q.globalAlpha=fade*.72;gem(q,xx,yy,2+rand(i,850)*4,i%4===0?'#fff4ce':col);}q.restore();}
 window.__battle848={eligible:itemEligible848,apply:applyItem848,inflict:statusInflict848,act:statusAct848,label:statusLabel848,award:teamAward848,chests:treasures848,collect:collectTreasure848};
@@ -14973,6 +14989,7 @@ const lodgeFee904=150,lodgeSeconds904=360,lodgeLevelLimit904=5,lodgeMaxLv904=100
 const lodgePath904={"45,24":"esw","46,24":"ew","47,24":"ew","48,24":"ew","49,24":"nw","49,23":"ns","49,22":"ns","49,21":"ns","49,20":"ns","49,19":"ns","49,18":"ns","49,17":"es","50,17":"ew","51,17":"nw","51,16":"ns","51,15":"ns","51,14":"ns","51,13":"es","52,13":"ew","53,13":"ew","54,13":"ew","55,13":"ew","56,13":"ew","57,13":"ew","58,13":"ew","59,13":"ew","60,13":"ew","61,13":"nw","61,12":"ns","61,11":"ns"};
 Object.assign(rlData820.paths,lodgePath904);
 rlData820.assets.lodge904='training904/lodge.png';
+rlData820.assets.waterfall943='riverlands943/waterfall.png';
 rlData820.assets.lodgePath904='training904/path.png';
 // No authored tree or low decoration is permitted to intrude onto the new path.
 for(const o of rlData820.props){
@@ -17047,20 +17064,47 @@ tideRenderBase8=function(q,cx,cy,t){
 };
 // The Riverlands animated texture repeats in the same authored 2x2 pattern.
 // A single clipped path uses the original image/frame with its original phase.
+// Calm river light: two phase-shifted wave fields baked to one repeatable atlas.
+// Keep the visible-row path and a single submitted fill for the water surface.
+const riverSurface9043=new Image(),riverSurfacePatterns9043=[];
+riverSurface9043.src='riverwater9043/surface.png';
+function riverPhase9043(t){return Math.floor((Number.isFinite(t)?Math.max(0,t):0)*6)%24;}
+function riverPattern9043(q,t){
+ if(!riverSurface9043.naturalWidth)return null;
+ const f=riverPhase9043(t);
+ let a=riverSurfacePatterns9043[f];
+ if(!a){
+  const c=document.createElement('canvas');c.width=192;c.height=160;
+  c.getContext('2d').drawImage(riverSurface9043,f%6*192,Math.floor(f/6)*160,192,160,0,0,192,160);
+  a=q.createPattern(c,'repeat');riverSurfacePatterns9043[f]=a;
+ }
+ return a;
+}
+function riverHeadwater9043(q,course,t){
+ q.save();q.lineJoin='round';q.lineCap='round';
+ L(q,course,'#394f54',FX94*1.10);
+ const pat=riverPattern9043(q,t);
+ q.translate(-FX94/2,-FY94/2);
+ q.beginPath();
+ for(let i=0;i<course.length;i++)q[i?'lineTo':'moveTo'](course[i][0]+FX94/2,course[i][1]+FY94/2);
+ q.lineWidth=FX94*.83;q.strokeStyle=pat||'#32758c';q.stroke();
+ q.restore();
+}
 const river919={patterns:new Map(),paths:new Map()};
-function riverWater919(q,l,r,u,v,f){
+function riverWater919(q,l,r,u,v,f,t){
+ const calm=riverPattern9043(q,t);
  let im=rlImages820['water823_'+((f-1)%6)];
- if(!im?.naturalWidth||typeof Path2D!=='function'){
+ if((!calm&&!im?.naturalWidth)||typeof Path2D!=='function'){
   for(let y=Math.max(0,Math.floor(u/FY94));y<=Math.min(rlH820-1,Math.ceil(v/FY94));y++)
    for(let x=Math.max(0,Math.floor(l/FX94));x<=Math.min(rlW820-1,Math.ceil(r/FX94));x++)if(rlData820.shoreCells823[y][x])rlWater820(q,x,y,f);
   return;
  }
- let e=river919.patterns.get(f);
- if(!e||e.im!==im){const c=document.createElement('canvas');c.width=FX94*2;c.height=FY94*2;let a=c.getContext('2d');a.imageSmoothingEnabled=false;a.drawImage(im,0,0,c.width,c.height,0,0,c.width,c.height);e={im,pattern:q.createPattern(c,'repeat')};river919.patterns.set(f,e)}
- if(!e.pattern)return;
+ let e=calm?null:river919.patterns.get(f);
+ if(!calm&&(!e||e.im!==im)){const c=document.createElement('canvas');c.width=FX94*2;c.height=FY94*2;let a=c.getContext('2d');a.imageSmoothingEnabled=false;a.drawImage(im,0,0,c.width,c.height,0,0,c.width,c.height);e={im,pattern:q.createPattern(c,'repeat')};river919.patterns.set(f,e)}
+ const surface=calm||e?.pattern;if(!surface)return;
  let x0=Math.max(0,Math.floor(l/FX94)),x1=Math.min(rlW820-1,Math.ceil(r/FX94)),y0=Math.max(0,Math.floor(u/FY94)),y1=Math.min(rlH820-1,Math.ceil(v/FY94));
  let path=boundedPath919(river919.paths,[x0,x1,y0,y1].join(','),()=>{let p=new Path2D();scanWater919(p,x0,x1,y0,y1,FX94,FY94,(x,y)=>rlData820.shoreCells823[y]?.[x]);return p});
- q.save();q.translate(-FX94/2,-FY94/2);q.fillStyle=e.pattern;q.fill(path);q.restore()
+ q.save();q.translate(-FX94/2,-FY94/2);q.fillStyle=surface;q.fill(path);q.restore()
 }
 // Small visible water chunks for Verdant: identical authored tiles and alpha.
 // Cache only active camera chunks/animation phase; release least recently used.
@@ -17856,12 +17900,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.42',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.43',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -18081,7 +18125,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.42';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.43';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
