@@ -19595,12 +19595,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.95',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.96',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19820,7 +19820,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.95';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.96';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -21399,8 +21399,9 @@ hvActors8590=function(){
  return rowanFilter982(a,o=>o===flameRowan8605&&(t===trialSteps8604.length&&(f===0||f===3)||o.step===trialSteps8604[t]));
 };
 const rowanLcBefore982=lcList8615,rowanShBefore982=shList8616,rowanCsBefore982=csList8617,rowanTrBefore982=trList8618,rowanSfBefore982=sfList8620;
-lcList8615=function(){const a=rowanLcBefore982(),s=lcSteps8615[lcStage8615()];return rowanFilter982(a,o=>o.step===s)};
-shList8616=function(){const a=rowanShBefore982(),s=shSteps8616[shStage8616()];return rowanFilter982(a,o=>o.step===s)};
+// V9.0.96: these reports intentionally reuse the opening Rowan actor. Match the resolved target, not the earlier step.
+lcList8615=function(){const a=rowanLcBefore982(),target=lcTarget8615();return rowanFilter982(a,o=>o===target)};
+shList8616=function(){const a=rowanShBefore982(),target=shTarget8616();return rowanFilter982(a,o=>o===target)};
 csList8617=function(){const a=rowanCsBefore982(),s=csSteps8617[csStage8617()];return rowanFilter982(a,o=>o.step===s)};
 trList8618=function(){const a=rowanTrBefore982(),s=trSteps8618[trStage8618()];return rowanFilter982(a,o=>o.step===s)};
 sfList8620=function(){const a=rowanSfBefore982(),s=sfCurrent8620();return rowanFilter982(a,o=>o.step===s)};
