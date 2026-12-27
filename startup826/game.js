@@ -19636,12 +19636,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.1.1',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.1.2',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96','9.0.97','9.0.98','9.0.99','9.1.0','9.1.1'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96','9.0.97','9.0.98','9.0.99','9.1.0','9.1.1','9.1.2'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19861,7 +19861,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.1.1';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.2';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -21854,13 +21854,31 @@ function fpActorArt984(o,kind){
   const crop=[frame*80,row*96,80,96];if(crop[0]+80>im.naturalWidth||crop[1]+96>im.naturalHeight)return null;return {im,crop,h:1.30}
  }
  if(!byId[o.id])return null;
- const sheet=testArt(o.id,'walk');
+ // Match the overhead renderer's authoritative asset AND its grid. In
+ // particular, the ten diagonal replacements are 192x384, not the
+ // older 144x192 early-creature sheets. Never crop the latter as 4x8.
+ const id=o.id,diag=diagonalWalk931[id],key=diag?.path||testArtData[byId[id].name.toLowerCase()]?.walk,
+  sheet=diag?diagonalImage931(id):testArt(id,'walk'),size=owCreatureSize918(id,!!o.fpFollower912)/FX94,
+  wing=owWing8653(id),lift=wing?size*.12:0;
  if(sheet?.naturalWidth){
-  const [cols,rows,row]=owLayout8653(o.id,testDirection(o)),cw=Math.floor(sheet.naturalWidth/cols),ch=Math.floor(sheet.naturalHeight/rows),frame=owFrame8653(o.id,o.phase,!!o.moving,cols),crop=[frame*cw,row*ch,cw,ch];
-  if(cw>0&&ch>0&&row>=0&&row<rows)return {im:sheet,crop,h:1.13}
+  const [cols,rows,row]=owLayout8653(id,testDirection(o)),cw=Math.floor(sheet.naturalWidth/cols),ch=Math.floor(sheet.naturalHeight/rows);
+  let frame=owFrame8653(id,o.phase,!!o.moving,cols),crop=[frame*cw,row*ch,cw,ch],extent=Math.max(cw,ch);
+  if(cw>0&&ch>0&&row>=0&&row<rows&&sheet.naturalWidth%cols===0&&sheet.naturalHeight%rows===0){
+   const meta=diag?.meta||owAtlasMeta8653[key];
+   if(meta&&meta[0]===sheet.naturalWidth&&meta[1]===sheet.naturalHeight&&meta[2]===cols&&meta[3]===rows){
+    const frames=meta[4][row]?.[3];if(frames&&!frames[frame])frame=frames.findIndex(Boolean);
+    if(frames?.[frame]){const [rx,ry,rw,rh]=frames[frame],feet=walkFeet930.walk[key]||walkFeet930.dragon[byId[id].name.toLowerCase()],cut=wing?rh:Math.max(1,Math.min(rh,(feet?.[row*cols+frame]??(ry+rh))-ry));crop=[frame*cw+rx,row*ch+ry,rw,cut];extent=owSheetExtent897(meta)}
+   }
+   return {im:sheet,crop,h:size*crop[3]/extent,lift};
+  }
  }
- const rect=creatureAtlasRects[creatureAtlasIndex[o.id]];
- if(rect&&creatureAtlas?.naturalWidth)return {im:creatureAtlas,crop:rect,h:.92};
+ // Wait for a dedicated diagonal sheet rather than briefly displaying a
+ // fractured older atlas. Other unavailable sheets may use intact art.
+ if(diag)return null;
+ const front=testArt(id,'front');
+ if(front?.naturalWidth&&front.naturalHeight)return {im:front,crop:[0,0,front.naturalWidth,front.naturalHeight],h:size*front.naturalHeight/Math.max(front.naturalWidth,front.naturalHeight),lift};
+ const rect=creatureAtlasRects[creatureAtlasIndex[id]];
+ if(rect&&creatureAtlas?.naturalWidth)return {im:creatureAtlas,crop:rect,h:size*rect[3]/Math.max(rect[2],rect[3]),lift};
  return null
 }
 
@@ -22112,7 +22130,7 @@ function fpPaint984(t,moving,f){
  const outdoor=forest?[]:pgOutdoor();const npcs=forest?[...fieldActors832(),...nestActors8607().filter(o=>o.name)]:[...quests.filter(tideQuestVisible872),...pierActors27(storyActors810()),...services.filter(o=>o.serviceAttendant8602),...outdoor.filter(o=>['champion','rowan','hub','researcher','ashton'].includes(o.kind))];
  for(const o of npcs)add(o,'npc',.72,null);
  for(const o of wild)if(available(o))add(o,'wild',.95,null);
- if(companionOn&&party[lead])add({...pet,id:party[lead].id},'wild',.95,null);
+ if(companionOn&&party[lead])add({...pet,id:party[lead].id,fpFollower912:true},'wild',.95,null);
  for(const o of outdoor)if(o.kind==='clue'){const im=pgImg('finale8629/tablet.png');if(im?.naturalWidth)add(o,'sprite',.65,im)}
  // Limit nearest visible props on lower-power TV; faraway silhouettes still
  // appear at the horizon when visible. No second overhead world render.
@@ -22129,7 +22147,7 @@ function fpPaint984(t,moving,f){
   let im=v.im,ww=worldW*s,hh=worldH*s;
   if(ww<2||hh<2)continue;
   let crop=null;
-  if(kind!=='sprite'){const art=fpActorArt984(o,kind);if(!art)continue;im=art.im;crop=art.crop;hh=art.h*s;ww=hh*crop[2]/crop[3]}
+  if(kind!=='sprite'){const art=fpActorArt984(o,kind);if(!art)continue;im=art.im;crop=art.crop;hh=Math.min(art.h*s,h*.90);ww=hh*crop[2]/crop[3];if(art.lift){fpBillboard983(f,im,screenX,foot-art.lift*s,ww,hh,z,pal,crop);continue}}
   fpBillboard983(f,im,screenX,foot,ww,hh,z,pal,crop)
  }
 }
