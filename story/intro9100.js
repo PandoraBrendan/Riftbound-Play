@@ -58,13 +58,27 @@
     if(i===0||i===2)meadow(g);else if(i===1)town(g);else if(i===3)lab(g);else if(i===4){meadow(g,true);prop(g,'circle',480,255,250);shade(g,'#24183e60','#100c2290');vignette(g)}else {g.fillStyle='#12324b';g.fillRect(0,0,W,H);cover(g,'dawn');}
     backs.set(i,c);return c
   }
-  function frameData(id){const im=ready(id);if(!im)return null;if(bounds.has(id))return bounds.get(id);let cw=Math.floor(im.width/4),ch=Math.floor(im.height/8);const c=document.createElement('canvas');c.width=im.width;c.height=im.height;let g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);let data;
-    try{data=g.getImageData(0,0,c.width,c.height).data}catch(e){return null}
-    const cells=[];let maxH=1;for(let r=0;r<8;r++)for(let f=0;f<4;f++){let l=cw,t=ch,rr=0,bb=0;for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){if(data[4*((r*ch+y)*c.width+f*cw+x)+3]>24){l=Math.min(l,x);rr=Math.max(rr,x+1);t=Math.min(t,y);bb=Math.max(bb,y+1)}}if(rr<=l||bb<=t){l=0;t=0;rr=cw;bb=ch}maxH=Math.max(maxH,bb-t);cells.push([f*cw+l,r*ch+t,rr-l,bb-t])}c.width=c.height=0;const value={im,cells,maxH};bounds.set(id,value);return value
+  // Bake the demonstrated variant into pixel data once. Canvas filter is not
+  // implemented consistently on mobile Safari, so do not rely on it.
+  function prismPixels(data){
+    for(let i=0;i<data.length;i+=4){
+      if(!data[i+3])continue;
+      const r=data[i]/255,g=data[i+1]/255,b=data[i+2]/255,max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;
+      if(delta<.045)continue; // retain neutral outlines/highlights
+      let h=max===r?((g-b)/delta)%6:max===g?(b-r)/delta+2:(r-g)/delta+4;
+      h=((h+58/60)%6+6)%6;
+      const sat=Math.min(1,delta/max*1.15),c=max*sat,x=c*(1-Math.abs(h%2-1)),m=max-c;
+      const rgb=h<1?[c,x,0]:h<2?[x,c,0]:h<3?[0,c,x]:h<4?[0,x,c]:h<5?[x,0,c]:[c,0,x];
+      data[i]=Math.round((rgb[0]+m)*255);data[i+1]=Math.round((rgb[1]+m)*255);data[i+2]=Math.round((rgb[2]+m)*255);
+    }
   }
-  function actor(id,x,y,height,dir=0,frame=0,bob=0,alpha=1,prism=false){const d=frameData(id);if(!d||alpha<=0)return;const facing=(dir%8+8)%8,row=id==='researcher'?[4,3,2,1,0,7,6,5][facing]:['male','female','rowan','lewis'].includes(id)?facing:[1,7,3,5,0,4,2,6][facing];let [sx,sy,sw,sh]=d.cells[row*4+(Math.floor(frame)%4+4)%4],scale=height/d.maxH,dw=Math.max(1,Math.round(sw*scale)),dh=Math.max(1,Math.round(sh*scale));
+  function frameData(id,prism=false){const im=ready(id);if(!im)return null;const key=prism?id+':prismatic':id;if(bounds.has(key))return bounds.get(key);let cw=Math.floor(im.width/4),ch=Math.floor(im.height/8);const c=document.createElement('canvas');c.width=im.width;c.height=im.height;let g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);let data,pixels;
+    try{pixels=g.getImageData(0,0,c.width,c.height);data=pixels.data;if(prism){prismPixels(data);g.putImageData(pixels,0,0)}}catch(e){return null}
+    const cells=[];let maxH=1;for(let r=0;r<8;r++)for(let f=0;f<4;f++){let l=cw,t=ch,rr=0,bb=0;for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){if(data[4*((r*ch+y)*c.width+f*cw+x)+3]>24){l=Math.min(l,x);rr=Math.max(rr,x+1);t=Math.min(t,y);bb=Math.max(bb,y+1)}}if(rr<=l||bb<=t){l=0;t=0;rr=cw;bb=ch}maxH=Math.max(maxH,bb-t);cells.push([f*cw+l,r*ch+t,rr-l,bb-t])}const painted=prism?c:im;if(!prism)c.width=c.height=0;const value={im:painted,cells,maxH};bounds.set(key,value);return value
+  }
+  function actor(id,x,y,height,dir=0,frame=0,bob=0,alpha=1,prism=false){const d=frameData(id,prism);if(!d||alpha<=0)return;const facing=(dir%8+8)%8,row=id==='researcher'?[4,3,2,1,0,7,6,5][facing]:['male','female','rowan','lewis'].includes(id)?facing:[1,7,3,5,0,4,2,6][facing];let [sx,sy,sw,sh]=d.cells[row*4+(Math.floor(frame)%4+4)%4],scale=height/d.maxH,dw=Math.max(1,Math.round(sw*scale)),dh=Math.max(1,Math.round(sh*scale));
     q.save();q.globalAlpha=alpha;q.fillStyle='#1e2c2460';q.beginPath();q.ellipse(Math.round(x),Math.round(y+1),Math.max(8,dw*.36),Math.max(3,dw*.12),0,0,Math.PI*2);q.fill();
-    if(prism)q.filter='hue-rotate(58deg) saturate(1.15)';q.drawImage(d.im,sx,sy,sw,sh,Math.round(x-dw/2),Math.round(y-dh-bob),dw,dh);q.restore();
+    q.drawImage(d.im,sx,sy,sw,sh,Math.round(x-dw/2),Math.round(y-dh-bob),dw,dh);q.restore();
   }
   const wob=(t,f=1,off=0)=>Math.sin((t*f+off)*Math.PI*2),walk=(t,f=5)=>Math.floor(t*f)%4;
   function orbit(id,t,cx,cy,rx,ry,period,height,phase=0){const a=(t/period+phase)*Math.PI*2,dx=-rx*Math.sin(a),dy=ry*Math.cos(a);const d=(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8;return {id,x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a),height,dir:d,frame:walk(t,6),bob:Math.abs(wob(t,3,phase))*3}}
@@ -109,7 +123,8 @@
   function begin(i,txt,seconds,onNext){if(failed||!init())return false;cancelAnimationFrame(raf);scene=i;copy=txt;duration=seconds*1000;next=onNext;elapsed=0;last=0;textSkip=false;revealed=-1;lastPercent=-1;lastPaint=-100;canvas.hidden=false;root().classList.add('storybook9100');
     document.getElementById('storyChapter9100').textContent='CHAPTER '+String(i+1).padStart(2,'0')+' / 06';
     showToggle();document.getElementById('storyProgressFill9100').style.width='0%';document.getElementById('storyText810').textContent=reduce.matches?copy:'';
-    for(const k of assetsByScene[i]||[])load(k);for(const k of assetsByScene[i+1]||[])load(k);active=true;raf=requestAnimationFrame(tick);return true
+    // Prioritize the Brookip sheet from the start so rapid chapter advances do not hide the study subject.
+    load('brookip');for(const k of assetsByScene[i]||[])load(k);for(const k of assetsByScene[i+1]||[])load(k);active=true;raf=requestAnimationFrame(tick);return true
   }
   function advance(){if(active&&revealed<copy.length){textSkip=true;revealed=copy.length;document.getElementById('storyText810').textContent=copy;return true}return false}
   function toggle(){auto=!auto;showToggle()}
