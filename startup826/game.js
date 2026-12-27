@@ -5078,7 +5078,7 @@ function skyRoamStep8543(o,wild,dt){
  if(!skyRoamLine8543(o,x,y,nx,ny,wild)||!chase&&Math.hypot(nx-px,ny-py)<.75){s.tx=x;s.ty=y;s.wait=.4;return;}
  o.x=nx+off;o.y=ny+off;s.moving=true;s.phase+=dt*8;s.dir8=heading8664(dx*48,dy*40,s.dir8??0);s.dir4=Math.abs(dx*48)>Math.abs(dy*40)?(dx>0?2:1):(dy>0?0:3);if(wild)o.walkDir930=walkHeading930(dx*48,dy*40,walkFacing930(o));
 }
-function skyRoamTick8543(dt){if(!skyActive8536()||mode!=='world'||modal||area840||tvPaused||flight8537||worldHandoff8519)return;dt=Math.max(0,Math.min(.1,dt));for(const o of skyEvents8536)if(o.npc&&!orderActors8540.includes(o)&&!['heal','market'].includes(o.id)&&o.orderRole!=='case'&&!['relay','manifest'].includes(o.stolenRole)&&!o.cloudObject8546)skyRoamStep8543(o,false,dt);for(const o of skyWild8536)if(o.id)skyRoamStep8543(o,true,dt);}
+function skyRoamTick8543(dt){if(!skyActive8536()||mode!=='world'||modal||area840||tvPaused||flight8537||worldHandoff8519)return;dt=Math.max(0,Math.min(.1,dt));for(const o of skyEvents8536)if(o.npc&&skyRowanVisible870(o)&&!orderActors8540.includes(o)&&!['heal','market'].includes(o.id)&&o.orderRole!=='case'&&!['relay','manifest'].includes(o.stolenRole)&&!o.cloudObject8546)skyRoamStep8543(o,false,dt);for(const o of skyWild8536)if(o.id)skyRoamStep8543(o,true,dt);}
 const orderWalk8543={scout:new Image(),handler:new Image()};orderWalk8543.scout.src='order8541/scout_m_walk8543.png';orderWalk8543.handler.src='order8541/handler_f_walk8543.png';
 const orderDrawBase8543=drawNPCArt;drawNPCArt=function(q,o,x,y,w=50,h=60,dir=0,frame=0){const im=orderWalk8543[o.orderRole];if(!im?.complete||!im.naturalWidth)return orderDrawBase8543(q,o,x,y,w,h,dir,frame);let row=[0,2,2,3,3,3,1,1][(dir+8)%8],dw=w*64/50,dh=h*72/60;q.save();q.imageSmoothingEnabled=false;drawGrounded930(q,im,(frame%4)*64,row*72,64,72,x+(w-dw)/2,y+h,dw,dh);q.restore();};
 // Menu direction handling is explicitly vertical, independent of the general spatial navigation.
@@ -10302,7 +10302,7 @@ function pgRuneCommit(o,choice){
 function pgHealer(i){if(i<0||i>7)return null;let o=pgOffset(i);return {region:'postgame8630_'+i,x:o+15,y:o+35.5,name:(i===7?'Hall of Ascendants':pgGuardians[i].sanctuary)+' · Recovery altar'}}
 function pgTalk(o){
  if(!o||!pgSame(o))return false;
- let el=questPanel(o.name,pgTitle),closeBtn=()=>{if(egData8632(o.id))qButton(el,'Character profile',()=>egProfile8632(o));qButton(el,'Leave',close);tvEnsure();return true};egPortrait8632(el,o);
+ let el=questPanel(o.name,pgTitle),closeBtn=()=>{if(egData8632(o.id)&&!(o.kind==='hub'&&!rowanHubHere982()))qButton(el,'Character profile',()=>egProfile8632(o));qButton(el,'Leave',close);tvEnsure();return true};if(o.kind==='hub'&&!rowanHubHere982())npcDialoguePortrait(el,{id:'cr_person_guild',name:'Guild expedition steward',gender:'male'});else egPortrait8632(el,o);
  if(o.kind==='ashton'){
   ashtonSplashImages964();
   const won=pgWon(o.id),lv=pgLevel8634(o);
@@ -10312,7 +10312,7 @@ function pgTalk(o){
  }
  if(o.kind==='hub'){
   if(!pgStarted()){pgText(el,'Rowan: We’ve restored the seals, but I’ve learned that seven ancient sanctuaries are hidden across New Taured. The Guardians have withdrawn to test those who would bond with them. Eight elemental champions have also agreed to challenge us. I’m not going to let you become the strongest without a fight!');pgText(el,'Alison’s prototype Rift Resonator can safely bring a bonded Guardian, Luna, Violet or Vulkaroth into its Rift form for three actions in a single battle. It never forces a permanent transformation.');qButton(el,'Begin the Ascendant Expedition',()=>pgStart(o));}
-  else{pgText(el,'Rowan: The champions are waiting all across the region. The patches are also resonance keys. The Guardians won’t answer until you can prove you are worthy.');let row=pgRowNext();if(row?.id===pgRowan[0].id&&pgCount()>=row.need){pgText(el,'Rowan: It’s been a while since our first battle. Show me how much we’ve both grown!');qButton(el,'Battle Rowan',()=>pgTrainer(row));}qButton(el,'Open expedition ledger',pgLedger);if(pgCount()===8)qButton(el,'Enter the Hall of Ascendants',()=>{if(pgSame(o))pgEnter(7)});else pgText(el,'Hall of Ascendants: '+pgCount()+'/8 patches.');}
+  else{pgText(el,rowanHubHere982()?'Rowan: The champions are waiting all across the region. The patches are also resonance keys. The Guardians won’t answer until you can prove you are worthy.':'Guild steward: Rowan has gone ahead to his next expedition post. I will keep the ledger and Hall entrance open for you. The patches are also resonance keys; earn them to prove yourself to the Guardians.');let row=pgRowNext();if(row?.id===pgRowan[0].id&&pgCount()>=row.need){pgText(el,'Rowan: It’s been a while since our first battle. Show me how much we’ve both grown!');qButton(el,'Battle Rowan',()=>pgTrainer(row));}qButton(el,'Open expedition ledger',pgLedger);if(pgCount()===8)qButton(el,'Enter the Hall of Ascendants',()=>{if(pgSame(o))pgEnter(7)});else pgText(el,'Hall of Ascendants: '+pgCount()+'/8 patches.');}
   qButton(el,'Replay Homecoming',finCredits);return closeBtn()
  }
  if(o.kind==='researcher'){pgText(el,'I study the ancient Guardians and how their elemental traces reveal hidden sanctuaries. I can show you your research progress and the clues we have gathered.');qButton(el,'View Guardian research',()=>egResearch8632(o));pgSideMenu8634(el,o);return closeBtn()}
@@ -10359,7 +10359,7 @@ function pgDrawActor(q,o,x,y,t,inside=false){
  if(['champion','hub','rowan','high','warden','researcher','master','keeper','ashton'].includes(o.kind)){
   // Keep the overhead patch icon, not the obsolete ground circle under champions.
   
-  if(o.kind==='hub'||o.kind==='rowan'){if(!drawRowan8664(q,0,0,x-26,y-75,52,75))drawNPCArt(q,{id:'rowan',name:'Rowan',gender:'male'},x-25,y-65,50,65,0,0)}
+  if(o.kind==='hub'&&!rowanHubHere982()){drawNPCArt(q,{id:'cr_person_guild',name:'Guild expedition steward',gender:'male'},x-26,y-66,52,66,0,0)}else if(o.kind==='hub'||o.kind==='rowan'){if(!drawRowan8664(q,0,0,x-26,y-75,52,75))drawNPCArt(q,{id:'rowan',name:'Rowan',gender:'male'},x-25,y-65,50,65,0,0)}
   else if(o.kind==='warden'){dsShade(q,x,y,t,1.15);(inside?courtGlow954:dsGlow)(q,x,y-20,90,col,.35)}
   else {if(!egSprite8632(q,o,x,y,inside))drawNPCArt(q,{id:o.id,name:o.name,gender:o.gender||'male',design:(o.i||0)%6},x-29,y-70,58,70,0,0);if(['high','champion'].includes(o.kind))pgDrawIcon(q,o.kind==='high'?pgImg('postgame8630/high_patch.png'):pgIcon(o.type),x,y-77,23,23,pgWon(o.id)?.45:1)}
  }else if(['optionalSurvey','optionalRelic'].includes(o.kind)){pgDrawIcon(q,pgImg(o.kind==='optionalSurvey'?'finale8629/tablet.png':'finale8629/ancient.png'),x,y,44);(inside?courtGlow954:dsGlow)(q,x,y-15,44,'#ead8a0',.18);}
@@ -11800,13 +11800,14 @@ function bolt957(q,x1,y1,x2,y2,p,seed,width,alpha,low){
 }
 function storm957(q,p,v){
  const {sx,sy,tx,ty,ground,hit,f,u,post,miss,S,tier,low,t,w,h,angle}=v,high=tier>=2,life=1-post,reduced=weatherReduced829.matches,r=Math.min(h*.27,(high?40:22)*S);
- // One soft exposure envelope per attack, never repeated strobe flashes.
- // Reduced-motion has no screen brightness change; reduced FX uses much lower amplitude.
- if(!reduced){
-  const before=f<hit?elementalEase957(Math.min(1,(f-.06)/Math.max(.1,hit-.06))):Math.max(0,1-post*3),
-    flash=miss?0:Math.max(0,1-Math.abs((f-hit)/.105)),dark=high?.20:.095;
-  q.save();q.globalAlpha=before*dark*(low?.42:1);q.fillStyle='#11172b';q.fillRect(-20,-20,w+40,h+40);
-  if(flash>0){q.globalAlpha=flash*(low?.10:high?.24:.16);q.fillStyle='#fff6b0';q.fillRect(-20,-20,w+40,h+40)}q.restore()
+ // Lightning must ONLY illuminate the existing arena. The former dark navy
+ // screen pass could look like a dropped/black frame, especially on TV.
+ // One eased warm pulse around the strike, with no dark pre-flash, inversion
+ // or repeated strobe. A miss or reduced-motion has no arena exposure change.
+ if(!reduced&&!miss){
+  const flash=f<=hit?elementalEase957((f-hit+.065)/.065):1-elementalEase957((f-hit)/.175);
+  if(flash>.001){q.save();q.globalCompositeOperation='source-over';q.globalAlpha*=flash*(low?.085:high?.22:.15);
+   q.fillStyle='#fff6b0';q.fillRect(-20,-20,w+40,h+40);q.restore()}
  }
  if(f<hit*.67){const charge=fxSin8654(f/(hit*.67));puff957(q,'storm',sx,sy,r*.75,.73*charge);
   const n=low?3:5;for(let j=0;j<n;j++){const a=j*2.399,dist=r*(.5+.28*charge);bolt957(q,sx,sy,sx+Math.cos(a)*dist,sy+Math.sin(a)*dist*.7,p,p.seed+j*17,1.2*S,charge*.62,true)}}
@@ -19258,12 +19259,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.81',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.82',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19483,7 +19484,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.81';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.82';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -21022,5 +21023,201 @@ pgDrawActor=function(q,o,x,y,t,inside=false){
  }
  q.restore();
 };
+
+// Rowan's itinerary is derived from existing quest flags. No save migration,
+// new quest gates, rewards or actor IDs. A scene is present only while its
+// own encounter is pending; completed/future copies are not collidable.
+const rowanMainPost982=()=>!!questState.__mainStoryComplete8629&&finCompleted();
+function rowanPerson982(o){return !!o&&(o.peopleRowan8591||o.roadId==='rowan'||/^Rowan(?:$|\s|·)/.test(o.name||''));}
+function rowanFilter982(list,keep){
+ if(!list.some(rowanPerson982))return list;
+ return list.filter(o=>!rowanPerson982(o)||!rowanMainPost982()&&keep(o));
+}
+const rowanRoadBefore982=roadObjectVisible843;
+function rowanRoadDue982(){
+ if(rowanMainPost982()||riftState812()?.seals?.Water)return false;
+ const a=road843(),t=tideState844(),d=deepState851(),r=rlState820();
+ // Three distinct duties, including the later threshold translation hand-in.
+ // Legacy completed/skipped rival flags are respected.
+ return !!(r.camp&&r.merchant&&(!t.rival||!a.reported&&(!a.met||a.inscription))||t.opened&&!d.rowan&&!d.complete);
+}
+roadObjectVisible843=function(o){return o?.roadId==='rowan'?rowanRoadDue982():rowanRoadBefore982(o)};
+function rowanSkyDue982(){
+ if(rowanMainPost982()||riftState812()?.seals?.Air)return false;
+ const s=skyStage8536();if(s===3)return true;if(s!==5)return false;
+ const f=flightStage8537();if(f===0||f===3)return true;
+ return f===4&&stolenStage8544()===1;
+}
+const rowanSkyVisibleBefore982=skyRowanVisible870;
+skyRowanVisible870=function(o){return o===flightRowan8537?rowanSkyDue982():rowanSkyVisibleBefore982(o)};
+function rowanAshDue982(){if(riftState812()?.seals?.Flame)return false;const s=peopleSteps8591[peopleStage8591()];return !!s&&s.target==='rowan';}
+const rowanAshListBefore982=ashActors8586;
+ashActors8586=function(){return rowanFilter982(rowanAshListBefore982(),o=>o===peopleRowan8591&&rowanAshDue982())};
+const rowanAwBefore982=awActors8592,rowanCdBefore982=cdActors8596,rowanEaBefore982=eaActors8601;
+awActors8592=function(){const a=rowanAwBefore982(),s=awSteps8592[awStage8592()];return rowanFilter982(a,o=>o.step===s)};
+cdActors8596=function(){const a=rowanCdBefore982(),s=cdSteps8596[cdStage8596()];return rowanFilter982(a,o=>o.step===s)};
+eaActors8601=function(){const a=rowanEaBefore982(),s=eaSteps8601[eaStage8601()];return rowanFilter982(a,o=>o.step===s)};
+const rowanHvBefore982=hvActors8590;
+hvActors8590=function(){
+ const a=rowanHvBefore982(),t=trialStage8604(),f=flameStage8605();
+ return rowanFilter982(a,o=>o===flameRowan8605&&(t===trialSteps8604.length&&(f===0||f===3)||o.step===trialSteps8604[t]));
+};
+const rowanLcBefore982=lcList8615,rowanShBefore982=shList8616,rowanCsBefore982=csList8617,rowanTrBefore982=trList8618,rowanSfBefore982=sfList8620;
+lcList8615=function(){const a=rowanLcBefore982(),s=lcSteps8615[lcStage8615()];return rowanFilter982(a,o=>o.step===s)};
+shList8616=function(){const a=rowanShBefore982(),s=shSteps8616[shStage8616()];return rowanFilter982(a,o=>o.step===s)};
+csList8617=function(){const a=rowanCsBefore982(),s=csSteps8617[csStage8617()];return rowanFilter982(a,o=>o.step===s)};
+trList8618=function(){const a=rowanTrBefore982(),s=trSteps8618[trStage8618()];return rowanFilter982(a,o=>o.step===s)};
+sfList8620=function(){const a=rowanSfBefore982(),s=sfCurrent8620();return rowanFilter982(a,o=>o.step===s)};
+// The Tidewake desk remains permanently accessible, but after the first
+// rivalry Rowan hands the desk to another Guild member rather than cloning.
+// The hub ID and all its authored actions stay intact, including Hall entry.
+function rowanHubHere982(){return !pgWon(pgRowan[0].id);}
+const rowanOutdoorBefore982=pgOutdoor;
+pgOutdoor=function(){
+ const name=rowanHubHere982()?'Rowan · Guild Expedition':'Guild expedition steward';
+ if(pgHub.name!==name){pgHub.name=name;pgOutdoorCache=null;}
+ return rowanOutdoorBefore982();
+};
+// A bounded, local walk-away uses actual movement collision checks once per
+// completed scene. It never mutates player state, sets locks, or saves a
+// temporary actor. Existing authored Tidewake/Nature Seal walks are untouched.
+let rowanSeen982=null,rowanDepart982=null,rowanWait982=0;
+function rowanRegion982(){
+ if(pgOn())return 'pg:'+pgIndex();
+ if(finOn())return 'fin:'+finArea();
+ if(rbFloor813)return 'root:'+rbFloor813;
+ if(homeActive8567())return 'home';
+ if(rlActive820())return 'river';
+ if(vfActive806())return 'verdant';
+ if(crActive816())return 'cross';
+ if(skyActive8536()){
+  if(flight8537)return 'air';
+  if(ashActive8586())return 'ash';
+  if(awActive8592())return 'aw';if(cdActive8596())return 'cd';if(eaActive8601())return 'ea';if(hvActive8590())return 'hv';
+  if(lcActive8615())return 'lc';if(shActive8616())return 'sh';if(csActive8617())return 'cs';if(trActive8618())return 'tr';if(sfActive8620())return 'sf';
+  if(p.x>=caveO843&&p.x<caveO843+47&&p.y>=caveO843&&p.y<caveO843+85)return 'sky';
+  return 'skyOther';
+ }
+ return homeTown8567()?'tide':'other';
+}
+function rowanScene982(region=rowanRegion982()){
+ const make=(o,ox=0,oy=0,key=o?.id)=>o&&{region,key:key||o.name,x:o.x+ox,y:o.y+oy};
+ if(rowanMainPost982()){
+  // Real Rowan only, never the steward. Hall actors are local coordinates.
+  if(region==='pg:7')return make(pgLocalActors().find(rowanPerson982),pgOffset(7),pgOffset(7));
+  if(region==='tide'||region==='cross'||region==='sky')return make(pgOutdoor().find(rowanPerson982));
+  return null;
+ }
+ if(region==='verdant'){
+  const s=mainStory811(),k=s?.step;
+  if(k==='rival832')return make(rivalField832);
+  if(['stone','omen','riftsearch'].includes(k))return make({x:31,y:8.8},0,0,'forest-circle');
+  if(['riftseal','riftready'].includes(k)&&!riftState812()?.root813?.seal)return make({x:32,y:5.8},0,0,'forest-rune');
+ }else if(region==='river'&&rowanRoadDue982())return make(rowan844());
+ else if(region==='sky'&&rowanSkyDue982())return make(flightRowan8537,caveO843,caveO843);
+ else if(region.startsWith('fin:')){
+  const s=finNow(),i=finArea();if(s?.kind==='rowan'&&s.a===i)return make(s,finOffset(i),finOffset(i),'fin:'+finStage());
+ }else{
+  let m;
+  switch(region){
+   case 'ash':m=[ashActors8586,ashX8586,ashY8586];break;
+   case 'aw':m=[awActors8592,awX8592,awY8592];break;
+   case 'cd':m=[cdActors8596,cdX8596,cdY8596];break;
+   case 'ea':m=[eaActors8601,eaX8601,eaY8601];break;
+   case 'hv':m=[hvActors8590,hvX8590,hvY8590];break;
+   case 'lc':m=[lcList8615,lcX8615,lcY8615];break;
+   case 'sh':m=[shList8616,shX8616,shY8616];break;
+   case 'cs':m=[csList8617,csX8617,csY8617];break;
+   case 'tr':m=[trList8618,trX8618,trY8618];break;
+   case 'sf':m=[sfList8620,sfX8620,sfY8620];break;
+  }
+  if(m)return make(m[0]().find(rowanPerson982),caveO843+m[1],caveO843+m[2]);
+ }
+ return null;
+}
+function rowanDepartPath982(s){
+ const start=[s.x,s.y],goal=[s.x+(s.x-p.x),s.y+(s.y-p.y)];
+ let vx=goal[0]-s.x,vy=goal[1]-s.y;if(Math.hypot(vx,vy)<.2){vx=0;vy=-1;}
+ const unit=Math.hypot(vx,vy);goal[0]=s.x+vx/unit*7;goal[1]=s.y+vy/unit*7;
+ // Greedy bounded eight-way walk. Every segment is sampled for centre and
+ // feet clearance; away from hero and already visited points. If the
+ // departing NPC's own home cell was collidable, allow stepping off it,
+ // only when a fully clear endpoint has been found.
+ let path=[start],seen=new Set([start.map(a=>Math.round(a*2)).join(',')]);
+ const dirs=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
+ function walk(x,y){return !blocked(x,y)&&!blocked(x+.11,y)&&!blocked(x-.11,y)&&!blocked(x,y+.11)&&!blocked(x,y-.11)}
+ function segment(a,b,first){
+  if(!walk(...b))return false;
+  for(let j=1;j<4;j++){let f=j/4,x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;
+   if(first&&Math.hypot(x-start[0],y-start[1])<.50)continue;if(!walk(x,y))return false;}
+  return true;
+ }
+ for(let i=0;i<8;i++){
+  const a=path[path.length-1],opts=[];
+  for(const [dx,dy] of dirs){let scale=.85/Math.hypot(dx,dy),b=[a[0]+dx*scale,a[1]+dy*scale],k=b.map(v=>Math.round(v*2)).join(',');
+   if(seen.has(k)||Math.hypot(b[0]-p.x,b[1]-p.y)<.72||!segment(a,b,i===0))continue;
+   const d=Math.hypot(b[0]-goal[0],b[1]-goal[1]),far=Math.hypot(b[0]-p.x,b[1]-p.y);
+   opts.push({b,k,score:d-far*.18});}
+  opts.sort((a,b)=>a.score-b.score);if(!opts.length)break;
+  const o=opts[0];seen.add(o.k);path.push(o.b);
+ }
+ return path;
+}
+function rowanDepartStart982(s){
+ // Only the active scene near the player may leave. Never generate a second
+ // apparition on a different map or during the original dedicated cutscenes.
+ if(!s||Math.hypot(s.x-p.x,s.y-p.y)>6||rbRowan870||rowanWalk811)return;
+ const path=ashWork8600(()=>rowanDepartPath982(s));
+ if(path.length<2)return;
+ rowanDepart982={...s,path,i:1,phase:0,dir:4,alpha:1,age:0};
+ lastPaint=-Infinity;
+}
+function rowanTick982(dt){
+ if(mode!=='world'||tvPaused||transport84||area840||worldHandoff8519||flight8537)return;
+ rowanWait982+=dt;
+ if(!rowanDepart982&&rowanWait982<.20)return;
+ const region=rowanRegion982();
+ if(rowanSeen982&&rowanSeen982.region!==region)rowanSeen982=null;
+ if(rowanDepart982&&rowanDepart982.region!==region)rowanDepart982=null;
+ if(rowanWait982>=.20){rowanWait982=0;
+  const s=rowanScene982(region);
+  // A directly continuing Rowan conversation remains one continuous scene.
+  // Any new encounter in the same region wins immediately over a transient.
+  if(s)rowanDepart982=null;
+  if(!s&&rowanSeen982&&rowanSeen982.region===region&&!modal)rowanDepartStart982(rowanSeen982);
+  if(s||!modal)rowanSeen982=s;
+ }
+ const a=rowanDepart982;if(!a||modal)return;
+ a.age+=dt;let left=dt*110;
+ while(left>0&&a.i<a.path.length){const b=a.path[a.i],dx=b[0]-a.x,dy=b[1]-a.y,len=Math.hypot(dx*48,dy*40);if(len<.001){a.i++;continue;}
+  const d=Math.min(left,len),f=d/len;a.x+=dx*f;a.y+=dy*f;a.dir=heading8664(dx*48,dy*40,a.dir);a.phase+=d/16.5;left-=d;if(d>=len-.001)a.i++;
+ }
+ if(a.i>=a.path.length)a.alpha=Math.max(0,a.alpha-dt*3);
+ else if(a.i===a.path.length-1)a.alpha=Math.min(a.alpha,.25+.75*Math.min(1,Math.hypot(a.x-a.path[a.i][0],a.y-a.path[a.i][1])/.85));
+ if(a.alpha<=0||a.age>5.5){rowanDepart982=null;lastPaint=-Infinity;}
+}
+function rowanDeparturePaint982(){
+ const a=rowanDepart982;if(!a||a.region!==rowanRegion982()||a.alpha<=0||!storyRowanSprite810.naturalWidth)return;
+ if(rowanScene982(a.region)){rowanDepart982=null;return;}
+ // Safe overlay after existing depth pass; actor itself is noninteractive.
+ // Camera coordinate convention of all listed exterior and dungeon maps.
+ const x=W/2+(a.x-cam.x)*48*Z,y=H*.55+(a.y-cam.y)*40*Z-(a.region==='sky'?skyBridgeLift8562(a.x-caveO843,a.y-caveO843)*Z:0);
+ if(x< -60*Z||x>W+60*Z||y< -60*Z||y>H+80*Z){rowanDepart982=null;return;}
+ g.save();g.globalAlpha*=a.alpha;drawRowan8664(g,a.dir,Math.floor(a.phase)%4,Math.round(x-26*Z),Math.round(y-74.5*Z),52*Z,78*Z);g.restore();
+}
+const rowanTickBefore982=storyTick811;
+storyTick811=function(dt){rowanTickBefore982(dt);rowanTick982(dt)};
+const rowanPaintBefore982=drawWorld;
+drawWorld=function(t,moving){const v=rowanPaintBefore982(t,moving);if(mode==='world')rowanDeparturePaint982();return v};
+const rowanResetBefore982=resetGame,rowanLoadBefore982=load,rowanBeginBefore982=beginWorld;
+function rowanClear982(){rowanSeen982=null;rowanDepart982=null;rowanWait982=0;}
+resetGame=function(...a){rowanClear982();return rowanResetBefore982(...a)};
+load=function(...a){rowanClear982();return rowanLoadBefore982(...a)};
+beginWorld=function(...a){rowanClear982();return rowanBeginBefore982(...a)};
+// Capture the actual visible encounter at interaction time as well as world
+// ticks; fast confirm presses cannot skip the departure bookkeeping.
+const rowanInteractBefore982=interact;
+interact=function(...a){if(mode==='world'&&!modal&&!area840){const s=rowanScene982();if(s&&Math.hypot(s.x-p.x,s.y-p.y)<3.2)rowanSeen982=s;}return rowanInteractBefore982(...a)};
+$('interact').onclick=$('mobileInteract').onclick=interact;
 
 })();
