@@ -1917,7 +1917,7 @@ function createInstagram939(){
  return a;
 }
 configureInstagram939($('titleInstagram939'));
-function pauseSettings811(){const el=pausePanel811('settings','Settings','Choose an option · Back to more options',[
+function pauseSettings811(){const el=pausePanel811('settings','Settings','Choose an option · Back to Options',[
  ['Music: '+(musicOn?'On':'Off'),b=>{$('musicToggle').click();pauseSetLabel8550(b,'Music: '+(musicOn?'On':'Off'));},'music'],
  ['Sound effects: '+(sound?'On':'Off'),b=>{$('sound').click();pauseSetLabel8550(b,'Sound effects: '+(sound?'On':'Off'));},'sound'],
  [$('worldQualitySetting').textContent,b=>{cycleWorldQuality();pauseSetLabel8550(b,$('worldQualitySetting').textContent);},'graphics'],
@@ -1926,12 +1926,31 @@ function pauseSettings811(){const el=pausePanel811('settings','Settings','Choose
  ]);
  if(el){const list=el.querySelector('.pauseList811');list.insertBefore(createInstagram939(),list.lastElementChild);}
 }
-function pauseExit811(){let entries=[];if(tiActive809())entries.push(['Return to Tidewake',()=>pauseRoute811(tiLeave809),'home']);entries.push(
- ['Save & exit to title',()=>pauseRoute811(()=>$('toTitle').click()),'exit'],
+function pauseExit811(){
+ let entries=[['Resume',close,'play']];
+ // Emergency recovery remains immediately visible when it is actually
+ // required. Neither the availability predicate nor rescue logic changes.
+ if(skyRescueAvailable8554())entries.push(['Emergency return to Elara',skyRescuePanel8554,'home']);
+ if(tiActive809())entries.push(['Return to Tidewake',()=>pauseRoute811(tiLeave809),'home']);
+ entries.push(
+ ['Quest Journal',()=>pauseRoute811(openQuests),'journal'],
+ ['Map',()=>pauseRoute811(()=>open('map')),'map'],
+ ['Egg Nursery',()=>pauseRoute811(eggPanel8558),'journal'],
+ ['Creature storage',()=>pauseRoute811(()=>open('storage')),'journal'],
  ['Save expedition',()=>pauseRoute811(()=>save()),'save'],
- ['Multiplayer',mpPanel8614,'more'],['Wardrobe',()=>pauseRoute811(wardrobe24),'idcard'],['Supporter shop',shopPanel911,'bag'],['Settings',pauseSettings811,'settings'],['Back',pauseMain811,'back']);pausePanel811('exit','More options','Save, settings and return to title · Back to menu',entries);}
+ ['Save & exit to title',()=>pauseRoute811(()=>$('toTitle').click()),'exit'],
+ ['Wardrobe',()=>pauseRoute811(wardrobe24),'idcard'],
+ ['Supporter shop',shopPanel911,'bag'],['Settings',pauseSettings811,'settings'],
+ ['Back',pauseMain811,'back']);
+ pausePanel811('exit','Options','Exploration, save and settings · Back to pause',entries);
+}
 function pauseMain811(){pausePanel811('main','Paused',tiActive809()?'Testing island · D-pad / confirm':'D-pad / confirm · Back to resume',[
- ['Resume',close,'play'],['Creature Journal',()=>pauseRoute811(()=>open('journal')),'journal'],['Quest Journal',()=>pauseRoute811(openQuests),'journal'],['Critterdex',()=>pauseRoute811(()=>openPedia84()),'dex'],['Map',()=>pauseRoute811(()=>open('map')),'map'],['Bag',()=>pauseRoute811(()=>open('supplies')),'bag'],['ID Card',()=>idCardOpen8631('pause'),'idcard'],['Egg Nursery',()=>pauseRoute811(eggPanel8558),'journal'],...(skyRescueAvailable8554()?[['Emergency return to Elara',skyRescuePanel8554,'home']]:[]),['More ›',pauseExit811,'more']
+ ['Critterdex',()=>pauseRoute811(()=>openPedia84()),'dex'],
+ ['Party',()=>pauseRoute811(()=>open('journal')),'journal'],
+ ['ID',()=>idCardOpen8631('pause'),'idcard'],
+ ['Bag',()=>pauseRoute811(()=>open('supplies')),'bag'],
+ ['Multiplayer',()=>pauseRoute811(mpPanel8614),'more'],
+ ['Options',pauseExit811,'settings']
  ]);}
 tvMenu=function(){if(mode!=='world'||modal)return;pauseMain811();};
 // Use the existing gamepad navigation; back steps up only within these new panels.
@@ -8331,7 +8350,7 @@ function mpPanel8614(){
   else if(cloud&&mp8614.roomCode){let share=line('Private room code: '+mp8614.roomCode+' · Share it with your friends.');share.style.cssText='font-weight:bold;letter-spacing:.04em;color:#ffe1a2';line('Walk near someone in this room to interact. The room stays open while anyone is connected.')}
   else line(cloud?'Online room · Secure connection':'Local room · '+mp8614.host+' · Walk near another player and interact.');
   let roster=line(mpRoster8614());roster.id='mp8614Roster';roster.style.cssText='white-space:pre-line;line-height:1.6;overflow-wrap:anywhere';
-  qButton(el,'Resume adventure',close);qButton(el,'Leave room',()=>{mpLeave8614();mp8614.roomChoice='home';mpPanel8614()});qButton(el,'Back',pauseExit811);tvEnsure();return
+  qButton(el,'Resume adventure',close);qButton(el,'Leave room',()=>{mpLeave8614();mp8614.roomChoice='home';mpPanel8614()});qButton(el,'Back',pauseMain811);tvEnsure();return
  }
  const choose=document.createElement('div');el.append(choose);
  for(const [network,label] of [['cloud','Online Multiplayer'],['lan','Local Multiplayer']]){
@@ -8344,7 +8363,7 @@ function mpPanel8614(){
   qButton(el,'Create private room',()=>{mp8614.networkSelected=true;mp8614.roomChoice='create';mp8614.code='';mp8614.field='code';mpPanel8614()});
   qButton(el,'Join private room',()=>{mp8614.networkSelected=true;mp8614.roomChoice='join';mp8614.code='';mp8614.field='code';mpPanel8614()});
   if(mp8614.socket&&!mp8614.joined)qButton(el,'Cancel connection',()=>{mpLeave8614('Connection cancelled.');mpPanel8614()});
-  qButton(el,'Back',pauseExit811);tvEnsure();return
+  qButton(el,'Back',pauseMain811);tvEnsure();return
  }
  if(cloud&&mp8614.roomChoice==='create')line('Create a private room. Leave the code blank to generate one, or enter any available six digits. Codes are for casual play, not account protection.');
  else if(cloud)line('Enter the six-digit code your friend shared. The room must already be active.');
@@ -8363,9 +8382,17 @@ function mpPanel8614(){
   qButton(el,'Create using entered code',()=>{if(!/^\d{6}$/.test(mp8614.code)){mpStatus8614('Enter exactly six digits.');return}mpConnect8614('create')})
  }else qButton(el,cloud?'Join private room':'Join local room',()=>mpConnect8614(cloud?'join':'lan'));
  if(mp8614.socket&&!mp8614.joined)qButton(el,'Cancel connection',()=>{mpLeave8614('Connection cancelled.');mpPanel8614()});
- qButton(el,cloud?'Back to online choices':'Back',()=>{if(cloud){mpLeave8614();mp8614.roomChoice='home';mpPanel8614()}else pauseExit811()});tvEnsure()
+ qButton(el,cloud?'Back to online choices':'Back',()=>{if(cloud){mpLeave8614();mp8614.roomChoice='home';mpPanel8614()}else pauseMain811()});tvEnsure()
 }
 
+const pauseMpAction986=tvAction;
+tvAction=function(a){
+ if(mode==='world'&&modal==='quests'&&!tvPaused&&['back','menu','options'].includes(a)&&$('mp8614Status')){
+  const buttons=Array.from($('overlayBody').querySelectorAll('button')),back=buttons.find(b=>b.textContent==='Back to online choices')||buttons.find(b=>b.textContent==='Back');
+  if(back){back.click();tvEnsure();return}
+ }
+ return pauseMpAction986(a)
+};
 const mpOriginalInteract8614=interact;
 interact=function(){if(mode==='world'&&!modal&&!area840){let other=mpNearby8614();if(other){let el=questPanel(other.name,'Nearby adventurer · Multiplayer alpha','menu');qButton(el,'Wave hello',()=>{mpSend8614({type:'wave',target:other.id});close();});qButton(el,'Challenge to PvP',()=>mpInvite8615('duel',other.id));if(mp8614.network!=='cloud')qButton(el,'Trade creatures',()=>mpInvite8615('trade',other.id));if(mpSocial8615||mpPending8615())qButton(el,'Open PvP / Trade session',mpSocialPanel8615);qButton(el,'Interact with surroundings instead',()=>{close();mpOriginalInteract8614();});qButton(el,'Back',close);tvEnsure();return;}}return mpOriginalInteract8614();};$('interact').onclick=interact;$('mobileInteract').onclick=interact;
 const mpOriginalHero8614=hero;
@@ -8472,7 +8499,7 @@ window.__riftDesktop8617={desktopActive8617,desktopPage8617,desktopReveal8617,de
 
 // V8.6.18: touch-first pause panel; retain controller and desktop focus behaviour.
 const mobilePauseBase8618=pausePanel811;
-pausePanel811=function(page,title,sub,entries){let mobile=!tvNative&&matchMedia('(pointer:coarse) and (orientation:landscape)').matches;let el=mobilePauseBase8618(page,title,mobile?(page==='main'?'Tap an option · Resume to return':page==='exit'?'Tap an option · Back returns to pause':'Tap a setting · Back returns to More'):sub,entries);if(el&&mobile){$('overlay').scrollTop=0;}return el;};
+pausePanel811=function(page,title,sub,entries){let mobile=!tvNative&&matchMedia('(pointer:coarse) and (orientation:landscape)').matches;let el=mobilePauseBase8618(page,title,mobile?(page==='main'?'Tap an option · Close to resume':page==='exit'?'Tap an option · Back returns to pause':'Tap a setting · Back returns to Options'):sub,entries);if(el&&mobile){$('overlay').scrollTop=0;}return el;};
 // Mobile R2: avoid controller-style auto-scroll during touch selection and stale pause shell on submenus.
 const touchLayoutR2=()=>!tvNative&&document.documentElement.classList.contains('rbTouch8618')&&matchMedia('(orientation:landscape) and (max-height:600px)').matches;
 const touchQuestBaseR2=questPanel;questPanel=function(...a){if(touchLayoutR2())$('overlay').classList.remove('pauseOverlay811');let el=touchQuestBaseR2(...a);if(touchLayoutR2()){$('overlay').scrollTop=0;el.scrollTop=0;}return el;};
@@ -19272,12 +19299,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.85',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.86',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19497,7 +19524,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.85';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.86';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -21845,4 +21872,18 @@ beginWorld=function(...args){
 const restoreActionBefore984=tvAction;
 tvAction=function(a){if(restoreSession984&&a==='back'){restoreFail984(restoreSession984,'Restore cancelled. Your expedition has been kept unchanged.');return}return restoreActionBefore984(a)};
 
+
+const pauseHeaderClose986=$('close').onclick;
+$('close').onclick=function(e){
+ if(mode==='world'&&modal==='pause811'){
+  if(pausePage811==='exit'){pauseMain811();tvEnsure();return}
+  if(pausePage811==='settings'||pausePage811==='shop911'){pauseExit811();tvEnsure();return}
+  if(pausePage811==='shopDetail911'){shopPanel911();tvEnsure();return}
+ }
+ if(mode==='world'&&modal==='quests'&&$('mp8614Status')){
+  const buttons=Array.from($('overlayBody').querySelectorAll('button')),back=buttons.find(b=>b.textContent==='Back to online choices')||buttons.find(b=>b.textContent==='Back');
+  if(back){back.click();tvEnsure();return}
+ }
+ return pauseHeaderClose986?.call(this,e)
+};
 })();
