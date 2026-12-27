@@ -19259,12 +19259,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.82',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.83',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19484,7 +19484,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.82';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.83';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -21219,5 +21219,213 @@ beginWorld=function(...a){rowanClear982();return rowanBeginBefore982(...a)};
 const rowanInteractBefore982=interact;
 interact=function(...a){if(mode==='world'&&!modal&&!area840){const s=rowanScene982();if(s&&Math.hypot(s.x-p.x,s.y-p.y)<3.2)rowanSeen982=s;}return rowanInteractBefore982(...a)};
 $('interact').onclick=$('mobileInteract').onclick=interact;
+
+
+// V9.0.83 prototype: optional, transient first-person projection in Tidewake only.
+// No save fields, new map data, imported art, collision, combat or quest changes.
+const fp983={on:false,yaw:0,at:0,c:null,q:null,buf:null,tex:null,roles:null,z:null,top:null,actor:null,aq:null,draws:0};
+const fpMaterials983=[
+ ['grass_light','grass_light',[104,156,72]],['grass_dark','grass_dark',[66,111,58]],
+ ['plaza','plaza_r1_c1',[187,167,121]],['cobblestone','cobblestone',[145,151,139]],
+ ['sand','sand',[222,193,122]],['deep_water','deep_01',[39,117,156]],
+ ['shallow_water','shallow_01',[66,163,186]],['shore','shallow_02',[100,178,182]],
+ ['dock','dock_square',[159,117,69]],['wall','cobblestone',[106,113,109]],
+ ['cliff','grass_dark',[81,112,69]],['stairs','cobblestone',[157,151,133]]
+];
+const fpRole983=Object.fromEntries(fpMaterials983.map((r,i)=>[r[0],i]));
+function fpEligible983(){return mode==='world'&&homeTown8567()&&tideReady8&&!storyLocked810()&&!storyWalking811()&&!trainerApproach8533&&!area840&&!transport84&&!worldHandoff8519&&!ewFerry8661&&!mp8614.joined&&!homeActive8567()&&!flight8537&&!mount838&&!rbRowan870}
+function fpClear983(){
+ fp983.on=false;fp983.at=0;
+ if(fp983.c){fp983.c.width=fp983.c.height=0;fp983.c=fp983.q=fp983.buf=fp983.z=fp983.top=null}
+ if(fp983.actor){fp983.actor.width=fp983.actor.height=0;fp983.actor=fp983.aq=null}
+ fp983.tex=fp983.roles=null;
+}
+function fpTurnHeading983(){playerDir=(Math.round((Math.PI/2-fp983.yaw)/(Math.PI/4))%8+8)%8}
+function fpToggle983(){
+ if(!fp983.on&&!fpEligible983()){close();return}
+ if(fp983.on){fpTurnHeading983();fpClear983()}else{fp983.on=true;fp983.yaw=Math.PI/2-(playerDir%8)*Math.PI/4;fp983.at=performance.now()}
+ close();keys.clear();touch=[0,0];resetJoystick();worldMeasureReset();questCompassUpdate(performance.now(),true);lastPaint=-Infinity
+}
+const fpPauseBase983=pausePanel811;
+pausePanel811=function(page,title,sub,entries){
+ if(page==='main'&&fpEligible983()){
+  const a=entries.slice();a.splice(1,0,[fp983.on?'Return to overhead view':'1st Person View (testing)',fpToggle983,'graphics']);
+  return fpPauseBase983(page,title,sub,a)
+ }
+ return fpPauseBase983(page,title,sub,entries)
+};
+const fpInputBase983=input;
+input=function(){
+ const raw=fpInputBase983();if(!fp983.on)return raw;
+ if(!fpEligible983()){fpClear983();return raw}
+ const now=performance.now(),dt=fp983.at?Math.min(.05,Math.max(0,(now-fp983.at)/1000)):0;fp983.at=now;
+ if(modal)return [0,0];
+ const turn=Math.abs(raw[0])>.14?raw[0]:0,advance=Math.abs(raw[1])>.14?-raw[1]:0;
+ if(turn){fp983.yaw=(fp983.yaw+turn*dt*1.95)%(Math.PI*2);fpTurnHeading983();if(now-lastPaint> (tvNative?48:32))lastPaint=-Infinity}
+ // Existing movement divides by 48 and 40 respectively; compensate the
+ // unequal logical tile dimensions to produce the exact camera direction.
+ return [Math.cos(fp983.yaw)*advance,Math.sin(fp983.yaw)*advance*FY94/FX94]
+};
+const fpTravelBase983=beginTravel84;beginTravel84=function(...args){const r=fpTravelBase983(...args);if(transport84||mode!=='world')fpClear983();return r};
+const fpBattleBase983=showBattle;showBattle=function(on){if(on)fpClear983();return fpBattleBase983(on)};
+const fpRegionBase983=vfSwitch806;vfSwitch806=function(...args){const r=fpRegionBase983(...args);if(vfRegion806!=='tidewake')fpClear983();return r};
+const fpBeginBase983=beginWorld;beginWorld=function(){fpClear983();return fpBeginBase983()};
+const fpResetBase983=resetGame;resetGame=function(){fpClear983();return fpResetBase983()};
+$('toTitle').addEventListener('click',fpClear983,true);
+const fpCompassBase983=questCompassUpdate;
+questCompassUpdate=function(now=performance.now(),force=false){
+ const before=questNavLast,r=fpCompassBase983(now,force);
+ if((force||questNavLast!==before)&&fp983.on&&fpEligible983()&&!modal&&!$('questCompass').hidden){
+  const n=questNavTarget();if(n){const angle=(Math.atan2(n.y-p.y,n.x-p.x)-fp983.yaw)*180/Math.PI;const a=$('questArrow');if(a)a.style.transform='rotate('+angle+'deg)'}
+ }
+ return r
+};
+function fpInit983(){
+ const f=fp983,fac=Math.min((tvNative?240:300)/Math.max(1,W),(tvNative?144:210)/Math.max(1,H)),w=Math.max(92,Math.round(W*fac)),h=Math.max(82,Math.round(H*fac));
+ if(!f.c){f.c=document.createElement('canvas');f.q=f.c.getContext('2d',{alpha:false});f.actor=document.createElement('canvas');f.actor.width=84;f.actor.height=104;f.aq=f.actor.getContext('2d')}
+ if(f.c.width!==w||f.c.height!==h||!f.buf){f.c.width=w;f.c.height=h;f.q.imageSmoothingEnabled=false;f.buf=f.q.createImageData(w,h);f.z=new Float32Array(Math.ceil(w/2));f.top=new Float32Array(f.z.length)}
+ if(!f.tex){
+  const c=document.createElement('canvas');c.width=c.height=16;const a=c.getContext('2d',{willReadFrequently:true});
+  f.tex=fpMaterials983.map(([,asset,col])=>{a.fillStyle='rgb('+col.join(',')+')';a.fillRect(0,0,16,16);const im=tideImages8[asset];if(im?.naturalWidth)a.drawImage(im,0,0,16,16);return a.getImageData(0,0,16,16).data});
+  f.roles=new Uint8Array(48*46);for(let y=0;y<46;y++)for(let x=0;x<48;x++)f.roles[x+y*48]=fpRole983[tide8.roles[y][x]]??0
+ }
+ return f
+}
+function fpHeight983(y){return Math.max(0,Math.min(1,(34.5-y)/8))*1.15}
+function fpPalette983(){
+ const night=timeOfDay==='Night',dusk=timeOfDay==='Dusk'||timeOfDay==='Evening',storm=weather==='Storm'||weather==='Rain',mist=weather==='Fog';
+ return night?{sky:[22,35,61],horizon:[85,112,135],mul:.55,far:21}:dusk?{sky:[75,102,144],horizon:[223,171,127],mul:.86,far:25}:storm?{sky:[70,88,111],horizon:[143,167,178],mul:.82,far:20}:mist?{sky:[135,168,180],horizon:[186,207,207],mul:.92,far:15}:{sky:[83,151,214],horizon:[190,222,224],mul:1,far:27}
+}
+function fpFloor983(f,cx,cy,rx,ry,proj,hor,eye,pal,t){
+ const w=f.c.width,h=f.c.height,d=f.buf.data,far=pal.far,sky=pal.sky,hz=pal.horizon,px=p.x,py=p.y,ground=fpHeight983(py),tex=f.tex,roles=f.roles,waterTick=Math.floor(t*1.8)&15;
+ let k=0;for(let y=0;y<h;y++){
+  if(y<=hor){const u=y/Math.max(1,hor),r=Math.round(sky[0]+(hz[0]-sky[0])*u),g=Math.round(sky[1]+(hz[1]-sky[1])*u),b=Math.round(sky[2]+(hz[2]-sky[2])*u);for(let x=0;x<w;x++){d[k++]=r;d[k++]=g;d[k++]=b;d[k++]=255}continue}
+  const hdiff=y-hor,depth=(eye-ground)*proj/hdiff,fade0=Math.min(1,depth/far);
+  if(depth>far*1.45){for(let x=0;x<w;x++){d[k++]=hz[0];d[k++]=hz[1];d[k++]=hz[2];d[k++]=255}continue}
+  const lateral=-w*.5/proj*depth,dx=rx*depth/proj,dy=ry*depth/proj;
+  let wx=px+cx*depth+rx*lateral,wy=py+cy*depth+ry*lateral;
+  for(let x=0;x<w;x++,wx+=dx,wy+=dy){
+   // The Tidewake terrace and beach use the existing elevation boundary.
+   // A single bounded correction lets the ground fall towards the harbour.
+   const e=fpHeight983(wy),d2=Math.max(.04,(eye-e)*proj/hdiff),ratio=d2/depth;
+   const ax=px+(wx-px)*ratio,ay=py+(wy-py)*ratio,ix=Math.floor(ax+.5),iy=Math.floor(ay+.5);
+   const role=ix>=0&&ix<48&&iy>=0&&iy<46?roles[ix+iy*48]:5,img=tex[role];
+   const tx=Math.floor((ax+.5-ix)*16)&15,ty=(Math.floor((ay+.5-iy)*16)+(role>=5&&role<=7?waterTick:0))&15,idx=(tx+ty*16)*4;
+   const mist=Math.min(.98,Math.max(0,d2/far-.12)*.74),shade=pal.mul*(1-Math.min(.21,d2/far*.20));
+   d[k++]=img[idx]*shade*(1-mist)+hz[0]*mist;
+   d[k++]=img[idx+1]*shade*(1-mist)+hz[1]*mist;
+   d[k++]=img[idx+2]*shade*(1-mist)+hz[2]*mist;d[k++]=255
+  }
+ }
+ f.q.putImageData(f.buf,0,0)
+}
+function fpWallRay983(dx,dy,far){
+ let x=p.x+.5,y=p.y+.5,ix=Math.floor(x),iy=Math.floor(y),sx=dx<0?-1:1,sy=dy<0?-1:1,
+  a=Math.abs(1/(Math.abs(dx)<1e-7?1e-7:dx)),b=Math.abs(1/(Math.abs(dy)<1e-7?1e-7:dy)),
+  tx=(dx<0?x-ix:ix+1-x)*a,ty=(dy<0?y-iy:iy+1-y)*b;
+ for(let j=0;j<62;j++){
+  let dist,side;if(tx<ty){dist=tx;tx+=a;ix+=sx;side=0}else{dist=ty;ty+=b;iy+=sy;side=1}
+  if(dist>far||ix<0||ix>=48||iy<0||iy>=46)return null;
+  let role=tide8.roles[iy][ix],cliff=role==='cliff'&&(tide8.collision[iy][ix]||tideTerraceSolid951(ix,iy));
+  if(role!=='wall'&&!cliff)continue;
+  // Actual stone perimeter and solid cliff surfaces only. Houses, trees,
+  // gardens, rocky obstacles and their doorways remain original sprites.
+  let u=side===0?y+dy*dist:x+dx*dist;u-=Math.floor(u);
+  return {dist:Math.max(.18,dist),u,cliff,side,y:iy}
+ }return null
+}
+function fpWalls983(f,cx,cy,rx,ry,proj,hor,eye,pal){
+ const q=f.q,w=f.c.width,h=f.c.height;f.z.fill(Infinity);f.top.fill(h);
+ for(let x=0;x<w;x+=2){
+  const lateral=(x+1-w*.5)/proj,v=fpWallRay983(cx+rx*lateral,cy+ry*lateral,pal.far);if(!v)continue;
+  const base=v.cliff?Math.max(0,fpHeight983(v.y)-.80):fpHeight983(v.y),top=v.cliff?Math.max(1.15,fpHeight983(v.y)+.28):base+1.04;
+  const y1=hor-(top-eye)*proj/v.dist,y2=hor-(base-eye)*proj/v.dist,hh=y2-y1;
+  if(hh<=0||y1>=h||y2<=0)continue;
+  f.z[x>>1]=v.dist;f.top[x>>1]=y1;
+  q.fillStyle=v.cliff?'#6a7473':'#747e7b';q.fillRect(x,y1,2,hh);
+  const im=tideImages8[v.cliff?'cliff_straight':'tide_wall_face803'];
+  if(im?.naturalWidth){let u=Math.min(im.naturalWidth-1,Math.floor(v.u*im.naturalWidth));q.drawImage(im,u,0,1,im.naturalHeight,x,y1,2,hh)}
+  const fog=Math.min(.66,Math.max(0,v.dist/pal.far-.08)*.55);if(fog>.01){q.fillStyle='rgba('+pal.horizon.join(',')+','+fog+')';q.fillRect(x,y1,2,hh)}
+  q.fillStyle='rgba(15,25,39,'+((v.side?.09:.17)+(1-pal.mul)*.5)+')';q.fillRect(x,y1,2,hh);f.draws++
+ }
+}
+function fpBillboard983(f,im,x,y,w,h,depth,proj,hor,eye,base,pal){
+ if(!im?.width||w<1||h<1)return;const q=f.q,sw=im.naturalWidth||im.width,sh=im.naturalHeight||im.height;
+ const left=x-w/2,top=y-h,bottom=y,l=Math.max(0,Math.floor(left)),r=Math.min(f.c.width,Math.ceil(left+w));if(l>=r||bottom<0||top>=f.c.height)return;
+ // Coalesce visible strips. A nearer physical wall hides the portion
+ // beneath its top, while a taller distant sprite remains visible above it.
+ const alpha=Math.max(.23,1-Math.max(0,depth/pal.far-.28)*.76);
+ q.save();q.globalAlpha=alpha*pal.mul;
+ let run=l,last=-1;const emit=(a,b,vis)=>{if(b<=a||vis<=0)return;const dx=Math.max(a,left),ex=Math.min(b,left+w),hh=Math.min(h,vis);if(ex<=dx)return;
+  q.drawImage(im,(dx-left)/w*sw,0,(ex-dx)/w*sw,hh/h*sh,dx,top,ex-dx,hh);f.draws++};
+ for(let col=l;col<=r;col+=2){
+  const v=col>=r?-1:(f.z[col>>1]<depth-.13?Math.max(0,Math.min(h,Math.floor((f.top[col>>1]-top)/2)*2)):Math.ceil(h));
+  if(last<0){last=v;run=col}else if(v!==last){emit(run,col,last);run=col;last=v}
+ }
+ if(run<r)emit(run,r,last);q.restore()
+}
+function fpWorld983(t,moving){
+ const f=fpInit983(),q=f.q,w=f.c.width,h=f.c.height,proj=Math.min(h*.98,w*.85),hor=Math.round(h*.42),cx=Math.cos(f.yaw),cy=Math.sin(f.yaw),rx=-cy,ry=cx,eye=fpHeight983(p.y)+.94,pal=fpPalette983();f.draws=0;
+ nameplates=[];fpFloor983(f,cx,cy,rx,ry,proj,hor,eye,pal,t);fpWalls983(f,cx,cy,rx,ry,proj,hor,eye,pal);syncLewis8529();
+ let list=[];
+ function add(o,kind,worldW,im){const dx=o.x-p.x,dy=o.y-p.y,z=dx*cx+dy*cy,lat=dx*rx+dy*ry;if(z<.32||z>pal.far||Math.abs(lat)>z*w/(2*proj)+worldW*.75)return;
+  const worldH=kind==='sprite'?worldW*(im.naturalHeight/im.naturalWidth):kind==='npc'?1.22:.88;
+  list.push({o,kind,im,z,lat,worldW,worldH})}
+ for(const o of tideVisual8){
+  if(o.asset==='wall_run803'||o.asset.startsWith('stairs')||o.asset.startsWith('flowers_')||o.asset==='sett_flower')continue;
+  const im=tideImages8[o.asset];if(!im?.naturalWidth)continue;let a=o.w||1;
+  if(/^tree_|^palm_/.test(o.asset))a=Math.max(1.58,a);if(o.asset==='gate_large')a=4.75;if(o.asset==='gate_small')a=3.5;if(o.asset==='village_boat')a=3.5;
+  if(o.asset==='fountain824_0'){const i=Math.floor(t*1000/180)%4,im2=tideImages8['fountain824_'+i]||im;add(o,'sprite',a,im2)}else add(o,'sprite',a,im)
+ }
+ // Same active actors and nearby service attendants as the overhead scene.
+ const outdoor=pgOutdoor();const npcs=[...quests.filter(tideQuestVisible872),...pierActors27(storyActors810()),...services.filter(o=>o.serviceAttendant8602),...outdoor.filter(o=>['champion','rowan','hub','researcher','ashton'].includes(o.kind))];
+ for(const o of npcs)add(o,'npc',.72,null);
+ for(const o of wild)if(available(o))add(o,'wild',.95,null);
+ if(companionOn&&party[lead])add({...pet,id:party[lead].id},'wild',.95,null);
+ for(const o of outdoor)if(o.kind==='clue'){const im=pgImg('finale8629/tablet.png');if(im?.naturalWidth)add(o,'sprite',.65,im)}
+ // Limit nearest visible props on lower-power TV; faraway silhouettes still
+ // appear at the horizon when visible. No second overhead world render.
+ list.sort((a,b)=>a.z-b.z);if(list.length>(tvNative?72:105))list.length=tvNative?72:105;list.sort((a,b)=>b.z-a.z);
+ for(const v of list){
+  const {o,kind,z,lat,worldW,worldH}=v,s=proj/z,screenX=w*.5+lat*s,foot=hor+(eye-fpHeight983(o.y))*s;
+  let im=v.im,ww=worldW*s,hh=worldH*s;
+  if(ww<2||hh<2)continue;
+  if(kind!=='sprite'){
+   const a=f.aq;a.clearRect(0,0,84,104);a.imageSmoothingEnabled=false;
+   if(kind==='npc'){const dir=heading8664(p.x-o.x,p.y-o.y),frame=o.walking?Math.floor(o.phase||0)%4:0;drawNPCArt(a,o,16,19,52,78,dir,frame);hh=1.37*s;ww=hh*84/104}
+   else{if(!byId[o.id])continue;monster(a,o.id,42,96,.52,o.face||1,o.phase||0,!!o.moving,false,testDirection(o));hh=1.30*s;ww=hh*84/104}
+   im=f.actor
+  }
+  fpBillboard983(f,im,screenX,foot,ww,hh,z,proj,hor,eye,fpHeight983(o.y),pal)
+ }
+ g.save();g.setTransform(D,0,0,D,0,0);g.imageSmoothingEnabled=false;g.drawImage(f.c,0,0,W,H);
+ // Exploration compass only; nothing weapon-like. All actual interaction
+ // prompts, quest HUD, map and mobile/controller controls remain unchanged.
+ const angle=((f.yaw*180/Math.PI+90)%360+360)%360,dirs=['N','NE','E','SE','S','SW','W','NW'],txt='1ST PERSON VIEW · TESTING  ·  '+dirs[Math.round(angle/45)%8]+'  ·  '+Math.round(angle).toString().padStart(3,'0')+'°';
+ g.font='bold '+Math.max(11,Math.min(15,W*.028))+'px system-ui';g.textAlign='center';let label=Math.min(W-20,g.measureText(txt).width+24),y=Math.min(H*.50,Math.max(108,H*.205));
+ g.fillStyle='#101a28c9';g.fillRect(W/2-label/2,y-12,label,22);g.fillStyle='#ffe4a7';g.fillText(txt,W/2,y+4,label-8);
+ g.font='11px system-ui';let hint='↑ ↓ move     ← → turn';g.fillStyle='#101a28a8';g.fillRect(W/2-74,y+13,148,18);g.fillStyle='#e5edec';g.fillText(hint,W/2,y+26,142);
+ g.restore()
+}
+const fpDrawBase983=drawWorld;
+drawWorld=function(t,moving){
+ if(fp983.on&&!fpEligible983())fpClear983();
+ // Menus and conversations deliberately retain original overhead camera.
+ if(fp983.on&&(!modal||modal==='pause811'))return fpWorld983(t,moving);
+ return fpDrawBase983(t,moving)
+};
+
+// Suppress only the old overhead-projected label layer during this view.
+// The original quest prompt, compass, minimap and all modal content remain.
+let fpLabelsHidden983=false;
+const fpLabelsBase983=renderLabels;
+renderLabels=function(world){
+ if(world&&fp983.on&&fpEligible983()&&!modal){
+  if(!fpLabelsHidden983){fpLabelsBase983(false);labelCanvas.style.visibility='hidden';fpLabelsHidden983=true}
+  return
+ }
+ if(fpLabelsHidden983){labelCanvas.style.visibility='';fpLabelsHidden983=false;tvLabelsEmpty8656=false}
+ return fpLabelsBase983(world)
+};
 
 })();
