@@ -1203,9 +1203,12 @@ function cameraFollow938(dt,moving){
  }
  cam.x+=(view.x-cam.x)*a;cam.y+=(view.y-cam.y)*a;
 }
-function frame(now){if(tvNative)tvTick(now);if(modal==='twin8666'){last=now;twFrame871(now);requestAnimationFrame(frame);return}const gap876=(now-last)/1000;let dt=Math.max(0,Math.min(.10,gap876));last=now;const combat878=mode==='battle'||mode==='enter'||mode==='exit',combatDelta878=tvBattleDelta878(gap876,dt,combat878);clock+=combat878?combatDelta878:dt;let modalState=modal?'yes':'no',visualMode=visualMode842();if(root.dataset.mode!==visualMode||root.dataset.modal!==modalState){let priorMode=root.dataset.mode;worldMeasureReset();root.dataset.mode=visualMode;root.dataset.modal=modalState;if(priorMode!==visualMode&&(['battle','evolution'].includes(priorMode)||['battle','evolution'].includes(visualMode)||String(priorMode).endsWith('Intro')||visualMode.endsWith('Intro'))){resize();}if(mode!=='world'||modal){resetJoystick();mobileSprint=false;$('mobileRun').classList.remove('active')}lastPaint=-Infinity}if(!tvPerf||now-lastMusicCheck>=250){updateMusic(dt);lastMusicCheck=now}if(transport84){advanceTravel84(dt,now);requestAnimationFrame(frame);return}if(vulkarothIntro){advanceVulkarothIntro(dt,now);requestAnimationFrame(frame);return}if(violetIntro){advanceVioletIntro(dt,now);requestAnimationFrame(frame);return}if(lunaIntro){advanceLunaIntro(dt,now);requestAnimationFrame(frame);return}if(!worldHandoff8519&&!evolutionScene&&evolutionQueue.length&&((mode==='world'&&!modal)||(mode==='battle'&&!battle.anim&&!battle.next8548))){evolutionScene={...evolutionQueue.shift(),resume:mode,elapsed:0};mode='evolution';keys.clear();touch=[0,0];$('worldHud').hidden=true;$('battleHud').hidden=true;renderLabels(false);beginEvolution85()}if(evolutionScene){drawEvolution(dt,now);requestAnimationFrame(frame);return}if(!worldHandoff8519&&mode==='world'&&!modal&&!storyWalking811()&&!evolutionQueue.length)promptPending852();if(mode==='title'){if(now-lastPaint>=40){drawTitle(clock);lastPaint=now}requestAnimationFrame(frame);return}if(!worldHandoff8519)storyTick811(dt);let [ix,iy]=input(),playing=!worldHandoff8519&&mode==='world'&&!modal&&!storyWalking811(),moving=playing&&(ix||iy)||!!lewisScene8658?.playerMoving;if(mainStory811()?.step==='omen'&&normalField811()&&vfActive806()&&clock-circlePulse811<1.6)playing=false,moving=false;ashWork8600(()=>questCompassUpdate(now));lodgeTick904(dt,playing||combat878&&!modal);if(playing){if((!dungeonActive91&&!rbFloor813)||ascentActive8525()||skyActive8536()){worldTime+=dt;solarTick830(dt);weatherTick829(dt);}if(moving){let speed=keys.has('shift')||keys.has('r')||mobileSprint?230:137;let oldX=p.x,oldY=p.y;moving=ashWork8600(()=>move(p,ix*speed*dt/FX94,iy*speed*dt/FY94));if(moving){recordStep(oldX,oldY);eggWalk8558(oldX,oldY);}playerDir=moving?heading8664((p.x-oldX)*FX94,(p.y-oldY)*FY94,playerDir):heading8664(ix,iy,playerDir);playerRunning=keys.has('shift')||keys.has('r')||mobileSprint;p.phase+=dt*(playerRunning?11:1/.14)}if(!dungeonActive91&&!rbFloor813){aiElapsed+=dt;if(!tvPerf||aiElapsed>=.067){let step=aiElapsed;aiElapsed=0;wild.forEach(o=>{if(o.test809||o.myth||Math.abs(o.x-p.x)<(tvPerf?12:24)&&Math.abs(o.y-p.y)<(tvPerf?12:24)||o.respawn>0)wander(o,step);else{ o.rotate=(o.rotate||0)+step;if(o.rotate>50){o.rotate=0;if(o.pool?.length){o.index=(o.index+1)%o.pool.length;assignEncounter(o)}}}});quests.forEach(o=>{if(Math.hypot(o.x-p.x,o.y-p.y)<(tvPerf?12:24))wanderNPC(o,step)});}questElapsed+=dt;if(!tvPerf||questElapsed>=.12){questElapsed=0;if(!tiActive809())qtick();}if(!tiActive809()){collectSkyRocks();collectShells();}updateRegionMusic(dt);if(vfActive806()&&!rbFloor813&&!tiActive809())for(let o of herbs)if(!picked.has(o.id)&&Math.hypot(p.x-o.x,p.y-o.y)<.78)collectHerb(o);}if(rbFloor813)updateRegionMusic(dt);ashWork8600(()=>touchEncounter(dt));ashWork8600(()=>casualTick8603(dt));ashWork8600(()=>follow827(dt));autosave+=dt;if(autosave>20){autosave=0;save(true)}}lightning=Math.max(0,lightning-dt*2);cameraFollow938(dt,moving);if(mode==='battle')updateBattle(combatDelta878);if(mode==='enter'||mode==='exit'){let prev=transition,entering=mode==='enter';transition=Math.min(1,transition+combatDelta878/(entering?(battle?.w?.order8540?4.4:egData8632(battle?.w?.trainer?.id)?3.25:1.65):1.25));if(prev<.5&&transition>=.5){transition=.5;paintBattleCover842(transition,entering);if(tvNative&&!entering)handoffDetachBattle926(true);root.dataset.mode=visualMode842();resize();showBattle(entering);if(entering){bars();menu();}lastPaint=-Infinity;}if(transition>=1){if(entering){mode='battle';}else{mode='world';battle=null;if(tvNative){tvWorldNext919=0;tvWorldWindow919=null;tvWorldStable919=0;}setMusicScene('world');cv.focus();}lastPaint=-Infinity;}}syncResults8657();if(!tvPerf||(mode==='battle'||mode==='enter'||mode==='exit'?tvBattleDue878(now,lastPaint===-Infinity):((!modal||ewFerry8661)&&tvWorldDue919(now,lastPaint===-Infinity))||lastPaint===-Infinity)){lastPaint=now;let worldPaintStart=performance.now();g.setTransform(D,0,0,D,0,0);if(mode==='battle'||mode==='enter'&&transition>=.5||mode==='exit'&&transition<.5)drawBattle(clock);else {ashWork8600(()=>drawWorld(clock,moving));if(mode==='world')lastWorldView938={x:cam.x,y:cam.y,px:p.x,py:p.y};}if(mode==='battle')resultsDraw825();if(mode==='enter'||mode==='exit')paintBattleCover842(transition,mode==='enter');else hideBattleCover842();ashWork8600(()=>{renderLabels(mode==='world'&&!modal);});let cpu919=performance.now()-worldPaintStart;worldPerfSample(now,cpu919,moving);tvWorldSample919(now,cpu919,moving,gap876);battleAutoSample919(now,cpu919);if(worldHandoff8519&&mode==='world')worldHandoffPainted8519();}ui+=dt;if(ui>(tvPerf?.75:.2)){ui=0;if(playing){ashWork8600(()=>{drawMap(mg,180,145);});update()}}requestAnimationFrame(frame)}
+let frameQueued984=false;
+function scheduleFrame984(){if(frameQueued984)return;frameQueued984=true;requestAnimationFrame(now=>{frameQueued984=false;frame(now)})}
+function frame(now){try{return frameBody984(now)}catch(e){if(!restoreFrameError984(e))throw e}}
+function frameBody984(now){if(tvNative)tvTick(now);if(modal==='twin8666'){last=now;twFrame871(now);scheduleFrame984();return}const gap876=(now-last)/1000;let dt=Math.max(0,Math.min(.10,gap876));last=now;const combat878=mode==='battle'||mode==='enter'||mode==='exit',combatDelta878=tvBattleDelta878(gap876,dt,combat878);clock+=combat878?combatDelta878:dt;let modalState=modal?'yes':'no',visualMode=visualMode842();if(root.dataset.mode!==visualMode||root.dataset.modal!==modalState){let priorMode=root.dataset.mode;worldMeasureReset();root.dataset.mode=visualMode;root.dataset.modal=modalState;if(priorMode!==visualMode&&(['battle','evolution'].includes(priorMode)||['battle','evolution'].includes(visualMode)||String(priorMode).endsWith('Intro')||visualMode.endsWith('Intro'))){resize();}if(mode!=='world'||modal){resetJoystick();mobileSprint=false;$('mobileRun').classList.remove('active')}lastPaint=-Infinity}if(!tvPerf||now-lastMusicCheck>=250){updateMusic(dt);lastMusicCheck=now}if(transport84){advanceTravel84(dt,now);scheduleFrame984();return}if(vulkarothIntro){advanceVulkarothIntro(dt,now);scheduleFrame984();return}if(violetIntro){advanceVioletIntro(dt,now);scheduleFrame984();return}if(lunaIntro){advanceLunaIntro(dt,now);scheduleFrame984();return}if(!worldHandoff8519&&!evolutionScene&&evolutionQueue.length&&((mode==='world'&&!modal)||(mode==='battle'&&!battle.anim&&!battle.next8548))){evolutionScene={...evolutionQueue.shift(),resume:mode,elapsed:0};mode='evolution';keys.clear();touch=[0,0];$('worldHud').hidden=true;$('battleHud').hidden=true;renderLabels(false);beginEvolution85()}if(evolutionScene){drawEvolution(dt,now);scheduleFrame984();return}if(!worldHandoff8519&&mode==='world'&&!modal&&!storyWalking811()&&!evolutionQueue.length)promptPending852();if(mode==='title'){if(now-lastPaint>=40){drawTitle(clock);lastPaint=now}scheduleFrame984();return}if(!worldHandoff8519)storyTick811(dt);let [ix,iy]=input(),playing=!worldHandoff8519&&mode==='world'&&!modal&&!storyWalking811(),moving=playing&&(ix||iy)||!!lewisScene8658?.playerMoving;if(mainStory811()?.step==='omen'&&normalField811()&&vfActive806()&&clock-circlePulse811<1.6)playing=false,moving=false;ashWork8600(()=>questCompassUpdate(now));lodgeTick904(dt,playing||combat878&&!modal);if(playing){if((!dungeonActive91&&!rbFloor813)||ascentActive8525()||skyActive8536()){worldTime+=dt;solarTick830(dt);weatherTick829(dt);}if(moving){let speed=keys.has('shift')||keys.has('r')||mobileSprint?230:137;let oldX=p.x,oldY=p.y;moving=ashWork8600(()=>move(p,ix*speed*dt/FX94,iy*speed*dt/FY94));if(moving){recordStep(oldX,oldY);eggWalk8558(oldX,oldY);}playerDir=moving?heading8664((p.x-oldX)*FX94,(p.y-oldY)*FY94,playerDir):heading8664(ix,iy,playerDir);playerRunning=keys.has('shift')||keys.has('r')||mobileSprint;p.phase+=dt*(playerRunning?11:1/.14)}if(!dungeonActive91&&!rbFloor813){aiElapsed+=dt;if(!tvPerf||aiElapsed>=.067){let step=aiElapsed;aiElapsed=0;wild.forEach(o=>{if(o.test809||o.myth||Math.abs(o.x-p.x)<(tvPerf?12:24)&&Math.abs(o.y-p.y)<(tvPerf?12:24)||o.respawn>0)wander(o,step);else{ o.rotate=(o.rotate||0)+step;if(o.rotate>50){o.rotate=0;if(o.pool?.length){o.index=(o.index+1)%o.pool.length;assignEncounter(o)}}}});quests.forEach(o=>{if(Math.hypot(o.x-p.x,o.y-p.y)<(tvPerf?12:24))wanderNPC(o,step)});}questElapsed+=dt;if(!tvPerf||questElapsed>=.12){questElapsed=0;if(!tiActive809())qtick();}if(!tiActive809()){collectSkyRocks();collectShells();}updateRegionMusic(dt);if(vfActive806()&&!rbFloor813&&!tiActive809())for(let o of herbs)if(!picked.has(o.id)&&Math.hypot(p.x-o.x,p.y-o.y)<.78)collectHerb(o);}if(rbFloor813)updateRegionMusic(dt);ashWork8600(()=>touchEncounter(dt));ashWork8600(()=>casualTick8603(dt));ashWork8600(()=>follow827(dt));autosave+=dt;if(autosave>20){autosave=0;save(true)}}lightning=Math.max(0,lightning-dt*2);cameraFollow938(dt,moving);if(mode==='battle')updateBattle(combatDelta878);if(mode==='enter'||mode==='exit'){let prev=transition,entering=mode==='enter';transition=Math.min(1,transition+combatDelta878/(entering?(battle?.w?.order8540?4.4:egData8632(battle?.w?.trainer?.id)?3.25:1.65):1.25));if(prev<.5&&transition>=.5){transition=.5;paintBattleCover842(transition,entering);if(tvNative&&!entering)handoffDetachBattle926(true);root.dataset.mode=visualMode842();resize();showBattle(entering);if(entering){bars();menu();}lastPaint=-Infinity;}if(transition>=1){if(entering){mode='battle';}else{mode='world';battle=null;if(tvNative){tvWorldNext919=0;tvWorldWindow919=null;tvWorldStable919=0;}setMusicScene('world');cv.focus();}lastPaint=-Infinity;}}syncResults8657();if(!tvPerf||(mode==='battle'||mode==='enter'||mode==='exit'?tvBattleDue878(now,lastPaint===-Infinity):((!modal||ewFerry8661)&&tvWorldDue919(now,lastPaint===-Infinity))||lastPaint===-Infinity)){lastPaint=now;let worldPaintStart=performance.now();g.setTransform(D,0,0,D,0,0);if(mode==='battle'||mode==='enter'&&transition>=.5||mode==='exit'&&transition<.5)drawBattle(clock);else {ashWork8600(()=>drawWorld(clock,moving));if(mode==='world')lastWorldView938={x:cam.x,y:cam.y,px:p.x,py:p.y};}if(mode==='battle')resultsDraw825();if(mode==='enter'||mode==='exit')paintBattleCover842(transition,mode==='enter');else hideBattleCover842();ashWork8600(()=>{renderLabels(mode==='world'&&!modal);});let cpu919=performance.now()-worldPaintStart;worldPerfSample(now,cpu919,moving);tvWorldSample919(now,cpu919,moving,gap876);battleAutoSample919(now,cpu919);if(worldHandoff8519&&mode==='world')worldHandoffPainted8519();}ui+=dt;if(ui>(tvPerf?.75:.2)){ui=0;if(playing){ashWork8600(()=>{drawMap(mg,180,145);});update()}}scheduleFrame984()}
 root.querySelectorAll('[data-dir]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();pointer=e.pointerId;b.setPointerCapture(pointer);touch=b.dataset.dir.split(',').map(Number)});['pointerup','pointercancel','lostpointercapture'].forEach(k=>b.addEventListener(k,e=>{if(e.pointerId===pointer){touch=[0,0];pointer=null}}))});window.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)||mode==='title')return;let k=e.key.toLowerCase();if(!['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift','r','z','x','enter','e','j','m','q','escape','1','2','3','4'].includes(k))return;e.preventDefault();if(mode==='evolution'){if(!e.repeat&&['z','enter','x','escape'].includes(k))skipEvolution85();return}if(mode==='battle'){if(!e.repeat)battleKey(k);return}if(mode!=='world')return;if(modal){if(modal==='map'&&atlasState){if(['x','escape'].includes(k))close();else if(k.startsWith('arrow'))atlasAction(k.slice(5));else if(k==='z'||k==='enter')atlasAction('in');else if(k==='r')atlasAction('home');else if(k==='m')atlasAction('island');else if(k==='j')atlasAction('out');return}if(!e.repeat&&['x','escape'].includes(k))close();return}keys.add(k);if(!e.repeat){if(k==='e'||k==='z')interact();if(k==='j')open('journal');if(k==='m')open('map');if(k==='q')openQuests()}});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{keys.clear();touch=[0,0]});cv.addEventListener('pointerdown',()=>cv.focus());if(loaded)say('Welcome back! Your saved expedition has been restored.');$('evoSkip85').onclick=skipEvolution85;
-window.__riftTest={props,ponds,worldCleanupBefore,lampKeep90,ashArt88,ashPool88,ashGround88,ashReady:()=>ashReady88,magma,chunk,project,illustratedMap,openStorage86,storeCapture86,storageTransfer86,fixParty86,get storage(){return storage},get battleQuality86(){return battleQuality86},cycleBattleQuality86,townRoad86,enclosureWall87,skipEvolution85,streams,falls,streamCrossings,streamBlocked,bridgeAt,beginTravel84,openSub,openPedia84,toggleCompanion84,get companionOn(){return companionOn},get creatureNotes(){return creatureNotes},get transport84(){return transport84},trackedQuest,questNavTarget,setQuestTrack,questCompassUpdate,worldGraphics:()=>({quality:worldQuality,tier:worldTier,width:cv.width,height:cv.height,scale:D,tvPerf}),cycleWorldQuality,get lunaIntro(){return lunaIntro},healParty,get healUntil(){return healUntil},get evolutionQueue(){return evolutionQueue},get evolutionScene(){return evolutionScene},get bag(){return bag},skyRocks,skyIsland,islandOf,flights,collectSkyRocks,openFlight,attack,menu,create,get clock(){return clock},get footprints(){return footprints},musicGain,atlasAction,get atlasState(){return atlasState},get caught(){return caught},move,startEncounter,challenge,starterFamilies,startersUnlocked,plateaus,elevation,climbOK,ashfall,travelPoints,openBoat,trainerTeams,moveDefs,bar,battleKey,props,all,quests,herbs,villages,camps,road,haven,musicRegion,worldMusicKey,regionKeys,openQuest,openQuests,qprogress,qtick,qevent,get questState(){return questState},get picked(){return picked},land,N,M,habitats,safe,habitat,available,assignEncounter,blocked,get timeOfDay(){return timeOfDay},get party(){return party},wild,services,p,open,close,interact,profile:()=>profile,trainerSprite,music:()=>({scene:musicScene,started:musicStarted,tracks:musicTracks,volume:musicVolume}),makeSprite,statsFor,award,save,update,mode:()=>mode,battle:()=>battle,atlas:()=>{let c=document.createElement('canvas');c.width=cell*8;c.height=cell*all.length;let q=c.getContext('2d');all.forEach((a,i)=>{for(let f=0;f<8;f++)q.drawImage(makeSprite(a.id,f,true,false),f*cell,i*cell)});return c.toDataURL('image/png')}};requestAnimationFrame(frame);
+window.__riftTest={props,ponds,worldCleanupBefore,lampKeep90,ashArt88,ashPool88,ashGround88,ashReady:()=>ashReady88,magma,chunk,project,illustratedMap,openStorage86,storeCapture86,storageTransfer86,fixParty86,get storage(){return storage},get battleQuality86(){return battleQuality86},cycleBattleQuality86,townRoad86,enclosureWall87,skipEvolution85,streams,falls,streamCrossings,streamBlocked,bridgeAt,beginTravel84,openSub,openPedia84,toggleCompanion84,get companionOn(){return companionOn},get creatureNotes(){return creatureNotes},get transport84(){return transport84},trackedQuest,questNavTarget,setQuestTrack,questCompassUpdate,worldGraphics:()=>({quality:worldQuality,tier:worldTier,width:cv.width,height:cv.height,scale:D,tvPerf}),cycleWorldQuality,get lunaIntro(){return lunaIntro},healParty,get healUntil(){return healUntil},get evolutionQueue(){return evolutionQueue},get evolutionScene(){return evolutionScene},get bag(){return bag},skyRocks,skyIsland,islandOf,flights,collectSkyRocks,openFlight,attack,menu,create,get clock(){return clock},get footprints(){return footprints},musicGain,atlasAction,get atlasState(){return atlasState},get caught(){return caught},move,startEncounter,challenge,starterFamilies,startersUnlocked,plateaus,elevation,climbOK,ashfall,travelPoints,openBoat,trainerTeams,moveDefs,bar,battleKey,props,all,quests,herbs,villages,camps,road,haven,musicRegion,worldMusicKey,regionKeys,openQuest,openQuests,qprogress,qtick,qevent,get questState(){return questState},get picked(){return picked},land,N,M,habitats,safe,habitat,available,assignEncounter,blocked,get timeOfDay(){return timeOfDay},get party(){return party},wild,services,p,open,close,interact,profile:()=>profile,trainerSprite,music:()=>({scene:musicScene,started:musicStarted,tracks:musicTracks,volume:musicVolume}),makeSprite,statsFor,award,save,update,mode:()=>mode,battle:()=>battle,atlas:()=>{let c=document.createElement('canvas');c.width=cell*8;c.height=cell*all.length;let q=c.getContext('2d');all.forEach((a,i)=>{for(let f=0;f<8;f++)q.drawImage(makeSprite(a.id,f,true,false),f*cell,i*cell)});return c.toDataURL('image/png')}};scheduleFrame984();
 // Console input, shared by the browser Gamepad API and the Fire OS native bridge.
 let tvMode=false,tvPaused=false,tvNative=false,tvSelected=null,tvAxes=[0,0],tvButtons={},tvDirections='',tvNextRepeat=0,tvKeyboard=null,tvConfirm=null;
 const tvDead=.23;
@@ -3745,12 +3748,21 @@ let worldHandoff8519=null;
 const beginWorldBase8519=beginWorld;
 function worldHandoffFinish8519(t){
  if(worldHandoff8519!==t)return;
+ if(t.restore984&&!t.restore984.failed&&t.phase==='revealing'&&(!t.paintSeen984||performance.now()-(t.lastPaint984||0)>2000||t.restore984.frameErrors>0||!t.restore984.settled)){
+  restoreFail984(t.restore984,'The saved location could not be drawn reliably. Your save has not been changed.');return;
+ }
  t.cover.remove();worldHandoff8519=null;keys.clear();touch=[0,0];mobileSprint=false;lastPaint=-Infinity;
+ if(t.restore984&&!t.restore984.failed&&t.phase==='revealing'&&t.paintSeen984)restoreComplete984(t.restore984);
 }
 function worldHandoffPainted8519(){
- const t=worldHandoff8519;if(!t||t.phase!=='waiting')return;
+ const t=worldHandoff8519;if(!t)return;
+ if(t.restore984&&W>0&&H>0&&cv.width>0&&cv.height>0){t.paintSeen984=true;t.lastPaint984=performance.now();t.restore984.frameErrors=0;}
+ if(t.phase!=='waiting')return;
  if(W<1||H<1||cv.width<1||cv.height<1){resize();lastPaint=-Infinity;return;}
- if(!handoffReady8552()&&performance.now()-t.started<12000){lastPaint=-Infinity;return;}
+ t.paintSeen984=true;if(t.restore984)t.restore984.frameErrors=0;
+ let ready=true;
+ try{ready=handoffReady8552()}catch(e){if(!t.restore984)throw e;restoreWarn984(t.restore984,'optional readiness',e)}
+ if(!ready&&performance.now()-t.started<12000){lastPaint=-Infinity;return;}
  t.phase='painted';
  // Two animation-frame boundaries ensure the new world canvas is presented underneath the cover.
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -3768,7 +3780,8 @@ beginWorld=function(){
  const cover=document.createElement('div');cover.id='worldHandoff8519';cover.setAttribute('aria-hidden','true');
  cover.style.cssText='position:fixed;inset:0;z-index:2147483646;background:#080611;opacity:1;pointer-events:auto;touch-action:none;display:grid;place-items:center;color:#e2cffa;font:600 18px system-ui;';cover.textContent='Restoring your expedition…';
  document.body.appendChild(cover);
- const t={cover,phase:'waiting',started:performance.now()};worldHandoff8519=t;
+ const t={cover,phase:'waiting',started:performance.now(),paintSeen984:false};worldHandoff8519=t;
+ if(restoreSession984){t.restore984=restoreSession984;restoreSession984.handoff=t;}
  try{
   beginWorldBase8519(); // original new/continue flow, including final Crossroads/Riverlands destination
   Object.assign(cam,{x:p.x,y:p.y});
@@ -3776,7 +3789,7 @@ beginWorld=function(){
   resize();keys.clear();touch=[0,0];mobileSprint=false;resetJoystick();lastPaint=-Infinity;
  }catch(e){worldHandoffFinish8519(t);throw e;}
 };
-window.addEventListener('keydown',e=>{if(worldHandoff8519){e.preventDefault();e.stopImmediatePropagation();}},true);
+window.addEventListener('keydown',e=>{if(worldHandoff8519){e.preventDefault();e.stopImmediatePropagation();if(restoreSession984&&!e.repeat&&['escape','x'].includes(e.key.toLowerCase()))restoreFail984(restoreSession984,'Restore cancelled. Your expedition has been kept unchanged.');}},true);
 
 // V8.5.20: original capture outcome roll, cinematic VFX, one active atlas tier in memory.
 const capTier8520={basic:'standard',great:'greater',ancient:'rare'};
@@ -5935,7 +5948,7 @@ function restorePosition8558(v){
  dungeonWarp91(point.x,point.y);trail827=[];encounterGrace=4;setMusicScene('world');update();drawMap(mg,180,145);lastPaint=-Infinity;return true;
 }
 const priorBegin8558=beginWorld;
-beginWorld=function(){if(worldHandoff8519)return;let v=questState.__position8558;restoring8558=true;let ok=false;try{priorBegin8558();if(mode==='world'&&validPosition8558(v))ok=restorePosition8558(v);}finally{restoring8558=false;}if(ok)say(v.safe?'Welcome back · Returned safely to your last '+(v.safe==='flight'?'landing circle.':'shore.'): 'Welcome back, '+profile.name+'!');};
+beginWorld=function(){if(worldHandoff8519)return;let v=questState.__position8558;restoring8558=true;let ok=false;try{priorBegin8558();if(mode==='world'&&validPosition8558(v))ok=restorePosition8558(v);}finally{restoring8558=false;}if(restoreSession984&&v&&!ok)restoreSession984.positionFailed=true;if(ok)say(v.safe?'Welcome back · Returned safely to your last '+(v.safe==='flight'?'landing circle.':'shore.'): 'Welcome back, '+profile.name+'!');};
 // Ambient townsfolk use existing pixel-art NPC atlas designs and do not start quests or battles.
 const ambient8558=[];
 function ambientPlace8558(data,existing,offset,x,y){let candidates=[];for(let a=1;a<(data.width??data.w)-1;a++)for(let b=1;b<(data.height??data.h)-1;b++){if(data.collision[b]?.[a]!==0||data.deck?.[b]?.[a]||data.land&&data.land[b]?.[a]===0)continue;if(Math.hypot(a-x,b-y)>8)continue;if(existing.some(o=>Math.hypot(o.x-offset-a,o.y-offset-b)<2.6)||data.props.some(o=>Math.hypot(o.x-a,o.y-b)<1.1))continue;let adj=[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>data.collision[b+dy]?.[a+dx]===0).length;if(adj<3)continue;candidates.push({x:a+offset,y:b+offset,d:Math.hypot(a-x,b-y)});}return candidates.sort((a,b)=>a.d-b.d)[0];}
@@ -19259,12 +19272,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.83',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.84',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19484,7 +19497,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.83';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.84';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -21221,9 +21234,9 @@ interact=function(...a){if(mode==='world'&&!modal&&!area840){const s=rowanScene9
 $('interact').onclick=$('mobileInteract').onclick=interact;
 
 
-// V9.0.83 prototype: optional, transient first-person projection in Tidewake only.
+// V9.0.84 hardened prototype: optional, transient first-person projection in Tidewake only.
 // No save fields, new map data, imported art, collision, combat or quest changes.
-const fp983={on:false,yaw:0,at:0,c:null,q:null,buf:null,tex:null,roles:null,z:null,top:null,actor:null,aq:null,draws:0};
+const fp983={on:false,yaw:0,at:0,c:null,q:null,buf:null,tex:null,roles:null,z:null,top:null,actor:null,aq:null,draws:0,ready:false,next:0,primitive:false,slow:0,quality:0,labelsHidden:false,lastError:null,step:2};
 const fpMaterials983=[
  ['grass_light','grass_light',[104,156,72]],['grass_dark','grass_dark',[66,111,58]],
  ['plaza','plaza_r1_c1',[187,167,121]],['cobblestone','cobblestone',[145,151,139]],
@@ -21232,23 +21245,41 @@ const fpMaterials983=[
  ['dock','dock_square',[159,117,69]],['wall','cobblestone',[106,113,109]],
  ['cliff','grass_dark',[81,112,69]],['stairs','cobblestone',[157,151,133]]
 ];
+// Tiny original tile pixels sampled OFFLINE: 12 × 16 × 16 × RGBA.
+const fpTextureData984='gbYx/4O6MP+Iui3/hbgs/320K/9ysSv/e7cu/4e7L/+QvTP/hLcu/3qzLf96tS7/frcv/4C4L/+Ati7/grcw/4S5L/+MszL/kLEy/5m7L/+XuS7/g7Yt/3y4Lv97syv/jLgt/469Lv+KvC//frgt/4G6Lv+EvC7/hbst/4S6Lf+KuzH/r7A4/5+jNf+HuDP/jrow/4i6Lv94uCz/jrwx/46+Mf+DvC3/hLwt/4K9L/9/ujH/lME2/5nBOP+KvDD/j74z/425M/+AtDL/fLgz/4K5L/+Auy7/f7wv/4m/MP+LwDD/iL4u/4O7Lv+BvDD/dbYy/3e0NP99tjf/jL4y/4m/Nf+Bvzr/gr47/3q7MP+MwDL/jMIw/4/DMf+NwjD/jcMw/43ALv+IvC3/h70u/4e8M/97uDX/erc2/4i9NP90tDP/b7c3/3K4N/90ujD/nsM2/5vAMv+OwC//iMAu/46/Lv+Uuy3/lrst/4q6Lv+NvTL/d7Uz/3S0NP92szL/e7Yy/3i1MP92ti//groz/6C1Nf+nsjL/kbwv/5XEL/+nwC//t7Iu/52yLf+VujD/gbYw/364NP96tjX/e7Yy/4C5Mf+EuS//hbov/4q8Mv+NtjP/lLgy/4q+Mf+KvTH/qb4x/622L/+YtS3/mbwu/5a6L/+SujH/iLkz/4C6Mv+QuDH/nbkw/467MP+KvTH/iLsy/4m/Mv9+ujH/cbAt/4e3LP+Bsyf/jLcq/5m6LP+buir/nLst/528Mf+NuTH/nbo0/6e1Mv+ZuzP/jL0y/42/M/+HvjH/cLMu/4K3LP92tSz/d7Up/426K/+Ltir/k7or/5O7Lf+ZvDP/lrsz/4m6M/+EtzL/jbsx/4q8MP+OvjL/gLkv/4S8MP9tsS3/dLYu/4K5LP+FuC3/iLsv/4y+MP+Duy//fLgx/4m6Mv+DuDL/g7sz/4a7Mv+KuzH/irsw/4O4Lv+Muy//irwv/4C6Lv+NvS3/jLst/4a9L/+LvTL/gLox/4G6Mv+EuDH/f7gy/5XAOP+DtzP/lMA4/4S7Mf+LvjH/pMQy/5K8Lf+Buiz/hbws/4O6LP+AvS7/osQ2/4u7Mv+CuTT/g7cy/3OzMP9qsTL/UKkv/1qrLv9ytC7/hr0y/5G/Mf+cvS7/iLou/3+4Lv96ti3/crMs/3WyLP9qrSz/Z60u/3GxLv+CtzH/d7Yy/3i4Mv97ti//ebUu/3q4Mf+IvTH/k7su/4S3L/+CuDH/dbMv/26uLP91sS//eLMw/3eyL/+Ati//gbUx/4K6Mf+IuzD/g7gu/3ezLP9zsy3/fbgw/4+/Mf+QvjX/g7cv/3WwLv93sy//e7Qw/362MP9/tS//gbUw/3CsLv94sS7/h7gv/4S3Lf+Ati3/fLYs/3e2K/98uC3/grou/4G5K/+CuSr/hboo/4S5J/+EuCj/eLMr/2+tLf95tS7/dbIu/3+3L/+GvDD/hLsx/4C6Lv96uCr/gLst/3u5Lf+Auin/hr0o/4W7J/+Fuyj/ibwt/2ytLf95ti3/grgu/4e6L/95ti7/jL4v/321L/+Kuy//j70x/4K+Lv99vC3/jMMr/5zFLP+cwyv/hbwq/4W9Lv+FujD/frYt/4a8L/+eyC7/mcYs/5rCKP+cwSf/ibwq/5PDMv+OxDP/g78v/5zILP+axSz/mMEs/5XALv+Iuy7/hLou/3+4Lv+Aui//m8gt/5/KK/+Ywyf/irkk/4W6J/+Cviv/jcUx/4zCL/+Xxyz/kMQs/43DLf+Xwi//ibww/4a8L/9+uC//hr0w/5DBLf+MwC3/e7Ur/3euKf+PuSn/hrop/4fBLv+LwC3/n74s/466Kv+OvS3/jcAu/5bEMf+LvjD/iL0w/4i+MP+Duy7/f7ot/363Lf+FuC3/jrwu/4i7Lf+Buy3/hbws/6C9Lv+eui//rbwz/6PBNP+bxDT/n8U0/4/BMf9zti3/aa8u/3G0Lv96uC7/hLwv/47AL/+exDD/lbws/6bFMP+dwjL/ncIx/5/CMP+UwjD/hr4u/4m+Lv96uSz/cbQs/2uxLf94ti3/g7wu/4S9Lv+Hvy7/kL8t/5O5LP+XvS7/irou/5K+Lv+UwCz/hrws/4C6K/+AuSr/ebgr/4i9LP+Pvi3/k8Et/46/L/+LwC//ib8t/4e7Lv+HuS3/fbUs/22wKv9/uiz/g7sr/4S7K/+Luyv/k74r/42/LP+Kuyz/k70t/5TALv+RwC//lcEv/5C/L/+BuS7/fLcs/4C6Lv91tS3/ergs/4S9Lv+Fuiz/mL4s/5/BLv+OvS3/f7gs/362K/+IvC//lMAx/5rDMf+UvzL/hLov/4S6Lf+Fuy3/ebgs/3q4Lf98uC3/Zako/4W3Kf+Fuir/gLks/3q3Kv+DuSz/iLww/6TIN/+HvTD/jr8x/4i7L/+Guyz/irws/4G5LP93tiz/fbgs/2+uKf97tSn/ibwt/364K/9+tir/e7Qr/3O0LP9osi3/cLYu/3+6Mf+MvDH/jLsu/5i+Lv+Mui7/ercu/3W1Lf96ti3/fLcs/4i6L/+Btyr/fLQr/3myK/+Hty//erQv/3S0L/92ti//fbox/5nCMf+WvzD/hbot/3+6Lf9+ui3/gbos/324Lf90siv/fLQq/3KtLf97sy//h7cw/4C0Lv98tC3/eLUt/3W2Lf+DuS//hLou/4K6Lf+BuSz/g7oq/4O6KP+DuSn/dbMs/3CtLf/30Z7/9cqU/9yob//YrXr/78eR//fRl//ywYT/+M2S//TGjf/40Zf/9caH//HCh//3zpn/2Kp5/9GfbP/quoL/7caS/9iqd//br3v/9M2W/++/gf/xwYT/9cuS//XGjP/yxY3/9MqP/++8fP/2y5L/88eP//HJmP/rw5T/2aRu/+i6hv/YsIT/8suY//fOlf/ywob/7bt9/+m6f//tw4z/8s+e//LNmv/ltn7/7MCG/+3Ci//1ypb/78GK/+u+iP/Onm3/5rmF//bLkf/3zpb/5LR7/+rBif/yypL/+dWg//vZpf/72qn/7cSS/+/Pn//it4L/6ruB//XMk//2yIz/2rOD//LJk//uvn7/6rl8/96yf//426v/+dqq//HIkv/30Jr/9c2X/+7Fkf/64rT/8cqW/+W3ff/zyIv/8cKF/+zGk//zx4z/9MeJ/+K1ff/txZL/8saN/+7Bif/rw47/99Wi//POl//pu4H/8ceO/+a2ff/itH3/57h+/+69f//rwYr/6bd5/+i1dv/juYX/+dmo//LKlP/pv4v/+dem//vXof/61Zz/9MyS/+W1e//xyZf/882d/+nAjf/vv4T/+M+V//jNlf/xx4//68eV//XMk//svob/78aT//rVn//605r/+c+T//fJi//mtXr/8siW//TLmf/nuYP/8saN//HFiv/0yZD/7cKK/+O4hP/sv4j/7sON/+3Bif/60pr/+tGW//jOk//3zZL/5biA/+e+jP/hsHv/4rJ7//DDif/yyZH/7b2A/+q8gv/ovYb/+NSh//fOl//quX7/9MWJ//jPlP/3zZX/8MSM/+3Gkv/31aL/7b+I/+K1gP/xxo3/7MKM//XOmP/zypL/26hv/+m4f//wwIf/7b+H/+q6gP/yxoz/676F/+i+iv/vyZX/7MKN/9+wev/jtX7/6r2E/9Wlc//0ypT/8sSM/+zAiv/aqHD/7sKL//fTof/zy5j/99al//LMmP/rw4//+Nmn/+W3g//kvI3/9tGc//XLk//QnWz/7saU//HDiv/tv4f/7smb/+Gzf//mt4H/8cua//fQnf/0ypb/47SA/+O0f//Zqnj/78iV/++/hf/1y5P/6LuG/9qpdP/uvoL/9c6Y//XKkf/vxIz/576J/9isdv/XqXP/2qt3/9msef/oxJT/6r2H//fJkP/zx5D/5reC//bPmP/ZrXf/4bN6//PIj//0xYn/8MKI//HGi//sv4P/7cSK/+7Hj//wxIv/+NCa/+2/iP/zyJP/7sWR/9Cgb//nuYT/78WP/+i9iP/bqXL/5a91/+y6f//1zpP/469z//TIjv/wxIv/6bmB//nPm//yyJb/2qd0/9Whb//qwI3/88aM//HIkf/isXb/78GI//PHjv/svIL/57V6/+u7f//rtnf/67R1/+m0dv/yxIn/88aM/+i4ff/qu4L/776E//XNlP/vwoj/68CH/+/GkP/2057/9MyV/+zDif/nuHz/8caM//XNlP/zyY//67x+//PKkP/zy5T/7L6F//LJj//yw4n/7b2B/+29gv/1y5P/+NCZ//XIjf/xxIf/9MuT//fMk//3zJP/9cmP//DBhv/1yI3/9ciO/+6/hv/2yY7/88aN/+y+hP/quX7/78GH//TLkv/wwIL/7r+C//DDh//xxo3/8siP/+/Bh//ot3z/8cKG//LDh//mtHn/88eL//fPl//1y5L/88mS/+a0ev/yx43/9syQ//XMkf/xxIn/78aO//TMlv/2z5j/88eN//LEiP/tu37/8cSI//PGiv/2yY//9ceN//THjf/uwYj/+NCV//nOkf/4zI//88WJ//HDiv/3zJT/+cyS//bIjf/xwob/67l8//TDh//2xYn/7sCE/+a1eP/ntnr/57h+//TMk//yyI3/7L6D/+m6f//ltnz/7sCH/+u7gf/svIL/6bd8/+Sydv/otHj/7ryA//XOlP/sv4P/8cSJ//jRmf/40Jb/9syQ/+u9gP/1zpb/+NGY//fPlf/uv4T/9cuS//fNk//2zZP/7b2B//XJj//1zpb/7cKJ/+y/hf/1yZD/9MeJ//TJjf/qu3//9c2T//bLkP/1y5D/5bN6//LFjf/3zJP/9siN/+m4ff/yxo3/7sWN/+q/hv/ltXv/5bR4/+3Bhf/vxo3/4rJ3/+e3fP/xxYv/7L6D/9aiaf/ovIX/8MaO/+u9g//lt3//8MWN//LFjP/1ypD/8cSI//LChf/3y43/98yR//THi//0zJT/982T//bMkv/ww4j/9cyT//fMkf/0x47/8smS//bMlf/vv4T/6bl+/+y9g//xwIP/9cWG//LDh//vvoP/8cSL//TIkP/0yZH/7r+F//HDiP/zwoj/8MCI/+i3f//wwIj/8MiQ/+a8hP/pwIz/8MiT/+/Fjv/isXn/7cKI/+y/hf/yypT/7L+H/+u+hv/ntXr/8cWM/+/EjP/ktX3/7cCI//XLkv/xxYz/88eO//fMlf/zxo7/7b2D//jOkf/1x4v/+M6W//bJj//1ypH/7rt9//jKi//5yo7/776C//LDiP/0yY//7r+G/+2+hP/wwon/7r+F/+a4fv/zyY//8sWL//TKk//vwIf/7r+F/+izc//ywYD/9MKD/+e0d//xwIX/8sqR/+vAhv/gsHX/6b+I/+7Ikv/qxpH/78WM/+m5f//swIj/7ceS/+S4fv/qvH7/7sCB/+q7fv/gr3P/8MGE///VhP//04L//9KB///Tgv//1YT//9eF///Whv//14b//9mI///YiP//2If//9iH///aiv//24n//9eF///WhP//1YP//9SC///SgP//0X///9SC///Wgv//1oT//9iG///Zh///14b//9eG///Yh///24v//9mI///Vg///1YP//9aD///WhP//1oP//9SB///Qff//0H3//9WB///Wg///1oL//9aD///XhP//3In//92M///XhP//1YH//9aC///Zh///2Yf//9yI///Zh///0X7//856///Tfv//1oP//9iD///Ugf//1ID//9eC///Wg///1YH//9iE///Zhv//2Yf//9qH///cif//24n//9SB///Oe///0X3//9aD///Zhf//1YH//9N////Tf///03///9SB///Zhv//2Yf//9eF///Xhf//2IX//9qJ///Xhv/+0H7//9B+///Vgv//2Yf//9iE///Vgf//1IH//9eD///Xhf//2Ib//9eF///XhP//1oT//9WD///Zhv//2Yf//9aD///Vgf//1oL//9qG///Zhv//2IT//9qH///fi///3ov//9mF///XhP//2IX//9eG///Whf//14X//9iH///Xhv//1YL//9SA///Vgf//0n///9N////Vgv//2of//9yJ///Xhf//14X//9yK///civ//2Ib//9eG///Xh///14b//9aE///TgP//0X7//9B8///Rfv//0H3//9F+///Vgv//2Ij//9qJ///ejv//24v//9eG///Xhv//1YT//9OD///Ugv//0X///9F+///VgP//1oL//9WB///TgP//1oT//96O///ej///24v//9aG///Ug///1IT//9SD///Sgv//04H//9GA///Rfv//1oH//9iE///Wg///1YP//9mI///fkP//3Y7//9aG///Rgf//0ID//9GC///Ug///04L//9GA///Off//0H3//9KA///Vg///1YT//9eF///Yh///3Iz//9qJ///Ug///0ID//85////Rgf//1YT//9WD///Rgf//zn3//9B+///Rf///1IL//9aF///Yh///14X//9mH///Xhv//1IL//9KB///PgP//04L//9eF///Whf//1IT//9F////Rf///1IH//9eE///Zh///2oj//9eF///WhP//1IP//9SE///Sg///0oL//9SE///Whv//2Ib//9eG///Tg///1IT//9iI///bif//2on//9qJ///bif//14b//9WE///VhP//04L//9KC///ThP//1oX//9iF///Xhv//1oX//9eH///Zif//24n//9mJ///aiv//24r//9eG///Whf8Iicn/BnOw/wdsp/8OfbX/Dny5/wdoqf8OdLP/LbLh/wd5u/8EbrD/BGOj/wVmpP8OjsX/EJ3Y/wiDxf8JjMz/BXy9/wdinP8GWpT/BmSj/wR2uv8Ferv/FIfD/0/I6/8QhsL/BGWo/wVbmf8GX5v/B2mk/xGTzP8YpNn/CIjH/wmCwP8HXJf/BVWQ/wVZlv8Daaz/BZTT/zDE7/9w3/T/Hq7f/wZ3t/8EW5n/BViQ/whsp/8XntP/G5zQ/w2Qy/8Ifr7/CGOi/wRXlP8EYJ7/A3Gz/wmT0f8huej/E5bR/xmx4v8Olsz/BWem/wdtqv8KgsD/C3e4/wlytv8Herr/CXu7/xCW0P8Tkcf/EIq//w+Vzf8fuOb/IrDg/wd8wP8Ifr3/BGur/wZvsf8Hdbf/B2er/wdgpP8JZab/B2ut/wp4uP8dqN3/Ia3d/xus2f8bueP/CIfE/weGxf8LktL/B4XE/wVop/8Gdrf/CoHC/whsrv8FY6f/B2Sl/whqqv8Hd7j/BnW4/wRoq/8FaKf/BXi0/wJjnv8Fe7b/CqTc/wmh2f8Ijcf/CXm1/yOv3P8qrN7/BorL/wNur/8FcLD/Anm6/wF5vv8Dc7f/BHCw/wN4tf8BYp7/A2mk/weW0P8Np97/FbLj/yGy3/9h1/H/eNr0/xOk2/8Dg8L/Anq6/wN8vP8Cg8j/BG6y/wR2tf8EkMr/BI3I/wuj2P8Uodb/C3+9/wp0tf8MbK3/RKHO/2fE5v8TlMz/A4HA/wN8uv8Da6n/A3a3/wNys/8Dca7/A3ey/weEvv8WpNr/Mafa/wxwr/8GYqH/CGCd/y2Vx/8bhbv/A3Cs/wJvrv8CbKv/CYbE/xKb1P8IhsT/A2el/wJmo/8Efr3/CaXh/1PK8P8pptj/BHu4/wdzrf8hn9H/DH25/wN1tP8EgsD/BoXE/w6Y1/9Lye7/R7fg/xaUz/8FkNL/A5nc/wWV1/8gpd3/K63e/wN8uv8Dcq7/CHi0/wR1tv8Deb3/B4bF/wiPz/8Fg8P/JLHj/0DD6f8gpdr/BofM/wSCyP8Deb//B3e7/w+LyP8Eern/Bn27/wiCwf8Gjc7/AnrA/wNvtP8Eerv/BH28/xOp3/8Jh77/AnKw/wN/wP8Ehcb/CHy+/zqb0f9RuOL/J7Pj/xay5v8KqOL/BJDT/wF/xP8Cd7r/BHu6/wR7uv8IjMn/B4fA/wVzsP8CeLf/BInG/w6Myv9hzu//LKfc/wqJy/8GgMP/CJDN/waKy/8Der7/BYLD/waHxP8Gg8P/BXq5/wiAu/8SkMb/DobB/wZvr/8Mern/Mrbi/wiDw/8Ed7n/A2qq/wRpqf8Ols7/DZfU/waDxv8Hh8f/L6nH/y6Zt/8ulbD/M6C6/zOgvP8vkrH/M5u4/0jF1/8unr7/LJa2/yyPrf8tka//M6zF/zW20f8vpMT/MKvJ/y2gv/8ujqn/Lomj/y6Qrf8sm73/LZ69/zenw/9f1N7/NabD/yyQsP8tiaf/Loyo/y6Trv81sMr/OrvS/y+oxv8wpMH/Loql/y2FoP8tiKX/LJO0/y2wzv9K0eH/duPk/z7C1v8unbv/LYqm/y2Hof8vlbD/ObfO/zy2zP8yrcn/L6HA/y+Prf8sh6T/LI2r/yuYuP8vr83/QMnc/zexzP87xNj/MrLK/y2Rr/8vlrL/MKTB/zGcu/8wmbr/Lp69/zCfvv81scz/N67F/zWpwf80scr/Psnb/0DD1/8voMH/L6G//yyUs/8ul7f/L5u7/y6Ss/8vja7/MJCw/y6UtP8xnbz/Pb3V/0DB1f88wNL/PMnZ/y+oxP8vp8X/Ma/N/y+mxP8tkrD/LZy7/zCkwv8vlbX/LY+w/y+Qr/8vk7L/Lp28/y6bu/8skrP/LZKw/y2duf8rjqr/LZ+6/zC71P8wudL/L6vG/zCduv9Bw9T/RsHW/y6pyP8rlrb/LZi2/yuevf8qnsD/K5m7/yyYt/8snbn/Ko6q/yyTrv8vssz/Mr3W/zjF2f9Axdf/bN7i/3zg5P83u9P/LKTC/yufvf8roL7/K6TH/yyXt/8snLr/LK7I/yysxv8xutH/N7nQ/zGiv/8wmrr/MZW0/1i5y/9w0dv/N7DJ/yykwf8soL3/K5Sy/yybu/8smbj/LJi1/yydt/8upcD/OLvT/0u90/8yl7X/LY6s/y+Mqf9Iscb/PKa+/yyXtP8rl7X/K5Wz/zCnxP82tc//L6fE/yyRr/8rka3/LKG//zC82P9i1eL/RrzR/yyfvP8umrX/QLjN/zKhvP8sm7n/LKTB/y6mw/80s9H/XdTg/1rI1/85sMv/La7N/yy01P8tsdH/P7vV/0fB1f8soL3/LJq1/y+duf8sm7r/LJ6//y6mxf8vrcv/LaXD/0LE2f9V0N3/P7zT/y2oyf8spMf/LJ7B/y+dvv80qsf/LJ69/y6hvv8vpML/LavL/yufwf8rl7n/LJ6+/yygv/83vtb/MKjA/yuZtv8sosH/LKbF/y+gwP9Rtcz/YMjY/0TF2f84xNv/Mb7Z/yytzv8qosP/K529/yyfvf8soL3/L6rH/y6nwf8tmrb/K527/yyoxf8zq8j/a9jh/0i91P8wqcj/LaPD/y+tyv8tqcn/K57A/y2kw/8up8P/LqXD/y2evP8vo73/Nq7F/zOnwf8ul7X/Mp+8/0vH2P8vpMP/LJy8/yyTsv8tk7L/M7HL/zOyz/8tpMX/LqfG/yygvf8tlbH/LJOu/yyXs/8urMn/NK/J/y6cuv81pML/NqrG/yyWtf8slbP/LZW0/y2cu/81t9D/M7PO/yyhwf8to8H/LpOu/y2Oqv8tk6//LajG/yutzf80t9H/UL7S/0q6z/8wnbj/LJOw/y2Oq/8tkKv/MqS9/zq90/8uq8n/LaG//y6PrP8si6j/LI+s/yyVtP8spsT/Rsze/3Hc4v9a1+D/NbnO/y2ivf8si6b/LIyl/zOrwf8/vM//L6rH/y2nxf8tm7n/LI6s/yuSsf8snLv/MrzR/zvI2v85scn/MazF/zCqwv8upb//LJWx/yyfu/8wr8j/L527/y2iwP8so8H/MLbQ/za3zf80rcb/MavF/znC0/85v9H/MqK9/y6gvP8rlLH/LJe2/yyevv8uocL/LZi4/y2Xtf8sm7r/LqPA/za70/9Ax9n/NrXM/y6txf8snbf/LJ+7/zSuyf81s8//LJy8/yyYuf8vpsX/MqXC/yyZuP8tmLb/LJm3/y2hvv8tnr7/LJm5/yuQr/8smbX/K5Kv/yyUsf84t9H/NLzZ/y+42P8ur8//NrLN/03H1/8zudP/LKPD/yycuv8rm7n/K5m6/yuau/8rlLP/LZu2/yyZtP8rj6v/LqfC/zG30v83w9v/PMXc/2rY3/+J5uT/RMXZ/y2ox/8soLz/LJ+7/yugv/8rnL7/K5e2/yumwf8trcX/L67I/zW60/8yrMj/MaPC/y+Yuf84oL7/XMjW/zasxf8snbz/LJ+7/yyYtf8skrL/L5u7/yyXtv8rmLb/LJ65/y2tyf8/v9j/NqjI/yyVuP8si63/Mpq4/zmmvP8slK7/K5Gt/yyYtP8wtc7/Na7M/0W+1/8vm73/K4+w/yuXtv8sq8n/P8LZ/1bU4f8vqsn/K5i5/zCoxP8yqsL/LJ+6/y2ivv8usMr/LKrG/znB2P9j2+X/T8XY/zu60f8sss7/K7bT/y610v9Dxdn/LqPB/yuZt/8sn73/LZ26/yyfvf8tn73/LKPA/yyiwP8vq8n/VM/f/0fA1/84tc//LKPE/yujxv8rosX/MaXG/y2ZuP8rm7r/LKnF/y2ryv8tq8r/LJ+//yyhv/8tn73/LZ+9/zq1z/80rcv/K5q6/yufvv8rpsf/MKXG/2jB0/9HvtX/NMDW/y7D2v8su9f/K6/Q/yuhw/8tocH/LKC//yydvP8tqsj/Lq7L/y2mxP8rob//KqXD/zaryf9fxNf/OKzJ/y6kwf8tpcP/LbLP/y6z0f8tpcf/LKXE/yudu/8smbX/LJi1/yycuf8vr8z/NrPM/y6eu/80osD/N6vI/yyauf8smbf/LJm3/y6hv/82vdX/NLPP/yugwP+fdUX/nXJD/6p6OP+3hTz/mW8+/591Rf+fdUX/n3VF/591Rf+fdUX/n3VF/591Rf+bcUH/soI9/7OCPP+acED/n3VF/5ZtP/+NWyn/mV8u/4ZcM/+bcED/nnJB/55yQf+eckH/nnJB/51xQf+dcUD/kWU4/55lMP+YYDL/j2U6/591Rf+ccUP/fk8p/4xSLP+bYjD/xoQ7/8uHO//OjkH/0JBA/86PP//Lhzv/yII6/65tL/+TVyf/dkkp/5FoPf+fdUX/nnRE/5FfL//OiEL/2pBJ/+WaTP/mm0j/5pxH/+qeRv/onET/5plF/+eaSv/cj0P/z4Q7/4RXLP+UbD//nnND/6h5Pv+icjb/0IY8/+WZSP/poE3/6qNN/+2oUv/uqFP/7aVP/+ugS//roU3/5ZlI/82HPv+ZaC3/lms6/5ZrPf+mcTT/oW02/8N/Pf/mm0n/6J9L/+qlT//uqFL/76hU/+2nUv/to0//7KNR/+iiUf+7fDv/sHMw/4VVKv+Zb0H/gFAo/7p0Nv/bjkL/659N/+uiT//uplD/8KlS/++nUP/upU//7aNP/+ugTf/lmkj/zoY9/4RKJP95Sin/nnA+/6NuNv/Vj0D/45dH/+mgT//so0//7qZP/+6nUv/sqFP/66JM/+meSP/nmUL/3ZFB/9OORP+KVCr/hlw1/6JrMv/Nm0z/s34//9aPRf/pnkj/7aFJ/+6mUP/tokv/7J9H/+uhS//pnUf/25BB/8WKP/+/i0P/bkIl/4xkOv+GUyv/klYs/3hHJv/DgTz/355O/+OhTf/inUj/4J5L/+GaRf/hnEr/3pxM/8WBP/+PVSr/hU4s/2tBJv+Uaz//gloz/31KKf9dNSD/d0cq/41WMP+TVyz/jVMq/49XLf+QVi3/jVQt/4ZRLf95Ryz/ajsg/3NBJv91Sin/lm1A/41lO/99Sij/akAo/4VcN/+PZTz/jmQ7/45kO/+OZDv/jmQ6/41jOv+NYzr/hFw2/21AIv9vQSX/hF03/510RP+QaDz/lVgv/3VJLf+WbkH/n3VF/591Rf+fdUX/n3VF/591Rf+fdUX/n3VF/5hvQf+DUCr/ekko/4tkO/+fdUX/kGc8/5ZZLf92SCz/l29C/591Rf+fdUX/n3VF/591Rf+fdUX/n3VF/591Rf+Xb0L/hFEt/3lIKv+LZTz/n3VF/4VqR/+CYUn/YFRM/41uSf+fdUX/n3VF/591Rf+fdUX/n3VF/591Rf+fdUX/lHFG/3hfTP9rU0b/g2hH/591Rf+EcFT/VHaL/0dqf/+OcU3/n3VF/591Rf+fdUX/n3VF/591Rf+fdUX/n3VF/5JyS/9Weon/SnOJ/4RvU/+fdUX/88aM//HIkf/isXb/78GI//PHjv/svIL/57V6/+u7f//rtnf/67R1/+m0dv/yxIn/88aM/+i4ff/qu4L/776E//XNlP/vwoj/68CH/+/GkP/2057/9MyV/+zDif/nuHz/8caM//XNlP/zyY//67x+//PKkP/zy5T/7L6F//LJj//yw4n/7b2B/+29gv/1y5P/+NCZ//XIjf/xxIf/9MuT//fMk//3zJP/9cmP//DBhv/1yI3/9ciO/+6/hv/2yY7/88aN/+y+hP/quX7/78GH//TLkv/wwIL/7r+C//DDh//xxo3/8siP/+/Bh//ot3z/8cKG//LDh//mtHn/88eL//fPl//1y5L/88mS/+a0ev/yx43/9syQ//XMkf/xxIn/78aO//TMlv/2z5j/88eN//LEiP/tu37/8cSI//PGiv/2yY//9ceN//THjf/uwYj/+NCV//nOkf/4zI//88WJ//HDiv/3zJT/+cyS//bIjf/xwob/67l8//TDh//2xYn/7sCE/+a1eP/ntnr/57h+//TMk//yyI3/7L6D/+m6f//ltnz/7sCH/+u7gf/svIL/6bd8/+Sydv/otHj/7ryA//XOlP/sv4P/8cSJ//jRmf/40Jb/9syQ/+u9gP/1zpb/+NGY//fPlf/uv4T/9cuS//fNk//2zZP/7b2B//XJj//1zpb/7cKJ/+y/hf/1yZD/9MeJ//TJjf/qu3//9c2T//bLkP/1y5D/5bN6//LFjf/3zJP/9siN/+m4ff/yxo3/7sWN/+q/hv/ltXv/5bR4/+3Bhf/vxo3/4rJ3/+e3fP/xxYv/7L6D/9aiaf/ovIX/8MaO/+u9g//lt3//8MWN//LFjP/1ypD/8cSI//LChf/3y43/98yR//THi//0zJT/982T//bMkv/ww4j/9cyT//fMkf/0x47/8smS//bMlf/vv4T/6bl+/+y9g//xwIP/9cWG//LDh//vvoP/8cSL//TIkP/0yZH/7r+F//HDiP/zwoj/8MCI/+i3f//wwIj/8MiQ/+a8hP/pwIz/8MiT/+/Fjv/isXn/7cKI/+y/hf/yypT/7L+H/+u+hv/ntXr/8cWM/+/EjP/ktX3/7cCI//XLkv/xxYz/88eO//fMlf/zxo7/7b2D//jOkf/1x4v/+M6W//bJj//1ypH/7rt9//jKi//5yo7/776C//LDiP/0yY//7r+G/+2+hP/wwon/7r+F/+a4fv/zyY//8sWL//TKk//vwIf/7r+F/+izc//ywYD/9MKD/+e0d//xwIX/8sqR/+vAhv/gsHX/6b+I/+7Ikv/qxpH/78WM/+m5f//swIj/7ceS/+S4fv/qvH7/7sCB/+q7fv/gr3P/8MGE/3CsLv94sS7/h7gv/4S3Lf+Ati3/fLYs/3e2K/98uC3/grou/4G5K/+CuSr/hboo/4S5J/+EuCj/eLMr/2+tLf95tS7/dbIu/3+3L/+GvDD/hLsx/4C6Lv96uCr/gLst/3u5Lf+Auin/hr0o/4W7J/+Fuyj/ibwt/2ytLf95ti3/grgu/4e6L/95ti7/jL4v/321L/+Kuy//j70x/4K+Lv99vC3/jMMr/5zFLP+cwyv/hbwq/4W9Lv+FujD/frYt/4a8L/+eyC7/mcYs/5rCKP+cwSf/ibwq/5PDMv+OxDP/g78v/5zILP+axSz/mMEs/5XALv+Iuy7/hLou/3+4Lv+Aui//m8gt/5/KK/+Ywyf/irkk/4W6J/+Cviv/jcUx/4zCL/+Xxyz/kMQs/43DLf+Xwi//ibww/4a8L/9+uC//hr0w/5DBLf+MwC3/e7Ur/3euKf+PuSn/hrop/4fBLv+LwC3/n74s/466Kv+OvS3/jcAu/5bEMf+LvjD/iL0w/4i+MP+Duy7/f7ot/363Lf+FuC3/jrwu/4i7Lf+Buy3/hbws/6C9Lv+eui//rbwz/6PBNP+bxDT/n8U0/4/BMf9zti3/aa8u/3G0Lv96uC7/hLwv/47AL/+exDD/lbws/6bFMP+dwjL/ncIx/5/CMP+UwjD/hr4u/4m+Lv96uSz/cbQs/2uxLf94ti3/g7wu/4S9Lv+Hvy7/kL8t/5O5LP+XvS7/irou/5K+Lv+UwCz/hrws/4C6K/+AuSr/ebgr/4i9LP+Pvi3/k8Et/46/L/+LwC//ib8t/4e7Lv+HuS3/fbUs/22wKv9/uiz/g7sr/4S7K/+Luyv/k74r/42/LP+Kuyz/k70t/5TALv+RwC//lcEv/5C/L/+BuS7/fLcs/4C6Lv91tS3/ergs/4S9Lv+Fuiz/mL4s/5/BLv+OvS3/f7gs/362K/+IvC//lMAx/5rDMf+UvzL/hLov/4S6Lf+Fuy3/ebgs/3q4Lf98uC3/Zako/4W3Kf+Fuir/gLks/3q3Kv+DuSz/iLww/6TIN/+HvTD/jr8x/4i7L/+Guyz/irws/4G5LP93tiz/fbgs/2+uKf97tSn/ibwt/364K/9+tir/e7Qr/3O0LP9osi3/cLYu/3+6Mf+MvDH/jLsu/5i+Lv+Mui7/ercu/3W1Lf96ti3/fLcs/4i6L/+Btyr/fLQr/3myK/+Hty//erQv/3S0L/92ti//fbox/5nCMf+WvzD/hbot/3+6Lf9+ui3/gbos/324Lf90siv/fLQq/3KtLf97sy//h7cw/4C0Lv98tC3/eLUt/3W2Lf+DuS//hLou/4K6Lf+BuSz/g7oq/4O6KP+DuSn/dbMs/3CtLf/zxoz/8ciR/+Kxdv/vwYj/88eO/+y8gv/ntXr/67t//+u2d//rtHX/6bR2//LEif/zxoz/6Lh9/+q7gv/vvoT/9c2U/+/CiP/rwIf/78aQ//bTnv/0zJX/7MOJ/+e4fP/xxoz/9c2U//PJj//rvH7/88qQ//PLlP/svoX/8smP//LDif/tvYH/7b2C//XLk//40Jn/9ciN//HEh//0y5P/98yT//fMk//1yY//8MGG//XIjf/1yI7/7r+G//bJjv/zxo3/7L6E/+q5fv/vwYf/9MuS//DAgv/uv4L/8MOH//HGjf/yyI//78GH/+i3fP/xwob/8sOH/+a0ef/zx4v/98+X//XLkv/zyZL/5rR6//LHjf/2zJD/9cyR//HEif/vxo7/9MyW//bPmP/zx43/8sSI/+27fv/xxIj/88aK//bJj//1x43/9MeN/+7BiP/40JX/+c6R//jMj//zxYn/8cOK//fMlP/5zJL/9siN//HChv/ruXz/9MOH//bFif/uwIT/5rV4/+e2ev/nuH7/9MyT//LIjf/svoP/6bp//+W2fP/uwIf/67uB/+y8gv/pt3z/5LJ2/+i0eP/uvID/9c6U/+y/g//xxIn/+NGZ//jQlv/2zJD/672A//XOlv/40Zj/98+V/+6/hP/1y5L/982T//bNk//tvYH/9cmP//XOlv/twon/7L+F//XJkP/0x4n/9MmN/+q7f//1zZP/9suQ//XLkP/ls3r/8sWN//fMk//2yI3/6bh9//LGjf/uxY3/6r+G/+W1e//ltHj/7cGF/+/Gjf/isnf/57d8//HFi//svoP/1qJp/+i8hf/wxo7/672D/+W3f//wxY3/8sWM//XKkP/xxIj/8sKF//fLjf/3zJH/9MeL//TMlP/3zZP/9syS//DDiP/1zJP/98yR//THjv/yyZL/9syV/++/hP/puX7/7L2D//HAg//1xYb/8sOH/+++g//xxIv/9MiQ//TJkf/uv4X/8cOI//PCiP/wwIj/6Ld///DAiP/wyJD/5ryE/+nAjP/wyJP/78WO/+Kxef/twoj/7L+F//LKlP/sv4f/676G/+e1ev/xxYz/78SM/+S1ff/twIj/9cuS//HFjP/zx47/98yV//PGjv/tvYP/+M6R//XHi//4zpb/9smP//XKkf/uu33/+MqL//nKjv/vvoL/8sOI//TJj//uv4b/7b6E//DCif/uv4X/5rh+//PJj//yxYv/9MqT/+/Ah//uv4X/6LNz//LBgP/0woP/57R3//HAhf/yypH/68CG/+Cwdf/pv4j/7siS/+rGkf/vxYz/6bl//+zAiP/tx5L/5Lh+/+q8fv/uwIH/6rt+/+Cvc//wwYT/';
 const fpRole983=Object.fromEntries(fpMaterials983.map((r,i)=>[r[0],i]));
 function fpEligible983(){return mode==='world'&&homeTown8567()&&tideReady8&&!storyLocked810()&&!storyWalking811()&&!trainerApproach8533&&!area840&&!transport84&&!worldHandoff8519&&!ewFerry8661&&!mp8614.joined&&!homeActive8567()&&!flight8537&&!mount838&&!rbRowan870}
 function fpClear983(){
- fp983.on=false;fp983.at=0;
- if(fp983.c){fp983.c.width=fp983.c.height=0;fp983.c=fp983.q=fp983.buf=fp983.z=fp983.top=null}
- if(fp983.actor){fp983.actor.width=fp983.actor.height=0;fp983.actor=fp983.aq=null}
- fp983.tex=fp983.roles=null;
+ const f=fp983,canvas=f.c,actor=f.actor;
+ f.on=false;f.at=0;f.c=f.q=f.buf=f.z=f.top=f.actor=f.aq=f.tex=f.roles=null;
+ f.ready=false;f.next=0;f.primitive=false;f.slow=0;f.quality=0;f.draws=0;
+ // Release references BEFORE resize; even a broken native canvas cannot
+ // prevent a return to overhead. Restore the original label layer as well.
+ try{if(canvas){canvas.width=1;canvas.height=1}}catch(_){}
+ try{if(actor){actor.width=1;actor.height=1}}catch(_){}
+ try{if(f.labelsHidden){labelCanvas.style.visibility='';tvLabelsEmpty8656=false;f.labelsHidden=false}}catch(_){f.labelsHidden=false}
 }
+function fpFail984(error){
+ fp983.lastError=String(error?.message||error||'Preview renderer unavailable').slice(0,160);
+ try{console.warn('First-person preview recovered:',fp983.lastError)}catch(_){}
+ fpClear983();try{keys.clear();touch=[0,0];resetJoystick()}catch(_){}
+ try{if(modal==='pause811')close()}catch(_){}
+ try{worldMeasureReset();lastPaint=-Infinity;say('First-person preview stopped safely. Returned to overhead view.')}catch(_){lastPaint=-Infinity}
+}
+
 function fpTurnHeading983(){playerDir=(Math.round((Math.PI/2-fp983.yaw)/(Math.PI/4))%8+8)%8}
 function fpToggle983(){
- if(!fp983.on&&!fpEligible983()){close();return}
- if(fp983.on){fpTurnHeading983();fpClear983()}else{fp983.on=true;fp983.yaw=Math.PI/2-(playerDir%8)*Math.PI/4;fp983.at=performance.now()}
- close();keys.clear();touch=[0,0];resetJoystick();worldMeasureReset();questCompassUpdate(performance.now(),true);lastPaint=-Infinity
+ try{
+  if(!fp983.on&&!fpEligible983()){close();return}
+  if(fp983.on){fpTurnHeading983();fpClear983()}else{fp983.on=true;fp983.lastError=null;fp983.yaw=Math.PI/2-(playerDir%8)*Math.PI/4;fp983.at=performance.now();fp983.next=0}
+  close();keys.clear();touch=[0,0];resetJoystick();worldMeasureReset();questCompassUpdate(performance.now(),true);lastPaint=-Infinity
+ }catch(e){fpFail984(e)}
 }
+
 const fpPauseBase983=pausePanel811;
 pausePanel811=function(page,title,sub,entries){
- if(page==='main'&&fpEligible983()){
+ let eligible=false;try{eligible=fpEligible983()}catch(e){if(fp983.on)fpFail984(e)}
+ if(page==='main'&&eligible){
   const a=entries.slice();a.splice(1,0,[fp983.on?'Return to overhead view':'1st Person View (testing)',fpToggle983,'graphics']);
   return fpPauseBase983(page,title,sub,a)
  }
@@ -21257,15 +21288,16 @@ pausePanel811=function(page,title,sub,entries){
 const fpInputBase983=input;
 input=function(){
  const raw=fpInputBase983();if(!fp983.on)return raw;
- if(!fpEligible983()){fpClear983();return raw}
- const now=performance.now(),dt=fp983.at?Math.min(.05,Math.max(0,(now-fp983.at)/1000)):0;fp983.at=now;
- if(modal)return [0,0];
- const turn=Math.abs(raw[0])>.14?raw[0]:0,advance=Math.abs(raw[1])>.14?-raw[1]:0;
- if(turn){fp983.yaw=(fp983.yaw+turn*dt*1.95)%(Math.PI*2);fpTurnHeading983();if(now-lastPaint> (tvNative?48:32))lastPaint=-Infinity}
- // Existing movement divides by 48 and 40 respectively; compensate the
- // unequal logical tile dimensions to produce the exact camera direction.
- return [Math.cos(fp983.yaw)*advance,Math.sin(fp983.yaw)*advance*FY94/FX94]
+ try{
+  if(!fpEligible983()){fpClear983();return raw}
+  const now=performance.now(),dt=fp983.at?Math.min(.05,Math.max(0,(now-fp983.at)/1000)):0;fp983.at=now;
+  if(modal)return [0,0];
+  const turn=Math.abs(raw[0])>.14?raw[0]:0,advance=Math.abs(raw[1])>.14?-raw[1]:0;
+  if(turn){fp983.yaw=(fp983.yaw+turn*dt*1.95)%(Math.PI*2);fpTurnHeading983();if(now-lastPaint>(tvNative?70:32))lastPaint=-Infinity}
+  return [Math.cos(fp983.yaw)*advance,Math.sin(fp983.yaw)*advance*FY94/FX94]
+ }catch(e){fpFail984(e);return [0,0]}
 };
+
 const fpTravelBase983=beginTravel84;beginTravel84=function(...args){const r=fpTravelBase983(...args);if(transport84||mode!=='world')fpClear983();return r};
 const fpBattleBase983=showBattle;showBattle=function(on){if(on)fpClear983();return fpBattleBase983(on)};
 const fpRegionBase983=vfSwitch806;vfSwitch806=function(...args){const r=fpRegionBase983(...args);if(vfRegion806!=='tidewake')fpClear983();return r};
@@ -21275,22 +21307,36 @@ $('toTitle').addEventListener('click',fpClear983,true);
 const fpCompassBase983=questCompassUpdate;
 questCompassUpdate=function(now=performance.now(),force=false){
  const before=questNavLast,r=fpCompassBase983(now,force);
- if((force||questNavLast!==before)&&fp983.on&&fpEligible983()&&!modal&&!$('questCompass').hidden){
+ try{if((force||questNavLast!==before)&&fp983.on&&fpEligible983()&&!modal&&!$('questCompass').hidden){
   const n=questNavTarget();if(n){const angle=(Math.atan2(n.y-p.y,n.x-p.x)-fp983.yaw)*180/Math.PI;const a=$('questArrow');if(a)a.style.transform='rotate('+angle+'deg)'}
- }
+ }}catch(e){fpFail984(e)}
  return r
 };
+function fpContext984(c){
+ // Some older WebViews reject context attribute dictionaries. Retry the
+ // original minimal canvas API once, then return safely to overhead.
+ let q=null;try{q=c.getContext('2d',{alpha:false})}catch(_){}
+ if(!q)try{q=c.getContext('2d')}catch(_){}
+ if(!q)throw Error('First-person canvas unavailable');return q
+}
+function fpTextures984(){
+ let bytes=null;try{const raw=atob(fpTextureData984);if(raw.length!==12*16*16*4)throw Error('texture length');bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)}catch(_){}
+ // Even corrupted/unavailable embedded texture data has a bounded, readback-free
+ // original palette fallback. No getImageData, no per-material GPU downloads.
+ return fpMaterials983.map((m,i)=>{if(bytes)return bytes.subarray(i*1024,(i+1)*1024);const a=new Uint8Array(1024);for(let j=0;j<1024;j+=4){a[j]=m[2][0];a[j+1]=m[2][1];a[j+2]=m[2][2];a[j+3]=255}return a})
+}
 function fpInit983(){
- const f=fp983,fac=Math.min((tvNative?240:300)/Math.max(1,W),(tvNative?144:210)/Math.max(1,H)),w=Math.max(92,Math.round(W*fac)),h=Math.max(82,Math.round(H*fac));
- if(!f.c){f.c=document.createElement('canvas');f.q=f.c.getContext('2d',{alpha:false});f.actor=document.createElement('canvas');f.actor.width=84;f.actor.height=104;f.aq=f.actor.getContext('2d')}
- if(f.c.width!==w||f.c.height!==h||!f.buf){f.c.width=w;f.c.height=h;f.q.imageSmoothingEnabled=false;f.buf=f.q.createImageData(w,h);f.z=new Float32Array(Math.ceil(w/2));f.top=new Float32Array(f.z.length)}
- if(!f.tex){
-  const c=document.createElement('canvas');c.width=c.height=16;const a=c.getContext('2d',{willReadFrequently:true});
-  f.tex=fpMaterials983.map(([,asset,col])=>{a.fillStyle='rgb('+col.join(',')+')';a.fillRect(0,0,16,16);const im=tideImages8[asset];if(im?.naturalWidth)a.drawImage(im,0,0,16,16);return a.getImageData(0,0,16,16).data});
-  f.roles=new Uint8Array(48*46);for(let y=0;y<46;y++)for(let x=0;x<48;x++)f.roles[x+y*48]=fpRole983[tide8.roles[y][x]]??0
+ const f=fp983,mw=tvNative?(f.quality?144:176):300,mh=tvNative?(f.quality?84:110):210,fac=Math.min(mw/Math.max(1,W),mh/Math.max(1,H)),w=Math.max(64,Math.min(mw,Math.round(W*fac))),h=Math.max(54,Math.min(mh,Math.round(H*fac)));
+ if(!f.c){f.c=document.createElement('canvas');f.c.width=w;f.c.height=h;f.q=fpContext984(f.c)}
+ if(f.c.width!==w||f.c.height!==h||!f.z){
+  if(f.c.width!==w)f.c.width=w;if(f.c.height!==h)f.c.height=h;f.q.imageSmoothingEnabled=false;f.buf=null;f.ready=false;
+  f.step=tvNative?(f.quality?4:3):2;f.z=new Float32Array(Math.ceil(w/f.step));f.top=new Float32Array(f.z.length);
  }
+ if(!f.primitive&&!f.buf){try{f.buf=f.q.createImageData(w,h);if(!f.buf?.data)throw Error('pixel buffer unavailable')}catch(_){f.primitive=true;f.buf=null}}
+ if(!f.tex){f.tex=fpTextures984();f.roles=new Uint8Array(48*46);for(let y=0;y<46;y++)for(let x=0;x<48;x++)f.roles[x+y*48]=fpRole983[tide8.roles[y][x]]??0}
  return f
 }
+
 function fpHeight983(y){return Math.max(0,Math.min(1,(34.5-y)/8))*1.15}
 function fpPalette983(){
  const night=timeOfDay==='Night',dusk=timeOfDay==='Dusk'||timeOfDay==='Evening',storm=weather==='Storm'||weather==='Rain',mist=weather==='Fog';
@@ -21319,11 +21365,26 @@ function fpFloor983(f,cx,cy,rx,ry,proj,hor,eye,pal,t){
  }
  f.q.putImageData(f.buf,0,0)
 }
+// Primitive perspective floor if ImageData creation/upload is unavailable.
+// Fixed coarse blocks from the same offline original tile pixels; no GPU readback.
+function fpFloorPrimitive984(f,cx,cy,rx,ry,proj,hor,eye,pal,t){
+ const q=f.q,w=f.c.width,h=f.c.height,far=pal.far,hz=pal.horizon,sky=pal.sky,px=p.x,py=p.y,ground=fpHeight983(py),stepX=tvNative?8:6,stepY=tvNative?6:5;
+ q.globalAlpha=1;q.globalCompositeOperation='source-over';
+ for(let y=0;y<=hor;y+=7){const u=y/Math.max(1,hor);q.fillStyle='rgb('+[0,1,2].map(i=>Math.round(sky[i]+(hz[i]-sky[i])*u)).join(',')+')';q.fillRect(0,y,w,Math.min(7,hor+1-y))}
+ for(let y=hor+1;y<h;y+=stepY){
+  const depth=(eye-ground)*proj/Math.max(1,y+stepY*.5-hor);
+  if(depth>far){q.fillStyle='rgb('+hz.join(',')+')';q.fillRect(0,y,w,stepY);continue}
+  for(let x=0;x<w;x+=stepX){
+   const lat=(x+stepX*.5-w*.5)/proj*depth,wx=px+cx*depth+rx*lat,wy=py+cy*depth+ry*lat,ix=Math.floor(wx+.5),iy=Math.floor(wy+.5),role=ix>=0&&ix<48&&iy>=0&&iy<46?f.roles[ix+iy*48]:5,a=f.tex[role],tx=Math.floor((wx+.5-ix)*16)&15,ty=(Math.floor((wy+.5-iy)*16)+(role>=5&&role<=7?Math.floor(t*1.8):0))&15,k=(tx+ty*16)*4,fade=Math.min(.9,depth/far*.74),shade=pal.mul*(1-depth/far*.18);
+   q.fillStyle='rgb('+[0,1,2].map(j=>Math.round(a[k+j]*shade*(1-fade)+hz[j]*fade)).join(',')+')';q.fillRect(x,y,stepX,stepY)
+  }
+ }
+}
 function fpWallRay983(dx,dy,far){
  let x=p.x+.5,y=p.y+.5,ix=Math.floor(x),iy=Math.floor(y),sx=dx<0?-1:1,sy=dy<0?-1:1,
   a=Math.abs(1/(Math.abs(dx)<1e-7?1e-7:dx)),b=Math.abs(1/(Math.abs(dy)<1e-7?1e-7:dy)),
   tx=(dx<0?x-ix:ix+1-x)*a,ty=(dy<0?y-iy:iy+1-y)*b;
- for(let j=0;j<62;j++){
+ for(let j=0;j<(tvNative?43:62);j++){
   let dist,side;if(tx<ty){dist=tx;tx+=a;ix+=sx;side=0}else{dist=ty;ty+=b;iy+=sy;side=1}
   if(dist>far||ix<0||ix>=48||iy<0||iy>=46)return null;
   let role=tide8.roles[iy][ix],cliff=role==='cliff'&&(tide8.collision[iy][ix]||tideTerraceSolid951(ix,iy));
@@ -21336,37 +21397,57 @@ function fpWallRay983(dx,dy,far){
 }
 function fpWalls983(f,cx,cy,rx,ry,proj,hor,eye,pal){
  const q=f.q,w=f.c.width,h=f.c.height;f.z.fill(Infinity);f.top.fill(h);
- for(let x=0;x<w;x+=2){
-  const lateral=(x+1-w*.5)/proj,v=fpWallRay983(cx+rx*lateral,cy+ry*lateral,pal.far);if(!v)continue;
+ const step=f.step;for(let x=0;x<w;x+=step){
+  const lateral=(x+step*.5-w*.5)/proj,v=fpWallRay983(cx+rx*lateral,cy+ry*lateral,pal.far);if(!v)continue;
   const base=v.cliff?Math.max(0,fpHeight983(v.y)-.80):fpHeight983(v.y),top=v.cliff?Math.max(1.15,fpHeight983(v.y)+.28):base+1.04;
   const y1=hor-(top-eye)*proj/v.dist,y2=hor-(base-eye)*proj/v.dist,hh=y2-y1;
   if(hh<=0||y1>=h||y2<=0)continue;
-  f.z[x>>1]=v.dist;f.top[x>>1]=y1;
-  q.fillStyle=v.cliff?'#6a7473':'#747e7b';q.fillRect(x,y1,2,hh);
+  f.z[Math.floor(x/step)]=v.dist;f.top[Math.floor(x/step)]=y1;
+  q.fillStyle=v.cliff?'#6a7473':'#747e7b';q.fillRect(x,y1,step,hh);
   const im=tideImages8[v.cliff?'cliff_straight':'tide_wall_face803'];
-  if(im?.naturalWidth){let u=Math.min(im.naturalWidth-1,Math.floor(v.u*im.naturalWidth));q.drawImage(im,u,0,1,im.naturalHeight,x,y1,2,hh)}
-  const fog=Math.min(.66,Math.max(0,v.dist/pal.far-.08)*.55);if(fog>.01){q.fillStyle='rgba('+pal.horizon.join(',')+','+fog+')';q.fillRect(x,y1,2,hh)}
-  q.fillStyle='rgba(15,25,39,'+((v.side?.09:.17)+(1-pal.mul)*.5)+')';q.fillRect(x,y1,2,hh);f.draws++
+  if(im?.naturalWidth){let u=Math.min(im.naturalWidth-1,Math.floor(v.u*im.naturalWidth));q.drawImage(im,u,0,1,im.naturalHeight,x,y1,step,hh)}
+  const fog=Math.min(.66,Math.max(0,v.dist/pal.far-.08)*.55);if(fog>.01){q.fillStyle='rgba('+pal.horizon.join(',')+','+fog+')';q.fillRect(x,y1,step,hh)}
+  q.fillStyle='rgba(15,25,39,'+((v.side?.09:.17)+(1-pal.mul)*.5)+')';q.fillRect(x,y1,step,hh);f.draws++
  }
 }
-function fpBillboard983(f,im,x,y,w,h,depth,proj,hor,eye,base,pal){
- if(!im?.width||w<1||h<1)return;const q=f.q,sw=im.naturalWidth||im.width,sh=im.naturalHeight||im.height;
- const left=x-w/2,top=y-h,bottom=y,l=Math.max(0,Math.floor(left)),r=Math.min(f.c.width,Math.ceil(left+w));if(l>=r||bottom<0||top>=f.c.height)return;
- // Coalesce visible strips. A nearer physical wall hides the portion
- // beneath its top, while a taller distant sprite remains visible above it.
- const alpha=Math.max(.23,1-Math.max(0,depth/pal.far-.28)*.76);
- q.save();q.globalAlpha=alpha*pal.mul;
- let run=l,last=-1;const emit=(a,b,vis)=>{if(b<=a||vis<=0)return;const dx=Math.max(a,left),ex=Math.min(b,left+w),hh=Math.min(h,vis);if(ex<=dx)return;
-  q.drawImage(im,(dx-left)/w*sw,0,(ex-dx)/w*sw,hh/h*sh,dx,top,ex-dx,hh);f.draws++};
- for(let col=l;col<=r;col+=2){
-  const v=col>=r?-1:(f.z[col>>1]<depth-.13?Math.max(0,Math.min(h,Math.floor((f.top[col>>1]-top)/2)*2)):Math.ceil(h));
-  if(last<0){last=v;run=col}else if(v!==last){emit(run,col,last);run=col;last=v}
+function fpBillboard983(f,im,x,y,w,h,depth,pal,crop=null){
+ if(!im?.naturalWidth||w<1||h<1)return;
+ const q=f.q,[sx,sy,sw,sh]=crop||[0,0,im.naturalWidth,im.naturalHeight],left=x-w/2,top=y-h,bottom=y,l=Math.max(0,Math.floor(left)),r=Math.min(f.c.width,Math.ceil(left+w));if(l>=r||bottom<0||top>=f.c.height)return;
+ const alpha=Math.max(.23,1-Math.max(0,depth/pal.far-.28)*.76),step=f.step;
+ q.save();try{q.globalAlpha=alpha*pal.mul;
+ const visAt=col=>{const i=Math.min(f.z.length-1,Math.max(0,Math.floor(col/step)));return f.z[i]<depth-.13?Math.max(0,Math.min(h,Math.floor((f.top[i]-top)/2)*2)):Math.ceil(h)};
+ const emit=(a,b,vis)=>{if(b<=a||vis<=0||f.draws>(tvNative?200:380))return;const dx=Math.max(a,left),ex=Math.min(b,left+w),hh=Math.min(h,vis);if(ex<=dx)return;
+  q.drawImage(im,sx+(dx-left)/w*sw,sy,(ex-dx)/w*sw,hh/h*sh,dx,top,ex-dx,hh);f.draws++};
+ if(tvNative){
+  // Three bounded depth sections instead of dozens of clipped draw calls.
+  const n=1+Math.min(2,Math.floor((r-l)/18));for(let j=0;j<n;j++){let a=l+(r-l)*j/n,b=l+(r-l)*(j+1)/n;emit(a,b,visAt((a+b)/2))}
+ }else{
+  let run=l,last=-1;for(let col=l;col<=r;col+=step){const v=col>=r?-1:visAt(col);if(last<0){last=v;run=col}else if(v!==last){emit(run,col,last);run=col;last=v}}if(run<r)emit(run,r,last)
  }
- if(run<r)emit(run,r,last);q.restore()
+ }finally{q.restore()}
 }
-function fpWorld983(t,moving){
- const f=fpInit983(),q=f.q,w=f.c.width,h=f.c.height,proj=Math.min(h*.98,w*.85),hor=Math.round(h*.42),cx=Math.cos(f.yaw),cy=Math.sin(f.yaw),rx=-cy,ry=cx,eye=fpHeight983(p.y)+.94,pal=fpPalette983();f.draws=0;
- nameplates=[];fpFloor983(f,cx,cy,rx,ry,proj,hor,eye,pal,t);fpWalls983(f,cx,cy,rx,ry,proj,hor,eye,pal);syncLewis8529();
+function fpActorArt984(o,kind){
+ // Use existing original atlas rectangles directly. Never call the legacy
+ // rasterizers/palette scanners, which may allocate or read pixels on old TV.
+ if(kind==='npc'){
+  const im=npcAtlas;if(!im?.naturalWidth)return null;const dir=heading8664(p.x-o.x,p.y-o.y),row=npcDesign(o)*4+[0,1,1,2,2,3,3,0][(dir+8)%8],frame=o.walking?((Math.floor(o.phase||0)%4+4)%4):0;
+  const crop=[frame*80,row*96,80,96];if(crop[0]+80>im.naturalWidth||crop[1]+96>im.naturalHeight)return null;return {im,crop,h:1.30}
+ }
+ if(!byId[o.id])return null;
+ const sheet=testArt(o.id,'walk');
+ if(sheet?.naturalWidth){
+  const [cols,rows,row]=owLayout8653(o.id,testDirection(o)),cw=Math.floor(sheet.naturalWidth/cols),ch=Math.floor(sheet.naturalHeight/rows),frame=owFrame8653(o.id,o.phase,!!o.moving,cols),crop=[frame*cw,row*ch,cw,ch];
+  if(cw>0&&ch>0&&row>=0&&row<rows)return {im:sheet,crop,h:1.13}
+ }
+ const rect=creatureAtlasRects[creatureAtlasIndex[o.id]];
+ if(rect&&creatureAtlas?.naturalWidth)return {im:creatureAtlas,crop:rect,h:.92};
+ return null
+}
+
+function fpPaint984(t,moving,f){
+ const q=f.q,w=f.c.width,h=f.c.height,proj=Math.min(h*.98,w*.85),hor=Math.round(h*.42),cx=Math.cos(f.yaw),cy=Math.sin(f.yaw),rx=-cy,ry=cx,eye=fpHeight983(p.y)+.94,pal=fpPalette983();f.draws=0;
+ nameplates=[];if(!f.primitive)try{fpFloor983(f,cx,cy,rx,ry,proj,hor,eye,pal,t)}catch(e){f.primitive=true;f.buf=null}
+ if(f.primitive)fpFloorPrimitive984(f,cx,cy,rx,ry,proj,hor,eye,pal,t);fpWalls983(f,cx,cy,rx,ry,proj,hor,eye,pal);syncLewis8529();
  let list=[];
  function add(o,kind,worldW,im){const dx=o.x-p.x,dy=o.y-p.y,z=dx*cx+dy*cy,lat=dx*rx+dy*ry;if(z<.32||z>pal.far||Math.abs(lat)>z*w/(2*proj)+worldW*.75)return;
   const worldH=kind==='sprite'?worldW*(im.naturalHeight/im.naturalWidth):kind==='npc'?1.22:.88;
@@ -21385,47 +21466,155 @@ function fpWorld983(t,moving){
  for(const o of outdoor)if(o.kind==='clue'){const im=pgImg('finale8629/tablet.png');if(im?.naturalWidth)add(o,'sprite',.65,im)}
  // Limit nearest visible props on lower-power TV; faraway silhouettes still
  // appear at the horizon when visible. No second overhead world render.
- list.sort((a,b)=>a.z-b.z);if(list.length>(tvNative?72:105))list.length=tvNative?72:105;list.sort((a,b)=>b.z-a.z);
+ list.sort((a,b)=>a.z-b.z);if(list.length>(tvNative?48:105))list.length=tvNative?48:105;list.sort((a,b)=>b.z-a.z);
  for(const v of list){
   const {o,kind,z,lat,worldW,worldH}=v,s=proj/z,screenX=w*.5+lat*s,foot=hor+(eye-fpHeight983(o.y))*s;
   let im=v.im,ww=worldW*s,hh=worldH*s;
   if(ww<2||hh<2)continue;
-  if(kind!=='sprite'){
-   const a=f.aq;a.clearRect(0,0,84,104);a.imageSmoothingEnabled=false;
-   if(kind==='npc'){const dir=heading8664(p.x-o.x,p.y-o.y),frame=o.walking?Math.floor(o.phase||0)%4:0;drawNPCArt(a,o,16,19,52,78,dir,frame);hh=1.37*s;ww=hh*84/104}
-   else{if(!byId[o.id])continue;monster(a,o.id,42,96,.52,o.face||1,o.phase||0,!!o.moving,false,testDirection(o));hh=1.30*s;ww=hh*84/104}
-   im=f.actor
-  }
-  fpBillboard983(f,im,screenX,foot,ww,hh,z,proj,hor,eye,fpHeight983(o.y),pal)
+  let crop=null;
+  if(kind!=='sprite'){const art=fpActorArt984(o,kind);if(!art)continue;im=art.im;crop=art.crop;hh=art.h*s;ww=hh*crop[2]/crop[3]}
+  fpBillboard983(f,im,screenX,foot,ww,hh,z,pal,crop)
  }
- g.save();g.setTransform(D,0,0,D,0,0);g.imageSmoothingEnabled=false;g.drawImage(f.c,0,0,W,H);
+}
+function fpWorld983(t,moving){
+ const f=fpInit983(),now=performance.now();nameplates=[];
+ if(!f.ready||now>=f.next){
+  const started=performance.now();fpPaint984(t,moving,f);const elapsed=performance.now()-started;
+  if(elapsed>350)throw Error('First-person frame exceeded safe rendering budget');
+  if(tvNative){f.slow=elapsed>48?f.slow+1:Math.max(0,f.slow-1);if(f.slow>=3&&!f.quality){f.quality=1;f.primitive=true;f.buf=null;f.slow=0}}
+  f.ready=true;f.next=performance.now()+(tvNative?72:32)
+ }
+ g.save();try{g.setTransform(D,0,0,D,0,0);g.imageSmoothingEnabled=false;g.drawImage(f.c,0,0,W,H);
  // Exploration compass only; nothing weapon-like. All actual interaction
  // prompts, quest HUD, map and mobile/controller controls remain unchanged.
  const angle=((f.yaw*180/Math.PI+90)%360+360)%360,dirs=['N','NE','E','SE','S','SW','W','NW'],txt='1ST PERSON VIEW · TESTING  ·  '+dirs[Math.round(angle/45)%8]+'  ·  '+Math.round(angle).toString().padStart(3,'0')+'°';
  g.font='bold '+Math.max(11,Math.min(15,W*.028))+'px system-ui';g.textAlign='center';let label=Math.min(W-20,g.measureText(txt).width+24),y=Math.min(H*.50,Math.max(108,H*.205));
  g.fillStyle='#101a28c9';g.fillRect(W/2-label/2,y-12,label,22);g.fillStyle='#ffe4a7';g.fillText(txt,W/2,y+4,label-8);
  g.font='11px system-ui';let hint='↑ ↓ move     ← → turn';g.fillStyle='#101a28a8';g.fillRect(W/2-74,y+13,148,18);g.fillStyle='#e5edec';g.fillText(hint,W/2,y+26,142);
- g.restore()
+ }finally{g.restore()}
 }
 const fpDrawBase983=drawWorld;
 drawWorld=function(t,moving){
- if(fp983.on&&!fpEligible983())fpClear983();
- // Menus and conversations deliberately retain original overhead camera.
- if(fp983.on&&(!modal||modal==='pause811'))return fpWorld983(t,moving);
+ // Any exception in the optional renderer must NEVER escape the world
+ // frame callback: RAF scheduling and collision/input remain in overhead.
+ if(fp983.on){try{
+  if(!fpEligible983())fpClear983();
+  else if(!modal||modal==='pause811')return fpWorld983(t,moving)
+ }catch(e){fpFail984(e)}}
  return fpDrawBase983(t,moving)
 };
 
 // Suppress only the old overhead-projected label layer during this view.
 // The original quest prompt, compass, minimap and all modal content remain.
-let fpLabelsHidden983=false;
+
 const fpLabelsBase983=renderLabels;
 renderLabels=function(world){
- if(world&&fp983.on&&fpEligible983()&&!modal){
-  if(!fpLabelsHidden983){fpLabelsBase983(false);labelCanvas.style.visibility='hidden';fpLabelsHidden983=true}
-  return
- }
- if(fpLabelsHidden983){labelCanvas.style.visibility='';fpLabelsHidden983=false;tvLabelsEmpty8656=false}
+ try{
+  if(world&&fp983.on&&fpEligible983()&&!modal){if(!fp983.labelsHidden){fpLabelsBase983(false);labelCanvas.style.visibility='hidden';fp983.labelsHidden=true}return}
+  if(fp983.labelsHidden){labelCanvas.style.visibility='';fp983.labelsHidden=false;tvLabelsEmpty8656=false}
+ }catch(e){fpFail984(e)}
  return fpLabelsBase983(world)
 };
+
+// V9.0.84 — Continue must never depend on a successful render to escape an
+// opaque handoff. Keep the saved slot authoritative until a valid 2D frame.
+let restoreSession984=null,restoreRecovery984=null,restoreFresh984=false;
+const restoreDeadline984=15000;
+function restoreWarn984(s,reason,e){
+ if(!s||s.warned?.has(reason))return;
+ s.warned??=new Set();s.warned.add(reason);
+ console.warn('Expedition restore ['+reason+']:',e?.message||String(e||''));
+}
+function restoreComplete984(s){
+ if(restoreSession984!==s)return;
+ clearTimeout(s.timer);restoreSession984=null;restoreRecovery984=null;
+}
+function restoreFrameError984(e){
+ const s=restoreSession984;
+ if(s){
+  restoreWarn984(s,'render',e);s.frameErrors=(s.frameErrors||0)+1;lastPaint=-Infinity;
+  // A transient decoder or renderer fault receives a fresh frame. Repeated
+  // failure must not expose a blank/corrupt world or start autosaving it.
+  if(s.frameErrors>=3)restoreFail984(s,'The saved location could not be drawn. Your expedition has been kept unchanged.');
+  scheduleFrame984();return true;
+ }
+ if(restoreRecovery984&&mode==='title'){
+  if(!restoreRecovery984.titleError){restoreRecovery984.titleError=true;console.warn('Restore recovery title:',e?.message||String(e));}
+  setTimeout(scheduleFrame984,150);return true;
+ }
+ return false;
+}
+function restoreRecoveryPanel984(s,message){
+ restoreRecovery984={slot:s.slot,titleError:false};
+ // This is intentionally not the ordinary "to title" action, which saves
+ // the current in-memory world. No potentially partial state is persisted.
+ mode='title';modal='';area840=null;transport84=null;battle=null;
+ keys.clear();touch=[0,0];mobileSprint=false;tvClear();
+ try{resetJoystick();$('mobileRun').classList.remove('active')}catch(_){}
+ root.dataset.mode='title';root.dataset.modal='no';
+ $('overlay').hidden=true;$('titleScreen').hidden=false;
+ try{hideBattleCover842();showBattle(false);setMusicScene('title')}catch(e){restoreWarn984(s,'title cleanup',e)}
+ try{titlePage('titleSlots')}catch(e){
+  restoreWarn984(s,'title panel',e);for(const id of ['titleMain','titleSelect','titleOptions','titleCreditPage','titleSlots','storyIntro810','welcome923']){const el=$(id);if(el)el.hidden=id!=='titleSlots'}
+ }
+ $('slotHeading').textContent='Restore interrupted';
+ const cards=$('slotCards');cards.replaceChildren();
+ const text=document.createElement('p');text.textContent=message+' You can retry the same save, or return to the title without losing progress.';text.setAttribute('role','status');
+ const retry=document.createElement('button');retry.id='restoreRetry984';retry.className='primary';retry.textContent='Retry saved expedition';retry.onclick=()=>restoreRetry984(s.slot);
+ const back=document.createElement('button');back.id='restoreTitle984';back.textContent='Return to title';back.onclick=()=>{restoreRecovery984=null;titlePage('titleMain');tvEnsure();scheduleFrame984()};
+ cards.append(text,retry,back);lastPaint=-Infinity;
+ try{tvFocus(retry,false);retry.focus({preventScroll:true})}catch(_){}
+ scheduleFrame984();
+}
+function restoreFail984(s,message,e){
+ if(restoreSession984!==s)return;
+ restoreWarn984(s,'recovery',e||message);clearTimeout(s.timer);
+ // Keep the suppression active until mode is title; no title action saves a
+ // half-restored map. Handoff removal itself has no completion side effects.
+ s.failed=true;mode='title';
+ if(s.handoff&&worldHandoff8519===s.handoff)worldHandoffFinish8519(s.handoff);
+ restoreSession984=null;restoreRecoveryPanel984(s,message);
+}
+function restoreRetry984(n){
+ // Re-read the same actual slot, never replay or overwrite an in-memory save.
+ const current=slotSnapshot936(n);if(current.state!=='ready'){
+  restoreRecoveryPanel984({slot:n},'The saved expedition is unavailable right now. No save has been replaced.');return;
+ }
+ activeSlot=n;saveKey=slotKey(n);loaded=true;restoreRecovery984=null;
+ try{if(!load()){restoreRecoveryPanel984({slot:n},'Unable to read this expedition. No save has been replaced.');return;}
+  resetWorldEncounters();beginWorld();
+ }catch(e){if(restoreSession984)restoreFail984(restoreSession984,'Unable to restore this expedition. No save has been replaced.',e);else restoreRecoveryPanel984({slot:n},'Unable to restore this expedition. No save has been replaced.')}
+}
+function restoreWatchdog984(s){
+ if(restoreSession984!==s)return;
+ const t=s.handoff;
+ // Successful 2D world frame with a pending optional asset, missing
+ // transitionend or stalled fade: reveal it, just like the original 12s rule.
+ if(t&&worldHandoff8519===t&&t.paintSeen984&&performance.now()-(t.lastPaint984||0)<=2000&&s.settled&&s.frameErrors===0&&mode==='world'&&!s.positionFailed){
+  restoreWarn984(s,'visual deadline','Optional art is still loading; revealing the restored map.');
+  t.phase='revealing';worldHandoffFinish8519(t);scheduleFrame984();return;
+ }
+ // No valid frame or a failed position restore: no destructive home warp.
+ restoreFail984(s,'The saved expedition took too long to restore. Your save has not been changed.');
+}
+const restoreSaveBefore984=save;
+save=function(...args){if(restoreSession984&&!restoreSession984.fresh)return true;return restoreSaveBefore984(...args)};
+const restoreResetBefore984=resetGame;
+resetGame=function(...args){restoreFresh984=true;try{return restoreResetBefore984(...args)}finally{restoreFresh984=false}};
+const restoreBeginBefore984=beginWorld;
+beginWorld=function(...args){
+ if(restoreSession984||worldHandoff8519)return;
+ const s={slot:activeSlot,started:performance.now(),handoff:null,frameErrors:0,positionFailed:false,failed:false,fresh:restoreFresh984,settled:false};
+ restoreSession984=s;restoreRecovery984=null;s.timer=setTimeout(()=>restoreWatchdog984(s),restoreDeadline984);
+ try{
+  const result=restoreBeginBefore984(...args);s.settled=true;
+  if((s.positionFailed&&!s.fresh&&!tiActive809())||mode!=='world'||!s.handoff){
+   restoreFail984(s,'The saved location could not be restored safely. Your save has not been changed.');
+  }else{scheduleFrame984()}
+  return result;
+ }catch(e){restoreFail984(s,'The saved location could not be restored safely. Your save has not been changed.',e)}
+};
+const restoreActionBefore984=tvAction;
+tvAction=function(a){if(restoreSession984&&a==='back'){restoreFail984(restoreSession984,'Restore cancelled. Your expedition has been kept unchanged.');return}return restoreActionBefore984(a)};
 
 })();
