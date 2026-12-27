@@ -5992,11 +5992,29 @@ crUse816=function(o){if(!o.ambient8558)return oldCrUse8558(o);if(o.name==='Fiona
 // Prevent new idle NPCs becoming trainer/quest targets. Only the keeper has an optional egg gift.
 function eggState8558(){return questState.__eggs8558??={gift:false,eggs:[],hatched:0};}
 const eggRequired8558=250;
-function eggGift8558(){let st=eggState8558();if(st.gift||tiActive809())return false;let species=all.find(a=>a.name==='Nibbloom')||all.find(a=>a.id==='1-0');if(!species||!byId[species.id])return false;st.gift=true;st.eggs.push({uid:'fiona_first',species:species.id,distance:0,required:eggRequired8558});if(!save(true)){st.eggs.pop();st.gift=false;say('Could not save your egg. Please try again.');return false;}return true;}
-function eggWalk8558(x,y){if(tiActive809()||guReplay814||flight8537||mount838||mode!=='world'||modal||area840||worldHandoff8519)return;let st=questState.__eggs8558;if(!st?.eggs?.length)return;let d=Math.hypot(p.x-x,p.y-y);if(!Number.isFinite(d)||d<=0||d>1.8)return;for(let e of st.eggs){let was=e.distance>=e.required;e.distance=Math.min(e.required,e.distance+d);if(!was&&e.distance>=e.required){say('Your egg is ready to hatch! Open Egg Nursery.');save(true);}}}
+function eggGift8558(){let st=eggState8558();if(st.gift||tiActive809())return false;let species=all.find(a=>a.name==='Nibbloom')||all.find(a=>a.id==='1-0');if(!species||!byId[species.id])return false;st.gift=true;st.eggs.push({uid:'fiona_first',species:species.id,distance:0,required:eggRequired8558,prismatic:eggChance987(),origin:'Fiona · Crossroads Rest'});if(!save(true)){st.eggs.pop();st.gift=false;say('Could not save your egg. Please try again.');return false;}return true;}
+function eggWalk8558(x,y){if(tiActive809()||guReplay814||flight8537||mount838||transport84||storyWalking811()||mode!=='world'||modal||area840||worldHandoff8519)return;let st=questState.__eggs8558;if(!st?.eggs?.length)return;let d=Math.hypot(p.x-x,p.y-y);if(!Number.isFinite(d)||d<=0||d>1.8)return;let ready=false;for(let e of st.eggs){let was=e.distance>=e.required;e.distance=Math.min(e.required,e.distance+d);if(!was&&e.distance>=e.required)ready=true;}if(ready){say('An egg is ready to hatch! Open Egg Nursery.');save(true);}}
 function hatchEgg8558(uid){return hatchStart8559(uid);}
-function eggPanel8558(){if(mode!=='world')return;let st=eggState8558(),el=questPanel('Egg Nursery','Carry eggs while walking · No party slot required','menu');let note=document.createElement('p');note.textContent=st.eggs.length?'Eggs warm up as you walk or run. Flying, swimming and teleporting do not count.':'No eggs yet. Speak to Fiona at Crossroads Rest.';el.append(note);for(let e of st.eggs){let card=document.createElement('div');card.className='card';let p0=document.createElement('p');p0.textContent='Creature egg · '+Math.floor(e.distance/e.required*100)+'% incubated';let bar=document.createElement('progress');bar.max=e.required;bar.value=e.distance;bar.style.width='100%';let eggImg=document.createElement('img');eggImg.src='hatching8559/egg.png';eggImg.alt='Creature egg';eggImg.className='eggIcon8559';card.append(eggImg,p0,bar);el.append(card);let b=qButton(el,e.distance>=e.required?'Hatch egg':'Incubating…',()=>hatchEgg8558(e.uid));b.disabled=e.distance<e.required;}qButton(el,'Close',close);tvEnsure();}
-
+function eggPanel8558(){
+ if(mode!=='world')return;const st=eggState8558(),el=questPanel('Egg Nursery','Hunt hidden nests · Walk to incubate · No party slot required','menu');
+ const recovered=wildEggSites987.filter(e=>eggClaimed987(e)).length,note=document.createElement('p');
+ note.textContent='Wild nests found '+recovered+' / '+wildEggSites987.length+' · Hatched '+(Number(st.hatched)||0)+'. '+(st.eggs.length?'Walk or run to warm every carried egg. Flying, swimming and teleporting do not count. Each egg has a 5% chance to be Prismatic.':'Explore tucked-away paths and optional regions, or speak to Fiona at Crossroads Rest.');el.append(note);
+ // Ready eggs first. Each compact row is a focusable controller item
+ // even while incubating, so a full collection can be scrolled and read.
+ const eggs=st.eggs.slice().sort((a,b)=>Number(b.distance>=b.required)-Number(a.distance>=a.required));
+ for(const e of eggs){
+  const required=Math.max(1,Number(e.required)||eggRequired8558),distance=Math.max(0,Math.min(required,Number(e.distance)||0)),ready=distance>=required;
+  const card=document.createElement('button');card.type='button';card.className='card eggCard987';card.style.cssText='display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;align-items:center;text-align:left;width:100%;padding:9px;margin:6px 0;';
+  const title=document.createElement('b');title.textContent=eggTier987(required)+' · '+eggOrigin987(e);
+  const line=document.createElement('small');line.textContent=ready?'Ready to hatch!':Math.floor(distance/required*100)+'% incubated · '+Math.ceil(required-distance)+' walking tiles remaining';
+  const bar=document.createElement('progress');bar.max=required;bar.value=distance;bar.style.cssText='width:100%;height:8px;accent-color:#d8b865;';bar.setAttribute('aria-label',title.textContent+' incubation');
+  const img=document.createElement('img');img.src='hatching8559/egg.png';img.alt='';img.style.cssText='width:44px;height:52px;object-fit:contain;grid-row:1 / span 4;';
+  const action=document.createElement('span');action.textContent=ready?'Hatch egg':'Incubating…';action.style.cssText='font-weight:700;color:'+(ready?'#ffe0a0':'#a3b0ba')+';';
+  card.append(img,title,line,bar,action);card.setAttribute('aria-label',title.textContent+'; '+line.textContent+'; '+action.textContent);if(!ready)card.setAttribute('aria-disabled','true');
+  card.onclick=()=>{if(ready)hatchEgg8558(e.uid)};el.append(card);
+ }
+ qButton(el,'Close',close);tvEnsure();
+}
 
 // V8.5.59 — timed original egg artwork; 480x270 exact logical pixels, fullscreen presentation.
 const hatchTiming8559=[360, 220, 220, 300, 300, 260, 260, 300, 320, 260, 260, 320, 220, 220, 220, 220, 180, 180, 200, 320, 360, 420, 600, 1480];
@@ -6006,20 +6024,20 @@ function hatchFrame8559(ms){let i=hatchEnds8559.findIndex(v=>ms<v);return i<0?23
 function hatchLoad8559(path){return new Promise((resolve,reject)=>{let im=new Image(),timer=setTimeout(()=>reject(Error('Hatching artwork timeout: '+path)),12000);im.onload=()=>{clearTimeout(timer);resolve(im);};im.onerror=()=>{clearTimeout(timer);reject(Error('Hatching artwork missing: '+path));};im.src=path;});}
 function hatchCommit8559(uid){
  let st=eggState8558(),i=st.eggs.findIndex(e=>e.uid===uid),e=st.eggs[i];if(!e||e.distance<e.required||!byId[e.species])return null;
- let c=create(e.species,1),toStorage=party.length>=6,target=toStorage?storage:party,wasCaught=caught.has(c.id),hadNote=Object.prototype.hasOwnProperty.call(creatureNotes,c.id),oldNote=creatureNotes[c.id],oldCount=st.hatched;
+ let c=create(e.species,1,eggOutcome987(e)),toStorage=party.length>=6,target=toStorage?storage:party,wasCaught=caught.has(c.id),hadNote=Object.prototype.hasOwnProperty.call(creatureNotes,c.id),oldNote=creatureNotes[c.id],oldCount=st.hatched;
  target.push(c);caught.add(c.id);recordCreature84(c.id,c.lv,'Hatched');st.eggs.splice(i,1);st.hatched=(Number(st.hatched)||0)+1;
  if(!save(true)){target.pop();if(!wasCaught)caught.delete(c.id);if(hadNote)creatureNotes[c.id]=oldNote;else delete creatureNotes[c.id];st.eggs.splice(i,0,e);st.hatched=oldCount;return null;}
  return {c,toStorage};
 }
 function hatchStop8559(scene){if(hatchScene8559!==scene)return;hatchScene8559=null;scene.el.remove();keys.clear();touch=[0,0];close();update();tvEnsure();}
 function hatchDraw8559(scene,index){let q=scene.canvas.getContext('2d');q.imageSmoothingEnabled=false;q.clearRect(0,0,480,270);q.drawImage(scene.frames[index],0,0,480,270);
- if(index>=20){q.save();q.globalAlpha=index===20?.45:index===21?.8:1;
+ if(index>=20){q.save();q.globalAlpha=index===20?.45:index===21?.8:1;if(prism874(scene.result?.c)&&'filter' in q)q.filter=prismFilter874;
  if(scene.sprite){let im=scene.sprite,sc=Math.min(112/im.naturalWidth,112/im.naturalHeight),w=im.naturalWidth*sc,h=im.naturalHeight*sc;q.drawImage(im,242-w/2,214-h,w,h);}
  else{monster(q,scene.result.c.id,242,214,1.25,1,0,false,false);}
  q.restore();q.drawImage(scene.foreground[index-20],0,0,480,270);
  }
 }
-function hatchFinish8559(scene){if(hatchScene8559!==scene||scene.done)return;scene.done=true;hatchDraw8559(scene,23);sfx('success');let text=document.createElement('div');text.className='hatchResult8559';text.textContent=byId[scene.result.c.id].name+' hatched! · Lv. 1 — '+(scene.result.toStorage?'Sent to creature storage':'Joined your party');let b=document.createElement('button');b.className='primary';b.textContent='Continue';b.onclick=()=>hatchStop8559(scene);scene.el.append(text,b);b.focus();}
+function hatchFinish8559(scene){if(hatchScene8559!==scene||scene.done)return;scene.done=true;hatchDraw8559(scene,23);sfx('success');let text=document.createElement('div');text.className='hatchResult8559';text.textContent=(prism874(scene.result.c)?'✦ Prismatic ':'')+byId[scene.result.c.id].name+' hatched! · Lv. 1 — '+(scene.result.toStorage?'Sent to creature storage':'Joined your party');let b=document.createElement('button');b.className='primary';b.textContent='Continue';b.onclick=()=>hatchStop8559(scene);scene.el.append(text,b);b.focus();}
 async function hatchStart8559(uid){
  if(hatchScene8559||mode!=='world'||tiActive809()||guReplay814||worldHandoff8519)return false;let e=eggState8558().eggs.find(e=>e.uid===uid);if(!e||e.distance<e.required||!byId[e.species])return false;
  let el=document.createElement('div');el.className='hatchScene8559';el.setAttribute('role','dialog');el.setAttribute('aria-label','Creature hatching');let canvas=document.createElement('canvas');canvas.width=480;canvas.height=270;let status=document.createElement('p');status.textContent='Preparing your egg…';el.append(canvas,status);document.body.append(el);let scene={el,canvas,done:false};hatchScene8559=scene;modal='quests';keys.clear();touch=[0,0];resetJoystick();
@@ -6036,13 +6054,13 @@ async function hatchStart8559(uid){
   console.warn('Hatch artwork unavailable; hatched without the animation:',artError);
   const {c,toStorage}=scene.result;
   hatchStop8559(scene);sfx('success');
-  say(byId[c.id].name+' hatched! '+(toStorage?'Sent to creature storage.':'Joined your party.'));
+  say((prism874(c)?'✦ Prismatic ':'')+byId[c.id].name+' hatched! '+(toStorage?'Sent to creature storage.':'Joined your party.'));
   return true;
  }
  if(hatchScene8559!==scene)return false;
  scene.result=hatchCommit8559(uid);if(!scene.result)throw Error('Could not save the hatch. Your egg has not been consumed.');
  status.remove();let elapsed=0,prev=null,shown=-1;
- const tick=now=>{if(hatchScene8559!==scene)return;if(prev!==null&&!document.hidden&&!tvPaused)elapsed+=Math.min(100,Math.max(0,now-prev));prev=now;let index=hatchFrame8559(elapsed);try{if(index!==shown){hatchDraw8559(scene,index);shown=index;}if(elapsed>=8000){hatchFinish8559(scene);return;}}catch(error){console.warn('Hatch playback:',error);let name=byId[scene.result.c.id].name;hatchStop8559(scene);say(name+' hatched successfully!');return;}requestAnimationFrame(tick);};requestAnimationFrame(tick);return true;
+ const tick=now=>{if(hatchScene8559!==scene)return;if(prev!==null&&!document.hidden&&!tvPaused)elapsed+=Math.min(100,Math.max(0,now-prev));prev=now;let index=hatchFrame8559(elapsed);try{if(index!==shown){hatchDraw8559(scene,index);shown=index;}if(elapsed>=8000){hatchFinish8559(scene);return;}}catch(error){console.warn('Hatch playback:',error);let name=(prism874(scene.result.c)?'✦ Prismatic ':'')+byId[scene.result.c.id].name;hatchStop8559(scene);say(name+' hatched successfully!');return;}requestAnimationFrame(tick);};requestAnimationFrame(tick);return true;
  }catch(err){console.warn(err);hatchStop8559(scene);say('Hatching could not start. Check your save and try the Egg Nursery again.');return false;}
 }
 const hatchCloseBase8559=close;close=function(){if(hatchScene8559)return;return hatchCloseBase8559();};
@@ -6220,9 +6238,10 @@ function homeEnsureIds8567(){let st=homeState8567(),seen=new Set();for(let c of 
 function homeSync8567(){let st=homeEnsureIds8567();homeRoam8567=homeRoam8567.filter(o=>st.ids.includes(o.uid));for(let uid of st.ids){let c=storage.find(v=>v.homeUid8567===uid);if(!c)continue;let old=homeRoam8567.find(o=>o.uid===uid);if(old){old.id=c.id;continue;}let pos=homeManifest8567.spawns.find(([x,y])=>homeDen8567(x,y)&&!homeRoam8567.some(o=>Math.hypot(o.x-x,o.y-y)<.9||o.tx===x&&o.ty===y)&&Math.hypot(p.x-homeO8567-x,p.y-homeO8567-y)>.7);if(!pos)continue;let [x,y]=pos;homeRoam8567.push({uid,id:c.id,x,y,tx:x,ty:y,wait:1+Math.random()*3,dir:0,face:1,phase:0,moving:false});}return st;}
 function homeToggle8567(uid){let st=homeEnsureIds8567();if(!storage.some(c=>c.homeUid8567===uid))return false;let previous=st.ids.slice();if(st.ids.includes(uid))st.ids=st.ids.filter(v=>v!==uid);else{if(st.ids.length>=4)return false;st.ids.push(uid);}if(!save(true)){st.ids=previous;return false;}homeSync8567();return true;}
 function homeTick8567(t){let dt=homeTickTime8567===null?0:Math.max(0,Math.min(.12,t-homeTickTime8567));homeTickTime8567=t;homeSync8567();if(modal||mode!=='world'||area840)return;for(let o of homeRoam8567){let dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d>.01){let step=Math.min(d,dt*.83);if(Math.hypot(o.x+dx/d*step-(p.x-homeO8567),o.y+dy/d*step-(p.y-homeO8567))<.48){o.moving=false;continue;}o.x+=dx/d*step;o.y+=dy/d*step;o.moving=true;o.walkDir930=walkHeading930(dx*48,dy*40,walkFacing930(o));o.phase+=dt*7;continue;}o.x=o.tx;o.y=o.ty;o.moving=false;o.wait-=dt;if(o.wait>0)continue;let choices=[[0,1],[1,0],[0,-1],[-1,0]].map(([a,b])=>[o.x+a,o.y+b]).filter(([x,y])=>homeDen8567(x,y)&&Math.hypot(x-(p.x-homeO8567),y-(p.y-homeO8567))>.9&&!homeRoam8567.some(v=>v!==o&&(Math.hypot(v.x-x,v.y-y)<.85||v.tx===x&&v.ty===y)));if(choices.length){let [x,y]=choices[Math.floor(Math.random()*choices.length)];o.dir=y>o.y?0:y<o.y?3:x>o.x?2:1;o.face=x<o.x?-1:1;o.tx=x;o.ty=y;}o.wait=1+Math.random()*3;}}
-function homeImg8567(path){let im=homeImages8567.get(path);if(!im){im=new Image();im.src='home8567/'+path;homeImages8567.set(path,im);}return im;}
-function homePreload8567(){for(let path of homeManifest8567.paths)homeImg8567(path);}
-function homeReady8567(){return homeManifest8567.paths.every(path=>{let im=homeImg8567(path);return im.complete&&im.naturalWidth>0;});}
+const cozyHomeArt987=new Set(["armchair","bedside_lantern","bedside_table","creature_climbing_perch","creature_cushion","creature_food_bowl","creature_hay_nest","creature_low_platform","creature_safe_plant","creature_soft_mat","creature_storage_basket","creature_toy_box","creature_wash_mat","creature_washing_basin","creature_water_bowl","curtained_window","curtained_window_evening","fireplace_flicker_00","fireplace_flicker_01","fireplace_flicker_02","fireplace_flicker_03","floor_creature_cork","floor_creature_cork_v0","floor_creature_cork_v1","floor_creature_cork_v2","floor_creature_cork_v3","floor_light","floor_light_v0","floor_light_v1","floor_light_v2","floor_light_v3","floor_oak","floor_oak_v0","floor_oak_v1","floor_oak_v2","floor_oak_v3","floor_rug","hearth_rug","house_entrance_mat","kitchen_counter_left","large_rug","oven_stove","personal_storage_cabinet","player_bed","player_cozy_settee","player_hearth","player_writing_desk","potted_plant","rounded_window","rounded_window_evening","sink_wash_basin","starter_keepsake_shelf","structure_partition_horizontal","structure_partition_vertical","structure_side_wall_left","structure_side_wall_right","wall_lantern","wall_plaster_center","wall_plaster_left_end","wall_plaster_right_end","wardrobe","wooden_chair","wooden_table"]);
+function homeImg8567(path){let im=homeImages8567.get(path);if(!im){im=new Image();const n=path.split('/').pop().replace(/\.png$/,'');im.src=path==='room-light987'?'home987/room-light.png':cozyHomeArt987.has(n)?'home987/'+n+'.png':'home8567/'+path;homeImages8567.set(path,im);}return im;}
+function homePreload8567(){for(let path of homeManifest8567.paths)homeImg8567(path);homeImg8567('room-light987');for(let n of ['floor_oak','floor_light','floor_creature_cork'])for(let i=0;i<4;i++)homeImg8567(n+'_v'+i+'.png');}
+function homeReady8567(){return homeImg8567('room-light987').complete&&['floor_oak','floor_light','floor_creature_cork'].every(n=>[0,1,2,3].every(i=>homeImg8567(n+'_v'+i+'.png').complete))&&homeManifest8567.paths.every(path=>{let im=homeImg8567(path);return im.complete&&im.naturalWidth>0;});}
 function homeActivate8567(x=homeEntry8567.x,y=homeEntry8567.y){let pt=safePosition8558(x,y,homeOpen8567)||homeEntry8567;rbFloor813=0;dungeonActive91=null;vfSwitch806('tidewake',undefined,undefined,false);waterReset8534();flightClear8537();dungeonActive91={def:homeDef8567,floor:1,returnPoint:{...homeOutside8567},layout:{cells:new Set(),enemies:[],treasure:{x:-999,y:-999}}};homePreload8567();homeRoam8567=[];homeTickTime8567=null;dungeonWarp91(homeO8567+pt.x,homeO8567+pt.y);trail827=[];homeSync8567();encounterGrace=4;setMusicScene('world');lastPaint=-Infinity;return true;}
 function homeEnter8567(){if(!homeTown8567()||storyLocked810()||!doorReach8658(homeOutside8567,1.7))return false;homePreload8567();return areaRun840('home',()=>{homeActivate8567(10.5,10);roadSave843('Welcome home, '+profile.name+'.');return true;});}
 function homeLeave8567(){if(!homeActive8567()||mode!=='world'||area840)return false;return areaRun840('home',()=>{dungeonActive91=null;homeRoam8567=[];homeTickTime8567=null;let pt=safePosition8558(homeOutside8567.x,homeOutside8567.y+2,(x,y)=>!blocked(x,y))||{x:17,y:12};dungeonWarp91(pt.x,pt.y);trail827=[];encounterGrace=4;roadSave843('Tidewake Village · Home sweet home.');return true;});}
@@ -6231,8 +6250,8 @@ function homeNear8567(){if(!homeActive8567())return null;let x=p.x-homeO8567,y=p
 function homeSleep8567(){if(!homeActive8567()||homeNear8567()?.kind!=='sleep'||mode!=='world'||area840)return false;return areaRun840('home',()=>{solarSeconds830=(Math.floor(solarSeconds830/86400)+1)*86400+7*3600;timeOfDay=solarPhase830(solarSeconds830);solarMinute830=-1;healParty();roadSave843(wake27());return true;});}
 function homeDenPanel8567(page=0){if(!homeActive8567())return;let st=homeSync8567(),pages=Math.max(1,Math.ceil(storage.length/8));page=Math.max(0,Math.min(page,pages-1));let el=questPanel('Creature den · '+st.ids.length+'/4','Choose up to four creatures from storage. They stay yours and remain in storage.');let note=document.createElement('p');note.textContent=storage.length?'Roaming: '+(st.ids.map(id=>{let c=storage.find(v=>v.homeUid8567===id);return c?species(c).name:'';}).join(', ')||'None'):'No creatures in storage yet. Capture more creatures or deposit one from your party.';el.append(note);storage.slice(page*8,page*8+8).forEach(c=>{let chosen=st.ids.includes(c.homeUid8567);let b=qButton(el,(chosen?'Recall · ':'Let roam · ')+species(c).name+' · Lv '+c.lv,()=>{if(homeToggle8567(c.homeUid8567))homeDenPanel8567(page);else say('The den is full or the change could not be saved.');});b.disabled=!chosen&&st.ids.length>=4;});if(pages>1){let b=qButton(el,'Previous page',()=>homeDenPanel8567(page-1));b.disabled=page===0;b=qButton(el,'Next page',()=>homeDenPanel8567(page+1));b.disabled=page===pages-1;}qButton(el,'Recall all',()=>{let previous=st.ids.slice();st.ids=[];if(!save(true)){st.ids=previous;say('Could not save the change.');}homeDenPanel8567(page);}).disabled=!st.ids.length;qButton(el,'Close',close);tvEnsure();}
 function homeInteract8567(){let n=homeNear8567();if(!n){say('Your home · Rest in bed or visit the creature den.');return;}if(n.kind==='exit')return homeLeave8567();if(n.kind==='wardrobe')return wardrobe24();if(n.kind==='cabinet')return open('storage');if(n.kind==='den')return homeDenPanel8567();if(n.kind==='creature'){say(n.name+' seems happy to see you!');return;}if(n.kind==='sleep'){let el=questPanel('Sleep until morning?','Restores your entire party’s HP and PP at no cost.','menu');qButton(el,'Sleep',homeSleep8567);qButton(el,'Not now',close);tvEnsure();}}
-function homePaint8567(q,o,t){let path=o.path;if(o.id==='player_hearth')path='08_Animated_Assets/fireplace_flicker_0'+Math.floor(t*5)%4+'.png';if(o.id==='curtained_window'&&timeOfDay==='Night')path='03_Doors_and_Windows/curtained_window_evening.png';if(o.id==='rounded_window'&&timeOfDay==='Night')path='03_Doors_and_Windows/rounded_window_evening.png';let im=homeImg8567(path);if(!im.complete||!im.naturalWidth)im=homeImg8567(o.path);if(im.complete&&im.naturalWidth)q.drawImage(im,o.x*48-24+o.ox,o.y*40-20+o.oy*40/48,o.w*48,o.h*40);}
-function homeRender8567(t,moving){nameplates=[];g.fillStyle='#211b23';g.fillRect(0,0,W,H);homeTick8567(t);let cx=cam.x-homeO8567,cy=cam.y-homeO8567;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;if(!homeBaseCanvas8567&&homeReady8567()){let c=document.createElement('canvas');c.width=homeW8567*48;c.height=homeH8567*40;let q=c.getContext('2d');q.translate(24,20);for(let o of homeObjects8567.filter(o=>o.layer==='floor'||o.layer==='floor_overlay'||o.layer==='wall'))homePaint8567(q,o,t);homeBaseCanvas8567=c;}if(homeBaseCanvas8567)g.drawImage(homeBaseCanvas8567,-24,-20);else for(let o of homeObjects8567.filter(o=>o.layer==='floor'||o.layer==='floor_overlay'||o.layer==='wall'))homePaint8567(g,o,t);for(let o of homeObjects8567.filter(o=>o.layer==='wall_overlay'))homePaint8567(g,o,t);let actors=homeObjects8567.filter(o=>o.layer==='object'||o.layer==='decor_overlay').map(o=>({sort:o.y+o.h-.5+(o.layer==='decor_overlay'?.01:0),o}));actors.push({sort:p.y-homeO8567+.5,hero:true});for(let o of homeRoam8567)actors.push({sort:o.y+.5,roamer:o});for(let a of actors.sort((a,b)=>a.sort-b.sort)){if(a.hero){hero(g,(p.x-homeO8567)*48,(p.y-homeO8567)*40,moving);continue;}if(a.roamer){let o=a.roamer;let fn=locomotion8555(byId[o.id])==='swim'?locomotionMonster8555:monster;fn(g,o.id,o.x*48,o.y*40,.52,o.face,o.phase,o.moving,false,locomotion8555(byId[o.id])==='swim'&&!hasRemaster8569(o.id)?o.dir:testDirection(o));continue;}homePaint8567(g,a.o,t);}g.restore();}
+function homePaint8567(q,o,t){let path=o.layer==='floor'&&['floor_oak','floor_light','floor_creature_cork'].includes(o.id)?o.id+'_v'+((o.x*17+o.y*13+o.x*o.y)%4)+'.png':o.path;if(o.id==='player_hearth')path='08_Animated_Assets/fireplace_flicker_0'+(weatherReduced829.matches?0:Math.floor(t*5)%4)+'.png';if(o.id==='curtained_window'&&timeOfDay==='Night')path='03_Doors_and_Windows/curtained_window_evening.png';if(o.id==='rounded_window'&&timeOfDay==='Night')path='03_Doors_and_Windows/rounded_window_evening.png';let im=homeImg8567(path);if(!im.complete||!im.naturalWidth)im=homeImg8567(o.path);if(im.complete&&im.naturalWidth)q.drawImage(im,o.x*48-24+o.ox,o.y*40-20+o.oy*40/48,o.w*48,o.h*40);}
+function homeRender8567(t,moving){nameplates=[];g.fillStyle='#211b23';g.fillRect(0,0,W,H);homeTick8567(t);let cx=cam.x-homeO8567,cy=cam.y-homeO8567;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;if(!homeBaseCanvas8567&&homeReady8567()){let c=document.createElement('canvas');c.width=homeW8567*48;c.height=homeH8567*40;let q=c.getContext('2d');q.translate(24,20);for(let o of homeObjects8567.filter(o=>o.layer==='floor'||o.layer==='floor_overlay'||o.layer==='wall'))homePaint8567(q,o,t);let light=homeImg8567('room-light987');if(light.complete&&light.naturalWidth)q.drawImage(light,-24,-20);homeBaseCanvas8567=c;}if(homeBaseCanvas8567)g.drawImage(homeBaseCanvas8567,-24,-20);else for(let o of homeObjects8567.filter(o=>o.layer==='floor'||o.layer==='floor_overlay'||o.layer==='wall'))homePaint8567(g,o,t);for(let o of homeObjects8567.filter(o=>o.layer==='wall_overlay'))homePaint8567(g,o,t);let actors=homeObjects8567.filter(o=>o.layer==='object'||o.layer==='decor_overlay').map(o=>({sort:o.y+o.h-.5+(o.layer==='decor_overlay'?.01:0),o}));actors.push({sort:p.y-homeO8567+.5,hero:true});for(let o of homeRoam8567)actors.push({sort:o.y+.5,roamer:o});for(let a of actors.sort((a,b)=>a.sort-b.sort)){if(a.hero){hero(g,(p.x-homeO8567)*48,(p.y-homeO8567)*40,moving);continue;}if(a.roamer){let o=a.roamer;let fn=locomotion8555(byId[o.id])==='swim'?locomotionMonster8555:monster;fn(g,o.id,o.x*48,o.y*40,.52,o.face,o.phase,o.moving,false,locomotion8555(byId[o.id])==='swim'&&!hasRemaster8569(o.id)?o.dir:testDirection(o));continue;}homePaint8567(g,a.o,t);}g.restore();}
 function homeMap8567(q,w,h){q.fillStyle='#211b23';q.fillRect(0,0,w,h);let k=Math.min((w-10)/homeW8567,(h-20)/homeH8567),ox=(w-homeW8567*k)/2,oy=15;for(let y=0;y<homeH8567;y++)for(let x=0;x<homeW8567;x++){q.fillStyle=homeOpen8567(x,y)?x>=15?'#8eab8b':'#bd9872':'#5a4240';q.fillRect(ox+x*k,oy+y*k,k-.2,k-.2);}for(let o of homeRoam8567){q.fillStyle='#c7e6aa';q.fillRect(ox+o.x*k,oy+o.y*k,3,3);}q.fillStyle='#ffe08b';q.fillRect(ox+(p.x-homeO8567)*k,oy+(p.y-homeO8567)*k,4,4);q.fillStyle='#f5e3d3';q.font='bold 11px system-ui';q.textAlign='center';q.fillText(('Tidewake · '+homeName8658()).toUpperCase(),w/2,11);}
 const homePrev8567={blocked,land,climbOK,safe,village,haven,habitat,biome,project,move,interact,nearest,drawWorld,drawMap,open,update,questNavTarget,restorePosition8558,handoffReady8552,musicRegion,follow827,touchEncounter,save};
 blocked=(x,y)=>homeActive8567()?!homeOpen8567(x-homeO8567,y-homeO8567):homePrev8567.blocked(x,y);
@@ -7784,7 +7803,7 @@ function nestNear8607(){return nestActors8607().filter(o=>Math.hypot(p.x-o.x,p.y
 function nestCommit8607(action,id){if(mode!=='world'||!fieldActive832()||area840||mount838)return false;const s=nestState8607(),o=nestNear8607(),e=eggSites8607.find(v=>v.id===id),old={state:s.state,found:s.found.slice()},oldCoins=coins,oldBasic=bag.basic||0,eggs=eggState8558().eggs,oldEggs=eggs.slice(),oldTrack=trackedQuestId;
  if(action==='accept'&&o===eggKeeper8607&&s.state==='available'){s.state='active';trackedQuestId=eggQuestId8607;}
  else if(action==='collect'&&e&&o===e&&s.state==='active'&&!s.found.includes(id)){s.found.push(id);}
- else if(action==='report'&&o===eggKeeper8607&&s.state==='active'&&s.found.length===eggSites8607.length){if(!eggSites8607.every(e=>byId[e.species])){say('The nursery is unavailable. Try again after updating the game.');return false;}for(const e of eggSites8607){if(!eggs.some(v=>v.uid===e.id))eggs.push({uid:e.id,species:e.species,distance:0,required:eggRequired8558});}s.state='done';coins+=350;bag.basic=oldBasic+5;if(trackedQuestId===eggQuestId8607)trackedQuestId=null;}
+ else if(action==='report'&&o===eggKeeper8607&&s.state==='active'&&s.found.length===eggSites8607.length){if(!eggSites8607.every(e=>byId[e.species])){say('The nursery is unavailable. Try again after updating the game.');return false;}for(const e of eggSites8607){if(!eggs.some(v=>v.uid===e.id))eggs.push({uid:e.id,species:e.species,distance:0,required:({nest_south8607:250,nest_north8607:320,nest_east8607:450})[e.id]||eggRequired8558,prismatic:eggChance987(),origin:'Elspeth · Verdant Fields'});}s.state='done';coins+=350;bag.basic=oldBasic+5;if(trackedQuestId===eggQuestId8607)trackedQuestId=null;}
  else return false;
  if(!save(true)){Object.assign(s,old);eggs.splice(0,eggs.length,...oldEggs);coins=oldCoins;bag.basic=oldBasic;trackedQuestId=oldTrack;say('Save failed. Please try again.');return false;}
  close();sfx('success');update();say(action==='accept'?'Side quest accepted · Three hidden nests':action==='collect'?`Nest secured · ${s.found.length}/3`:'Quest complete · 3 creature eggs, 350 G and 5 Capture Crystals. Open Egg Nursery.');return true;
@@ -19299,12 +19318,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.86',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.87',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19524,7 +19543,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.86';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.87';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -21886,4 +21905,77 @@ $('close').onclick=function(e){
  }
  return pauseHeaderClose986?.call(this,e)
 };
+// V9.0.87 – optional hidden nests, fixed Prismatic seed at acquisition.
+// Each location is an authored, tested walkable cell, with its own existing
+// region predicate (trail coordinate spaces are deliberately shared).
+const wildEggSites987=[["harbour","tide",41,15,"303-0",240,"coast"],["blossom","verdant",42,26,"302-0",320,"wood"],["rest","crossroads",308,322,"s-pebbipeep",280,"wood"],["fen","briarfen",279,326,"s-fenjaw",480,"marsh"],["river","river",238,226,"307-0",900,"coast"],["mountain","ascent",436,437,"s-geodegg",600,"stone"],["ridge","ridge",442,409,"309-0",1100,"stone"],["cloud","meadow",440,422,"305-0",600,"sky"],["ash","ash",830,470,"308-0",1200,"ash"],["storm","stormwatch",1264,476,"306-0",650,"storm"],["moor","moor",1304,469,"313-0",950,"storm"],["eastwatch","eastwatch",9026,9010,"s-reefclaw",650,"coast"],["dusk","dusk",7241,7215,"s-duskovum",850,"shadow"],["saltwind","south:trail894_0",9427,9452,"s-pearlash",500,"coast"],["whisperwood","south:trail894_1",9425,9448,"s-bloomwhorl",450,"wood"],["willowbank","south:trail894_2",9411,9447,"312-0",650,"marsh"],["frostveil","trail:trail894_3",9433,9419,"22-0",550,"frost"],["buried","south:trail894_4",9412,9458,"314-0",1050,"stone"],["cinderfall","south:trail894_5",9412,9454,"310-0",900,"ash"],["forgotten","trail:trail894_6",9420,9409,"21-0",500,"sky"],["blackwater","south:trail894_7",9429,9450,"s-brinespire",700,"coast"],["silent","south:trail894_8",9414,9458,"s-nullstar",1200,"shadow"],["wyrmfall","south:trail894_9",9430,9459,"311-0",1100,"wood"]].map(([key,region,x,y,species,required,theme])=>({uid:'wildEgg987_'+key,region,x,y,species,required,theme}));
+const eggTheme987={coast:['#b79f72','#dcd3a2','#81b0c2'],wood:['#73533a','#b79b64','#b7cf86'],marsh:['#665f3b','#998e61','#a9d0a0'],stone:['#67636a','#9c9b91','#c8cbd3'],sky:['#79788f','#bebcce','#c7dcec'],ash:['#754b3d','#ac7956','#d09a81'],storm:['#62575a','#b39e73','#dfc46e'],shadow:['#51485c','#827488','#bcb4c8'],frost:['#7b9da9','#b8d5de','#e1f5f5']};
+function eggChance987(){return Math.random()<.05}
+function eggLegacy987(e){
+ // The older egg schema had no variant field. A deterministic one-time
+ // migration uses the stable Guild ID and egg identity instead of rolling
+ // every time an older save is restored or an unsuccessful hatch is retried.
+ let h=2166136261;for(const c of idCardNumber8631()+'|'+e.uid+'|'+e.species+'|egg987'){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}
+ h^=h>>>16;h=Math.imul(h,0x7feb352d);h^=h>>>15;h=Math.imul(h,0x846ca68b);h^=h>>>16;return (h>>>0)/4294967296<.05
+}
+function eggOutcome987(e){if(typeof e.prismatic!=='boolean')e.prismatic=eggLegacy987(e);return e.prismatic}
+function eggFound987(st=questState.__eggs8558){return st?.wildFound&&typeof st.wildFound==='object'&&!Array.isArray(st.wildFound)?st.wildFound:{}}
+function eggClaimed987(site){const st=questState.__eggs8558;return eggFound987(st)[site.uid]===true||!!st?.eggs?.some(e=>e.uid===site.uid)}
+function eggOrigin987(e){
+ if(e.origin)return e.origin;
+ if(e.uid==='fiona_first')return 'Fiona · Crossroads Rest';
+ if(eggSites8607.some(s=>s.id===e.uid))return 'Elspeth · Verdant Fields';
+ return 'Travelling egg'
+}
+function eggTier987(required){return required>=850?'Exceptional egg':required>=450?'Rare egg':'Creature egg'}
+function eggCanExplore987(){
+ return mode==='world'&&!fp983.on&&!tiActive809()&&!guReplay814&&!area840&&!worldHandoff8519&&!restoreSession984&&!transport84&&!mount838&&!flight8537&&!storyWalking811()&&!trainerApproach8533&&!storyLocked810()&&!hatchScene8559
+}
+function eggHere987(site){return guidePlaces972.get(site.region)?.here()===true}
+function eggNearby987(){
+ if(!eggCanExplore987()||modal)return null;
+ for(const e of wildEggSites987){if(Math.abs(e.x-p.x)>1.4||Math.abs(e.y-p.y)>1.4||Math.hypot(e.x-p.x,e.y-p.y)>1.4||eggClaimed987(e)||!byId[e.species]||!eggHere987(e))continue;return e}
+ return null
+}
+function eggCollect987(site){
+ if(!eggCanExplore987()||!eggHere987(site)||Math.hypot(site.x-p.x,site.y-p.y)>1.4||eggClaimed987(site)||!playerSpecies964(site.species)||byId[site.species].myth)return false;
+ const st=eggState8558(),oldFound=st.wildFound,egg={uid:site.uid,species:site.species,distance:0,required:site.required,prismatic:eggChance987(),origin:guidePlaces972.get(site.region)?.name||'Hidden nest'};
+ st.wildFound={...eggFound987(st),[site.uid]:true};st.eggs.push(egg);
+ if(!save(true)){st.eggs.pop();if(oldFound===undefined)delete st.wildFound;else st.wildFound=oldFound;say('Unable to save the egg. Please try again.');return false}
+ close();lastPaint=-Infinity;sfx('success');say('Found a hidden egg! Walk to incubate it, then visit Egg Nursery in Options.');update();return true
+}
+function eggNestPanel987(site){
+ const origin=guidePlaces972.get(site.region)?.name||'Hidden nest',el=questPanel('Hidden creature egg',origin+' · Optional discovery','menu');
+ const art=document.createElement('img');art.src='hatching8559/egg.png';art.alt='Creature egg';art.className='eggIcon8559';el.append(art);
+ const p=document.createElement('p');p.textContent='A sheltered nest holds an abandoned egg. Keep it warm by walking across New Taured. Its species and variant are a surprise.';el.append(p);
+ qButton(el,'Take egg',()=>eggCollect987(site));qButton(el,'Leave it',close);tvEnsure();return true
+}
+const eggInteractBase987=interact;
+interact=function(...args){const e=eggNearby987();if(e)return eggNestPanel987(e);return eggInteractBase987(...args)};
+$('interact').onclick=$('mobileInteract').onclick=interact;
+const eggUpdateBase987=update;
+update=function(...args){const r=eggUpdateBase987(...args),e=eggNearby987();if(e){$('prompt').hidden=false;$('prompt').textContent='Interact · Hidden egg'}return r};
+// Render precisely one tiny, grounded nest silhouette; same shape vocabulary
+// as the original Verdant nest art. No image load, gradient or collision.
+const eggDrawBase987=drawWorld;
+drawWorld=function(t,moving){
+ const r=eggDrawBase987(t,moving);if(!eggCanExplore987())return r;
+ const halfW=W/(2*FX94*Z)+1,halfH=H/(FY94*Z)*.56+1;
+ for(const e of wildEggSites987){
+  if(Math.abs(e.x-cam.x)>halfW||Math.abs(e.y-cam.y)>halfH||Math.hypot(p.x-e.x,p.y-e.y)<.32||eggClaimed987(e)||!eggHere987(e))continue;
+  if(!modal&&Math.hypot(p.x-e.x,p.y-e.y)<=1.4){const prompt=$('prompt');if(prompt.hidden)prompt.hidden=false;if(prompt.textContent!=='Interact · Hidden egg')prompt.textContent='Interact · Hidden egg'}
+  const x=W/2+(e.x-cam.x)*FX94*Z,y=H*.55+(e.y-cam.y)*FY94*Z,pal=eggTheme987[e.theme]||eggTheme987.wood;
+  g.save();try{g.setTransform(D,0,0,D,0,0);g.translate(x,y);g.scale(Z,Z);g.imageSmoothingEnabled=false;
+   E(g,0,-2,14,5,pal[0]);E(g,0,-4,11,4,pal[1]);E(g,0,-4,8,2,pal[0]);
+   E(g,0,-10,6,9,'#e9dfc6');E(g,-1,-13,2,2,pal[2]);E(g,2,-7,2,1,pal[2]);
+  }finally{g.restore()}
+ }
+ return r
+};
+const eggSaveBase987=save;
+save=function(...args){
+ if(!restoreSession984&&!tiActive809()&&!guReplay814&&!restoring8558){const st=questState.__eggs8558;if(Array.isArray(st?.eggs))for(const egg of st.eggs)if(egg&&typeof egg.prismatic!=='boolean')eggOutcome987(egg)}
+ return eggSaveBase987(...args)
+};
+
 })();
