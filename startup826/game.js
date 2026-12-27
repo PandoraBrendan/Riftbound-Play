@@ -2464,6 +2464,11 @@ const devSkip820=document.createElement('button');devSkip820.type='button';devSk
 const devSound989=document.createElement('button');devSound989.type='button';devSound989.textContent='Tap for sound';devSound989.style.cssText=devControlStyle989+'right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));';devSound989.hidden=true;
 devSplash820.append(devSkip820,devSound989);document.body.append(devSplash820);
 let devActive820=true,devStarted826=false,devSuspended820=false,devPlayTicket989=0,devVideoStarted989=false,devHardTimer989=0,devStallTimer989=0,devDeadline989=0,devMutedRetry989=false,devFinishReason989='';
+// iOS installed web apps occasionally suppress HTML video autoplay entirely.
+const devApple990=!tvNative&&(/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+const devStandalone990=devApple990&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
+let devFrames990=false,devFrameReady990=false,devFrameTime990=0,devFrameLast990=0,devFrameRequest990=0,devFrameDrawn990=-1,devFrameSound990=null,devFrameMuted990=true,devFrameImages990=[],devFrameCanvas990=null,devFrameContext990=null,devFrameLoadTimer990=0,devMotionOverride990=false;
+let devProgress990=0,devProgressTimer990=0;
 const devReduced820=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const devBaseMusic820=activeMusic85;activeMusic85=()=>devActive820?null:devBaseMusic820();stopOtherTracks(null);$('titleScreen').hidden=true;
 const devBaseAction820=tvAction;
@@ -2474,16 +2479,56 @@ tvAction=function(a){
  return devBaseAction820(a)
 };
 const devBaseElements820=tvElements;tvElements=()=>boot826.stage!=='ready'||devActive820?[]:devBaseElements820();
+function devClearProgress990(){clearTimeout(devProgressTimer990);devProgressTimer990=0}
+function devFrameAudio990(){
+ if(!devFrameSound990||devFrameMuted990||!sound||effectsVolume<=0||devSuspended820||document.hidden||!devFrameReady990)return;
+ try{devFrameSound990.currentTime=Math.min(5.95,devFrameTime990/1000);devFrameSound990.volume=Math.max(0,Math.min(1,effectsVolume));let p=devFrameSound990.play();if(p&&p.catch)p.catch(()=>{if(devActive820&&devFrames990){devFrameMuted990=true;devSoundLabel989()}})}catch(_){}
+}
+function devFramePause990(){cancelAnimationFrame(devFrameRequest990);devFrameRequest990=0;devFrameLast990=0;try{devFrameSound990?.pause()}catch(_){}}
+function devFrameTick990(t){
+ if(!devActive820||!devFrames990||!devFrameReady990||devSuspended820||document.hidden){devFrameLast990=0;devFrameRequest990=0;return}
+ if(devFrameLast990)devFrameTime990+=Math.min(t-devFrameLast990,150);devFrameLast990=t;
+ if(devFrameTime990>=6000){devFinish820('frame animation ended');return}
+ const frame=Math.min(89,Math.floor(devFrameTime990*15/1000));
+ if(frame!==devFrameDrawn990){const idx=frame%30;devFrameContext990.drawImage(devFrameImages990[Math.floor(frame/30)],(idx%5)*480,Math.floor(idx/5)*270,480,270,0,0,480,270);devFrameDrawn990=frame}
+ devFrameRequest990=requestAnimationFrame(devFrameTick990)
+}
+function devFrameResume990(){
+ if(!devFrameReady990||devSuspended820||document.hidden||devFrameRequest990)return;
+ devFrameLast990=0;devFrameRequest990=requestAnimationFrame(devFrameTick990);devFrameAudio990()
+}
+function devStartFrames990(reason){
+ if(!devActive820||devFrames990)return;
+ devFrames990=true;devFrameMuted990=devVideo989.muted;devClearProgress990();devClearStall989();++devPlayTicket989;
+ try{devVideo989.pause();devVideo989.removeAttribute('src');devVideo989.load()}catch(_){}
+ devVideo989.style.display='none';devFallback989.style.visibility='visible';
+ devFrameCanvas990=document.createElement('canvas');devFrameCanvas990.width=480;devFrameCanvas990.height=270;
+ devFrameCanvas990.setAttribute('aria-label','Taurewild animated opening');
+ devFrameCanvas990.style.cssText='position:absolute;inset:0;margin:auto;width:min(100vw,177.7778vh);height:min(56.25vw,100vh);display:none;pointer-events:none;';
+ devSplash820.insertBefore(devFrameCanvas990,devSkip820);devFrameContext990=devFrameCanvas990.getContext('2d',{alpha:false});
+ devFrameSound990=new Audio();devFrameSound990.preload='auto';devFrameSound990.src='intro990/sound.m4a';
+ devDeadline989=Date.now()+12500;clearTimeout(devHardTimer989);devHardTimer989=setTimeout(()=>devFinish820('intro deadline'),12500);
+ devFrameLoadTimer990=setTimeout(()=>devFinish820('frame assets unavailable'),5500);
+ const loads=[1,2,3].map(i=>new Promise((resolve,reject)=>{let img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src='intro990/frames-'+i+'.jpg';devFrameImages990.push(img)}));
+ Promise.all(loads).then(()=>{
+  if(!devActive820||!devFrames990)return;clearTimeout(devFrameLoadTimer990);
+  devFrameReady990=true;devFrameCanvas990.style.display='block';devFallback989.style.visibility='hidden';devSoundLabel989();devFrameResume990()
+ }).catch(()=>{if(devActive820)devFinish820('frame assets unavailable')});
+ devSoundLabel989()
+}
+function devUnavailable990(reason){if(devApple990&&!devFrames990)devStartFrames990(reason);else if(!devFrames990)devFinish820(reason)}
 function devClearStall989(){if(devStallTimer989){clearTimeout(devStallTimer989);devStallTimer989=0}}
-function devWatch989(){if(devStallTimer989||devSuspended820||document.hidden||!devActive820)return;devStallTimer989=setTimeout(()=>{devStallTimer989=0;if(devActive820&&!document.hidden&&!devSuspended820)devFinish820('video stalled')},devVideoStarted989?2800:4000)}
+function devWatch989(){if(devStallTimer989||devSuspended820||document.hidden||!devActive820)return;devStallTimer989=setTimeout(()=>{devStallTimer989=0;if(devActive820&&!document.hidden&&!devSuspended820)devUnavailable990('video stalled')},devVideoStarted989?2800:4000)}
 function devSoundLabel989(){
- const allowed=!!sound&&effectsVolume>0&&!devReduced820;
+ const allowed=!!sound&&effectsVolume>0&&(!devReduced820||devMotionOverride990);
  devSound989.hidden=!allowed;
- devSound989.textContent=devVideo989.muted?'Tap for sound':'Mute intro';
- devSound989.setAttribute('aria-pressed',String(!devVideo989.muted));
+ const muted=devFrames990?devFrameMuted990:devVideo989.muted;
+ devSound989.textContent=muted?'Tap for sound':'Mute intro';
+ devSound989.setAttribute('aria-pressed',String(!muted));
 }
 function devPlay820(){
- if(!devActive820||!devStarted826||devSuspended820||document.hidden||devReduced820)return;
+ if(!devActive820||!devStarted826||devSuspended820||document.hidden||(devReduced820&&!devMotionOverride990))return;
+ if(devFrames990){devFrameResume990();return}
  if(Date.now()>=devDeadline989){devFinish820('intro deadline');return}
  if(!sound||effectsVolume<=0)devVideo989.muted=true;
  try{devVideo989.volume=Math.max(0,Math.min(1,effectsVolume))}catch(_){}
@@ -2493,11 +2538,11 @@ function devPlay820(){
   if(!devActive820||ticket!==devPlayTicket989||devSuspended820||document.hidden)return;
   // Safari/Chromium may reject audible autoplay but allow muted playback.
   if(!devVideo989.muted&&!devMutedRetry989){devMutedRetry989=true;devVideo989.muted=true;devSoundLabel989();devPlay820();return}
-  devFinish820('video unavailable')
+  devUnavailable990('video unavailable')
  };
  try{const attempt=devVideo989.play();if(attempt&&typeof attempt.catch==='function')attempt.catch(failed)}catch(e){failed(e)}
 }
-function devPause820(){++devPlayTicket989;devClearStall989();try{devVideo989.pause()}catch(_){}}
+function devPause820(){++devPlayTicket989;devClearStall989();devClearProgress990();devFramePause990();try{devVideo989.pause()}catch(_){}}
 const devNativeSuspend820=window.RiftTV.suspend,devNativeResume820=window.RiftTV.resume;
 window.RiftTV.suspend=function(){devSuspended820=true;devPause820();return devNativeSuspend820()};
 window.RiftTV.resume=function(){devSuspended820=false;devPlay820();return devNativeResume820()};
@@ -2516,31 +2561,42 @@ devSkip820.onclick=e=>{e.stopPropagation();devFinish820('touch skip')};
 devSound989.onclick=e=>{
  e.stopPropagation();
  if(!devActive820||!sound||effectsVolume<=0)return;
+ if(devFrames990){devFrameMuted990=!devFrameMuted990;if(devFrameMuted990){try{devFrameSound990?.pause()}catch(_){}}else {devFrameAudio990()}devSoundLabel989();return}
  devVideo989.muted=!devVideo989.muted;devMutedRetry989=false;
  try{devVideo989.volume=Math.max(0,Math.min(1,effectsVolume))}catch(_){}
  devSoundLabel989();devPlay820()
 };
-devVideo989.addEventListener('playing',()=>{if(!devActive820)return;devVideoStarted989=true;devClearStall989();devVideo989.style.opacity='1';devFallback989.style.visibility='hidden'});
-devVideo989.addEventListener('waiting',()=>{if(devActive820)devWatch989()});
-devVideo989.addEventListener('stalled',()=>{if(devActive820)devWatch989()});
-devVideo989.addEventListener('ended',()=>devFinish820('video ended'));
-devVideo989.addEventListener('error',()=>devFinish820('video unavailable'));
+devVideo989.addEventListener('playing',()=>{if(!devActive820||devFrames990)return;devVideoStarted989=true;devClearStall989();devVideo989.style.opacity='1';devFallback989.style.visibility='hidden';
+ if(devApple990){devClearProgress990();devProgress990=devVideo989.currentTime;devProgressTimer990=setTimeout(()=>{if(devActive820&&!devFrames990&&!document.hidden&&!devSuspended820&&devVideo989.currentTime<devProgress990+.1)devStartFrames990('no decoded video progress')},1400)}
+});
+devVideo989.addEventListener('waiting',()=>{if(devActive820&&!devFrames990)devWatch989()});
+devVideo989.addEventListener('stalled',()=>{if(devActive820&&!devFrames990)devWatch989()});
+devVideo989.addEventListener('ended',()=>{if(!devFrames990)devFinish820('video ended')});
+devVideo989.addEventListener('error',()=>{if(!devFrames990)devUnavailable990('video unavailable')});
 function devStart989(){
  if(!devActive820||!devStarted826)return;
  devSplash820.style.display='flex';devDeadline989=Date.now()+11500;
- if(devReduced820){devHardTimer989=setTimeout(()=>devFinish820('reduced motion'),1400);return}
+ if(devReduced820&&!devMotionOverride990){
+  if(devApple990){const play=document.createElement('button');play.textContent='Play intro';play.type='button';play.style.cssText=devControlStyle989+'left:12px;bottom:12px;';play.onclick=()=>{play.remove();clearTimeout(devHardTimer989);devMotionOverride990=true;devStart989()};devSplash820.append(play);devHardTimer989=setTimeout(()=>devFinish820('reduced motion'),4500)}
+  else devHardTimer989=setTimeout(()=>devFinish820('reduced motion'),1400);
+  return
+ }
  devHardTimer989=setTimeout(()=>devFinish820('intro deadline'),11500);
  // Native WebView can autoplay with audio. A browser with a prior user
  // gesture may too; otherwise begin muted and offer one deliberate sound
  // tap. Audible permission rejection retries once muted.
  devVideo989.muted=!sound||effectsVolume<=0||(!tvNative&&!navigator.userActivation?.hasBeenActive);
- devSoundLabel989();devVideo989.src='intro989/coin-intro.mp4';
+ if(devStandalone990){devStartFrames990('installed iOS app');return}
+ devSoundLabel989();
+ // Visible inline element and baseline 720p30 for Safari, original native and desktop video retained.
+ if(devApple990){devVideo989.defaultMuted=true;devVideo989.setAttribute('muted','');devVideo989.autoplay=true;devVideo989.poster='intro990/poster.jpg';devVideo989.style.opacity='1';devVideo989.src='intro990/coin-mobile.mp4'}
+ else devVideo989.src='intro989/coin-intro.mp4';
  try{devVideo989.load()}catch(_){}
  devPlay820()
 }
 function devFinish820(reason='skip'){
  if(!devActive820||!devStarted826)return;
- devActive820=false;devFinishReason989=reason;clearTimeout(devHardTimer989);devPause820();
+ devActive820=false;devFinishReason989=reason;clearTimeout(devHardTimer989);devPause820();clearTimeout(devFrameLoadTimer990);try{if(devFrameSound990){devFrameSound990.pause();devFrameSound990.removeAttribute('src');devFrameSound990.load()}}catch(_){};for(const img of devFrameImages990){img.onload=null;img.onerror=null;img.removeAttribute('src')}devFrameImages990=[];if(devFrameCanvas990){devFrameCanvas990.width=1;devFrameCanvas990.height=1}devFrameContext990=null;devFrameCanvas990=null;devFrameSound990=null;
  try{devVideo989.muted=true;devVideo989.removeAttribute('src');devVideo989.load()}catch(_){}
  devSplash820.remove();document.removeEventListener('visibilitychange',devVisibility820);window.removeEventListener('keydown',devKey820,true);
  // The original, validated startup transition remains responsible for the
@@ -19394,12 +19450,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.0.89',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.0.90',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19619,7 +19675,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.0.89';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.0.90';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
