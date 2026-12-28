@@ -1,0 +1,70 @@
+TAUREWILD 9.1.11 — Save protection and recovery
+Baseline: 9.1.10 commit ff7e8f388c1c954aa431d19708cb01bf1a9e1324
+
+Primary localStorage slot keys, JSON schema, three-slot structure, save
+gameplay contents and existing portable backup format are unchanged.
+Successful primary writes are read back exactly before reporting success.
+Invalid outgoing state is blocked, with previous primary left intact.
+Loaded state remembers the exact primary last read/written; a differing
+same-slot write is blocked, including another tab's storage event. This is
+a stale-writer guard, not a cross-tab atomic compare-and-swap guarantee;
+players should close other game tabs before continuing.
+Legacy roster migration remains in memory until a completed normal save
+instead of rewriting the primary during load. Existing saves are enrolled
+into a recovery copy on successful load without rewriting the primary.
+
+Each slot retains up to two local, checksum-verified rolling recovery
+copies of distinct substantive states. Repeated clock-only saves refresh
+the same copy rather than evicting the prior distinct state. Recovery
+copies are bounded (400,000 raw characters each; 900,000 serialized
+characters total) and best effort. Primary save is not subject to those
+additional limits; mirror failure does not turn a successful primary write
+into failure. Quota retry may remove only a duplicate of a still-intact
+primary, never the primary itself or an older distinct recovery copy.
+Readable primary is never silently overwritten by recovery. Missing or
+unreadable primary can offer verified checkpoints on Continue, with
+explicit player selection; original corrupt bytes are preserved first.
+If an otherwise readable expedition cannot render, a distinct verified
+earlier checkpoint can be explicitly copied into an unused slot. Source
+and other slots remain untouched. Pending network trade receipts remain
+excluded from portable/alternate-slot copies by existing backup checks.
+Unrecoverable records are not mistaken for empty slots, including when
+primary is missing but an invalid mirrored record exists.
+
+An explicitly confirmed new expedition checks expected slot, does not
+enter an unsaved world on write failure, and clears stale recovery copies
+only after verified replacement. Portable imports never overwrite occupied
+or recoverable slots. Existing backups retain backward compatibility.
+Browser Pause > Options > Export save backup saves and downloads a checked
+file. Title > Options > Save backups can export primary or recovery copies.
+Recovery snapshots remain local-only; exported files must be retained
+separately to protect against device loss, uninstall, or browser storage
+clearing. No cloud backup, accounts, or purchases added.
+
+QA: actual Chromium with mobile touch at 390x844 and 568x320, temporary
+fixture saves only, no user expedition read or modified.
+- Primary and rolling mirror exact bytes/checksum, separate empty slots.
+- Retained Prismatic Lv110 party member, Prismatic Lv125 stored Taureling,
+  42 capture crystals, story state and gold.
+- Injected primary QuotaExceededError: false result, original unchanged.
+- Injected mirror quota failure: true result, newer primary preserved,
+  mirror-warning condition observed.
+- Actual pause UI downloaded portable backup; checked file parsed and
+  expected engine, gold, party Prismatic and high-level storage verified.
+- Second actual same-origin tab changed same slot; stale write was denied,
+  second tab's latest gold preserved, warning displayed.
+- Actual restore-interrupted panel copied earlier 1750-gold checkpoint
+  into slot 2 while slot 1 remained 1800; slot 3 untouched.
+- Injected truncated primary, fresh browser reload, actual Continue >
+  recovery > restored > Continue, verified recovered gold, Prismatic
+  creature, storage and original damaged payload retained separately.
+- Missing primary + invalid newest checksum selected older checked copy.
+- Confirmed replacement created fresh expedition and removed old mirrors
+  only for that slot; invalid outgoing state refused; no primary rewrite.
+- Existing current-format save enrolled on reload without primary rewrite.
+- Injected failed confirmed replacement kept old primary and title mode.
+- Portable import into empty slot created recovery; missing primary with
+  existing recovery blocked import; invalid recovery not treated as empty.
+- No uncaught browser errors; node syntax and git diff checks passed.
+Physical phone storage behavior, native Google Play/Fire TV and simultaneous
+sub-millisecond multi-tab write races were not tested. No native release.

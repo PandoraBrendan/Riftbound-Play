@@ -97,15 +97,110 @@ function recoveryReason8563(k,c){let r=recovery8563[k];if(!bagCount8522(k))retur
 function recoveryTargetTag8563(k,c){let r=recovery8563[k],bits=[];if(r?.pp)bits.push(recoveryMissingPP8563(c)+' PP missing');let st=statusLabel848(c);if(st)bits.push(st);return bits.join(' · ');}
 const prices={basic:20,great:60,ancient:140,potion:35,revive:75,charm:90,lure:50,treat:15};const labels={basic:'Binding crystal',great:'Greater crystal',ancient:'Ancient crystal',potion:'Healing tonic',revive:'Revive herb',charm:'Training charm',lure:'Weather lure',treat:'Luna treat'};
 let trainerWins=new Set();let questState={},picked=new Set(),discoveredAncients=new Set();let timeOfDay='Day',solarSeconds830=9*3600,solarMinute830=-1;let profile={gender:'male',name:'Explorer'},playerDir=0,playerRunning=false;const legacySaveKey='riftbound-v800-tidewake-foundation';let activeSlot=1,saveKey=legacySaveKey;const slotKey=n=>n===1?legacySaveKey:legacySaveKey+'-slot-'+n;// Do not mistake an existing unreadable save for an empty slot.
-function slotSnapshot936(n){
- let raw;try{raw=localStorage.getItem(slotKey(n))}catch(_){return {state:'unavailable',raw:null,data:null}}
- if(raw===null)return {state:'empty',raw,data:null};
+// V9.1.11: local rolling recovery snapshots; primary format/key stays unchanged.
+const saveKnown921=new Map(),saveProblem921=new Map(),saveMirrorProblem921=new Set();
+let saveReplace921=null;
+const saveRecoveryLimit921=400000,saveRecoveryBudget921=900000; // bounded secondary copies; primary save is never size-capped here
+function saveObj921(v){return !!v&&typeof v==='object'&&!Array.isArray(v)}
+function saveValid921(raw){
  try{
   const d=JSON.parse(raw);
-  const valid=Array.isArray(d?.party)&&d.party.length>0&&d.party.every(c=>c&&typeof c.id==='string'&&
-   Object.prototype.hasOwnProperty.call(byId,d.roster===8?(dex8Rollback[c.id]||c.id):c.id)&&Number.isFinite(c.lv));
-  return {state:valid?'ready':'damaged',raw,data:valid?d:null};
- }catch(_){return {state:'damaged',raw,data:null}}
+  if(!saveObj921(d)||!Array.isArray(d.party)||!d.party.length||d.party.length>6||!saveObj921(d.p)||!Number.isFinite(d.p.x)||!Number.isFinite(d.p.y))return null;
+  const current=d.roster===9&&d.layout===73&&d.statGrowth835===1&&d.xpCurve831===1;
+  const creature=c=>saveObj921(c)&&playerSpecies964(d.roster===8?(dex8Rollback[c.id]||c.id):c.id)&&Number.isFinite(c.lv)&&c.lv>=1&&(!current||Number.isFinite(c.hp)&&c.hp>=0&&Number.isFinite(c.xp)&&c.xp>=0&&Array.isArray(c.pp)&&c.pp.length<=4&&c.pp.every(n=>Number.isFinite(n)&&n>=0));
+  if(!d.party.every(creature))return null;
+  if(d.profile!=null&&(!saveObj921(d.profile)||typeof d.profile.name!=='string'))return null;
+  for(const k of ['bag','questState','creatureNotes'])if(d[k]!=null&&!saveObj921(d[k]))return null;
+  for(const k of ['trainerWins','discoveredAncients','picked','caught','bosses','storage'])if(d[k]!=null&&!Array.isArray(d[k]))return null;
+  if(current&&(!saveObj921(d.profile)||!saveObj921(d.questState)||!saveObj921(d.bag)||!Array.isArray(d.storage)||!d.storage.every(creature)||!Number.isFinite(d.coins)||d.coins<0||!Number.isInteger(d.lead)||d.lead<0||d.lead>=d.party.length))return null;
+  return d
+ }catch(_){return null}
+}
+function saveHash921(raw){let h=2166136261;for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16).padStart(8,'0')}
+function recoveryKeys921(key){return [key+'-recovery921-a',key+'-recovery921-b']}
+function recoveryPresent921(key){try{return recoveryKeys921(key).some(k=>localStorage.getItem(k)!==null)}catch(_){return true}}
+function recoveryCopies921(key){
+ let result=[];
+ for(const storageKey of recoveryKeys921(key))try{
+  const raw=localStorage.getItem(storageKey);if(!raw)continue;const v=JSON.parse(raw);
+  if(v?.v!==1||!Number.isSafeInteger(v.seq)||v.seq<1||!Number.isFinite(v.at)||typeof v.raw!=='string'||v.raw.length>saveRecoveryLimit921||v.checksum!==saveHash921(v.raw))continue;
+  const data=saveValid921(v.raw);if(data)result.push({...v,data,storageKey,stored:raw})
+ }catch(_){}
+ return result.sort((a,b)=>b.seq-a.seq||b.at-a.at)
+}
+function saveFingerprint921(data){
+ if(!data)return null;
+ // Repeated autosaves of the same substantive state should refresh the
+ // latest snapshot, not evict the last different checkpoint just because
+ // the civil clock, playtime, or weather timer advanced.
+ const d={...data,questState:{...data.questState}};
+ delete d.worldTime;delete d.weatherTimer;delete d.solarSeconds830;
+ if(d.questState.__clock994){d.questState.__clock994={...d.questState.__clock994};delete d.questState.__clock994.played}
+ return JSON.stringify(d)
+}
+function recoverySeed921(key,raw){
+ if(typeof raw!=='string'||raw.length>saveRecoveryLimit921)return false;
+ const data=saveValid921(raw);if(!data)return false;
+ try{
+  const copies=recoveryCopies921(key);if(copies.some(c=>c.raw===raw))return true;
+  const fp=saveFingerprint921(data),same=copies.find(c=>saveFingerprint921(c.data)===fp);const [a,b]=recoveryKeys921(key),storageKey=same?.storageKey||(copies.length<2?([a,b].find(k=>!copies.some(c=>c.storageKey===k))):copies[1].storageKey);
+  const record=JSON.stringify({v:1,seq:(copies[0]?.seq||0)+1,at:Date.now(),checksum:saveHash921(raw),raw});
+  let total=record.length;for(let n=1;n<=3;n++)for(const k of recoveryKeys921(slotKey(n)))if(k!==storageKey)total+=(localStorage.getItem(k)||'').length;
+  if(total>saveRecoveryBudget921)return false;
+  localStorage.setItem(storageKey,record);return localStorage.getItem(storageKey)===record
+ }catch(_){return false}
+}
+function saveCommit921(key,raw){
+ if(!saveValid921(raw)){const msg='The expedition state could not be validated. The previous save was kept.';saveProblem921.set(key,msg);throw Error(msg)}
+ const current=localStorage.getItem(key);
+ const replace=saveReplace921?.key===key&&saveReplace921.expected===current;
+ const expected=saveKnown921.has(key)?saveKnown921.get(key):null;
+ if(!replace&&(current!==expected||(current!==null&&!saveValid921(current))||(current===null&&recoveryPresent921(key)))){
+  const msg='Save protected: this slot changed or needs recovery. Close other game tabs and return to the title to review it.';
+  saveProblem921.set(key,msg);throw Error(msg)
+ }
+ // Primary writes are atomic per localStorage key. Never remove the only
+ // valid copy, and never mark success until the actual primary reads back.
+ try{localStorage.setItem(key,raw)}catch(e){
+  // Recover space only from an exact duplicate of the current primary;
+  // the current primary and any older recovery remain intact.
+  const duplicate=current!==null&&recoveryCopies921(key).find(c=>c.raw===current);
+  if(!duplicate||localStorage.getItem(key)!==current)throw e;
+  localStorage.removeItem(duplicate.storageKey);localStorage.setItem(key,raw)
+ }
+ if(localStorage.getItem(key)!==raw){saveProblem921.set(key,'Save changed during verification. Your slot is protected; return to title and review it.');throw Error('Save verification failed')}
+ saveKnown921.set(key,raw);saveProblem921.delete(key);
+ if(replace){for(const k of recoveryKeys921(key))try{localStorage.removeItem(k)}catch(_){}}
+ else if(current!==null&&current!==raw)recoverySeed921(key,current);
+ const mirrored=recoverySeed921(key,raw);
+ if(mirrored)saveMirrorProblem921.delete(key);else saveMirrorProblem921.add(key);
+ return true
+}
+function recoveryDate921(at){try{return new Date(at).toLocaleString(undefined,{dateStyle:'short',timeStyle:'short'})}catch(_){return 'previous save'}}
+function recoveryRestore921(n,expected,copy){
+ const key=slotKey(n);let raw;
+ try{
+  raw=localStorage.getItem(key);
+  if(raw!==expected||saveValid921(raw))throw Error('The slot changed. Choose it again; nothing was overwritten.');
+  const verified=recoveryCopies921(key).find(v=>v.stored===copy.stored&&v.storageKey===copy.storageKey);
+  if(!verified)throw Error('The recovery copy changed or failed its checksum.');
+  // Preserve even the unreadable bytes on the device before replacing them.
+  if(raw!==null){const quarantine=key+'-damaged921-'+Date.now();localStorage.setItem(quarantine,raw);if(localStorage.getItem(quarantine)!==raw)throw Error('Unable to preserve the unreadable data. No restore was written.')}
+  if(localStorage.getItem(key)!==raw)throw Error('The slot changed. No restore was written.');
+  localStorage.setItem(key,verified.raw);
+  if(localStorage.getItem(key)!==verified.raw)throw Error('Recovery could not be verified. Check the slot again.');
+  saveKnown921.set(key,verified.raw);saveProblem921.delete(key);
+  if(typeof failedSlots25!=='undefined')failedSlots25.delete(key);
+  return {ok:true}
+ }catch(e){return {ok:false,message:e.message||'Recovery failed. The original slot was not deliberately removed.'}}
+}
+function slotSnapshot936(n){
+ let raw;try{raw=localStorage.getItem(slotKey(n))}catch(_){return {state:'unavailable',raw:null,data:null}}
+ const data=saveValid921(raw);
+ if(data)return {state:'ready',raw,data};
+ const copies=recoveryCopies921(slotKey(n));
+ if(copies.length)return {state:'recoverable',raw,data:null,copies};
+ return {state:raw===null&&!recoveryPresent921(slotKey(n))?'empty':'damaged',raw,data:null};
 }
 function slotData(n){try{return JSON.parse(localStorage.getItem(slotKey(n)))}catch(e){return null}}
 function slotExists(n){return slotSnapshot936(n).state==='ready'}let trackedQuestId=null,companionOn=true,creatureNotes={};
@@ -206,8 +301,8 @@ function clockChosen994(){
  return Date.UTC(y,m-1,d,h,min,0);
 }
 
-function save(quiet=false){try{clockSolar994();localStorage.setItem(saveKey,JSON.stringify({layout:73,roster:9,xpCurve831:1,statGrowth835:1,trackedQuestId,companionOn,creatureNotes,trainerWins:[...trainerWins],discoveredAncients:[...discoveredAncients],questState,picked:[...picked],profile,party,storage,lead,coins,bag,caught:[...caught],bosses:[...bosses],p:dungeonActive91?dungeonActive91.returnPoint:{x:p.x,y:p.y},worldTime,weather,weatherTimer,timeOfDay,solarSeconds830}));if(!quiet)say('Expedition saved on this browser.');return writeResult25(true)}catch(e){if(!quiet)say('Save failed. Keep the game open.');return writeResult25(false)}}
-function load(){dungeonActive91=null;trackedQuestId=null;companionOn=true;creatureNotes={};try{let s=JSON.parse(localStorage.getItem(saveKey));if(s&&s.roster===8&&s.party?.length){try{if(!localStorage.getItem(saveKey+'-pre-rollback9'))localStorage.setItem(saveKey+'-pre-rollback9',JSON.stringify(s))}catch(e){};s.party=s.party.map(c=>{let id=dex8Rollback[c.id]||c.id;if(!byId[id])return c;let oldStage=c.id.startsWith('m')?2:Number(c.id.split('-')[1]),oldMax=26+c.lv*3+oldStage*12+(c.id==='m5'?280:c.id.startsWith('m')?50:0);let next={...c,id};next.hp=c.hp<=0?0:Math.max(1,Math.min(statsFor(next).hp,Math.round(c.hp/oldMax*statsFor(next).hp)));next.pp=moveDefs(next).map((m,i)=>Math.min(m.max,c.pp?.[i]??m.max));return next});s.caught=[...new Set((s.caught||[]).map(id=>dex8Rollback[id]||id).filter(id=>byId[id]))];s.roster=9;try{localStorage.setItem(saveKey,JSON.stringify(s))}catch(e){}}if(s&&s.party?.length&&s.party.every(c=>playerSpecies964(c.id))){profile={gender:s.profile?.gender==='female'?'female':'male',name:String(s.profile?.name||'Explorer').slice(0,20)};trainerWins=new Set(s.trainerWins||[]);questState=s.questState||{};companionOn=s.companionOn!==false;creatureNotes=s.creatureNotes||{};trackedQuestId=typeof s.trackedQuestId==='string'?s.trackedQuestId:null;discoveredAncients=new Set(s.discoveredAncients||s.bosses||[]);picked=new Set(s.picked||[]);party=s.party.slice();storage=Array.isArray(s.storage)?s.storage.filter(c=>c&&playerSpecies964(c.id)):[];if(!s.statGrowth835){for(const c of [...party,...storage]){let old=legacyStats835(c).hp,next=statsFor(c).hp;c.hp=c.hp<=0?0:Math.max(1,Math.min(next,Math.round(c.hp/old*next)));}}if(!s.xpCurve831){for(const c of [...party,...storage]){let old=Math.max(1,c.lv*8);c.xp=Math.max(0,Math.min(xpCap831(c.lv)-1,Math.floor((Number(c.xp)||0)/old*xpCap831(c.lv))));}}lead=s.lead||0;fixParty86();coins=s.coins;bag={basic:0,great:0,ancient:0,potion:0,revive:0,charm:0,lure:0,treat:0,...s.bag};caught=new Set((s.caught||[]).filter(id=>!ashtonOnly964(id)));bosses=new Set(s.bosses);let old=s.layout!==73,px=s.p.x,py=s.p.y;if(old){let west=px>=3.5&&px<=13.2&&py>=18&&py<=30.4,east=px>=65&&px<=77&&py>=29&&py<=39;px=west?px+4.25:east?px+35.5:px*1.5;py=west?py+11.85:east?py+17:py*1.5}p.x=px;p.y=py;pet.x=p.x-.5;pet.y=p.y+.5;cam.x=p.x;cam.y=p.y;worldTime=s.worldTime||0;timeOfDay=['Day','Evening','Night'].includes(s.timeOfDay)?s.timeOfDay:'Day';solarSeconds830=Number.isFinite(s.solarSeconds830)&&s.solarSeconds830>=0?s.solarSeconds830:solarStart830(timeOfDay);timeOfDay=solarPhase830(solarSeconds830);solarMinute830=-1;clockRestore994(s);weather=s.weather||'Clear';weatherTimer=s.weatherTimer||0;return true}}catch(e){}return false}let loaded=load();mode='title';
+function save(quiet=false){try{clockSolar994();saveCommit921(saveKey,JSON.stringify({layout:73,roster:9,xpCurve831:1,statGrowth835:1,trackedQuestId,companionOn,creatureNotes,trainerWins:[...trainerWins],discoveredAncients:[...discoveredAncients],questState,picked:[...picked],profile,party,storage,lead,coins,bag,caught:[...caught],bosses:[...bosses],p:dungeonActive91?dungeonActive91.returnPoint:{x:p.x,y:p.y},worldTime,weather,weatherTimer,timeOfDay,solarSeconds830}));if(!quiet)say(saveMirrorProblem921.has(saveKey)?'Saved, but automatic recovery copy unavailable. Export a backup in Title Options.':'Expedition saved on this browser.');return writeResult25(true)}catch(e){if(!quiet)say(saveProblem921.get(saveKey)||'Save failed. Keep the game open.');return writeResult25(false)}}
+function load(){dungeonActive91=null;trackedQuestId=null;companionOn=true;creatureNotes={};try{saveKnown921.delete(saveKey);const diskRaw=localStorage.getItem(saveKey);let s=saveValid921(diskRaw);if(s&&s.roster===8&&s.party?.length){try{if(!localStorage.getItem(saveKey+'-pre-rollback9'))localStorage.setItem(saveKey+'-pre-rollback9',JSON.stringify(s))}catch(e){};s.party=s.party.map(c=>{let id=dex8Rollback[c.id]||c.id;if(!byId[id])return c;let oldStage=c.id.startsWith('m')?2:Number(c.id.split('-')[1]),oldMax=26+c.lv*3+oldStage*12+(c.id==='m5'?280:c.id.startsWith('m')?50:0);let next={...c,id};next.hp=c.hp<=0?0:Math.max(1,Math.min(statsFor(next).hp,Math.round(c.hp/oldMax*statsFor(next).hp)));next.pp=moveDefs(next).map((m,i)=>Math.min(m.max,c.pp?.[i]??m.max));return next});s.caught=[...new Set((s.caught||[]).map(id=>dex8Rollback[id]||id).filter(id=>byId[id]))];s.roster=9;}if(s&&s.party?.length&&s.party.every(c=>playerSpecies964(c.id))){profile={gender:s.profile?.gender==='female'?'female':'male',name:String(s.profile?.name||'Explorer').slice(0,20)};trainerWins=new Set(s.trainerWins||[]);questState=s.questState||{};companionOn=s.companionOn!==false;creatureNotes=s.creatureNotes||{};trackedQuestId=typeof s.trackedQuestId==='string'?s.trackedQuestId:null;discoveredAncients=new Set(s.discoveredAncients||s.bosses||[]);picked=new Set(s.picked||[]);party=s.party.slice();storage=Array.isArray(s.storage)?s.storage.filter(c=>c&&playerSpecies964(c.id)):[];if(!s.statGrowth835){for(const c of [...party,...storage]){let old=legacyStats835(c).hp,next=statsFor(c).hp;c.hp=c.hp<=0?0:Math.max(1,Math.min(next,Math.round(c.hp/old*next)));}}if(!s.xpCurve831){for(const c of [...party,...storage]){let old=Math.max(1,c.lv*8);c.xp=Math.max(0,Math.min(xpCap831(c.lv)-1,Math.floor((Number(c.xp)||0)/old*xpCap831(c.lv))));}}lead=s.lead||0;fixParty86();coins=s.coins;bag={basic:0,great:0,ancient:0,potion:0,revive:0,charm:0,lure:0,treat:0,...s.bag};caught=new Set((s.caught||[]).filter(id=>!ashtonOnly964(id)));bosses=new Set(s.bosses);let old=s.layout!==73,px=s.p.x,py=s.p.y;if(old){let west=px>=3.5&&px<=13.2&&py>=18&&py<=30.4,east=px>=65&&px<=77&&py>=29&&py<=39;px=west?px+4.25:east?px+35.5:px*1.5;py=west?py+11.85:east?py+17:py*1.5}p.x=px;p.y=py;pet.x=p.x-.5;pet.y=p.y+.5;cam.x=p.x;cam.y=p.y;worldTime=s.worldTime||0;timeOfDay=['Day','Evening','Night'].includes(s.timeOfDay)?s.timeOfDay:'Day';solarSeconds830=Number.isFinite(s.solarSeconds830)&&s.solarSeconds830>=0?s.solarSeconds830:solarStart830(timeOfDay);timeOfDay=solarPhase830(solarSeconds830);solarMinute830=-1;clockRestore994(s);weather=s.weather||'Clear';weatherTimer=s.weatherTimer||0;saveKnown921.set(saveKey,diskRaw);saveProblem921.delete(saveKey);if(!recoverySeed921(saveKey,diskRaw))saveMirrorProblem921.add(saveKey);else saveMirrorProblem921.delete(saveKey);return true}}catch(e){}return false}let loaded=load();mode='title';
 const rand=(x,y)=>{let a=Math.sin(x*127.1+y*311.7)*43758.5453;return a-Math.floor(a)},clamp=(x,a,b)=>Math.max(a,Math.min(b,x));const TW=76,TH=40,N=322,M=108;const SCALE=1.5;
 function ashfall(x,y){return x>=180&&((x-207)/27)**2+((y-48)/20)**2<1+.035*Math.sin(x+y)}
 function skyIsland(x,y){return ((x-207)/26)**2+((y-14)/11)**2<1}
@@ -1247,18 +1342,18 @@ function drawTitle(t){
  tt.globalAlpha=1;
 }
 function titlePage(id){cinematicTitle.classList.toggle('cinematicMain',id==='titleMain');if(id!=='titleMain')finishTitleIntro();for(let a of ['titleMain','titleSelect','titleOptions','titleCreditPage','titleSlots','storyIntro810','welcome923'])$(a).hidden=a!==id;syncTitle()}
-function syncTitle(){ $('titleContinue').disabled=![1,2,3].some(slotExists)&&!loaded;$('titleContinue').classList.toggle('primary',!$('titleContinue').disabled);$('titleNew').classList.toggle('primary',$('titleContinue').disabled);const summaries936=[1,2,3].map(slotSnapshot936),unreadable936=summaries936.filter(d=>d.state==='damaged').length;
- $('saveHint').textContent=summaries936.some(d=>d.state==='unavailable')?'Save storage unavailable — please retry':summaries936.filter(d=>d.state!=='empty').length+' / 3 save slots used'+(unreadable936?' · '+unreadable936+' unreadable':'');$('titleAudio').textContent=!musicOn?'♪ Music muted':musicStarted?'♪ Soundtrack enabled':'♪ Enable soundtrack';$('titleMusicVol').value=Math.round(musicVolume*100);$('titleSfxVol').value=Math.round(effectsVolume*100);$('titleMusicMute').textContent='Music: '+(musicOn?'on':'off');$('titleSfxMute').textContent='SFX: '+(sound?'on':'off');$('maleChoice').setAttribute('aria-pressed',String(selectedGender==='male'));$('femaleChoice').setAttribute('aria-pressed',String(selectedGender==='female'));}
+function syncTitle(){ $('titleContinue').disabled=![1,2,3].some(n=>['ready','recoverable'].includes(slotSnapshot936(n).state))&&!loaded;$('titleContinue').classList.toggle('primary',!$('titleContinue').disabled);$('titleNew').classList.toggle('primary',$('titleContinue').disabled);const summaries936=[1,2,3].map(slotSnapshot936),unreadable936=summaries936.filter(d=>d.state==='damaged').length,recoverable921=summaries936.filter(d=>d.state==='recoverable').length;
+ $('saveHint').textContent=summaries936.some(d=>d.state==='unavailable')?'Save storage unavailable — please retry':summaries936.filter(d=>d.state!=='empty').length+' / 3 save slots used'+(unreadable936?' · '+unreadable936+' unreadable':'')+(recoverable921?' · '+recoverable921+' recoverable':'');$('titleAudio').textContent=!musicOn?'♪ Music muted':musicStarted?'♪ Soundtrack enabled':'♪ Enable soundtrack';$('titleMusicVol').value=Math.round(musicVolume*100);$('titleSfxVol').value=Math.round(effectsVolume*100);$('titleMusicMute').textContent='Music: '+(musicOn?'on':'off');$('titleSfxMute').textContent='SFX: '+(sound?'on':'off');$('maleChoice').setAttribute('aria-pressed',String(selectedGender==='male'));$('femaleChoice').setAttribute('aria-pressed',String(selectedGender==='female'));}
 function beginWorld(){ignoredEncounter=null;encounterGrace=.5;if(blocked(p.x,p.y)){let ox=p.x,oy=p.y,isl=islandOf(ox,oy),found=null;outer:for(let r=.5;r<=8;r+=.5)for(let i=0;i<24;i++){let x=ox+r*Math.cos(i*Math.PI/12),y=oy+r*Math.sin(i*Math.PI/12);if(islandOf(x,y)===isl&&!blocked(x,y)){found={x,y};break outer}}Object.assign(p,found||{x:24,y:21});Object.assign(pet,{x:p.x-.5,y:p.y+.5});Object.assign(cam,{x:p.x,y:p.y})}mode='world';modal='';battle=null;keys.clear();touch=[0,0];$('overlay').hidden=true;$('titleScreen').hidden=true;showBattle(false);setMusicScene('world');startMusic();update();drawMap(mg,180,145);cv.focus()}
-function resetGame(){dungeonActive91=null;storage=[];trackedQuestId=null;companionOn=true;creatureNotes={};companionFx=null;evolutionQueue.length=0;evolutionScene=null;footprints.length=0;stepDistance=0;profile={gender:selectedGender,name:$('playerName').value.trim().slice(0,20)||'Explorer'};party=[create('0-0',5)];lead=0;companionOn=false;coins=100;bag={basic:0,great:0,ancient:0,potion:2,revive:0,charm:0,lure:0,treat:0};caught=new Set();bosses=new Set();trainerWins=new Set();questState={__begin810:{stage:'unbonded',starter:null,rival:null,result:null,beyond811:{step:'intro',fresh:true}}};picked=new Set();discoveredAncients=new Set();Object.assign(p,{x:24,y:21,phase:0,face:1});Object.assign(pet,{x:23.5,y:21.5,face:1,phase:0});Object.assign(cam,{x:24,y:21});playerDir=0;worldTime=0;questState.__clock994=clockCreate994(clockChosen994());clockLast994=null;clockLastData994=null;clockMinute994=-1;clockUi994=-1;clockCheckpoint994=0;clockSolar994();weather='Clear';weatherTimer=0;wild.forEach(o=>{o.removed=false;o.respawn=0;if(!o.myth){o.index=(o.index+(timeOfDay==='Night'?2:0))%o.pool.length;assignEncounter(o)}o.x=o.tx=o.hx;o.y=o.ty=o.hy;o.wait=0});loaded=save(true);say('Welcome to Tidewake, '+profile.name+'! Visit Alison at the Village Hall to choose your first companion.');beginWorld()}
+function resetGame(){dungeonActive91=null;storage=[];trackedQuestId=null;companionOn=true;creatureNotes={};companionFx=null;evolutionQueue.length=0;evolutionScene=null;footprints.length=0;stepDistance=0;profile={gender:selectedGender,name:$('playerName').value.trim().slice(0,20)||'Explorer'};party=[create('0-0',5)];lead=0;companionOn=false;coins=100;bag={basic:0,great:0,ancient:0,potion:2,revive:0,charm:0,lure:0,treat:0};caught=new Set();bosses=new Set();trainerWins=new Set();questState={__begin810:{stage:'unbonded',starter:null,rival:null,result:null,beyond811:{step:'intro',fresh:true}}};picked=new Set();discoveredAncients=new Set();Object.assign(p,{x:24,y:21,phase:0,face:1});Object.assign(pet,{x:23.5,y:21.5,face:1,phase:0});Object.assign(cam,{x:24,y:21});playerDir=0;worldTime=0;questState.__clock994=clockCreate994(clockChosen994());clockLast994=null;clockLastData994=null;clockMinute994=-1;clockUi994=-1;clockCheckpoint994=0;clockSolar994();weather='Clear';weatherTimer=0;wild.forEach(o=>{o.removed=false;o.respawn=0;if(!o.myth){o.index=(o.index+(timeOfDay==='Night'?2:0))%o.pool.length;assignEncounter(o)}o.x=o.tx=o.hx;o.y=o.ty=o.hy;o.wait=0});loaded=save(true);if(!loaded){mode='title';titlePage('titleSelect');setMusicScene('title');$('newWarning').textContent=saveProblem921.get(saveKey)||'The new expedition could not be saved. Free storage and try again. Your previous slot has been kept.';return}say('Welcome to Tidewake, '+profile.name+'! Visit Alison at the Village Hall to choose your first companion.');beginWorld()}
 function configureNew(){startMusic();selectedGender='male';$('playerName').value='';clockStartSelect994();const status936=slotSnapshot936(activeSlot).state;
- $('newWarning').textContent=status936==='unavailable'?'Save storage unavailable — return to the title and retry.':status936==='damaged'?'This slot contains an unreadable save. Starting a new expedition will permanently replace it. Choose an empty slot to preserve it.':status936==='ready'?'Starting a new expedition will replace the selected slot.':'Creating expedition in slot '+activeSlot;titlePage('titleSelect')} $('maleChoice').onclick=()=>{selectedGender='male';syncTitle()};$('femaleChoice').onclick=()=>{selectedGender='female';syncTitle()};$('beginGame').onclick=()=>{
+ $('newWarning').textContent=status936==='unavailable'?'Save storage unavailable — return to the title and retry.':['damaged','recoverable'].includes(status936)?'This slot contains an unreadable or recoverable save. Starting a new expedition will permanently replace it. Choose an empty slot to preserve it.':status936==='ready'?'Starting a new expedition will replace the selected slot.':'Creating expedition in slot '+activeSlot;titlePage('titleSelect')} $('maleChoice').onclick=()=>{selectedGender='male';syncTitle()};$('femaleChoice').onclick=()=>{selectedGender='female';syncTitle()};$('beginGame').onclick=()=>{
  const selected936=slotSnapshot936(activeSlot);
  if(selected936.state==='unavailable'){$('newWarning').textContent='Save storage unavailable. No expedition has been replaced.';return;}
- if(selected936.state==='damaged'&&!window.confirm('Slot '+activeSlot+' contains an unreadable save. Permanently replace only this slot? Choose Cancel to keep it.'))return;
+ if(['damaged','recoverable'].includes(selected936.state)&&!window.confirm('Slot '+activeSlot+' contains an unreadable save. Permanently replace only this slot? Choose Cancel to keep it.'))return;
  if(selected936.state==='ready'&&!window.confirm('Replace only save slot '+activeSlot+'?'))return;
  welcomeBegin923(selected936.raw)
- };$('titleContinue').onclick=()=>showSlots(false);$('titleNew').onclick=()=>showSlots(true);$('titleSettings').onclick=()=>{startMusic();titlePage('titleOptions')};$('titleCredits').onclick=()=>{startMusic();titlePage('titleCreditPage')};document.querySelectorAll('.titleBack').forEach(b=>b.onclick=()=>titlePage('titleMain'));$('titleAudio').onclick=()=>{musicOn=true;startMusic();saveAudio();syncTitle()};$('titleMusicVol').oninput=e=>{musicVolume=+e.target.value/100;showAudio();saveAudio()};$('titleSfxVol').oninput=e=>{effectsVolume=+e.target.value/100;showAudio();saveAudio()};$('titleMusicMute').onclick=()=>{musicOn=!musicOn;if(musicOn)startMusic();else stopOtherTracks(null);showAudio();saveAudio();syncTitle()};$('titleSfxMute').onclick=()=>{sound=!sound;showAudio();saveAudio();syncTitle()};$('toTitle').onclick=()=>{if(mode!=='world'||modal){say('Close the menu or finish the encounter before returning to title.');return}if(!save(true)){say('Cannot save in this browser.');if(!window.confirm('Browser storage unavailable. Return to title anyway?'))return}loaded=true;mode='title';keys.clear();touch=[0,0];$('titleScreen').hidden=false;titlePage('titleMain');setMusicScene('title');startMusic()};
+ };$('titleContinue').onclick=()=>showSlots(false);$('titleNew').onclick=()=>showSlots(true);$('titleSettings').onclick=()=>{startMusic();titlePage('titleOptions')};$('titleCredits').onclick=()=>{startMusic();titlePage('titleCreditPage')};document.querySelectorAll('.titleBack').forEach(b=>b.onclick=()=>titlePage('titleMain'));$('titleAudio').onclick=()=>{musicOn=true;startMusic();saveAudio();syncTitle()};$('titleMusicVol').oninput=e=>{musicVolume=+e.target.value/100;showAudio();saveAudio()};$('titleSfxVol').oninput=e=>{effectsVolume=+e.target.value/100;showAudio();saveAudio()};$('titleMusicMute').onclick=()=>{musicOn=!musicOn;if(musicOn)startMusic();else stopOtherTracks(null);showAudio();saveAudio();syncTitle()};$('titleSfxMute').onclick=()=>{sound=!sound;showAudio();saveAudio();syncTitle()};$('toTitle').onclick=()=>{if(mode!=='world'||modal){say('Close the menu or finish the encounter before returning to title.');return}if(!save(true)){say(saveProblem921.get(saveKey)||'Cannot save in this browser.');if(!window.confirm((saveProblem921.get(saveKey)||'Browser storage unavailable.')+' Return to title without saving this session’s unsaved changes?'))return}loaded=true;mode='title';keys.clear();touch=[0,0];$('titleScreen').hidden=false;titlePage('titleMain');setMusicScene('title');startMusic()};
 creatureAtlas.addEventListener('load',()=>{Array.from($('starterPreviews').children).forEach((c,i)=>{let q=c.getContext('2d');q.clearRect(0,0,c.width,c.height);monster(q,['0-0','1-0','2-0'][i],48,72,.45,1,0)})});
 for(let id of ['0-0','1-0','2-0']){let c=document.createElement('canvas');c.width=96;c.height=78;c.style.cssText='width:64px;height:52px;image-rendering:pixelated;cursor:pointer';monster(c.getContext('2d'),id,48,72,.45,1,0);c.onclick=()=>{$('starterChoice').value=id};$('starterPreviews').append(c)}
 const slotPage=document.createElement('div');slotPage.id='titleSlots';slotPage.className='titlePage';slotPage.hidden=true;slotPage.innerHTML='<h2 id="slotHeading">Choose a save slot</h2><p>Three independent expeditions · Separate Tidewake test saves · Previous editions unaffected.</p><div id="slotCards" style="display:grid;gap:9px"></div><button id="slotBack">Back</button>';$('titleScreen').append(slotPage);$('slotBack').onclick=()=>titlePage('titleMain');
@@ -1270,19 +1365,65 @@ function showSlots(isNew){
   const snapshot=slotSnapshot936(n),d=snapshot.data,has=snapshot.state==='ready',b=document.createElement('button');
   b.style.cssText='padding:13px;text-align:left;min-width:280px';
   const pending=has&&d.questState?.__begin810?.stage==='unbonded',level=!has||pending?0:d.party.reduce((max,c)=>Math.max(max,c.lv),0);
-  const label=has?(String(d.profile?.name||'Explorer').slice(0,20)+' · Lv '+level+' · '+(pending?0:d.party.length)+' Taureling'+(!pending&&d.party.length===1?'':'s')):(snapshot.state==='damaged'?'Unreadable save':snapshot.state==='unavailable'?'Storage unavailable':'Empty');
-  b.textContent='Slot '+n+' · '+label+(isNew&&(has||snapshot.state==='damaged')?' · replace only this slot':'');
+  const label=has?(String(d.profile?.name||'Explorer').slice(0,20)+' · Lv '+level+' · '+(pending?0:d.party.length)+' Taureling'+(!pending&&d.party.length===1?'':'s')):(snapshot.state==='recoverable'?'Recovery available · '+String(snapshot.copies[0].data.profile?.name||'Explorer').slice(0,20):snapshot.state==='damaged'?'Unreadable save':snapshot.state==='unavailable'?'Storage unavailable':'Empty');
+  b.textContent='Slot '+n+' · '+label+(isNew&&(has||['damaged','recoverable'].includes(snapshot.state))?' · replace only this slot':'');
   if(has){let c=clockSlot994(d,n),badge=document.createElement('span');badge.className='slotClock994';badge.textContent='PLAYTIME '+clockPlayed994(c)+(c.legacy?' · recorded minimum':'');b.append(badge);if(clockValid994(d.questState?.__clock994)){let date=document.createElement('span');date.className='slotDate994';date.textContent='World · '+clockDate994(c);b.append(date);}}
-  b.disabled=snapshot.state==='unavailable'||(!isNew&&!has);
+  b.disabled=snapshot.state==='unavailable'||(!isNew&&!has&&snapshot.state!=='recoverable');
   b.onclick=()=>{
    const current=slotSnapshot936(n);
    if(current.state==='unavailable'){showSlots(isNew);return;}
-   if(!isNew&&current.state!=='ready'){showSlots(false);return;}
+   if(!isNew&&current.state==='recoverable'){recoveryPanel921(n,current);return;}if(!isNew&&current.state!=='ready'){showSlots(false);return;}
    activeSlot=n;saveKey=slotKey(n);loaded=current.state!=='empty';
    if(isNew)configureNew();else if(load()){resetWorldEncounters();say('Welcome back, '+profile.name+'!');beginWorld()}else{say('Unable to load this save slot.');showSlots(false)}
   };el.append(b)
  }
  titlePage('titleSlots')
+}
+// A structurally readable save can still fail to draw. Copy an earlier
+// verified checkpoint to an unused slot rather than replacing it.
+function recoveryCopyOptions921(n){
+ try{const key=slotKey(n),primary=localStorage.getItem(key),fingerprint=saveFingerprint921(saveValid921(primary)),copies=recoveryCopies921(key).filter(c=>c.raw!==primary&&saveFingerprint921(c.data)!==fingerprint).filter(c=>{try{backupCheck929(c.raw);return true}catch(_){return false}});
+ return {copies,empty:[1,2,3].filter(i=>i!==n&&slotSnapshot936(i).state==='empty')}
+ }catch(_){return {copies:[],empty:[]}}
+}
+function recoveryCopyPanel921(n){
+ const options=recoveryCopyOptions921(n),host=$('slotCards');$('slotHeading').textContent='Try an earlier checkpoint';host.replaceChildren();
+ const note=document.createElement('p');note.textContent='Copy a verified earlier checkpoint into an unused slot. The original expedition will remain exactly as it is.';note.setAttribute('role','status');host.append(note);
+ for(const copy of options.copies)for(const dest of options.empty){
+  let button=document.createElement('button');button.textContent='Copy '+recoveryDate921(copy.at)+' · to empty slot '+dest;
+  button.onclick=()=>{try{
+    const actual=recoveryCopies921(slotKey(n)).find(c=>c.storageKey===copy.storageKey&&c.stored===copy.stored);
+    if(!actual||slotSnapshot936(dest).state!=='empty')throw Error('Recovery copy or destination changed. Nothing was overwritten.');
+    backupCheck929(actual.raw);
+    localStorage.setItem(slotKey(dest),actual.raw);
+    if(localStorage.getItem(slotKey(dest))!==actual.raw)throw Error('Copied save could not be verified.');
+    saveKnown921.set(slotKey(dest),actual.raw);recoverySeed921(slotKey(dest),actual.raw);
+    restoreRecovery984=null;host.replaceChildren();$('slotHeading').textContent='Earlier checkpoint copied';
+    const text=document.createElement('p');text.textContent='Slot '+dest+' now contains the earlier checkpoint. Original slot '+n+' is unchanged.';host.append(text);
+    const next=document.createElement('button');next.className='primary';next.textContent='Continue to saved expeditions';next.onclick=()=>showSlots(false);host.append(next);tvEnsure()
+   }catch(e){note.textContent=e.message||'Copy failed. The original expedition has not changed.'}
+  };host.append(button)
+ }
+ if(!options.copies.length||!options.empty.length)note.textContent='No eligible earlier recovery copy or unused destination is available. Your original expedition still remains untouched.';
+ const back=document.createElement('button');back.textContent='Return to save slots';back.onclick=()=>{restoreRecovery984=null;showSlots(false)};host.append(back);titlePage('titleSlots');tvEnsure()
+}
+function recoveryPanel921(n,snapshot){
+ $('slotHeading').textContent='Recover save slot '+n;
+ const host=$('slotCards');host.replaceChildren();
+ const note=document.createElement('p');note.textContent='The primary save is unreadable or missing. Choose a verified recovery copy. Any unreadable original will be kept separately on this device before restoring.';
+ note.setAttribute('role','status');host.append(note);
+ for(const copy of snapshot.copies){
+  const btn=document.createElement('button');btn.className='primary';
+  btn.textContent='Recover '+String(copy.data.profile?.name||'Explorer').slice(0,20)+' · '+Math.max(...copy.data.party.map(c=>c.lv))+' · '+recoveryDate921(copy.at);
+  btn.onclick=()=>{const r=recoveryRestore921(n,snapshot.raw,copy);
+   if(!r.ok){note.textContent=r.message;return}
+   host.replaceChildren();$('slotHeading').textContent='Recovery successful';
+   const p=document.createElement('p');p.setAttribute('role','status');p.textContent='A verified save has been restored. Your other slots are unchanged.';host.append(p);
+   const next=document.createElement('button');next.className='primary';next.textContent='Continue to saved expeditions';next.onclick=()=>showSlots(false);host.append(next);tvEnsure()
+  };host.append(btn)
+ }
+ const cancel=document.createElement('button');cancel.textContent='Cancel recovery';cancel.onclick=()=>showSlots(false);host.append(cancel);
+ titlePage('titleSlots');tvEnsure()
 }
 syncTitle();$('titleScreen').addEventListener('click',()=>syncTitle());
 
@@ -1399,7 +1540,7 @@ function tvNewConfirm(){
  if(snapshot.state==='empty'){welcomeBegin923(snapshot.raw);return;}
  let box=document.createElement('div');box.className='tvDialog';
  box.innerHTML='<h2>Start a new expedition?</h2><p></p><button>Cancel</button><button>Replace save and start</button>';
- box.querySelector('p').textContent=snapshot.state==='damaged'?'This slot contains an unreadable save. Replacing it is permanent. Other slots remain unchanged.':'This replaces only the selected save slot. Other slots remain unchanged.';
+ box.querySelector('p').textContent=['damaged','recoverable'].includes(snapshot.state)?'This slot contains an unreadable save or recovery copy. Replacing it is permanent. Other slots remain unchanged.':'This replaces only the selected save slot. Other slots remain unchanged.';
  $('titleScreen').append(box);tvConfirm=box;let b=box.querySelectorAll('button');
  b[0].onclick=()=>{box.remove();tvConfirm=null;tvFocus($('beginGame'))};
  b[1].onclick=()=>{box.remove();tvConfirm=null;welcomeBegin923(snapshot.raw)};tvFocus(b[0]);
@@ -2164,6 +2305,7 @@ function pauseExit811(){
  ['Egg Nursery',()=>pauseRoute811(eggPanel8558),'journal'],
  ['Taureling storage',()=>pauseRoute811(()=>open('storage')),'journal'],
  ['Save expedition',()=>pauseRoute811(()=>save()),'save'],
+ ...(!tvNative?[['Export save backup',()=>pauseRoute811(backupSaveNow921),'save']]:[]),
  ['Save & exit to title',()=>pauseRoute811(()=>$('toTitle').click()),'exit'],
  ['Wardrobe',()=>pauseRoute811(wardrobe24),'idcard'],
  ['Supporter shop',shopPanel911,'bag'],['Settings',pauseSettings811,'settings'],
@@ -9498,14 +9640,19 @@ journalData8593=function(){let rows=prev24.journal();if(ready24()){let done=!!qu
 const failedSlots25=new Set(),saveWarning25=document.createElement('div');
 saveWarning25.setAttribute('role','alert');
 saveWarning25.style.cssText='position:fixed;z-index:2147483646;top:max(5px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);max-width:92vw;width:max-content;background:#641e29;color:white;border:1px solid #ffcd9a;border-radius:8px;padding:6px 12px;font:bold 14px system-ui;pointer-events:none;text-align:center';
-saveWarning25.textContent='Save failed. Keep the game open, free storage and save again.';
+const defaultSaveWarning921='Save failed. Keep the game open, free storage and save again.';saveWarning25.textContent=defaultSaveWarning921;
 saveWarning25.hidden=true;document.body.append(saveWarning25);
 const update25=update;
-update=function(){update25();saveWarning25.hidden=!failedSlots25.has(saveKey)};
+update=function(){update25();saveWarning25.textContent=saveProblem921.get(saveKey)||defaultSaveWarning921;saveWarning25.hidden=!failedSlots25.has(saveKey)};
 function writeResult25(ok){
  if(ok)failedSlots25.delete(saveKey);else failedSlots25.add(saveKey);
- saveWarning25.hidden=ok;return ok;
+ saveWarning25.textContent=saveProblem921.get(saveKey)||defaultSaveWarning921;saveWarning25.hidden=ok;return ok;
 }
+// Detect another tab's write before the next autosave. The compare on save
+// remains authoritative even on browsers that defer storage events.
+window.addEventListener('storage',e=>{if(e.key===saveKey&&mode!=='title'&&saveKnown921.has(saveKey)&&e.newValue!==saveKnown921.get(saveKey)){
+ saveProblem921.set(saveKey,'Save protected: another tab changed this expedition. Close other game tabs and return to title to review the slot.');writeResult25(false)
+}});
 // Protect only the destination opening. Other interactions remain available.
 let arrival25=null;
 function markArrival25(){
@@ -19363,8 +19510,9 @@ function welcomeCommit923(){
   if(musicTracks.welcome923===s.track)delete musicTracks.welcome923;
   welcomeSession923=null;
   if(s.audioRequested){s.track.removeAttribute('src');try{s.track.load()}catch(_){}}
+  saveReplace921={key:s.key,expected:s.expectedRaw936};
   try{resetGame();}
-  finally{welcomeDispose923(s);$('welcome923').hidden=true;}
+  finally{saveReplace921=null;welcomeDispose923(s);$('welcome923').hidden=true;}
  },titleReducedMotion?0:260);
 }
 $('welcomeNext923').onclick=()=>{
@@ -19730,15 +19878,15 @@ function backupCheck929(raw){
  if(q.__dexVariantHistory920!==undefined&&(!backupObj929(q.__dexVariantHistory920)||Object.entries(q.__dexVariantHistory920).some(([id,n])=>!playerSpecies964(id)||!backupInt929(n,1,3))))fail();
  return v
 }
-function backupPack929(n){
- const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
+function backupPack929(n,copyRaw=null){
+ const raw=copyRaw===null?localStorage.getItem(slotKey(n)):copyRaw;if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.1.10',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.1.11',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96','9.0.97','9.0.98','9.0.99','9.1.0','9.1.1','9.1.2','9.1.3','9.1.4','9.1.5','9.1.6','9.1.7','9.1.8','9.1.9','9.1.10'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96','9.0.97','9.0.98','9.0.99','9.1.0','9.1.1','9.1.2','9.1.3','9.1.4','9.1.5','9.1.6','9.1.7','9.1.8','9.1.9','9.1.10','9.1.11'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19756,11 +19904,19 @@ titlePage=function(id){
  if(id!=='titleBackup929')backupClear929();
  return result
 };
-function backupDownload929(n){
+function backupSaveNow921(){
+ if(tvNative||mode!=='world'||modal||worldHandoff8519||area840||transport84||restoring8558||tiActive809()||guReplay814)return;
+ if(!save(false))return;
+ try{const text=backupPack929(activeSlot),blob=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='Taurewild-slot-'+activeSlot+'-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ say('Backup offered to this device. Keep it somewhere safe outside the game.');
+ }catch(e){say(e.message||'Backup unavailable. Your saved expedition has not changed.')}
+}
+function backupDownload929(n,copyRaw=null){
  if(tvNative||mode!=='title'||backupPage929.hidden)return;
  try{
-  const text=backupPack929(n),blob=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='Taurewild-slot-'+n+'-'+new Date().toISOString().slice(0,10)+'.json';
+  const text=backupPack929(n,copyRaw),blob=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Taurewild-slot-'+n+(copyRaw===null?'':'-recovery')+'-'+new Date().toISOString().slice(0,10)+'.json';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   backupStatus929('Backup offered to this device. Check Downloads or Files and keep the file somewhere safe. No game data changed.');
  }catch(e){backupStatus929(e.message||'Unable to export this slot. No data changed.')}
@@ -19769,12 +19925,17 @@ function backupRefresh929(){
  const host=$('backupSlot929');host.replaceChildren();
  try{for(let n=1;n<=3;n++){
   const raw=localStorage.getItem(slotKey(n)),b=document.createElement('button');b.textContent='Export slot '+n+(raw===null?' · empty':'');b.disabled=tvNative||raw===null;
-  b.onclick=()=>backupDownload929(n);host.append(b)
+  b.onclick=()=>backupDownload929(n);host.append(b);
+  const copies=recoveryCopies921(slotKey(n));
+  for(const [i,copy] of copies.entries()){const button=document.createElement('button');
+   button.textContent='Export slot '+n+' · recovery '+(i+1)+' · '+recoveryDate921(copy.at);
+   button.disabled=!!tvNative;button.onclick=()=>backupDownload929(n,copy.raw);host.append(button)
+  }
  }}
  catch(e){backupStatus929('Local storage is not available. No data changed.')}
 }
 function backupOpen929(){
- backupClear929();$('backupPick929').disabled=!!tvNative;backupStatus929(tvNative?'The Fire TV app does not yet support external backup files. Use this screen in the browser version to export or restore its own saves. Existing TV saves are unchanged.':'Exports include only the latest saved state of your chosen slot.');
+ backupClear929();$('backupPick929').disabled=!!tvNative;backupStatus929(tvNative?'The Fire TV app does not yet support external backup files. Use this screen in the browser version to export or restore its own saves. Existing TV saves are unchanged.':'Export the primary save or a verified recovery copy. Recovery copies are local to this device.');
  backupRefresh929();titlePage('titleBackup929');tvEnsure()
 }
 function backupImport929(n){
@@ -19782,9 +19943,9 @@ function backupImport929(n){
  if(tvNative||mode!=='title'||backupPage929.hidden||!pending||!backupInt929(n,1,3))return;
  try{
   // Read the raw key, not slotExists: even invalid/empty-looking existing data must not be overwritten.
-  if(localStorage.getItem(slotKey(n))!==null)throw Error('Slot '+n+' already contains data. Nothing was restored.');
+  if(slotSnapshot936(n).state!=='empty')throw Error('Slot '+n+' already contains data or a recovery copy. Nothing was restored.');
   localStorage.setItem(slotKey(n),pending.raw);
-  if(localStorage.getItem(slotKey(n))!==pending.raw)throw Error('Unable to verify the restored copy. Check the slot before continuing.');
+  if(localStorage.getItem(slotKey(n))!==pending.raw)throw Error('Unable to verify the restored copy. Check the slot before continuing.');saveKnown921.set(slotKey(n),pending.raw);recoverySeed921(slotKey(n),pending.raw);
   backupClear929();backupRefresh929();syncTitle();backupStatus929('Restored to empty slot '+n+'. Return to Continue and choose that slot. Keep your original backup file.');
  }catch(e){backupStatus929(e.message||'Restore unavailable. Existing slots have not been overwritten.')}
 }
@@ -19794,7 +19955,7 @@ function backupPrepare929(text){
  p.className='titleNote';p.textContent='Ready: '+backupPending929.data.profile.name+' · '+backupPending929.data.party.length+' Taureling'+(backupPending929.data.party.length===1?'':'s')+' · original slot '+backupPending929.sourceSlot+'. Choose an unused destination.';
  host.append(p);let empty=0;
  for(let n=1;n<=3;n++){
-  if(localStorage.getItem(slotKey(n))!==null)continue;
+  if(slotSnapshot936(n).state!=='empty')continue;
   empty++;let b=document.createElement('button');b.textContent='Restore into empty slot '+n;b.onclick=()=>backupImport929(n);host.append(b);
  }
  if(!empty){backupClear929();backupStatus929('All slots contain data. Restore cancelled. Nothing was overwritten.');return}
@@ -19958,7 +20119,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.1.10';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.11';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -22466,7 +22627,10 @@ function restoreRecoveryPanel984(s,message){
  const text=document.createElement('p');text.textContent=message+' You can retry the same save, or return to the title without losing progress.';text.setAttribute('role','status');
  const retry=document.createElement('button');retry.id='restoreRetry984';retry.className='primary';retry.textContent='Retry saved expedition';retry.onclick=()=>restoreRetry984(s.slot);
  const back=document.createElement('button');back.id='restoreTitle984';back.textContent='Return to title';back.onclick=()=>{restoreRecovery984=null;titlePage('titleMain');tvEnsure();scheduleFrame984()};
- cards.append(text,retry,back);lastPaint=-Infinity;
+ cards.append(text,retry);
+ const choices=recoveryCopyOptions921(s.slot);
+ if(choices.copies.length&&choices.empty.length){const earlier=document.createElement('button');earlier.textContent='Try earlier checkpoint in an unused slot';earlier.onclick=()=>recoveryCopyPanel921(s.slot);cards.append(earlier)}
+ cards.append(back);lastPaint=-Infinity;
  try{tvFocus(retry,false);retry.focus({preventScroll:true})}catch(_){}
  scheduleFrame984();
 }
@@ -22481,7 +22645,7 @@ function restoreFail984(s,message,e){
 }
 function restoreRetry984(n){
  // Re-read the same actual slot, never replay or overwrite an in-memory save.
- const current=slotSnapshot936(n);if(current.state!=='ready'){
+ const current=slotSnapshot936(n);if(current.state==='recoverable'){restoreRecovery984=null;recoveryPanel921(n,current);return}if(current.state!=='ready'){
   restoreRecoveryPanel984({slot:n},'The saved expedition is unavailable right now. No save has been replaced.');return;
  }
  activeSlot=n;saveKey=slotKey(n);loaded=true;restoreRecovery984=null;
