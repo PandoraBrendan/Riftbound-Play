@@ -19886,12 +19886,12 @@ function backupCheck929(raw){
 function backupPack929(n,copyRaw=null){
  const raw=copyRaw===null?localStorage.getItem(slotKey(n)):copyRaw;if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.1.14',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.1.15',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96','9.0.97','9.0.98','9.0.99','9.1.0','9.1.1','9.1.2','9.1.3','9.1.4','9.1.5','9.1.6','9.1.7','9.1.8','9.1.9','9.1.10','9.1.11','9.1.12','9.1.13','9.1.14'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96','9.0.97','9.0.98','9.0.99','9.1.0','9.1.1','9.1.2','9.1.3','9.1.4','9.1.5','9.1.6','9.1.7','9.1.8','9.1.9','9.1.10','9.1.11','9.1.12','9.1.13','9.1.14','9.1.15'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -20135,7 +20135,20 @@ walkFeet930.walk['taure9114/widowisp/walk.png']=[44,44,44,44,44,44,44,42,44,44,4
 testArtData.cinderlyn.walk='taure9114/cinderlyn/walk.png';testArtCache.delete('cinderlyn:walk');
 Object.assign(diagonalWalk931['209-2'],{path:'taure9114/widowisp/walk.png',meta:owAtlasMeta8653['taure9114/widowisp/walk.png'],feet:walkFeet930.walk['taure9114/widowisp/walk.png']});diagonalImages931.delete('209-2');
 
-boot826.engineVersion='9.1.14';boot826.coreReady=true;boot826.step();
+// V9.1.15: Cinderlyn evolution line continuity. New battle art and eight directional walking atlases.
+Object.assign(testArtData.ashmantle,{front:'evo9115/ashmantle/front.png',back:'evo9115/ashmantle/back.png',walk:'evo9115/ashmantle/walk.png'});
+for(const k of ['front','back','walk'])testArtCache.delete('ashmantle:'+k);
+owAtlasMeta8653['evo9115/ashmantle/walk.png']=[192,384,4,8,[[41,24.0,44,[[13,4,22,40],[13,3,22,41],[13,3,22,41],[13,4,22,40]]],[41,24.0,44,[[11,3,26,41],[11,3,26,41],[11,4,26,40],[11,3,26,41]]],[40,23.625,44,[[4,9,39,35],[4,9,39,35],[4,9,39,35],[4,9,40,35]]],[39,23.75,44,[[5,9,38,35],[4,9,39,35],[5,9,38,35],[4,9,39,35]]],[39,23.875,44,[[9,5,30,39],[9,5,29,39],[10,5,28,39],[10,5,28,39]]],[40,23.625,44,[[9,4,30,40],[9,6,29,38],[9,5,29,39],[10,4,27,40]]],[38,23.875,44,[[7,6,33,38],[7,6,34,38],[7,7,34,37],[7,6,34,38]]],[37,23.625,44,[[7,7,33,37],[7,9,33,35],[7,9,34,35],[7,7,33,37]]]]];
+walkFeet930.walk['evo9115/ashmantle/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44];
+Object.assign(testArtData.vulcaris,{front:'evo9115/vulcaris/front.png',back:'evo9115/vulcaris/back.png',walk:'evo9115/vulcaris/walk.png'});
+for(const k of ['front','back','walk'])testArtCache.delete('vulcaris:'+k);
+owAtlasMeta8653['evo9115/vulcaris/walk.png']=[192,384,4,8,[[41,23.625,44,[[12,5,24,39],[12,3,23,41],[12,5,23,39],[12,5,23,39]]],[38,23.625,44,[[12,6,24,38],[12,6,23,38],[12,6,23,38],[12,6,23,38]]],[36,23.875,44,[[6,11,36,33],[6,11,36,33],[6,11,36,33],[6,11,35,33]]],[37,23.625,44,[[5,10,37,34],[6,10,35,34],[6,10,36,34],[6,10,35,34]]],[38,23.875,44,[[10,6,28,38],[10,6,28,38],[10,6,27,38],[11,6,26,38]]],[38,23.625,44,[[10,6,27,38],[10,6,28,38],[10,7,27,37],[10,6,27,38]]],[36,23.625,44,[[8,8,31,36],[8,9,31,35],[8,9,31,35],[9,9,30,35]]],[35,23.75,44,[[9,9,30,35],[8,9,31,35],[8,10,31,34],[8,9,32,35]]]]];
+walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44];
+// The amphibious line changes primary element from Water to Nature at Lv 36.
+// Retain its existing speed on evolution rather than silently penalising the player.
+const statsBeforeEvolution9115=statsFor;
+statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
+boot826.engineVersion='9.1.15';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
