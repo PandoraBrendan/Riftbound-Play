@@ -1280,10 +1280,16 @@ window.addEventListener('resize',()=>{const next=window.innerWidth>window.innerH
 window.addEventListener('blur',clearMobileInput998);window.addEventListener('pagehide',clearMobileInput998);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearMobileInput998()});
 if(window.ResizeObserver)new ResizeObserver(resize).observe(cv);
-// Only paused background painting is paced on touchscreens. The active world,
-// combat, modal UI, dialogue typewriter, transitions, physics and timers run at
-// their original rate. Opening or closing a modal still forces an immediate paint.
-function mobileModalPaint998(now){return !mobileCoarse998.matches||mode!=='world'||!modal||area840||worldHandoff8519||ewFerry8661||storyWalking811()||lastPaint===-Infinity||now-lastPaint>=42}
+// Paused backgrounds and the locked background beneath area cards are paced
+// on touchscreens. Active world movement, combat, dialogue, travel, physics
+// and timers retain their original update rate. Force the first destination paint.
+function mobileModalPaint998(now){
+ if(!mobileCoarse998.matches||mode!=='world'||!modal||worldHandoff8519||ewFerry8661||storyWalking811()||lastPaint===-Infinity)return true;
+ // Area cards own a separate 22-fps sprite layer. The locked world needs
+ // only a 30-fps background, plus the forced destination/first unlocked paint.
+ if(area840)return typeof area840.committed==='boolean'?now-lastPaint>=32:true;
+ return now-lastPaint>=42
+}
 
 
 let last=performance.now(),ui=0,autosave=0,aiElapsed=0,questElapsed=0;
@@ -3343,16 +3349,49 @@ const areaQ840=areaCanvas840.getContext('2d');
 // V8.5.68: unknown or unavailable transition artwork must never lock the game.
 function areaPaint840(k,n){areaCanvas840.style.objectFit='cover';splashBackdrop8659(areaCanvas840,'40,70,100',0);splashSize8659(areaCanvas840,areaQ840,480,270);let im=areaArt840[k];if(im?.complete&&im.naturalWidth){try{areaQ840.imageSmoothingEnabled=false;areaQ840.drawImage(im,(n%4)*480,Math.floor(n/4)*270,480,270,0,0,480,270);return;}catch(e){console.warn('Area artwork:',k,e);}}areaQ840.fillStyle='rgba(0,0,0,'+Math.max(0,Math.min(1,n/16))+')';areaQ840.fillRect(0,0,480,270);}
 function areaClearInput840(){clearMobileInput998();tvClear();}
-function areaRun840(kind,commit){if(areaInternal840){let v=commit();if(kind==='dungeon'||kind==='home')markArrival25();return v}if(area840)return false;if(mode!=='world'||transport84||storyWalking811())return commit();
- close();areaClearInput840();modal='area840';areaCanvas840.style.display='block';areaPaint840(kind,0);lastPaint=-Infinity;
- let a=area840={kind,phase:'close',elapsed:0,last:performance.now(),committed:false};
- function finish(){if(arrival25)arrival25.until=performance.now()+1800;area840=null;areaCanvas840.style.display='none';if(modal==='area840')modal='';areaClearInput840();encounterGrace=Math.max(encounterGrace,1.5);lastPaint=-Infinity;cv.focus();}
- function tick(now){if(area840!==a)return;let dt=Math.min(tvNative?250:100,Math.max(0,now-a.last));a.last=now;if(tvPaused||document.hidden){requestAnimationFrame(tick);return;}a.elapsed+=dt;
-  if(a.phase==='close'){areaPaint840(kind,Math.min(16,Math.floor(a.elapsed/45)));if(a.elapsed>=720){areaPaint840(kind,16);a.phase='hold';a.elapsed=0;let nextModal='';try{areaInternal840=true;modal='';commit();a.committed=true;if(kind==='dungeon'||kind==='home')markArrival25();nextModal=modal;}catch(e){console.error('Area transition:',e);say('Unable to complete area transition.');}finally{areaInternal840=false;modal=nextModal||'area840';lastPaint=-Infinity;}}}
-  else if(a.phase==='hold'){if(a.elapsed>=200){a.phase='open';a.elapsed=0;}}
-  else{areaPaint840(kind,Math.max(0,15-Math.floor(a.elapsed/45)));if(a.elapsed>=720){finish();return;}}
-  requestAnimationFrame(tick);
- }requestAnimationFrame(tick);return true;
+function areaRun840(kind,commit){
+ if(areaInternal840){let v=commit();if(v!==false&&(kind==='dungeon'||kind==='home'))markArrival25();return v}
+ if(area840)return false;if(mode!=='world'||transport84||storyWalking811())return commit();
+ close();areaClearInput840();modal='area840';areaCanvas840.style.display='block';lastPaint=-Infinity;
+ let a=area840={kind,phase:'close',elapsed:0,last:performance.now(),committed:false,paintFailed:false};
+ function finish(){
+  if(area840!==a)return;
+  if(arrival25)arrival25.until=performance.now()+1800;
+  area840=null;areaCanvas840.style.display='none';if(modal==='area840')modal='';
+  areaClearInput840();encounterGrace=Math.max(encounterGrace,1.5);lastPaint=-Infinity;cv.focus()
+ }
+ // A lost canvas context or failed optional transition renderer must not
+ // strand the adventure behind an input lock. Continue the same transaction
+ // with the card hidden; authored map swaps and autosaves still run once.
+ function paint(n){
+  if(a.paintFailed)return;
+  try{areaPaint840(kind,n)}catch(e){a.paintFailed=true;areaCanvas840.style.display='none';console.warn('Area card unavailable:',kind,e)}
+ }
+ function tick(now){
+  if(area840!==a)return;
+  const dt=Math.min(tvNative||mobileCoarse998.matches?250:100,Math.max(0,now-a.last));a.last=now;
+  if(tvPaused||document.hidden){requestAnimationFrame(tick);return}
+  a.elapsed+=dt;
+  if(a.phase==='close'){
+   paint(Math.min(16,Math.floor(a.elapsed/45)));
+   if(a.elapsed>=720){
+    paint(16);a.phase='hold';a.elapsed=0;let nextModal='';
+    try{
+     areaInternal840=true;modal='';
+     const result=commit();a.committed=result!==false;
+     if(a.committed&&(kind==='dungeon'||kind==='home'))markArrival25();nextModal=modal;
+    }catch(e){console.error('Area transition:',e);say('Unable to complete area transition.')}
+    finally{areaInternal840=false;modal=nextModal||'area840';lastPaint=-Infinity}
+   }
+  }else if(a.phase==='hold'){
+   if(a.elapsed>=200){a.phase='open';a.elapsed=0}
+  }else{
+   paint(Math.max(0,15-Math.floor(a.elapsed/45)));
+   if(a.elapsed>=720){finish();return}
+  }
+  requestAnimationFrame(tick)
+ }
+ paint(0);requestAnimationFrame(tick);return true
 }
 // Prevent all controls while the overlay owns the screen, including controller back.
 const areaTV840=tvAction;tvAction=function(a){if(area840)return;return areaTV840(a);};
@@ -19501,15 +19540,15 @@ drawMap=function(q,w,h,full=false){
 const handoffAreaPaintBase926=areaPaint840;
 let handoffAreaPaintKey926='';
 areaPaint840=function(k,n){
- if(!tvNative)return handoffAreaPaintBase926(k,n);
+ if(!tvNative&&!mobileCoarse998.matches)return handoffAreaPaintBase926(k,n);
  const im=areaArt840[k],key=k+'|'+n+'|'+(im?.complete?im.naturalWidth:0);
  if(key===handoffAreaPaintKey926&&areaCanvas840.width===480&&areaCanvas840.height===270)return;
  handoffAreaPaintKey926=key;return handoffAreaPaintBase926(k,n)
 };
 const handoffAreaRunBase926=areaRun840;
 areaRun840=function(kind,commit){
- if(!tvNative)return handoffAreaRunBase926(kind,commit);
  if(!areaInternal840&&!area840)handoffAreaPaintKey926='';
+ if(!tvNative)return handoffAreaRunBase926(kind,commit);
  return handoffAreaRunBase926(kind,()=>{
   const r=commit();tvWorldNext919=0;tvWorldWindow919=null;tvWorldStable919=0;
   // Enter a new scene with the existing conservative measured scheduler
@@ -19636,12 +19675,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.1.5',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.1.6',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96','9.0.97','9.0.98','9.0.99','9.1.0','9.1.1','9.1.2','9.1.3','9.1.4','9.1.5'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96','9.0.97','9.0.98','9.0.99','9.1.0','9.1.1','9.1.2','9.1.3','9.1.4','9.1.5','9.1.6'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19861,7 +19900,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.1.5';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.6';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -22645,5 +22684,49 @@ guSound815=function(kind){
  if(kind==='charge'&&!combat&&mode==='battle'&&battleEffect997('guardian_charge',{gain:.86}))return;
  return guardianCue997(kind)
 };
+
+// Mobile two-thumb action buttons. Chrome/iOS may omit a compatibility click
+// for a second touch while the movement joystick still owns the primary touch.
+// Complete a valid secondary tap here; primary taps and keyboard/mouse retain
+// their normal click path, and a later compatibility click is de-duplicated.
+function bindSecondaryTouchAction916(button){
+ if(!button)return;
+ let pending=null,completed=null;
+ const cancel=()=>{if(pending===null)return;const id=pending;pending=null;releaseTouch998(button,id)};
+ button.addEventListener('pointerdown',e=>{
+  // A real new press always starts a new activation, including mouse/pen.
+  completed=null;
+  if(e.pointerType!=='touch'||e.isPrimary)return;
+  if(pending!==null||button.disabled||!touchWorldAllowed998())return;
+  pending=e.pointerId;e.preventDefault();
+  try{button.setPointerCapture(e.pointerId)}catch(_){}
+ },{passive:false});
+ button.addEventListener('pointerup',e=>{
+  if(e.pointerId!==pending)return;
+  const rect=button.getBoundingClientRect(),inside=e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom;
+  completed={id:e.pointerId,at:performance.now()};
+  cancel();e.preventDefault();
+  if(inside&&!button.disabled&&touchWorldAllowed998()){
+   button.click();
+   if(!touchWorldAllowed998())clearMobileInput998();
+  }
+ },{passive:false});
+ for(const type of ['pointercancel','lostpointercapture'])button.addEventListener(type,e=>{if(e.pointerId===pending)cancel()});
+ // Some mobile browsers omit capture or deliver the release outside the key.
+ window.addEventListener('pointerup',e=>{if(e.pointerId===pending&&!button.contains(e.target))cancel()},true);
+ window.addEventListener('pointercancel',e=>{if(e.pointerId===pending)cancel()},true);
+ window.addEventListener('blur',cancel);window.addEventListener('pagehide',cancel);
+ window.addEventListener('orientationchange',cancel);window.addEventListener('resize',cancel);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
+ button.addEventListener('click',e=>{
+  if(!completed||!e.isTrusted||e.detail===0||performance.now()-completed.at>750)return;
+  // New pointer events carry the id. Older touch compatibility MouseEvents
+  // can lack it; a subsequent real pointerdown clears our marker so those
+  // legacy compatibility clicks can be suppressed without masking a new tap.
+  if(e.pointerId!==completed.id&&Number(e.pointerId)>0)return;
+  e.preventDefault();e.stopImmediatePropagation();completed=null;
+ },true);
+}
+for(const id of ['mobileInteract','mobilePause811','quickPause811'])bindSecondaryTouchAction916($(id));
 
 })();
