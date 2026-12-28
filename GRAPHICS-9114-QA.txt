@@ -1,0 +1,19 @@
+TAUREWILD 9.1.14 — Taureling graphics and Crystalheart Caverns
+Baseline: main 4237f40936d02e47ce37f76651a2b0d02c4ed680 (9.1.13).
+
+TAURELINGS
+Seven original battle-art pairs (14 transparent versioned PNG assets):
+#206 Wispbolt; #207 Voltraciel — sharper cloud/wing/bolt detail, same identities.
+#208 Gloamite; #209 Umbraquarry — sharper charcoal stone armour, curved horns and magenta fissures.
+#187 Cragsnap; #188 Veilfin — richer teal mineral and violet ray shading.
+#107 Cinderlyn — distinct compact volcanic lynx cub with dark ear tufts, glowing short coal tail, amber eyes, burnt copper coat and soot markings. New 32-pose eight-direction walking atlas.
+#024 Widowisp — replace the former pixel-identical north/east walking sequence with four genuinely north/rear-facing walking frames, preserving the other seven valid directions and its battle art. New versioned walking atlas.
+The six species with preserved identities retain their existing matching 32-frame overworld animations. Existing Taureling IDs, stats, moves, capture rules, prismatic mechanism and evolution levels unchanged. Artwork generated using references to original in-game designs, processed into alpha-clean native sprite assets. Existing body sizes and grounding retained via updated measured metadata for Cinderlyn and Widowisp.
+
+Graphic QA: touch Chromium 390x844 and 568x320. Each: 16 exact battle-art render checks, 16 visible Prismatic recolours, 256 real directional frame draws, stable grounded feet and expected eight-row layouts. Cinderlyn and Widowisp new atlas each have eight distinct direction sequences and at least two unique stride frames per direction. Registered Prismatic Cinderlyn actual Dex rendered; level, ID, variant history and save preserved. No uncaught page errors. Minor alpha edge interpolation on unchanged legacy Widowisp rear (11 edge pixels in portrait) is not a missing body/alpha backdrop. Physical phone test still outstanding.
+
+CRYSTALHEART CAVERNS
+Dedicated warm slate-carved flooring and shaded rocky cliffs visually replace the previous repeated bright moss bricks and black void. Carved sanctuary ring, subtle crystal details, dedicated animated three-colour four-frame crystal atlas. Existing lore entrance/exit, Granithor, Stone Seal, lighting settings, region footprint and save/quest interactions retained. Static background pre-baked; no added per-frame terrain pass.
+Portrait/landscape browser tests: actual entry via Hollow Ridge lore interact, 180 movement steps along 21 nodes to sanctuary, Granithor and seal dialogs, exact saved position and progress restored, 188 steps back and actual exit to Hollow Ridge floor 1. Zero missing asset or page errors. 30,744 pre/post-victory collision samples matched the 9.1.13 baseline exactly; 335 authored cells preserved. Portrait drawImage counts baseline 16/15/15/16/17 to updated 15/14/14/15/16 (entrance/crosshall/west/sanctuary/seal); 2 fills unchanged. Physical-device performance unverified.
+
+No native Google Play or Fire TV package changes in this browser update.
