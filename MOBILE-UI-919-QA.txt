@@ -1,0 +1,33 @@
+TAUREWILD 9.1.9 — Mobile UI & accessibility
+Baseline: 9.1.8 (6728db99297cba7b4e2c96a3619dac2269a5daeb)
+
+Compact world touch toolbar replaces duplicated desktop controls on touch, non-TV.
+Menu, Map, Supporter Shop, Audio and Fullscreen retained. Rest / time remains
+reachable in Options; Save, Party, Bag, Critterdex and Quests remain in pause.
+320x568: action control position moved down 77px, giving 77px back to the
+world view; five footer controls have at least 44x44 CSS-pixel targets.
+
+Larger touch targets in party, bag, Dex, quest journal, grid storage and ID.
+Scrollable record/item grids prevent clipped choices. Ordinary single battle
+move cards now 58px min height, 12px names, 10px metadata and 44px Back;
+main commands at least 44px. Legacy guardian and double battle-specific
+layouts deliberately not changed. Desktop/TV original command CSS retained.
+Accessibility in Pause > Options > Settings > Accessibility:
+Standard/Large text; Normal/Fast/Instant dialogue; Auto/Reduced/Full battle
+effects. Auto observes OS reduced-motion preference. Preferences stored locally
+apart from saves; default typewriter speed retained. Existing rest constraints,
+gameplay, progression, assets and battle balance unchanged.
+
+Browser QA: actual Chromium touch contexts 320x568, 390x844, 568x320, 844x390.
+52 baseline/candidate screen measurements: world, pause, options, settings,
+party, bag, Dex, quests, ID, storage, map, battle main, battle moves.
+Enabled controls under 42px in either dimension: 645 -> 4 (remaining secondary
+local atlas Close buttons; accessible 44px Close in header). No horizontal
+overflow; no uncaught browser errors on any viewport. Accessibility settings
+and Quick Map navigated by actual touch on all four sizes; selection cycles
+and Back verified. Actual Fight -> moves -> Back -> Fight -> Cinder Lash touch
+activation and preference persistence after reload verified at 320x568 and
+568x320. Screenshots inspected for visual layout. Node syntax and diff checks
+passed. QA fixture injects runtime access for tests only; no QA code published.
+Native Google Play / Fire TV builds and real devices have not been tested or
+updated by this browser-only change.

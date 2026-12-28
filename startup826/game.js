@@ -802,7 +802,16 @@ g.fillStyle='#fff3dd';g.font='bold '+Math.min(W*.058,H*.073,46)+'px Georgia';g.f
 
 function enemyFor(w){return create(w.id,w.lv)}
 function bar(id,r){let a=$(id);r=clamp(r,0,1);a.style.width=(100*r)+'%';if(id.endsWith('HP'))a.style.background=r<.25?'linear-gradient(0deg,#c24151,#ff9090)':r<.5?'linear-gradient(0deg,#c28931,#ffda78)':'';}
-let battleFxPref='auto';try{let v=localStorage.getItem('riftbound-battle-fx');if(['auto','low','full'].includes(v))battleFxPref=v}catch(e){}function reducedBattleFX(){return battleFxPref==='low'||(battleFxPref==='auto'&&tvPerf)}function showBattleFxSetting(){$('battleFxSetting').textContent='Battle effects: '+({auto:'Auto',low:'Reduced',full:'Full'}[battleFxPref])}showBattleFxSetting();$('battleFxSetting').onclick=()=>{let a=['auto','low','full'];battleFxPref=a[(a.indexOf(battleFxPref)+1)%a.length];try{localStorage.setItem('riftbound-battle-fx',battleFxPref)}catch(e){}showBattleFxSetting()};
+// UI preferences are device-local and never modify save files.
+const uiMotion919=matchMedia('(prefers-reduced-motion: reduce)');
+let uiPrefs919={text:'standard',dialogue:'normal'};
+try{const v=JSON.parse(localStorage.getItem('taurewild-accessibility-v1')||'null');if(v){if(['standard','large'].includes(v.text))uiPrefs919.text=v.text;if(['normal','fast','instant'].includes(v.dialogue))uiPrefs919.dialogue=v.dialogue}}catch(e){}
+function applyUiPrefs919(){document.documentElement.classList.toggle('twLargeText919',uiPrefs919.text==='large')}
+function changeUiPref919(key,values){uiPrefs919[key]=values[(values.indexOf(uiPrefs919[key])+1)%values.length];try{localStorage.setItem('taurewild-accessibility-v1',JSON.stringify(uiPrefs919))}catch(e){}applyUiPrefs919()}
+const uiTextLabel919=()=> 'Text size: '+(uiPrefs919.text==='large'?'Large':'Standard');
+const uiDialogueLabel919=()=> 'Dialogue speed: '+({normal:'Normal',fast:'Fast',instant:'Instant'}[uiPrefs919.dialogue]);
+applyUiPrefs919();
+let battleFxPref='auto';try{let v=localStorage.getItem('riftbound-battle-fx');if(['auto','low','full'].includes(v))battleFxPref=v}catch(e){}function reducedBattleFX(){return battleFxPref==='low'||(battleFxPref==='auto'&&(tvPerf||uiMotion919.matches))}function showBattleFxSetting(){$('battleFxSetting').textContent='Battle effects: '+({auto:'Auto',low:'Reduced',full:'Full'}[battleFxPref])}showBattleFxSetting();$('battleFxSetting').onclick=()=>{let a=['auto','low','full'];battleFxPref=a[(a.indexOf(battleFxPref)+1)%a.length];try{localStorage.setItem('riftbound-battle-fx',battleFxPref)}catch(e){}showBattleFxSetting()};
 const battleSymbols={Flame:'✹',Water:'≋',Nature:'✿',Stone:'◆',Air:'↝',Storm:'ϟ',Shadow:'☾',Bug:'✳',Neutral:'✦',Frost:'❄',Venom:'✧',Arcane:'✴',Metal:'⬡',Celestial:'☀',Rift:'◈'};
 function battleType(a){return (battleSymbols[a.type]||'◆')+' '+a.type+(a.secondary?' / '+a.secondary:a.ultimate?' / Stone':'')}
 function updateBattleInfo(){if(!battle)return;let b=battle,c=party[lead],a=b.anim;$('turnText').textContent='TURN '+(b.turn||1);$('turnActors').textContent=a?.kind==='enemy'?species(b.enemy).name+' acts':a?.kind==='victory'?'Victory':species(c).name+' → '+species(b.enemy).name;let armor=b.enemy.id==='m7'&&!b.exhausted&&b.phase<3;$('enemyStatus').textContent=armor?'◆ Crystal armour · '+(b.phase===1?'35%':'20%')+' damage reduction':b.exhausted?'Exhausted · Capture opportunity':'';$('allyStatus').textContent=[b.boost852?.get(c)>1?'✦ Focused':null,b.guard852?.has(c)?'◆ Guarded':null,c.id==='m6'?'Treat obedience '+(c.treatTurns||0):null].filter(Boolean).join(' · ');let n=$('battleNotice');n.hidden=!(a?.kind==='enemy'&&a.signature&&a.elapsed<.45)&&a?.kind!=='victory';if(!n.hidden)n.textContent=a.kind==='victory'?(b.captureSuccess?'◆ CAPTURE COMPLETE':'✦ VICTORY'):'⚠ '+species(b.enemy).name+' prepares a powerful strike';}
@@ -819,7 +828,7 @@ function renderBattleMenu(which='main'){
   command8621(btn('▣ Items',()=>menu('items')),'items');
   command8621(btn('↩ Run',run8621),'run');
  }else if(which==='moves'){
-  moveDefs(c).forEach((m,i)=>{let v=effAgainst(m.type,species(battle.enemy));btn(`<div class="move"><span><span style="color:${C[m.type]||'#fff'}">${battleSymbols[m.type]||'◆'}</span> ${m.name}<small>${m.type} · ${m.power===0?effectText852(m):effectLabel836(v)} · ${m.accuracy??100}%</small></span><b>${c.pp[i]}/${m.max}</b></div>`,()=>chooseMove852(i),!c.pp[i]);});
+  moveDefs(c).forEach((m,i)=>{let v=effAgainst(m.type,species(battle.enemy));btn(`<div class="move"><span><span class="moveName919"><span style="color:${C[m.type]||'#fff'}">${battleSymbols[m.type]||'◆'}</span> ${m.name}</span><small>${m.type} · ${m.power===0?effectText852(m):effectLabel836(v)} · ${m.accuracy??100}%</small></span><b>${c.pp[i]}/${m.max}</b></div>`,()=>chooseMove852(i),!c.pp[i]);});
   if(!moveDefs(c).some((m,i)=>m.power>0&&c.pp[i]>0)){btn('Desperation Strike · 95%',()=>attack(-1)).classList.add('desperation8539');el.classList.add('hasDesperation8539');}
   if(hasGuard8621()){btn('◆ Guard',guardBattle8621).classList.add('combatGuard8621');el.classList.add('hasGuard8621');}
   combatBack8621('main');
@@ -2126,11 +2135,18 @@ function createInstagram939(){
  return a;
 }
 configureInstagram939($('titleInstagram939'));
+function pauseAccessibility919(){pausePanel811('accessibility','Accessibility','Preferences are saved on this device',[
+ [uiTextLabel919(),b=>{changeUiPref919('text',['standard','large']);pauseSetLabel8550(b,uiTextLabel919())},'settings'],
+ [uiDialogueLabel919(),b=>{changeUiPref919('dialogue',['normal','fast','instant']);pauseSetLabel8550(b,uiDialogueLabel919())},'journal'],
+ [$('battleFxSetting').textContent,b=>{$('battleFxSetting').click();pauseSetLabel8550(b,$('battleFxSetting').textContent)},'battle'],
+ ['Back',pauseSettings811,'back']
+ ]);}
 function pauseSettings811(){const el=pausePanel811('settings','Settings','Choose an option · Back to Options',[
  ['Music: '+(musicOn?'On':'Off'),b=>{$('musicToggle').click();pauseSetLabel8550(b,'Music: '+(musicOn?'On':'Off'));},'music'],
  ['Sound effects: '+(sound?'On':'Off'),b=>{$('sound').click();pauseSetLabel8550(b,'Sound effects: '+(sound?'On':'Off'));},'sound'],
  [$('worldQualitySetting').textContent,b=>{cycleWorldQuality();pauseSetLabel8550(b,$('worldQualitySetting').textContent);},'graphics'],
  [battleQualityLabel86(),b=>{pauseSetLabel8550(b,cycleBattleQuality86());},'battle'],
+ ['Accessibility',pauseAccessibility919,'settings'],
  ['Back',pauseExit811,'back']
  ]);
  if(el){const list=el.querySelector('.pauseList811');list.insertBefore(createInstagram939(),list.lastElementChild);}
@@ -2144,6 +2160,7 @@ function pauseExit811(){
  entries.push(
  ['Quest Journal',()=>pauseRoute811(openQuests),'journal'],
  ['Map',()=>pauseRoute811(()=>open('map')),'map'],
+ ['Rest / time',()=>pauseRoute811(()=>$('timeChoice').click()),'home'],
  ['Egg Nursery',()=>pauseRoute811(eggPanel8558),'journal'],
  ['Taureling storage',()=>pauseRoute811(()=>open('storage')),'journal'],
  ['Save expedition',()=>pauseRoute811(()=>save()),'save'],
@@ -2164,10 +2181,11 @@ function pauseMain811(){pausePanel811('main','Paused',tiActive809()?'Testing isl
 tvMenu=function(){if(mode!=='world'||modal)return;pauseMain811();};
 // Use the existing gamepad navigation; back steps up only within these new panels.
 const pauseActionBase811=tvAction;
-tvAction=function(a){if(mode==='world'&&modal==='pause811'&&!tvPaused&&['back','menu','options'].includes(a)){if(pausePage811==='settings'||pausePage811==='shop911')pauseExit811();else if(pausePage811==='shopDetail911')shopPanel911();else if(pausePage811==='exit')pauseMain811();else close();tvEnsure();return;}return pauseActionBase811(a);};
+tvAction=function(a){if(mode==='world'&&modal==='pause811'&&!tvPaused&&['back','menu','options'].includes(a)){if(pausePage811==='accessibility')pauseSettings811();else if(pausePage811==='settings'||pausePage811==='shop911')pauseExit811();else if(pausePage811==='shopDetail911')shopPanel911();else if(pausePage811==='exit')pauseMain811();else close();tvEnsure();return;}return pauseActionBase811(a);};
 // Desktop keyboard equivalent, without altering battle or atlas key handling.
-window.addEventListener('keydown',e=>{if(mode!=='world'||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;let k=e.key.toLowerCase();if(!modal&&k==='escape'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)tvMenu();return;}if(modal!=='pause811')return;if(!['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','z','enter','e','x','escape'].includes(k))return;e.preventDefault();e.stopImmediatePropagation();let dir={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[k];if(dir){tvNav(dir);return;}if(e.repeat)return;if(k==='x'||k==='escape'){if(pausePage811==='settings'||pausePage811==='shop911')pauseExit811();else if(pausePage811==='shopDetail911')shopPanel911();else if(pausePage811==='exit')pauseMain811();else close();}else{tvEnsure();if(tvSelected)tvSelected.click();}},true);
+window.addEventListener('keydown',e=>{if(mode!=='world'||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;let k=e.key.toLowerCase();if(!modal&&k==='escape'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)tvMenu();return;}if(modal!=='pause811')return;if(!['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','z','enter','e','x','escape'].includes(k))return;e.preventDefault();e.stopImmediatePropagation();let dir={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'}[k];if(dir){tvNav(dir);return;}if(e.repeat)return;if(k==='x'||k==='escape'){if(pausePage811==='accessibility')pauseSettings811();else if(pausePage811==='settings'||pausePage811==='shop911')pauseExit811();else if(pausePage811==='shopDetail911')shopPanel911();else if(pausePage811==='exit')pauseMain811();else close();}else{tvEnsure();if(tvSelected)tvSelected.click();}},true);
 $('quickPause811').onclick=tvMenu;$('mobilePause811').onclick=tvMenu;
+$('mobileMap919').onclick=()=>{if(mode==='world'&&!modal&&!area840&&!worldHandoff8519)$('map').click()};
 
 
 
@@ -18296,7 +18314,7 @@ function sliceGraphemes916(text){return typeof Intl.Segmenter==='function'?Array
 function tickWriting916(){
  if(!isWriting916()){endWriting916(false);return;}
  const job=typing916,elapsed=performance.now()-job.started;
- let count=Math.min(job.total,Math.floor(elapsed/24)+1);
+ let count=Math.min(job.total,Math.floor(elapsed/(uiPrefs919.dialogue==='fast'?12:24))+1);
  if(count===job.last){typingTimer916=setTimeout(tickWriting916,40);return;}
  job.last=count;let remaining=count;
  for(const p of job.parts){
@@ -18313,6 +18331,7 @@ function beginWriting916(){
  // Do not restart when delayed portrait artwork appears, or when one character changes.
  if(!lines.length)return;
  if(typing916)endWriting916(true);
+ if(uiPrefs919.dialogue==='instant'){lines.forEach(p=>typedLines916.add(p));return}
  const parts=[];let total=0;
  for(const p of lines){
   typedLines916.add(p);
@@ -19221,7 +19240,7 @@ function welcomeReveal923(){
 }
 function welcomeType923(s){
  if(welcomeSession923!==s||s.committing)return;
- const num=Math.min(s.chars.length,1+Math.floor((performance.now()-s.started)/23));
+ const num=Math.min(s.chars.length,1+Math.floor((performance.now()-s.started)/(uiPrefs919.dialogue==='fast'?12:23)));
  if(num>=s.chars.length)return welcomeReveal923();
  if(num!==s.shown){s.shown=num;$('welcomeWritten923').textContent=s.chars.slice(0,num).join('');$('welcomeUnwritten923').textContent=s.chars.slice(num).join('');}
  s.typingTimer=setTimeout(()=>welcomeType923(s),32);
@@ -19237,7 +19256,7 @@ function welcomeShow923(index){
  $('welcomeWritten923').textContent='';$('welcomeUnwritten923').textContent=copy;
  $('welcomeNext923').textContent='Reveal text';
  $('welcomeHint923').textContent='Confirm to reveal all text.';
- if(titleReducedMotion)welcomeReveal923();else welcomeType923(s);
+ if(titleReducedMotion||uiPrefs919.dialogue==='instant')welcomeReveal923();else welcomeType923(s);
  tvFocus($('welcomeNext923'),false);
 }
 // This is an optional audio cue containing only supplied music. The existing global
@@ -19701,12 +19720,12 @@ function backupCheck929(raw){
 function backupPack929(n){
  const raw=localStorage.getItem(slotKey(n));if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.1.8',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.1.9',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96','9.0.97','9.0.98','9.0.99','9.1.0','9.1.1','9.1.2','9.1.3','9.1.4','9.1.5','9.1.6','9.1.7','9.1.8'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96','9.0.97','9.0.98','9.0.99','9.1.0','9.1.1','9.1.2','9.1.3','9.1.4','9.1.5','9.1.6','9.1.7','9.1.8','9.1.9'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -19926,7 +19945,7 @@ shopPanel911=function(){supporterShelf933(supporterCategory933)};
 cosCategoryMenu917=function(category){supporterShelf933(category)};
 cosCollection917=function(){supporterShelf933('collection')};
 
-boot826.engineVersion='9.1.8';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.9';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -22494,6 +22513,7 @@ const pauseHeaderClose986=$('close').onclick;
 $('close').onclick=function(e){
  if(mode==='world'&&modal==='pause811'){
   if(pausePage811==='exit'){pauseMain811();tvEnsure();return}
+  if(pausePage811==='accessibility'){pauseSettings811();tvEnsure();return}
   if(pausePage811==='settings'||pausePage811==='shop911'){pauseExit811();tvEnsure();return}
   if(pausePage811==='shopDetail911'){shopPanel911();tvEnsure();return}
  }
