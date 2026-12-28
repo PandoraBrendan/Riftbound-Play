@@ -1,0 +1,45 @@
+TAUREWILD 9.1.10 — Battle audio remaster
+Baseline 9.1.9, commit 0437b98f6932fa87cb834153c187c72fb5941b5c
+
+48 original, non-musical, mono 24 kHz sound effects rendered offline and
+embedded in the existing sample bank. Separate cast/contact for 16 elements:
+Neutral, Flame, Water, Nature, Stone, Air, Storm, Shadow, Bug, Frost, Venom,
+Arcane, Metal, Celestial, Rift, Dragon. Seven preceding charge/impact/miss
+layers remastered; nine new support, status, faint, and shield cues.
+Stronger/guardian layering and super-effective accent retain power tiers.
+Miss plays at actual impact marker, with no damage or false contact cue.
+Focus, successful heal/cleanse, guard, status HP loss and dizzy action loss
+use dedicated cues, rather than generic success/select. Guard contact and
+ordinary confirmed faint can be accented. Single and practice doubles
+use the same capped sample bus. Online duel hit/miss hooks share the bank
+and only emit on the confirmed event marker; no online protocol changes.
+
+Audio-only dedicated compressor (-13 dB threshold, 4:1 ratio, 3ms attack,
+120ms release, .91 output) with existing 8-voice cap and volume controls.
+Batched decoding uses existing scheduler. Combat voices stop when leaving
+single battle or online duel; mute and zero volume prevent them.
+Existing music tracks, Taureling cries, other world/UI sounds, capture and
+evolution sequences, save format and combat rules were not replaced.
+No new music or protected material. Sample bank is synthetic material
+textures, filtered noise, resonant impacts and non-musical frequency glides.
+All 48 MP3s decode; 187,440 encoded binary bytes, 26.48 seconds total.
+Final independently decoded sample peak <= 0.928 (no samples exceed 1).
+
+QA using actual Chromium WebAudio and touch contexts at 390x844 and 568x320:
+- 48/48 samples decoded in each context, zero failed decodes.
+- 16 elements x 4 power tiers = 64 cast/hit/effective cases per viewport,
+  128 total; duplicate contact suppression verified.
+- Guardian charge, guardian hit and effectiveness independently confirmed.
+- Stress voice cap held at 8; actual compressor path constructed.
+- Eight simultaneous/staggered battle sample stress mix via OfflineAudioContext
+  peak 0.683, RMS 0.117 in each viewport (battle bus only, excludes music).
+- Actual touch Fight -> Cinder Lash confirmed cast -> hit -> effective order
+  in both dimensions. Forced miss confirmed cast, then one miss at impact,
+  no HP loss, no duplicate miss.
+- Confirmed support heal, guard, focus, cleanse and burn tick audio.
+- Actual local doubleNext833 -> updateBattle confirmed cast/hit and HP change.
+- Mute, zero-volume, resume and selective battle stop confirmed.
+- No uncaught browser errors; medical/device hearing safety not inferred.
+- Node syntax and git diff checks passed. No test-only hooks published.
+Physical phone speaker listening and live two-client online battle were not
+tested. Google Play and Fire TV native builds were not updated in this pass.
