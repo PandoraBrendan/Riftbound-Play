@@ -1,0 +1,217 @@
+Dex number,Taureling,Element,Secondary,Availability,Habitat / encounter,Requirement
+1,Lumiflare,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+2,Pyrolynx,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+3,Solvyr,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+4,Verdantle,Nature,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+5,Thornhart,Nature,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+6,Briarhart,Nature,,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 32 (or postgame)
+7,Riplash,Water,,Catchable,Saltwind Cove • Rotating roaming encounter,Area accessible
+8,Tiderune,Water,,Catchable,Saltwind Cove • Rotating roaming encounter,Taureling reaches Lv 16 (or postgame)
+9,Aqualith,Water,,Catchable,Blackwater Coast • Rotating roaming encounter,Taureling reaches Lv 32 (or postgame)
+10,Burrowham,Nature,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+11,Skitterbud,Bug,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+12,Fluttermoth,Bug,Air,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+13,Thornettle,Bug,Nature,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+14,Glimmergrub,Bug,,Catchable,Willowbank Marsh • Rotating roaming encounter,Area accessible
+15,Glowpupa,Bug,,Catchable,Willowbank Marsh • Rotating roaming encounter,Area accessible
+16,Pebblant,Bug,,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+17,Mantlet,Bug,,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+18,Terracrawl,Bug,Stone,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+19,Nectarix,Bug,,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+20,Hivezzle,Bug,,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+21,Queenspike,Bug,Venom,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+22,Silkcrawl,Bug,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+23,Webloom,Bug,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+24,Widowisp,Bug,Shadow,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 22 (or postgame)
+25,Skylet,Air,,Catchable,Blackwater Coast • Rotating roaming encounter,Area accessible
+26,Breezeon,Air,,Catchable,Blackwater Coast • Rotating roaming encounter,Area accessible
+27,Skyplume,Air,Celestial,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+28,Piplet,Air,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+29,Chirruff,Air,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+30,Songcrest,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+31,Swiflet,Air,,Catchable,Blackwater Coast • Rotating roaming encounter,Area accessible
+32,Swail,Air,,Catchable,Blackwater Coast • Rotating roaming encounter,Area accessible
+33,Skydart,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+34,Peepick,Air,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+35,Crestrow,Air,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+36,Redcrest,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+37,Owlet,Air,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+38,Hushowl,Air,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+39,Tawngaze,Air,Arcane,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+40,Fledgeant,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+41,Galeasant,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+42,Crownfezant,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+43,Acornip,Nature,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+44,Nibbloom,Nature,,Catchable,Willowbank Marsh • Rotating roaming encounter,Area accessible
+45,Bramblehop,Nature,,Catchable,Willowbank Marsh • Rotating roaming encounter,Area accessible
+46,Floralune,Nature,,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 22 (or postgame)
+47,Mushmote,Nature,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+48,Sporecap,Nature,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+49,Mycorune,Nature,Venom,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 23 (or postgame)
+50,Sproutcalf,Nature,,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+51,Mossmoo,Nature,,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 22 (or postgame)
+52,Bambindle,Nature,,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+53,Grovepanda,Nature,,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 22 (or postgame)
+54,Mossling,Nature,,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+55,Fernshell,Nature,,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+56,Canopace,Nature,Stone,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 27 (or postgame)
+57,Zephyroo,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+58,Cloudskip,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+59,Gustwarden,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+60,Pebbipeep,Neutral,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+61,Brambledillo,Neutral,Nature,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+62,Bloomwhorl,Neutral,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+63,Fenjaw,Neutral,,Catchable,Willowbank Marsh • Rotating roaming encounter,Area accessible
+64,Puffgeist,Neutral,,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+65,Skyrill,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+66,Skycrest,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+67,Cirrusail,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+68,Brookip,Water,,Catchable,Willowbank Marsh • Rotating roaming encounter,Area accessible
+69,Rilliver,Water,,Catchable,Willowbank Marsh • Rotating roaming encounter,Area accessible
+70,Torrentail,Water,,Catchable,Blackwater Coast • Rotating roaming encounter,Taureling reaches Lv 28 (or postgame)
+71,Ripplekit,Water,,Catchable,Saltwind Cove • Rotating roaming encounter,Area accessible
+72,Rivermask,Water,,Catchable,Saltwind Cove • Rotating roaming encounter,Taureling reaches Lv 16 (or postgame)
+73,Tiderogue,Water,,Catchable,Blackwater Coast • Rotating roaming encounter,Taureling reaches Lv 36 (or postgame)
+74,Tadlily,Water,,Catchable,Willowbank Marsh • Shore fishing,Area accessible
+75,Puddcroak,Water,,Catchable,Willowbank Marsh • Rotating roaming encounter,Area accessible
+76,Mirecroak,Nature,,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 36 (or postgame)
+77,Tidebloom,Water,Bug,Catchable,Saltwind Cove • Rotating roaming encounter,Area accessible
+78,Coralume,Water,Bug,Catchable,Saltwind Cove • Rotating roaming encounter,Taureling reaches Lv 18 (or postgame)
+79,Pearlash,Water,,Catchable,Saltwind Cove • Shore fishing,Area accessible
+80,Tiderend,Water,,Catchable,Blackwater Coast • Rotating roaming encounter,Area accessible
+81,Brinespire,Water,,Catchable,Blackwater Coast • Shore fishing,Area accessible
+82,Reefclaw,Water,,Catchable,Blackwater Coast • Rotating roaming encounter,Area accessible
+83,Pebdillo,Stone,,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+84,Terradillo,Stone,,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+85,Duneep,Stone,,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+86,Scoutkat,Stone,,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+87,Sentrikat,Stone,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+88,Cubble,Stone,,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+89,Grizzlode,Stone,,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+90,Pebblor,Stone,,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+91,Cragmantle,Stone,,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+92,Terradon,Stone,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+93,Granipup,Stone,,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+94,Cragfang,Stone,,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+95,Basalisk,Stone,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+96,Cairndillo,Stone,,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+97,Mosswhorl,Stone,,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+98,Geodegg,Stone,,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+99,Cragjaw,Stone,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+100,Ammonyx,Stone,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+101,Emberlet,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+102,Cinderhog,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+103,Inferboar,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+104,Ashcoil,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+105,Cindervine,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+106,Magmora,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+107,Cinderlyn,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+108,Ashmantle,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+109,Vulcaris,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+110,Cinderbug,Flame,Bug,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+111,Emberplate,Flame,Bug,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+112,Scorchscarab,Flame,Bug,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+113,Sootwing,Flame,Bug,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+114,Caldermoth,Flame,Bug,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+115,Ashenveil,Flame,Bug,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+116,Magmawisp,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+117,Lavacurl,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+118,Pyrocoil,Flame,Stone,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+119,Volthog,Storm,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+120,Thundrusk,Storm,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+121,Voltitan,Storm,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+122,Joltjoey,Storm,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+123,Voltaro,Storm,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+124,Tempestroo,Storm,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+125,Sparkwisp,Storm,,Catchable,Blackwater Coast • Rotating roaming encounter,Area accessible
+126,Tempestotter,Storm,,Catchable,Blackwater Coast • Rotating roaming encounter,Area accessible
+127,Zaptad,Storm,,Catchable,Blackwater Coast • Rotating roaming encounter,Area accessible
+128,Voltad,Storm,,Catchable,Blackwater Coast • Rotating roaming encounter,Area accessible
+129,Skewerra,Storm,,Catchable,Blackwater Coast • Rotating roaming encounter,Area accessible
+130,Glimmerbug,Storm,Bug,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+131,Lanternyx,Storm,Bug,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+132,Prismcarapace,Storm,Metal,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+133,Stormlet,Storm,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+134,Arcwing,Storm,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+135,Tempestral,Storm,Air,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+136,Duskmew,Shadow,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+137,Noctifang,Shadow,,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+138,Mirkit,Shadow,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+139,Duskburrow,Shadow,,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+140,Noctmaw,Shadow,,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+141,Wisplet,Shadow,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+142,Shadret,Shadow,,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+143,Gloomerret,Shadow,,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+144,Buzzlet,Shadow,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+145,Vamprite,Shadow,,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+146,Malawing,Shadow,,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+147,Hushwing,Shadow,Bug,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+148,Velumoth,Shadow,Bug,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+149,Lunaveil,Shadow,Bug,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+150,Noctip,Shadow,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+151,Sabletail,Shadow,,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+152,Umbraze,Shadow,,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+153,Wraithveil,Shadow,,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+154,Duskovum,Shadow,,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+155,Gloamshell,Shadow,Stone,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+156,Umbroll,Shadow,,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+157,Quarrik,Stone,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+158,Bouldermite,Stone,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+159,Obsidrill,Stone,Metal,Catchable,The Buried Kingdom • Rotating roaming encounter,Taureling reaches Lv 40 (or postgame)
+160,Quartzkit,Stone,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+161,Gemrunner,Stone,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+162,Opalisk,Stone,Arcane,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+163,Slateling,Stone,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+164,Shardback,Stone,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+165,Obsidianox,Stone,Metal,Catchable,The Buried Kingdom • Rotating roaming encounter,Taureling reaches Lv 44 (or postgame)
+166,Lumishroom,Shadow,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+167,Glowcap,Shadow,,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+168,Spectrospore,Shadow,Arcane,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+169,Nullstar,Shadow,Arcane,Catchable,The Silent Quarter • Rotating roaming encounter,Area accessible
+170,Frostfin,Water,Frost,Catchable,Blackwater Coast • Shore fishing,Area accessible
+171,Glacirill,Water,Frost,Catchable,Blackwater Coast • Shore fishing,Area accessible
+172,Cryowake,Water,Frost,Catchable,Blackwater Coast • Shore fishing,Taureling reaches Lv 35 (or postgame)
+173,Frosthorn,Water,Frost,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+174,Rimehart,Water,Frost,Catchable,Frostveil Pass • Rotating roaming encounter,Area accessible
+175,Glacihart,Water,Frost,Catchable,Frostveil Pass • Rotating roaming encounter,Taureling reaches Lv 42 (or postgame)
+176,Petalwing,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+177,Auroraven,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+178,Seraphlora,Air,Celestial,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+179,Solstar,Water,Celestial,Catchable,Blackwater Coast • Shore fishing,Area accessible
+180,Dameguardo,Flame,Nature,Catchable,Emberthorn Hollow • The Sealed Bloom,Complete bloom puzzle; capture the special encounter
+181,Luna,Neutral,,"Exclusive, not catchable",Exclusive legendary,Existing owned copies preserved
+182,Violet,Water,Metal,"Exclusive, not catchable",Exclusive legendary,Existing owned copies preserved
+183,Vulkaroth,Flame,Stone,Catchable,Cinderfall Village • Vulkaroth,Complete main story; phase III; Ancient Crystal; HP below 20%
+184,Cindertail,Flame,,Catchable,Cinderfall Village • Rotating roaming encounter,Area accessible
+185,Budwhisk,Nature,,Catchable,Whisperwood • Rotating roaming encounter,Area accessible
+186,Brinbell,Water,,Catchable,Blackwater Coast • Rotating roaming encounter,Area accessible
+187,Cragsnap,Stone,,Catchable,The Buried Kingdom • Rotating roaming encounter,Area accessible
+188,Veilfin,Air,,Catchable,The Forgotten Isles • Rotating roaming encounter,Area accessible
+189,Sparklope,Storm,,Catchable,Blackwater Coast • Rotating roaming encounter,Area accessible
+190,Rillip,Dragon,Water,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+191,Brinisk,Dragon,Water,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+192,Veylathan,Dragon,Water,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 36 (or postgame)
+193,Cindlet,Dragon,Flame,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+194,Scorwing,Dragon,Flame,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+195,Pyravane,Dragon,Flame,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 38 (or postgame)
+196,Gemble,Dragon,Stone,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+197,Shardillo,Dragon,Stone,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+198,Prismantle,Dragon,Stone,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 26 (or postgame)
+199,Cairnwyrm,Dragon,Stone,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 44 (or postgame)
+200,Fizzlefin,Flame,Water,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+201,Caldrake,Flame,Water,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 24 (or postgame)
+202,Budsinge,Nature,Flame,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+203,Pyrobranch,Nature,Flame,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 26 (or postgame)
+204,Lilipple,Water,Nature,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+205,Lotyss,Water,Nature,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 22 (or postgame)
+206,Wispbolt,Storm,Air,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+207,Voltraciel,Storm,Air,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 28 (or postgame)
+208,Gloamite,Stone,Shadow,Catchable,Wyrmfall Vale • Rotating roaming encounter,Area accessible
+209,Umbraquarry,Stone,Shadow,Catchable,Wyrmfall Vale • Rotating roaming encounter,Taureling reaches Lv 32 (or postgame)
+210,Sylvarion,Nature,,Catchable,The Rootheart Labyrinth,"Ascendant Expedition • respective champion patch, clue and sanctuary trial; phase III Ancient Crystal"
+211,Nerathys,Water,,Catchable,The Silent Undertow,"Ascendant Expedition • respective champion patch, clue and sanctuary trial; phase III Ancient Crystal"
+212,Granithor,Stone,,Catchable,The Buried Crown,"Ascendant Expedition • respective champion patch, clue and sanctuary trial; phase III Ancient Crystal"
+213,Ignivar,Flame,,Catchable,The Cinderheart Crucible,"Ascendant Expedition • respective champion patch, clue and sanctuary trial; phase III Ancient Crystal"
+214,Aerovarn,Air,,Catchable,The Windless Vault,"Ascendant Expedition • respective champion patch, clue and sanctuary trial; phase III Ancient Crystal"
+215,Raikoryn,Storm,,Catchable,The Thunderless Spire,"Ascendant Expedition • respective champion patch, clue and sanctuary trial; phase III Ancient Crystal"
+216,Vesperion,Shadow,,Catchable,The Last Reflection,"Ascendant Expedition • respective champion patch, clue and sanctuary trial; phase III Ancient Crystal"

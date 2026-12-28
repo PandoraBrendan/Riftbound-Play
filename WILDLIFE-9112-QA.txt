@@ -1,0 +1,54 @@
+TAUREWILD 9.1.12 — Wildlife and collection coverage
+Baseline: 9.1.11 commit 102164a3ff80cd8a719b0a4242240dbb47455871
+
+216 public Dex records unchanged. 214 catchable targets: 198 ordinary
+terrestrial species in repeatable visible rotations, seven aquatic-only
+species in repeatable shore fishing, Dameguardo's existing Sealed Bloom
+quest, seven existing postgame elemental Guardian capture trials, and
+Vulkaroth's new rare postgame encounter in Cinderfall Village. Existing
+Luna/Violet ownership remains intact, but neither can be newly captured.
+Ashton's five tribute-exclusive Taurelings and preview-only Rift forms
+remain outside the public collection. No new land/maps, no new species,
+no art/music changes, no altered save schema or dex numbers.
+
+Four added roving wildlife actors per existing side-trail map (40 total
+across 10 regions, at most four active per region, plus rare guardian in
+Cinderfall only after main story). All 198 assigned to actual actor pools,
+chosen in deterministic rotation after respawn or periodically off-screen.
+Existing authored wild actors all remain, including special encounter
+slots and quest targets. Movement checks land, clear shoulder/house
+collision, paths and NPC proximity; no fish wander onto land.
+Separate shore fishing pools in Saltwind Cove, Willowbank Marsh and
+Blackwater Coast, with original local fishing choices also retained.
+27 evolved-stage entries whose minimum evolution level exceeds the local
+level band unlock once a Taureling reaches their threshold or postgame.
+Main-map variety also expanded in existing Verdant, Riverlands, Ridge,
+Cairnstone, Emberthorn, Ashfall, volcanic subareas, Stormwatch,
+Thunderstep, catacombs and Duskshore pools (no extra main-map actors).
+No changes to encounter catch RNG, base combat rules or starter choice.
+Vulkaroth requires main story completed, Ancient Capture Crystal,
+phase III and HP <=20%; capture is non-repeatable and persists in save.
+Legendary exceptions are explicitly protected and the collection progress
+target is 214 in portrait and landscape. Dex habitat hints and local Map
+> Wildlife guide show source and stage unlocks. Full human-readable
+coverage table: WILDLIFE-HABITATS-9112.csv.
+
+QA: actual mobile Chromium 390x844 and 568x320, isolated story-complete
+fixtures, no user progress changed. All 198 land IDs rotated through
+actual constructed actor pools; all seven fish IDs cycled through route
+tables; no missing IDs or reachable-cell/clearance errors. Four safe
+rovers per region; all three fishing shores found by map reachability
+search. Main-map pool coverage checked across 15 populations with no
+exclusive IDs. Early Lv5 fixture did not spawn a locked high evolution.
+Actual map Wildlife Guide tap and Dex 214 target/location hint verified.
+Real ordinary fight -> Capture -> successful completion saved into
+full-party storage; actual respawn changed species. Actual Blackwater
+shore fishing capture saved a Brinespire. Vulkaroth: rejected prephase
+and Basic Crystal, consumed one Ancient in phase III, saved capture,
+no duplicate guardian actor on region rebuild. Luna, Violet and Ashton
+capture explicitly blocked without consuming crystals. No uncaught
+browser errors; both orientations passed; node syntax and diff checks.
+The full chronological campaign and physical phone hardware
+were not replayed; existing Dameguardo/7 Guardian routes are preserved,
+not individually re-fought in this pass. Native Google Play and Fire TV
+not updated.
