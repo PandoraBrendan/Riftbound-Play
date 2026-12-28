@@ -1,0 +1,15 @@
+TAUREWILD 9.1.7 — STORY & QUEST AUDIT
+Base: 9.1.6 / b7f49823e00725ae1820b190f866794819bfed56.
+
+Repairs
+- Claimed Tidewake and Eastwatch local quest rewards now remove only the completed tracked quest. Failed writes restore quest, tracking, gold and items. Legacy completed local quest tracking clears on successful load; active quest tracking remains unchanged.
+- Regional requests resolve the map/route destination by authored region ID, including exact local recovery station markers, rather than matching translated or abbreviated place names. Baseline reproduced wrong/missing destination for The Pilgrim's Record, Oathkeeper's Message, A Light in the Hollow and The Last Expedition. All four corrected; all 34 request types checked for accepted, active and reporting guidance.
+- No map layouts, creatures, battle stats, rewards, progression gate conditions or save schema changed.
+
+Verification
+- Chromium landscape mobile-size, actual engine and isolated disposable save fixtures: 34/34 regional requests accepted and completed through engine actions; 36 sites approached with actual collision checks; failed-save rollback, duplicate rewards, survey repeats, wild win/capture credit and local destination resolution passed.
+- 237/237 chapter steps across 18 chapters from Hollow Circuit through the Storm Guardian: actual collision-aware route/interaction checks, chapter brief/entry/report actions and correct/incorrect puzzle answers; trainer teams verified and victory flags simulated. 33 additional People of Ashfall, Trials of the Eternal Flame, Ignivar and Inner Sanctum steps checked separately; no failures.
+- 10/10 expansion areas: both northern and southern quest chains, clues, puzzle solutions, actual UI callbacks and final gold rewards passed on 9.1.6 (untouched logic).
+- 5/5 Tidewake and Eastwatch local quest chains accepted/completed, including A Living Collection, three herbs, Nature captures, five beacon steps, reward rollback for standard local quests, tracked completion cleared. Existing saved completed research track cleared, active courier track and progress preserved on real engine save/load. No uncaught browser errors in these scenarios.
+- Node syntax and git diff --check passed. Tests used isolated fixtures, not real player saves; bypassed some earlier prerequisites and simulated battle outcomes. Not a continuous story playthrough, physical Android/iPhone test, or Play Store release certification. Native packages unchanged.
+
