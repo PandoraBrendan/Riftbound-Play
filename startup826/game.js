@@ -20227,7 +20227,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.28';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.29';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -23635,7 +23635,7 @@ guideQuest972=function(){
  return auditQuest9127()
 };
 
-// 9.1.28 — regional render preparation. Only baked presentation data; map
+// 9.1.29 — regional render preparation. Only baked presentation data; map
 // collision, authored paths, NPCs, quest state and save locations stay live.
 // Generated from the 9.1.27 renderer/ground art with all source images loaded.
 const crossRows9128=["gggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggg","ggggggg--ggggggggggggggggggggggggggggggggg","ggggggg-----gggggggggggggggggggggggggggggg","ggggggggggg-gggggggggggggggggggggggggggggg","ggggggggggg-gggggggg--gggggggggggggggggggg","ggggggggggg-ggggggg----ggggggggg-ggggggggg","ggggggggggg-g-ggggg----ggggggggg-ggggggggg","ggggggg-ggg-g-ggggg----ggggggggg-ggggggggg","ggggggg-ggg-g-ggggg----ggggggggg-ggggggggg","ggggggg-ggg-g-ggggg----g-ggggggg-ggggggggg","ggggggg-ggg-g-g------------ggggg-ggggggggg","ggggggg-ggg-g--------------ggggg-ggggggggg","ggggggg-ggg-ggg------------ggggg-ggggggggg","gg----------------------------------------","g-----------------------------------------","g-----------------------------------------","gg----------------------------------------","gggggggggggg-gg------------gggggggg-gggggg","gggggggggggg-gg------------gggggggg-gggggg","gggggggggggg-gg------------gggggggg-gggggg","gggggggggggg-gggggg----gggggggggggg-gggggg","gggggggg-ggg-gggggg----ggggggggg-gg-gggggg","gggggggg-----gggggg----ggggggggg----gggggg","gggggggg-----gggggg----ggggggggg----gggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggg-ggggg----gggg-gggggggggggggg","ggggggggggggg---------------gggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg"];
@@ -23752,4 +23752,86 @@ restorePosition8558=function(v){
 
 // Protect every authored Taureling and directory name at runtime.
 if(window.TWLang9128){for(const a of all)window.TWLang9128.protect(a.name);for(const d of guidePlaces972.values())window.TWLang9128.protect(d.name)}
+// 9.1.29 — Verdant travelling-wave canopy trial.
+// Offline, pixel-grid displacement of the original tree art: leaves/clumps
+// have staggered local phases; the trunk and the authored foot anchors stay
+// still. Exactly one sprite draw replaces one existing sprite draw.
+// No per-tree canvas, frame readback, collision change or animation state
+// in saves. Native low-power batching and reduced-motion still use the
+// original static scenery. First-person test remains unchanged.
+const foliageFrames9129={
+ pine:[0,96,144],oakSmall:[288,96,144],oakGreen:[576,96,144],blossom:[864,96,144]
+};
+const foliageBaseKeys9129={
+ 'props/trees/pine':'pine','props/trees/oak_small':'oakSmall',
+ 'props/trees/oak_green':'oakGreen','props/trees/willow':'oakGreen',
+ 'props/trees/blossom':'blossom'
+};
+let foliageSheet9129=null,foliageWoodland9129=null,foliageSeen9129=-Infinity;
+function foliageAllowed9129(){
+ return vfActive806()&&!rbFloor813&&worldQuality!=='performance'&&
+ !(worldQuality==='auto'&&(worldTier===0||tvPerf))&&!weatherReduced829.matches;
+}
+function foliageFetch9129(path){
+ const im=new Image();im.decoding='async';
+ im.onload=()=>{lastPaint=-Infinity};
+ im.src=path;return im;
+}
+function foliageSource9129(o){
+ const base=foliageBaseKeys9129[o.asset];if(!base)return null;
+ // Exact original deterministic artwork choice, including its unscaled atlas
+ // rectangle, rather than substituting a different tree at each animation frame.
+ if(base==='oakGreen'&&o.asset==='props/trees/oak_green'||base==='oakSmall'){
+  const seed=livingHash900(Math.round(o.x*10),Math.round(o.y*10),902);
+  if((base==='oakGreen'?seed<.68:seed<.48)&&floraLoad901()?.naturalWidth)return 'woodland';
+ }
+ return base;
+}
+function foliagePhase9129(o,t){
+ const wind=weather==='Storm'||weather==='Wind';
+ const travelling=t*.70-o.x*.30-o.y*.09;
+ const gust=wind&&Math.sin(travelling)>-.15?1:0;
+ const rate=weather==='Storm'?10:weather==='Wind'?8:6;
+ const phase=((Math.floor(t*rate-o.x*.60-o.y*.18)%8)+8)%8;
+ return [phase,gust];
+}
+const foliagePropBase9129=vfProp806;
+vfProp806=function(q,o,t){
+ if(q!==g||!foliageBaseKeys9129[o.asset]||!foliageAllowed9129()||
+    !Number.isFinite(t)||!vfImages806[o.asset]?.naturalWidth)
+  return foliagePropBase9129(q,o,t);
+ foliageSeen9129=performance.now();
+ const k=foliageSource9129(o),wood=k==='woodland';
+ // Load only when the current camera first sees one of these tree types.
+ // Do not delay the forest's existing asset loader or map entry.
+ let im=wood?(foliageWoodland9129??=foliageFetch9129('verdant9129/woodland.png')):(foliageSheet9129??=foliageFetch9129('verdant9129/canopies.png'));
+ if(!im.complete||!im.naturalWidth)return foliagePropBase9129(q,o,t);
+ const [sx,sy]=o.scale_tiles||[1,1],w=sx*vfTX806,h=w*1.5,
+ x=o.x*vfTX806+(o.offset_px?.[0]||0)*vfTX806/64,
+ y=(o.y+.40)*vfTY806+(o.offset_px?.[1]||0)*vfTY806/64;
+ const [phase,gust]=foliagePhase9129(o,t);
+ // Atlas rectangles exactly match source art dimensions. Match the original
+ // rounded destination only when the original flora variant did so.
+ if(wood){
+  if(im.naturalWidth!==1248||im.naturalHeight!==1332)return foliagePropBase9129(q,o,t);
+  q.drawImage(im,(phase%4)*312,(gust*2+Math.floor(phase/4))*333,312,333,
+   Math.round(x-w/2),Math.round(y-h),Math.round(w),Math.round(h));
+ }else{
+  if(im.naturalWidth!==768||im.naturalHeight!==1152)return foliagePropBase9129(q,o,t);
+  const [row,sw,sh]=foliageFrames9129[k];
+  q.drawImage(im,phase*sw,row+gust*sh,sw,sh,x-w/2,y-h,w,h);
+ }
+};
+// Keep existing native TV band optimization, including all static trees on
+// its default profile. The opt-in HD/Full modes bypass those bands already.
+const foliageReleaseBase9129=drawWorld;
+drawWorld=function(t,moving){
+ const r=foliageReleaseBase9129(t,moving);
+ if((foliageSheet9129||foliageWoodland9129)&&performance.now()-foliageSeen9129>15000&&
+    (!vfActive806()||!foliageAllowed9129())){
+  foliageSheet9129=null;foliageWoodland9129=null;
+ }
+ return r;
+};
+
 })();
