@@ -4,7 +4,7 @@
   'use strict';
   const W=960,H=540, root=()=>document.getElementById('storyIntro810');
   const A={
-    gate:'story/Cinematic_Opening_01_Grand_Gate.png',sunset:'story/Cinematic_Opening_03_Tidewake_Sunset.png',dawn:'story/Cinematic_Opening_02_Dawn_Harbor.png',
+    actorAtlas:'story/intro-actors9121.png',gate:'story/Cinematic_Opening_01_Grand_Gate.png',sunset:'story/Cinematic_Opening_03_Tidewake_Sunset.png',dawn:'story/Cinematic_Opening_02_Dawn_Harbor.png',
     grassAtlas:'tide993grass/grass-light-atlas.png',grass:'verdant/terrain/grass.png',grass2:'verdant/terrain/grass_mixed.png',deep:'verdant/terrain/grass_deep.png',
     oak:'verdant/props/trees/oak_green.png',pine:'verdant/props/trees/pine.png',willow:'verdant/props/trees/willow.png',blossom:'verdant/props/trees/blossom.png',
     bush:'verdant/props/bushes/leafy.png',flowers:'verdant/props/bushes/yellow_flowers.png',rock:'verdant/props/rocks/moss_boulder.png',circle:'verdant/props/ruins/stone_circle.png',
@@ -19,10 +19,12 @@
     sylvarion:'remaster8569/sylvarion/walk.png',briarhart:'remaster8569/briarhart/walk.png'
   };
   const sceneNames=['A living world','The bonds of New Taured','A crystal and a promise','The art of discovery','A balance broken','A new beginning'];
+  const actorMeta9121={"male":{"maxH":156,"cells":[null,null,null,null,null,null,null,null,[556,278,86,146],[374,278,87,146],[2,428,87,142],[465,278,87,146],null,null,null,null,null,null,null,null,null,null,null,null,[184,428,85,142],[273,428,85,142],[93,428,87,142],[362,428,85,142],null,null,null,null]},"female":{"maxH":161,"cells":[null,null,null,null,null,null,null,null,[472,2,96,153],[270,2,97,153],[168,2,98,154],[371,2,97,153],null,null,null,null,null,null,null,null,null,null,null,null,[675,2,98,148],[777,2,97,148],[572,2,99,148],[878,2,97,148],null,null,null,null]},"rowan":{"maxH":275,"cells":[[2,2,162,272],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},"lewis":{"maxH":93,"cells":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},"researcher":{"maxH":148,"cells":[null,null,null,null,null,null,null,null,[646,278,90,144],[2,278,90,146],[740,278,90,144],[96,278,90,146],null,null,null,null,null,null,null,null,null,null,null,null,[834,278,88,144],[190,278,88,146],[926,278,88,144],[282,278,88,146],null,null,null,null]},"verdantle":{"maxH":32,"cells":[[799,736,21,32],[824,736,21,32],[849,736,21,32],[874,736,20,32],[187,772,20,31],[211,772,20,31],[898,736,20,32],[235,772,20,31],[511,772,30,29],[545,772,30,29],[579,772,29,29],[441,772,31,29],[612,772,29,29],[645,772,29,29],[760,772,29,28],[476,772,31,29],[683,736,25,32],[712,736,25,32],[741,736,25,32],[770,736,25,32],[41,772,26,31],[101,772,25,31],[130,772,25,31],[159,772,24,31],[652,736,27,32],[371,772,26,30],[340,772,27,30],[71,772,26,31],[793,772,24,28],[821,772,24,28],[849,772,24,28],[877,772,24,28]]},"budwhisk":{"maxH":40,"cells":[[451,428,38,40],[493,428,38,40],[535,428,38,40],[577,428,38,40],[619,428,38,40],[661,428,38,40],[703,428,38,40],[829,428,37,40],[187,574,42,38],[279,574,41,38],[233,574,42,38],[324,574,41,38],[140,617,41,37],[2,617,42,37],[185,617,41,37],[369,574,41,38],[2,574,36,39],[42,574,36,39],[82,574,36,39],[952,428,37,39],[870,428,37,40],[745,428,38,40],[911,428,37,40],[787,428,38,40],[676,574,38,38],[547,574,39,38],[459,574,40,38],[590,574,39,38],[230,617,39,37],[273,617,39,37],[316,617,39,37],[359,617,39,37]]},"brookip":{"maxH":35,"cells":[[655,658,27,35],[686,658,27,35],[717,658,27,35],[623,658,28,35],[444,736,31,32],[952,698,31,33],[584,736,30,32],[479,736,31,32],[117,698,39,33],[160,698,39,33],[90,736,39,32],[2,736,40,32],[819,658,36,34],[859,658,36,34],[899,658,36,34],[371,698,36,33],[133,736,36,32],[878,698,33,33],[330,736,34,32],[213,736,35,32],[531,698,35,33],[570,698,35,33],[609,698,35,33],[648,698,35,33],[939,658,36,34],[979,658,36,34],[411,698,36,33],[289,698,37,33],[726,698,34,33],[915,698,33,33],[368,736,34,32],[406,736,34,32]]},"acornip":{"maxH":39,"cells":[[887,574,26,38],[917,574,26,38],[617,617,26,37],[947,574,26,38],[555,617,27,37],[647,617,26,37],[977,574,26,38],[856,574,27,38],[687,698,35,33],[451,698,36,33],[330,698,37,33],[778,658,37,34],[953,617,36,36],[871,617,37,36],[912,617,37,36],[829,617,38,36],[514,658,33,35],[362,658,34,35],[764,698,34,33],[802,698,34,33],[41,658,33,36],[78,658,33,36],[115,658,33,36],[400,658,34,35],[226,658,30,36],[588,658,31,35],[484,617,33,37],[551,658,33,35],[122,574,29,39],[756,574,30,38],[521,617,30,37],[790,574,30,38]]},"cloudskip":{"maxH":32,"cells":[null,null,null,null,null,null,null,null,null,null,null,null,[300,772,36,30],[905,772,37,27],[678,772,37,28],[259,772,37,30],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},"bramblehop":{"maxH":39,"cells":[[677,617,26,37],[292,658,27,36],[748,658,26,35],[707,617,26,37],[155,574,28,39],[824,574,28,38],[260,658,28,36],[586,617,27,37],[203,698,39,33],[46,736,40,32],[922,736,40,31],[246,698,39,33],[173,736,36,32],[401,772,36,29],[719,772,37,28],[966,736,37,31],[152,658,33,36],[80,698,33,34],[438,658,34,35],[189,658,33,36],[476,658,34,35],[840,698,34,33],[252,736,35,32],[42,698,34,34],[2,658,35,36],[2,698,36,34],[2,772,35,31],[323,658,35,35],[718,574,34,38],[491,698,36,33],[291,736,35,32],[445,617,35,37]]},"sylvarion":{"maxH":42,"cells":[null,null,null,null,null,null,null,null,null,null,null,null,[633,574,39,38],[402,617,39,37],[503,574,40,38],[414,574,41,38],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},"briarhart":{"maxH":38,"cells":[null,null,null,null,null,null,null,null,[48,617,42,37],[94,617,42,37],[737,617,42,36],[783,617,42,36],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},"brookip:prismatic":{"maxH":35,"cells":[null,null,null,null,[514,736,31,32],[987,698,31,33],[618,736,30,32],[549,736,31,32],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}};
   const img=new Map(), bounds=new Map(), backs=new Map();let canvas=null,q=null,raf=0,active=false,scene=0,elapsed=0,last=0,lastPaint=-100,copy='',next=null,auto=true,revealed=0,duration=14000,lastPercent=-1,failed=false,textSkip=false;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const ready=(id)=>{let a=img.get(id);return a?.complete&&a.naturalWidth?a:null};
-  function load(id){if(img.has(id))return img.get(id);const im=new Image();img.set(id,im);im.decoding='async';im.onload=()=>{backs.clear();lastPaint=-100};im.src=A[id];return im}
+  function loadRaw9121(id){if(img.has(id))return img.get(id);const im=new Image();img.set(id,im);im.decoding='async';im.onload=()=>{backs.clear();lastPaint=-100};im.onerror=()=>{lastPaint=-100};im.src=A[id];return im}
+  function load(id){return loadRaw9121(actorMeta9121[id]?'actorAtlas':id)}
   const assetsByScene=[
     ['gate','grassAtlas','grass','grass2','deep','oak','pine','willow','bush','flowers','rock','verdantle','budwhisk','brookip','cloudskip','acornip'],
     ['town','guild','blue','red','oak','blossom','bush','flowers','fountain','fountain1','fountain2','fountain3','male','female','rowan','verdantle','budwhisk','brookip','bramblehop'],
@@ -58,25 +60,22 @@
     if(i===0||i===2)meadow(g);else if(i===1)town(g);else if(i===3)lab(g);else if(i===4){meadow(g,true);prop(g,'circle',480,255,250);shade(g,'#24183e60','#100c2290');vignette(g)}else {g.fillStyle='#12324b';g.fillRect(0,0,W,H);cover(g,'dawn');}
     backs.set(i,c);return c
   }
-  // Bake the demonstrated variant into pixel data once. Canvas filter is not
-  // implemented consistently on mobile Safari, so do not rely on it.
-  function prismPixels(data){
-    for(let i=0;i<data.length;i+=4){
-      if(!data[i+3])continue;
-      const r=data[i]/255,g=data[i+1]/255,b=data[i+2]/255,max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;
-      if(delta<.045)continue; // retain neutral outlines/highlights
-      let h=max===r?((g-b)/delta)%6:max===g?(b-r)/delta+2:(r-g)/delta+4;
-      h=((h+58/60)%6+6)%6;
-      const sat=Math.min(1,delta/max*1.15),c=max*sat,x=c*(1-Math.abs(h%2-1)),m=max-c;
-      const rgb=h<1?[c,x,0]:h<2?[x,c,0]:h<3?[0,c,x]:h<4?[0,x,c]:h<5?[x,0,c]:[c,0,x];
-      data[i]=Math.round((rgb[0]+m)*255);data[i+1]=Math.round((rgb[1]+m)*255);data[i+2]=Math.round((rgb[2]+m)*255);
-    }
+  // The sprite alpha bounds and Prismatic pixels are baked offline. File-origin
+  // WebViews can draw sprites but forbid canvas readback (getImageData).
+  // Keep this path draw-only; never make character visibility depend on readback.
+  function frameData(id,prism=false,index=0){
+    const key=prism?id+':prismatic':id,spec=actorMeta9121[key]||actorMeta9121[id],atlas=ready('actorAtlas');
+    if(atlas&&spec?.cells[index]){if(!bounds.has(key))bounds.set(key,{im:atlas,cells:spec.cells,maxH:spec.maxH});return bounds.get(key)}
+    const pending=img.get('actorAtlas');if(pending&&!pending.complete)return null;
+    // If a damaged/missing atlas ever occurs, source sheets can still be drawn
+    // without pixel inspection. A full cell is preferable to an invisible actor.
+    const source=loadRaw9121(id);if(!source.complete||!source.naturalWidth)return null;
+    const fallback='fallback:'+id;if(bounds.has(fallback))return bounds.get(fallback);
+    const cw=Math.floor(source.width/4),ch=Math.floor(source.height/8);if(!cw||!ch)return null;
+    const cells=[];for(let r=0;r<8;r++)for(let f=0;f<4;f++)cells.push([f*cw,r*ch,cw,ch]);
+    const value={im:source,cells,maxH:ch};bounds.set(fallback,value);return value
   }
-  function frameData(id,prism=false){const im=ready(id);if(!im)return null;const key=prism?id+':prismatic':id;if(bounds.has(key))return bounds.get(key);let cw=Math.floor(im.width/4),ch=Math.floor(im.height/8);const c=document.createElement('canvas');c.width=im.width;c.height=im.height;let g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);let data,pixels;
-    try{pixels=g.getImageData(0,0,c.width,c.height);data=pixels.data;if(prism){prismPixels(data);g.putImageData(pixels,0,0)}}catch(e){return null}
-    const cells=[];let maxH=1;for(let r=0;r<8;r++)for(let f=0;f<4;f++){let l=cw,t=ch,rr=0,bb=0;for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){if(data[4*((r*ch+y)*c.width+f*cw+x)+3]>24){l=Math.min(l,x);rr=Math.max(rr,x+1);t=Math.min(t,y);bb=Math.max(bb,y+1)}}if(rr<=l||bb<=t){l=0;t=0;rr=cw;bb=ch}maxH=Math.max(maxH,bb-t);cells.push([f*cw+l,r*ch+t,rr-l,bb-t])}const painted=prism?c:im;if(!prism)c.width=c.height=0;const value={im:painted,cells,maxH};bounds.set(key,value);return value
-  }
-  function actor(id,x,y,height,dir=0,frame=0,bob=0,alpha=1,prism=false){const d=frameData(id,prism);if(!d||alpha<=0)return;const facing=(dir%8+8)%8,row=id==='researcher'?[4,3,2,1,0,7,6,5][facing]:['male','female','rowan','lewis'].includes(id)?facing:[1,7,3,5,0,4,2,6][facing];let [sx,sy,sw,sh]=d.cells[row*4+(Math.floor(frame)%4+4)%4],scale=height/d.maxH,dw=Math.max(1,Math.round(sw*scale)),dh=Math.max(1,Math.round(sh*scale));
+  function actor(id,x,y,height,dir=0,frame=0,bob=0,alpha=1,prism=false){if(alpha<=0)return;const facing=(dir%8+8)%8,row=id==='researcher'?[4,3,2,1,0,7,6,5][facing]:['male','female','rowan','lewis'].includes(id)?facing:[1,7,3,5,0,4,2,6][facing],index=row*4+(Math.floor(frame)%4+4)%4,d=frameData(id,prism,index);if(!d)return;let [sx,sy,sw,sh]=d.cells[index],scale=height/d.maxH,dw=Math.max(1,Math.round(sw*scale)),dh=Math.max(1,Math.round(sh*scale));
     q.save();q.globalAlpha=alpha;q.fillStyle='#1e2c2460';q.beginPath();q.ellipse(Math.round(x),Math.round(y+1),Math.max(8,dw*.36),Math.max(3,dw*.12),0,0,Math.PI*2);q.fill();
     q.drawImage(d.im,sx,sy,sw,sh,Math.round(x-dw/2),Math.round(y-dh-bob),dw,dh);q.restore();
   }
