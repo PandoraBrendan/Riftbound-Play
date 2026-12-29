@@ -1,0 +1,13 @@
+Taurewild 9.1.16 – Crimson Depths collision and service passage
+Parent: 9.1.15 decc45a45ec2b91b05647f123a8fa4e09b99801e
+
+Cause: two full gallery collision barriers were authored in rows 10 and 21, with central resonance/cooling gates, but omitted from the older baked terrain. The floor appeared traversable on either side of those gates. This is the barrier beside the Upper gallery healer and the Ember Ascendant service passage in the reported screenshot.
+
+Fix: use existing native stone wall/paver artwork to paint both crosswalls on the cached terrain and map. Keep the original central gates and all existing walls, hazards and actors. Once the existing upper resonance gate is restored, enable an additional, paved 5-cell eastern cut-through (x30–34, row10) beside the healer leading to the service portal. This cannot bypass the gate puzzle or Ember Ascendant quest requirements. Same rendered surface count; one terrain composite cached for the active cavern state (rebuilt only if the resonance gate changes), not per-frame rendering.
+
+Verification in actual browser engine (390×844 portrait and 568×320 landscape):
+- 26,320 quarter-tile collision samples in each locked and unlocked state (52,640 per layout): all original locked collisions identical; exactly 80 newly walkable samples in five eastern cells after gate unlock, zero newly blocked samples. Lava, central gate logic, actors and other barriers unchanged.
+- Actual movement stops against closed wall; after unlocking passes from (31,9) to (31,11), then along the route and through the automatic service entrance.
+- Verified actual Enter Ember Ascendant dialogue/button from the approach, entry flag, next objective and return exit to walkable (36,11).
+- Corrected graphics cached and state switched correctly; no blank terrain or page errors. Both viewports show the paved corridor and visible stone walls. 
+- Existing save format and quest IDs unchanged. No physical phone test or broader campaign pass in this change.

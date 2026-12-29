@@ -7998,10 +7998,48 @@ const cdAmbient8596=[cdActor8596('miner','Eilidh · Mineral collector',13,30,{ge
 const cdStory8596=cdSteps8596.filter(s=>s.x!==undefined).map(s=>cdActor8596(s.id,s.name,s.x,s.y,{step:s,object:s.object,gender:s.gender||'male',cloudRole8546:s.role}));
 const cdProps8596=[["crystal",6,27,96,0.85],["crystal",39,28,96,0.85],["crystal",6,15,96,0.85],["crystal",40,13,96,0.85],["crystal",13,4,96,0.85],["crystal",35,4,96,0.85],["brazier",19,30,40,0.32],["cart",35,19,72,0.48]];
 function cdActors8596(){let s=cdSteps8596[cdStage8596()];return [cdExit8596,cdCache8596,...cdHealers8596,...cdAmbient8596,...cdStory8596.filter(o=>(!o.step.team||o.step===s)&&(!['witness','key'].includes(o.step.id)||!cdState8596()[o.step.id])&&(o.step.id!=='guide'||o.step===s)&&(o.step.id!=='heartstone'||o.step===s||cdState8596().heartstone))];}
-function cdCell8596(x,y){return cdRows8596[Math.round(y)]?.[Math.round(x)]||'.';}
+// V9.1.16: render the two load-bearing gallery walls that were hidden by the
+// old baked ground image. Once the existing resonance gate is opened, an
+// eastern service cut-through beside the upper healer becomes walkable too.
+const cdWallOriginal9116=cdRows8596[10];
+const cdWallOpen9116=cdWallOriginal9116.slice(0,30)+'ttttt'+cdWallOriginal9116.slice(35);
+function cdSyncWalls9116(){
+ const open=!!cdState8596().gate;
+ cdRows8596[10]=open?cdWallOpen9116:cdWallOriginal9116;
+ return open;
+}
+function cdCell8596(x,y){if(Math.round(y)===10)cdSyncWalls9116();return cdRows8596[Math.round(y)]?.[Math.round(x)]||'.';}
 function cdOpen8596(x,y){let k=cdCell8596(x,y);if(!'ftujab'.includes(k)||k==='a'&&!cdState8596().vent||k==='b'&&!cdState8596().gate)return false;if(cdProps8596.some(o=>Math.hypot(x-o[1],y-o[2])<o[4]))return false;return !cdActors8596().some(o=>!floorControl8601(o)&&Math.hypot(x-o.x,y-o.y)<.48);}
 function cdNear8596(){let x=p.x-caveO843-cdX8596,y=p.y-caveO843-cdY8596;return cdActors8596().filter(o=>Math.hypot(x-o.x,y-o.y)<1.55).sort((a,b)=>Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0]||null;}
-const cdImages8596={};function cdImg8596(n){if(!cdImages8596[n]){let im=new Image();im.src='crimson8596/'+n+'.png';cdImages8596[n]=im;}return cdImages8596[n];}
+const cdImages8596={};let cdTerrainCache9116=null;
+function cdImg8596(n){
+ if(!cdImages8596[n]){let im=new Image();im.src='crimson8596/'+n+'.png';cdImages8596[n]=im;}
+ const im=cdImages8596[n];
+ if(n!=='terrain'||!cdActive8596())return im;
+ const open=cdSyncWalls9116();
+ if(!im.complete||!im.naturalWidth)return im;
+ if(cdTerrainCache9116?.open===open)return cdTerrainCache9116.canvas;
+ // Cache one terrain image per active state, not a new surface per frame.
+ // Reuse the cavern's own existing carved wall and paver pixels.
+ const canvas=document.createElement('canvas');canvas.width=im.naturalWidth;canvas.height=im.naturalHeight;
+ const q=canvas.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(im,0,0);
+ for(const y of [10,21]){
+  for(let x=3;x<44;x++){
+   const k=cdRows8596[y][x];
+   if(k==='r'){let sx=35+(x%3);q.drawImage(im,sx*48,6*40,48,40,x*48,y*40,48,40);}
+  }
+ }
+ if(open){
+  // Paving leads through the visible cut-through; no wall art is painted
+  // in the walkable cells. Existing lava and central puzzle gates remain.
+  for(let y=8;y<=11;y++)for(let x=30;x<=(y===11?36:34);x++)q.drawImage(im,22*48,8*40,48,40,x*48,y*40,48,40);
+ }
+ // Central openings are always paved: the gate animation/collision controls
+ // whether they are actually traversable. Avoid painting any false wall.
+ for(const y of [10,21])for(let x=22;x<=24;x++)q.drawImage(im,22*48,8*40,48,40,x*48,y*40,48,40);
+ Object.defineProperties(canvas,{complete:{value:true},naturalWidth:{value:canvas.width},naturalHeight:{value:canvas.height}});
+ cdTerrainCache9116={open,canvas};return canvas;
+}
 function cdPreload8596(){ashRegionalPreload8597();for(let n of ['terrain','cart','support','crystal'])cdImg8596(n);for(let i=1;i<=4;i++){emberImg8527('ember_pool_f0'+i+'.png');emberImg8527('lit_fire_brazier_f0'+i+'.png');emberImg8527('heat_channel_receiver_active_f0'+i+'.png');}}
 function cdWarp8596(x,y){dungeonWarp91(caveO843+cdX8596+x,caveO843+cdY8596+y);trail827=[];encounterGrace=4;}
 function cdEnter8596(){if(cdStage8596()<1||!awActive8592()||awNear8592()!==cdPortal8596||mode!=='world'||area840)return false;cdState8596().entry=true;cdPreload8596();close();cdWarp8596(23,30);setMusicScene('world');roadSave843('Entered Crimson Depths.');return true;}
@@ -8035,7 +8073,7 @@ function cdRender8596(t,moving){nameplates=[];g.fillStyle='#171418';g.fillRect(0
 let actors=cdProps8596.map(o=>({x:o[1],y:o[2],prop:o}));actors.push(...cdActors8596());for(let o of cdWild8596)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-cdX8596,y:o.y-caveO843-cdY8596,wild:true});actors.push({x:p.x-caveO843-cdX8596,y:p.y-caveO843-cdY8596,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-cdX8596,y:pet.y-caveO843-cdY8596,pet:true});for(let o of actors.sort(actorDepth8601)){if(!visible(o.x,o.y))continue;let x=o.x*48,y=o.y*40;if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.prop){let [n,,,w]=o.prop;if(n==='brazier')emberDraw8527(g,emberFrame8527('lit_fire_brazier_f01.png',t),x-w/2,y-66,w,68);else if(n.startsWith('shelter'))cdDraw8596(n,x-w/2,y-w-10,w,w+12);else cdDraw8596(n,x-w/2,y-w+7,w,w);continue;}if(o.object==='cart')cdDraw8596('cart',x-36,y-65,72,72);else if(o.object==='exit'){if(!mainGatePaint978(g,(o.id===eaPortal8601.id?'ascendant':'crimson'),x,y+14,144,128))cdDraw8596('support',x-72,y-130,144,144);}else if(floorControl8601(o)){ashRegionalDraw8597(cdState8596()[o.step.id]?'rune_on':'rune',x-24,y-20,48,40);continue;}else if(['vent','pump','gate'].includes(o.object))ashRegionalBottom8597('mine_control',x,y,48);else if(o.object==='altar')ashRegionalBottom8597('relic',x,y,80);else if(o.object==='boss')monster(g,rosterTeam844(o.step.team)[0][0],x,y,1.35,1,t*2,false,false,0);else if(o.object==='heal')labBottom8557('04_Research_Equipment/healing_station_powered',x,y,64);else{casualDraw8603(g,o,x,y,caveO843+cdX8596,caveO843+cdY8596);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+cdX8596)*48,(o.y+caveO843+cdY8596)*40-(casualRowan8618(o)?86:80),o.name,'#ffe1b0',12);}
 g.restore();g.save();g.fillStyle='rgba(80,24,35,.07)';g.fillRect(0,0,W,H);g.fillStyle='#e99880';g.globalAlpha=.42;for(let i=0;i<(ashLowEffects8598()?11:tvPerf?22:65);i++){let x=(rand(i,8596)*W+t*(12+i%9))%W,y=(H+rand(i,8596)*H-t*(3+i%3)%H)%H;g.fillRect(x,y,2.5,1.2);}g.restore();}
 skyRender8536=function(t,moving){return cdActive8596()?cdRender8596(t,moving):cdBase8596.render(t,moving);};
-function cdMap8596(q,w,h){let k=Math.min((w-12)/cdW8596,(h-22)/cdH8596),ox=(w-cdW8596*k)/2,oy=17;ashMapBase8598(q,'cd',w,h,Number(!!cdState8596().vent)+2*Number(!!cdState8596().gate),q=>{q.fillStyle='#211c23';q.fillRect(0,0,w,h);for(let y=0;y<cdH8596;y++)for(let x=0;x<cdW8596;x++){let c=cdRows8596[y][x];if(c==='.')continue;q.fillStyle=({r:'#4a393b',l:'#d95b30',t:'#ac8b70',u:'#ac8b70',j:'#ac8b70',f:'#80614e',a:cdState8596().vent?'#80614e':'#e0ab60',b:cdState8596().gate?'#80614e':'#e0ab60'})[c];q.fillRect(ox+x*k,oy+y*k,k+.15,k+.15);}});for(let o of cdHealers8596)E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,2,2,'#92e6aa');let o=cdTarget8596();if(o)E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,4,4,'#ffe185');E(q,ox+(p.x-caveO843-cdX8596+.5)*k,oy+(p.y-caveO843-cdY8596+.5)*k,4,4,'#ff9a66');q.fillStyle='#ffe5bf';q.font='bold 11px system-ui';q.textAlign='center';q.fillText('ASHFALL · CRIMSON DEPTHS',w/2,12);}
+function cdMap8596(q,w,h){cdSyncWalls9116();let k=Math.min((w-12)/cdW8596,(h-22)/cdH8596),ox=(w-cdW8596*k)/2,oy=17;ashMapBase8598(q,'cd',w,h,Number(!!cdState8596().vent)+2*Number(!!cdState8596().gate),q=>{q.fillStyle='#211c23';q.fillRect(0,0,w,h);for(let y=0;y<cdH8596;y++)for(let x=0;x<cdW8596;x++){let c=cdRows8596[y][x];if(c==='.')continue;q.fillStyle=({r:'#4a393b',l:'#d95b30',t:'#ac8b70',u:'#ac8b70',j:'#ac8b70',f:'#80614e',a:cdState8596().vent?'#80614e':'#e0ab60',b:cdState8596().gate?'#80614e':'#e0ab60'})[c];q.fillRect(ox+x*k,oy+y*k,k+.15,k+.15);}});for(let o of cdHealers8596)E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,2,2,'#92e6aa');let o=cdTarget8596();if(o)E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,4,4,'#ffe185');E(q,ox+(p.x-caveO843-cdX8596+.5)*k,oy+(p.y-caveO843-cdY8596+.5)*k,4,4,'#ff9a66');q.fillStyle='#ffe5bf';q.font='bold 11px system-ui';q.textAlign='center';q.fillText('ASHFALL · CRIMSON DEPTHS',w/2,12);}
 skyMap8536=function(q,w,h){return cdActive8596()?cdMap8596(q,w,h):cdBase8596.map(q,w,h);};
 open=function(k){if(k==='map'&&cdActive8596()){let el=questPanel('Crimson Depths','Crystal galleries · Cooling gate · Relic chamber'),c=document.createElement('canvas');c.width=660;c.height=520;c.style.cssText='width:min(100%,660px);height:auto;display:block;margin:auto';cdMap8596(c.getContext('2d'),660,520);el.append(c);qButton(el,'Close',close);tvEnsure();return;}return cdBase8596.open(k);};
 skyPreload8536=function(){cdBase8596.preload();if(cdStage8596()>=1)cdPreload8596();};handoffReady8552=function(){if(cdActive8596()){cdPreload8596();return cdImg8596('terrain').complete&&cdImg8596('terrain').naturalWidth>0;}return cdBase8596.handoff();};
@@ -19886,12 +19924,12 @@ function backupCheck929(raw){
 function backupPack929(n,copyRaw=null){
  const raw=copyRaw===null?localStorage.getItem(slotKey(n)):copyRaw;if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.1.15',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.1.16',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96','9.0.97','9.0.98','9.0.99','9.1.0','9.1.1','9.1.2','9.1.3','9.1.4','9.1.5','9.1.6','9.1.7','9.1.8','9.1.9','9.1.10','9.1.11','9.1.12','9.1.13','9.1.14','9.1.15'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96','9.0.97','9.0.98','9.0.99','9.1.0','9.1.1','9.1.2','9.1.3','9.1.4','9.1.5','9.1.6','9.1.7','9.1.8','9.1.9','9.1.10','9.1.11','9.1.12','9.1.13','9.1.14','9.1.15','9.1.16'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -20148,7 +20186,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.15';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.16';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
