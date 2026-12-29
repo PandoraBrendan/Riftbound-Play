@@ -20547,7 +20547,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.42';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.43';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -25282,5 +25282,26 @@ function stormWatchMap9141(q,w,k,ox,oy){
  q.restore()
 }
 
+
+// 9.1.43 — Curated Critterdex presentation order (not species identity).
+const dexOrder9143=Object.freeze(["0-0","0-1","0-2","1-0","1-1","1-2","2-0","2-1","2-2","237-0","222-0","222-1","8-0","8-1","8-2","6-0","6-1","200-0","200-1","200-2","224-0","224-1","224-2","5-0","5-1","5-2","226-0","229-0","229-1","229-2","205-0","205-1","205-2","225-0","225-1","225-2","s-pebbipeep","115-1","221-0","221-1","221-2","307-0","307-1","307-2","201-0","201-1","201-2","12-0","12-1","12-2","231-0","231-1","220-0","220-1","220-2","9-0","9-1","9-2","232-0","232-1","232-2","228-0","228-1","228-2","3-0","3-1","3-2","202-0","202-1","202-2","24-0","24-1","24-2","19-0","19-1","234-0","234-1","234-2","20-0","20-1","7-0","7-1","7-2","23-0","23-1","23-2","206-0","206-1","s-brambledillo","s-pearlash","336-0","336-1","s-cairndillo","11-0","11-1","11-2","203-0","203-1","203-2","16-0","16-1","16-2","233-0","233-1","223-0","223-1","s-tiderend","s-mosswhorl","27-0","27-1","27-2","334-0","334-1","204-0","204-1","204-2","330-0","330-1","s-geodegg","331-0","331-1","308-0","308-1","308-2","335-0","335-1","207-0","207-1","207-2","337-0","337-1","s-bloomwhorl","235-0","332-0","332-1","s-brinespire","333-0","333-1","227-0","227-1","227-2","30-0","30-1","30-2","s-wraithveil","s-cragjaw","s-reefclaw","10-0","10-1","10-2","230-0","230-1","14-0","14-1","14-2","28-0","28-1","28-2","s-duskovum","s-ammonyx","15-0","15-1","15-2","208-0","208-1","208-2","s-fenjaw","13-0","13-1","13-2","26-0","26-1","26-2","25-0","25-1","25-2","s-gloamshell","22-0","22-1","22-2","21-0","21-1","21-2","s-dameguardo","18-0","18-1","18-2","s-umbroll","309-0","309-1","309-2","309-3","s-solstar","306-0","302-0","29-0","29-1","29-2","4-0","4-1","4-2","301-0","17-0","17-1","17-2","303-0","209-0","209-1","209-2","304-0","s-puffgeist","313-0","313-1","311-0","311-1","305-0","310-0","310-1","s-nullstar","312-0","312-1","314-0","314-1","m6","m7","m5","m2","m1","m8","m0","m9","m3","m4"]);
+function reorderDex9143(){
+ const registry=new Map(dexRoster831.map(a=>[a.id,a])), seen=new Set();
+ const regular=[],special=[],guardians=[];
+ const place=id=>{
+  const a=registry.get(id);if(!a||seen.has(id))return;
+  seen.add(id);
+  (guardianSeal815(id)?guardians:a.myth?special:regular).push(a);
+ };
+ for(const id of dexOrder9143)place(id);
+ for(const a of dexRoster831)place(a.id);
+ const ordered=[...regular,...special,...guardians];
+ // Only the display list and displayed numbering change. Caught/seen,
+ // party, storage, multiplayer and evolution use stable IDs instead.
+ dexRoster831.splice(0,dexRoster831.length,...ordered);
+ for(const id of Object.keys(dexNumbers831))delete dexNumbers831[id];
+ dexRoster831.forEach((a,index)=>dexNumbers831[a.id]=index+1);
+}
+reorderDex9143();
 
 })();
