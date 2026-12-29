@@ -1037,9 +1037,9 @@ function trainerGold918(e,w,alreadyWon){
 function dmg(a,e,power,type,boost=1){let aa=statsFor(a),ee=statsFor(e);let n=Math.max(2,Math.round((aa.atk*power-ee.def*.45)*effAgainst(type,species(e))*weatherBoost(type)*boost*(.91+Math.random()*.18)));return trainerDamage918(n,a,e,type,boost)}
 function attack(i){let b=battle,c=party[lead];if(!b||b.anim||!c||i>=0&&!c.pp[i]||i<0&&moveDefs(c).some((m,j)=>m.power&&c.pp[j]>0))return;if(c.id==='m6'){if(!(c.treatTurns>0)){say('Luna ignores you. She wants a treat!');animate('focus',.8,'Neutral',0,afterAttack834);return}c.treatTurns--;}let m=i<0?struggle852:moveDefs(c)[i];if(!m)return;let target=m.target==='ally'?b.chosen852:c;b.chosen852=null;if(m.target==='ally'&&!targetOK852(m,target)){say('That companion is no longer an eligible target.');afterAttack834();return;}if(i>=0)c.pp[i]--;b.action852={m,actor:c,target:m.power?b.enemy:target};if(!m.power){say(species(c).name+' used '+m.name+'!');animate('focus',.7,m.type,0,afterAttack834);return}let n=dmg(c,b.enemy,m.power,m.type,boostTake852(c)),armor=b.enemy.id==='m7'&&b.phase<3&&!b.exhausted;if(armor)n=Math.max(2,Math.round(n*(b.phase===1?.65:.8)));b.boost=1;bars();say(species(c).name+' used '+m.name+'!'+(effAgainst(m.type,species(b.enemy))>=1.5?' Super effective!':'')+(armor?' Violet’s crystal armour absorbs part of the blow.':''));animate('attack',m.power>=1.75?1.65:.85,m.type,n,()=>{if(b.enemy.hp<=0){if(b.w.myth&&b.phase<3){b.phase++;b.enemy.hp=Math.round(b.max*(b.phase===2?.8:.62));bars();say('The guardian awakens phase '+b.phase+'! Its power increases.');sfx('signature');afterAttack834()}else if(b.w.myth){if(exclusive922(b.enemy.id)){win(false);return}b.enemy.hp=1;bars();say('The ancient is exhausted! Capture now, or strike again to earn training XP without capturing it.');if(b.exhausted){win(false)}else{b.exhausted=true;menu()}}else win(false)}else afterAttack834()},m.power>=1.75)}
 function victoryFinish(){save(true);bars();battle.results825=true;animate('victory',battle.capture827?7.35:4.65,'Neutral',0,exitBattle);}
-function win(captured){let huntCaptured9135=false,storedCapture=false,b=battle,c=party[lead],e=b.enemy,w=b.w;if(w.trainer){let earned=teamAward848(e,w);if(b.teamIndex+1<w.team.length){b.teamIndex++;let next=w.team[b.teamIndex];b.enemy=create(next[0],next[1]);testArt(b.enemy.id,'front');b.max=b.enemy.hp;b.boost=1;bars();say(w.trainer.name+' sends out '+(w.order8540?'Rift-afflicted ':'')+species(b.enemy).name+'!'+earned);menu();return}let alreadyWon=trainerWins.has(w.trainer.id);if(!w.corrupt832)trainerWins.add(w.trainer.id);if(w.trainer.id==='side_niall')sideAdvance(sideQuests.find(q=>q.id==='side_niall'),a=>a.n=1);if(w.replay9135)pgReplayRecord9135(b);coins+=trainerGold918(e,w,alreadyWon);say(w.corrupt832?'The corruption disperses. '+earned:w.crimsonSentinel?'The Crimson Sentinel yields. '+earned:'Trainer victory! '+w.trainer.name+' was defeated. '+earned);victoryFinish();return}if(w.reef&&!captured){let a=reefState();a.wins??=[];if(!a.wins.includes(w.reef))a.wins.push(w.reef);w.removed=true;}if(!tiActive809()){if(!captured){sideBattle(false,w,e);qevent('win');if(species(e).type==='Flame')qevent('storm')}}if(captured){b.capture827={id:e.id,level:e.lv,first:!caught.has(e.id),storage:party.length>=6};if(w.myth){bosses.add(w.id);w.removed=true} else w.respawn=25;let clone=create(e.id,e.lv,prism874(e));storedCapture=storeCapture86(clone);caught.add(e.id);recordCreature84(e.id,e.lv,'Capture');if(!tiActive809()){huntCaptured9135=fieldHuntRecord9135(b);sideBattle(true,w,e);qevent('catch')}}else{w.respawn=w.myth?30:w.riverMax8521?12:18}coins+=w.myth?160:20+e.lv*3;let xp=battleXP831(c,e,w,captured);let text=teamAward848(e,w,captured);say((captured?'Captured '+species(e).name+'!':'Victory over '+species(e).name+'!')+(captured&&!w.myth&&!tiActive809()&&b.capture827?.first?' New species XP bonus!':'')+(storedCapture?' Sent to Taureling storage (party full).':'')+(huntCaptured9135?' Research hunt complete! Return to the researcher.':'')+' '+text);victoryFinish()}
+function win(captured){let huntCaptured9135=false,storedCapture=false,b=battle,c=party[lead],e=b.enemy,w=b.w;if(w.trainer){let earned=teamAward848(e,w);if(b.teamIndex+1<w.team.length){b.teamIndex++;let next=w.team[b.teamIndex];b.enemy=create(next[0],next[1]);testArt(b.enemy.id,'front');b.max=b.enemy.hp;b.boost=1;bars();say(w.trainer.name+' sends out '+(w.order8540?'Rift-afflicted ':'')+species(b.enemy).name+'!'+earned);menu();return}let alreadyWon=trainerWins.has(w.trainer.id);if(!w.corrupt832)trainerWins.add(w.trainer.id);if(w.trainer.id==='side_niall')sideAdvance(sideQuests.find(q=>q.id==='side_niall'),a=>a.n=1);if(w.replay9135)pgReplayRecord9135(b);coins+=trainerGold918(e,w,alreadyWon);say(w.corrupt832?'The corruption disperses. '+earned:w.crimsonSentinel?'The Crimson Sentinel yields. '+earned:'Trainer victory! '+w.trainer.name+' was defeated. '+earned);victoryFinish();return}if(w.reef&&!captured){let a=reefState();a.wins??=[];if(!a.wins.includes(w.reef))a.wins.push(w.reef);w.removed=true;}if(!tiActive809()){if(!captured){sideBattle(false,w,e);qevent('win');if(species(e).type==='Flame')qevent('storm')}}if(captured){b.capture827={id:e.id,level:e.lv,first:!caught.has(e.id),storage:party.length>=6};if(w.myth){bosses.add(w.id);w.removed=true} else w.respawn=25;let clone=create(e.id,e.lv,prism874(e));storedCapture=storeCapture86(clone);caught.add(e.id);recordCreature84(e.id,e.lv,'Capture');if(!tiActive809()){huntCaptured9135=fieldHuntRecord9135(b);sideBattle(true,w,e);qevent('catch')}}else{w.respawn=w.myth?30:w.riverMax8521?12:18}if(w.wyrmGate9136)wyrmGateWin9136(b,captured);coins+=w.myth?160:20+e.lv*3;let xp=battleXP831(c,e,w,captured);let text=teamAward848(e,w,captured);say((captured?'Captured '+species(e).name+'!':'Victory over '+species(e).name+'!')+(captured&&!w.myth&&!tiActive809()&&b.capture827?.first?' New species XP bonus!':'')+(storedCapture?' Sent to Taureling storage (party full).':'')+(huntCaptured9135?' Research hunt complete! Return to the researcher.':'')+(w.wyrmGate9136&&wyrmGateCleared9136()?' The eastern trail to Wyrmfall Vale is now open.':'')+' '+text);victoryFinish()}
 function enemyTurn(){let b=battle,c=party[lead];if(!b)return;if(b.exhausted){say('The ancient can barely move. Now is your chance!');menu();return}let e=b.enemy,signature=false,type,n,m;if(b.w.myth){signature=(species(e).ultimate||b.phase>=2)&&Math.random()<(species(e).ultimate?.72:.45);type=species(e).ultimate?(Math.random()<.5?'Flame':'Stone'):Math.random()<.72?species(e).type:(species(e).secondary||'Neutral');m={name:signature?(species(e).ultimate&&type==='Stone'?'Obsidian Cataclysm':species(e).move):type==='Neutral'?'Quick Strike':type===species(e).secondary?secondaryMove836[type]:type+' Pulse',type,power:signature?1.5:.82,accuracy:signature?85:95,effect:'damage',chance:0,target:'enemy'};if(e.id==='m7'){signature=true;m={...violetMoves[Math.floor(Math.random()*(b.phase===3?4:3))],accuracy:85,effect:'damage',chance:0,target:'enemy'};}else if(e.id==='m6'){m={...lunaMoves[Math.floor(Math.random()*lunaMoves.length)],accuracy:90,effect:'damage',chance:0,target:'enemy'};}}else{let i=enemyChoice852(e);m=i<0?struggle852:moveDefs(e)[i];if(i>=0)e.pp[i]--;signature=m.power>=1.75;if(afflicted8542(b)){m=riftMove8542(m);signature=m.power>=1.75||!!m.rift8542;}}type=m.type;n=m.power?dmg(e,c,m.power,type,(b.w.myth?1+(b.phase-1)*.10:1)*boostTake852(e)):0;n=orderDamage8565(n,c,type,b);b.action852={m,actor:e,target:m.power?c:e};say(species(e).name+' used '+m.name+'!');animate('enemy',signature?1.4:.85,type,n,()=>{if(afflicted8542(b)&&e.hp<=0&&party.some(x=>x.hp>0)){win(false);return;}if(c.hp<=0){if(party.some(x=>x.hp>0)){b.turn=(b.turn||1)+1;requestNext8548(b);return;}if(b.w.storyRival810){finishRival810('loss');return;}defeatRecovery8547()}else{b.turn=(b.turn||1)+1;say('Choose your next move.');menu()}},signature)}
-function capture(k){let b=battle;if(!b||b.anim||!bag[k]||b.w.trainer)return;if(b.w.myth&&b.phase<3){say('The ancient is still too powerful. Defeat its first two phases before attempting capture.');return}bag[k]--;let r=b.enemy.hp/b.max,bonus={basic:.12,great:.36,ancient:.65}[k],rate=b.w.myth?(b.exhausted?bonus+.26:bonus*.65+(1-r)*.18):bonus+(1-r)*.75;let roll=Math.random(),chance=Math.min(.99,rate);b.captureSuccess=roll<chance;say('You threw a '+labels[k].toLowerCase()+'!');animate('capture',5.0,species(b.enemy).type,0,()=>{if(b.captureSuccess)win(true);else{say('The crystal shattered!');enemyTurn()}});b.anim.crystal=k;capAttach8520(b.anim,k,roll,chance)}
+function capture(k){let b=battle;if(!b||b.anim||!bag[k]||b.w.trainer)return;if(b.w.wyrmGate9136&&b.enemy.hp/b.max>.25){say('Weaken Pyravane to 25% HP or less before attempting capture.');return false;}if(b.w.myth&&b.phase<3){say('The ancient is still too powerful. Defeat its first two phases before attempting capture.');return}bag[k]--;let r=b.enemy.hp/b.max,bonus={basic:.12,great:.36,ancient:.65}[k],rate=b.w.myth?(b.exhausted?bonus+.26:bonus*.65+(1-r)*.18):bonus+(1-r)*.75;let roll=Math.random(),chance=Math.min(.99,rate);b.captureSuccess=roll<chance;say('You threw a '+labels[k].toLowerCase()+'!');animate('capture',5.0,species(b.enemy).type,0,()=>{if(b.captureSuccess)win(true);else{say('The crystal shattered!');enemyTurn()}});b.anim.crystal=k;capAttach8520(b.anim,k,roll,chance)}
 function updateBattle(dt){let a=battle?.anim;if(!a)return;if(a.cap8520){capTick8520(a,dt);return;}a.elapsed+=dt;let f=a.elapsed/a.duration;if(!a.hit&&f>=(a.impact814??(a.impact813?390/770:.54))){a.hit=true;battleMiss920(a);if(a.kind==='attack'){impact852(a,battle.enemy,party[lead],false)}else if(a.kind==='enemy'){impact852(a,party[lead],battle.enemy,false)}bars()}if(a.kind==='capture'){let shake=f>=.47&&f<.83?Math.min(3,1+Math.floor((f-.47)/.12)):0;if(shake&&shake!==(a.shake||0)){a.shake=shake;(sfxSample828('capturepulse',{rate:.88+shake*.12})||tone(410+shake*100,560+shake*130,.14,.045,'sine'))}if(f>=.83&&!a.reveal811){a.reveal811=true;if(battle.captureSuccess)captureChime827();else if(!sfxSample828('capturefail'))sfx('fail');say(battle.captureSuccess?'Bond established!':'The crystal is breaking!')}}if(a.kind==='enemy'&&a.signature&&a.elapsed>=.45&&!a.warnCleared){a.warnCleared=true;updateBattleInfo()}if(f>=1){battle.anim=null;a.done()}}
 function positions(){let portrait=W<H,s=Math.min(W/760,H/500),boss=!!battle?.w.myth;return {a:{x:W*(portrait?.29:.415),y:H*(portrait?.49:.607),s:s*1.66},e:{x:W*(portrait?.73:.755),y:H*(portrait?.40:boss?.50:.455),s:s*(battle?.enemy.id==='m7'?.90:battle?.enemy.id==='m5'?1.10:boss?1.20:1.32)}}}
 const battleTrainerArt={male:new Image(),female:new Image()};battleTrainerArt.male.src='media/db48176c2e2716fab31c5b14.png';battleTrainerArt.female.src='media/39b0b6fd8af6696db2a92de3.png';
@@ -2189,8 +2189,8 @@ function vfRender806(t,moving){nameplates=[];g.fillStyle='#254d35';g.fillRect(0,
  // Composite the cave behind actors and above the trees embedded in its cliff.
  const cliff920=!!riftState812()?.trace;
  if(cliff920&&near({x:31,y:5}))rootMouthDraw889(g,31*vfTX806,5.23*vfTY806,t);
- let items=vfData806.objects.filter(o=>near(o)&&tvVerdantVisible940(o,cx,cy)&&!(cliff920&&o.x>=29&&o.x<=33&&o.y<=4&&o.y>=2)).map(o=>({...o,...(o.asset==='props/maze/rune_stone'&&o.x===31&&o.y===5&&riftState812()?.trace?{x:30,riftStone8658:true}:{}),k:'prop'})).concat(wild.filter(o=>available(o)&&near(o)).map(o=>({...o,k:'wild'})),fieldActors832().concat(nestActors8607()).filter(near).map(o=>({...o,k:'field832'})),questForestActors856().filter(near),questFieldItems8510().filter(near),treasureActors848('verdant').filter(near),vfData806.bridges.map(b=>({k:'bridgeRail847',b,x:b.x,y:b.y+.48})),(rockslide929(trails894[9])?.cells||[]).map(([x,y],i)=>({x,y,i,k:'rockslide929'})).filter(near),[{...p,k:'hero'},...(companionOn||companionFx?[{...pet,k:'pet'}]:[])]).sort((a,b)=>a.y-b.y||a.x-b.x);
- for(let o of tvStaticItems940(items,'verdant')){if(o.k==='tvBand940'){g.drawImage(o.c,o.x,o.y,o.w,o.h);continue;}let [x,y]=project(o.x,o.y);if(o.k==='rockslide929')rockPaint929(g,x,y,'vale',o.i);else if(o.k==='treasure848')drawTreasure848(g,o,x,y,t);else if(o.k==='bridgeRail847')vfBridge806(g,o.b,true);else if(o.k==='hero')hero(g,x,y,moving);else if(o.k==='pet')paintCompanion84(g,o,x,y);else if(o.k==='wild')monster(g,o.id,x,y-bridgeLift847(o.x,o.y),.65,o.face,o.phase,o.moving,false,testDirection(o));else if(o.k==='field832')fieldDraw832(g,o,x,y,t);else if(o.k==='questHerb8510')drawHerb(g,x,y,t);else if(o.k==='questSurvey8510')questCollectDraw8510(g,o.asset,x,y,t);else if(o.k==='questCrystal856')questStone856(g,'Cracked_Purple_Rift_Crystal',o.active,x,y-8);else if(o.riftStone8658){if(!questStone856(g,'Moss_Covered_Runestone',!!riftState812()?.entrance,x,y))vfProp806(g,o,t);}else if(o.asset==='props/maze/rune_stone'&&o.x===31&&o.y===5){if(!questStone856(g,'Moss_Covered_Runestone',false,x,y))vfProp806(g,o,t);}else vfProp806(g,o,t);}
+ let items=vfData806.objects.filter(o=>near(o)&&tvVerdantVisible940(o,cx,cy)&&!(cliff920&&o.x>=29&&o.x<=33&&o.y<=4&&o.y>=2)).map(o=>({...o,...(o.asset==='props/maze/rune_stone'&&o.x===31&&o.y===5&&riftState812()?.trace?{x:30,riftStone8658:true}:{}),k:'prop'})).concat(wild.filter(o=>available(o)&&near(o)).map(o=>({...o,k:'wild'})),fieldActors832().concat(nestActors8607()).filter(near).map(o=>({...o,k:'field832'})),questForestActors856().filter(near),questFieldItems8510().filter(near),treasureActors848('verdant').filter(near),vfData806.bridges.map(b=>({k:'bridgeRail847',b,x:b.x,y:b.y+.48})),(rockslide929(trails894[9])?.cells||[]).map(([x,y],i)=>({x,y,i,k:'rockslide929'})).filter(near),(!wyrmGateCleared9136()?[wyrmGateActor9136()].filter(near):[]),[{...p,k:'hero'},...(companionOn||companionFx?[{...pet,k:'pet'}]:[])]).sort((a,b)=>a.y-b.y||a.x-b.x);
+ for(let o of tvStaticItems940(items,'verdant')){if(o.k==='tvBand940'){g.drawImage(o.c,o.x,o.y,o.w,o.h);continue;}let [x,y]=project(o.x,o.y);if(o.k==='rockslide929')rockPaint929(g,x,y,'vale',o.i);else if(o.k==='wyrmGate9136')wyrmGateDraw9136(g,o,x,y);else if(o.k==='treasure848')drawTreasure848(g,o,x,y,t);else if(o.k==='bridgeRail847')vfBridge806(g,o.b,true);else if(o.k==='hero')hero(g,x,y,moving);else if(o.k==='pet')paintCompanion84(g,o,x,y);else if(o.k==='wild')monster(g,o.id,x,y-bridgeLift847(o.x,o.y),.65,o.face,o.phase,o.moving,false,testDirection(o));else if(o.k==='field832')fieldDraw832(g,o,x,y,t);else if(o.k==='questHerb8510')drawHerb(g,x,y,t);else if(o.k==='questSurvey8510')questCollectDraw8510(g,o.asset,x,y,t);else if(o.k==='questCrystal856')questStone856(g,'Cracked_Purple_Rift_Crystal',o.active,x,y-8);else if(o.riftStone8658){if(!questStone856(g,'Moss_Covered_Runestone',!!riftState812()?.entrance,x,y))vfProp806(g,o,t);}else if(o.asset==='props/maze/rune_stone'&&o.x===31&&o.y===5){if(!questStone856(g,'Moss_Covered_Runestone',false,x,y))vfProp806(g,o,t);}else vfProp806(g,o,t);}
  storyCircleDraw811(g,t);riftDraw812(g,t);if(!crUnlocked816())vfLocked806(g,15,.25,'Crossroads Rest · Closed');else nameplate(15*vfTX806,.25*vfTY806-24,'Crossroads Rest · Open','#ffe8b5',12);
  for(let o of vfGateServices806)if(o.k!=='riverLocked806'&&Math.hypot(o.x-p.x,o.y-p.y)<4.5)nameplate(o.x*vfTX806,o.y*vfTY806-40,o.name,'#ffe8b5',12);
  // Low-cost ambient fog only at distant boundaries, with the south entrance kept clear.
@@ -2200,7 +2200,7 @@ function vfRender806(t,moving){nameplates=[];g.fillStyle='#254d35';g.fillRect(0,
 drawWorld=(t,moving)=>vfActive806()?vfRender806(t,moving):vfBase806.drawWorld(t,moving);
 function vfMiniDraw806(q,w,h,full=false){q.fillStyle='#142f29';q.fillRect(0,0,w,h);if(!vfMini806)return;let s=Math.min((w-12)/vfMini806.width,(h-24)/vfMini806.height),x=(w-vfMini806.width*s)/2,y=(h-vfMini806.height*s)/2+6;q.drawImage(vfMini806,x,y,vfMini806.width*s,vfMini806.height*s);q.fillStyle='#fff0cb';q.textAlign='center';q.font='bold '+(full?15:10)+'px system-ui';q.fillText('VERDANT FIELDS',w/2,full?18:12);if(full){q.font='bold 11px system-ui';for(let o of vfData806.landmarks.concat(riftState812()?.trace?[{name:'Rootbound Ruins',x:31,y:5}]:[])){let xx=x+(o.x+.5)*vfTX806*.25*s,yy=y+(o.y+.5)*vfTY806*.25*s;q.fillStyle='#172b24e8';let ww=q.measureText(o.name).width+6;q.fillRect(xx-ww/2,yy-10,ww,14);q.fillStyle='#fff0c7';q.fillText(o.name,xx,yy);}}E(q,x+(p.x+.5)*vfTX806*.25*s,y+(p.y+.5)*vfTY806*.25*s,full?5:3,full?5:3,'#ffda65');}
 drawMap=(q,w,h,full=false)=>vfActive806()?vfMiniDraw806(q,w,h,full):vfBase806.drawMap(q,w,h,full);
-open=k=>{if(k==='map'&&vfActive806()){let el=questPanel('Verdant Fields · Local atlas',(crUnlocked816()?'South: Tidewake · North: Crossroads Rest':'South: Tidewake · North route closed')+' · East: '+(fieldOpen928(fieldBy928.trail894_9)?'Wyrmfall Vale':'Rockbreak required'));let c=document.createElement('canvas');c.width=720;c.height=620;c.style.cssText='width:min(100%,720px);height:auto;display:block;margin:auto';vfMiniDraw806(c.getContext('2d'),720,620,true);el.append(c);qButton(el,'Close',close);return;}vfBase806.open(k);};
+open=k=>{if(k==='map'&&vfActive806()){let el=questPanel('Verdant Fields · Local atlas',(crUnlocked816()?'South: Tidewake · North: Crossroads Rest':'South: Tidewake · North route closed')+' · East: '+(fieldOpen928(fieldBy928.trail894_9)?'Wyrmfall Vale · walk east':'Wyrmfall Vale · Pyravane Lv. 45'));let c=document.createElement('canvas');c.width=720;c.height=620;c.style.cssText='width:min(100%,720px);height:auto;display:block;margin:auto';vfMiniDraw806(c.getContext('2d'),720,620,true);el.append(c);qButton(el,'Close',close);return;}vfBase806.open(k);};
 function vfLoad806(){if(vfLoading806)return vfLoading806;vfLoading806=(async()=>{let entries=Object.entries(vfData806.assets);for(let i=0;i<entries.length;i+=8)await Promise.all(entries.slice(i,i+8).map(([k,path])=>new Promise((resolve,reject)=>{let im=new Image();vfImages806[k]=im;im.onload=resolve;im.onerror=()=>{if(k==='transitionGround9133'){resolve();return}
  // If a browser cannot decode WebP, restore previous atlas for that exact frame.
  if(/^d825_water[0-3]$/.test(k)&&path.startsWith('../terrain9133/')){im.onerror=()=>reject(Error('Verdant asset failed: '+k));im.src='detailed825/atlas/water'+k.at(-1)+'.png';return}
@@ -14135,14 +14135,14 @@ const fieldDefs928=[
  ['trail894_6','The Forgotten Isles','Air','Updraft','The old wind crossing is still. An Air companion can summon the current that opens the route.','Skyreach Landing · west rim','air'],
  ['trail894_7','Blackwater Coast','Storm','Beacon Spark','The coastal marker has lost its charge. A Storm companion can light the safe route indicator.','Eastwatch Village · eastern headland','storm'],
  ['trail894_8','The Silent Quarter','Shadow','Veilstep','A dark veil obscures the deserted quarter. A Shadow companion can part it safely.','Duskshore · eastern lane','shadow'],
- ['trail894_9','Wyrmfall Vale','Stone','Rockbreak','An ancient rockslide guards the eastern path. A Stone companion can reveal the way to the dragon sanctuary.','Verdant Fields · east of the pond','stone'],
+ ['trail894_9','Wyrmfall Vale','Dragon','Defeat Pyravane (Lv. 45)','A powerful Pyravane protects the eastern trail. Defeat or capture it to gain passage.','Verdant Fields · east of the pond','dragon'],
  ['briarfen928','Briarfen','Nature','Bramble Cut','An overgrown hedge seals the west road. A Nature companion can clear a passage without harming the woodland.','Crossroads Rest · west trail','nature'],
  ['wyrmShrine928','Wyrmfall Dragon Shrine','Dragon','Wyrm Resonance','An ancient voice answers only the call of a Dragon companion. Wake the shrine after finding your first dragon in Wyrmfall.','Wyrmfall Vale · Six Rings board','dragon']
 ].map(([key,name,type,ability,clue,location,art],i)=>({key,name,type,ability,clue,location,art,i}));
 const fieldBy928=Object.fromEntries(fieldDefs928.map(a=>[a.key,a]));
 const fieldRecord928=()=>questState.__fieldAbilities928||{};
 function fieldMatches928(c,a){
- const sp=c&&byId[c.id];return !!sp&&(sp.type===a.type||sp.secondary===a.type)
+ const sp=c&&byId[c.id];return !!sp&&!!a&&a.key!=='trail894_9'&&(sp.type===a.type||sp.secondary===a.type)
 }
 function fieldEligible928(a){return party.filter(c=>c?.hp>0&&fieldMatches928(c,a))}
 function fieldSkills928(c){return [...new Set(fieldDefs928.filter(a=>fieldMatches928(c,a)).map(a=>a.ability))]}
@@ -14160,15 +14160,16 @@ function fieldLegacy928(a){
   (a.i===9&&valeTeam920.some(o=>trainerWins.has(o.id)))||
   !!(pos?.def===trailDef894.id&&pos.floor===a.i+1)
 }
-function fieldOpen928(a){return !!fieldRecord928()[a.key]||fieldLegacy928(a)}
+function fieldOpen928(a){if(a.key==='trail894_9')return wyrmGateCleared9136();return !!fieldRecord928()[a.key]||fieldLegacy928(a)}
 function fieldMark928(a,source='existing expedition'){
+ if(a.key==='trail894_9')return;
  if(!fieldRecord928()[a.key])questState.__fieldAbilities928={...fieldRecord928(),[a.key]:{ability:a.ability,type:a.type,source}};
 }
-function fieldReady928(a){return fieldOpen928(a)?'Open':fieldEligible928(a).length?'Ready · '+a.ability:'Requires '+a.type}
-function fieldStatus928(a){return fieldOpen928(a)?'Open permanently':a.ability+' · '+a.type+' companion'}
+function fieldReady928(a){return fieldOpen928(a)?'Open':a.key==='trail894_9'?'Pyravane · Lv. 45':fieldEligible928(a).length?'Ready · '+a.ability:'Requires '+a.type}
+function fieldStatus928(a){return fieldOpen928(a)?'Open permanently':a.key==='trail894_9'?'Defeat or capture Pyravane · Lv. 45':a.ability+' · '+a.type+' companion'}
 let fieldFx928=null;
 function fieldDo928(a,c,valid,point,reward=0){
- if(mode!=='world'||!valid())return;
+ if(mode!=='world'||!valid()||a.key==='trail894_9')return;
  if(fieldOpen928(a)){close();say(a.name+' is already open.');return}
  if(!party.includes(c)||c.hp<=0||!fieldMatches928(c,a)){say('Bring a healthy '+a.type+' companion in your active party.');return}
  const old=questState.__fieldAbilities928,qty=bag.great,name=species(c).name;
@@ -14181,10 +14182,11 @@ function fieldDo928(a,c,valid,point,reward=0){
 }
 function fieldGuide928(page=0){
  if(mode!=='world'||storyLocked810())return;
- page=Number.isInteger(page)?clamp(page,0,Math.ceil(fieldDefs928.length/3)-1):0;
- const pages=Math.ceil(fieldDefs928.length/3),count=fieldDefs928.filter(fieldOpen928).length,el=questPanel('Field abilities',count+'/'+fieldDefs928.length+' opened · Page '+(page+1)+'/'+pages,'menu');
+ const abilities=fieldDefs928.filter(a=>a.key!=='trail894_9');
+ page=Number.isInteger(page)?clamp(page,0,Math.ceil(abilities.length/3)-1):0;
+ const pages=Math.ceil(abilities.length/3),count=abilities.filter(fieldOpen928).length,el=questPanel('Field abilities',count+'/'+abilities.length+' opened · Page '+(page+1)+'/'+pages,'menu');
  const copy=document.createElement('p');copy.style.cssText='font-size:.90em;margin:4px 0 10px;line-height:1.3';copy.textContent='Bring a healthy matching companion in your active party. Both elements count; no move slot or PP is used. Cleared routes stay open.';el.append(copy);
- for(const a of fieldDefs928.slice(page*3,page*3+3)){
+ for(const a of abilities.slice(page*3,page*3+3)){
   const box=document.createElement('div');box.style.cssText='border:1px solid #ffffff27;border-radius:8px;background:#142238b8;padding:8px 12px;margin:5px 0;text-align:left;line-height:1.3';
   const h=document.createElement('strong');h.style.color=C[a.type]||'#e5dcaf';h.textContent=a.name+' · '+(fieldOpen928(a)?'✓ Open':fieldEligible928(a).length?'◆ Ready':'🔒 Locked');box.append(h);
   const line=document.createElement('div');line.textContent=a.ability+' · '+a.type+' · '+a.location;line.style.fontSize='.92em';box.append(line);
@@ -14780,11 +14782,12 @@ function parent894(){
 const rockTiles929={vale:[[52,28],[52,29],[52,30]],ridge:[[17,25],[18,25]]};
 function rockslide929(d){
  if(!d||fieldOpen928(fieldBy928[d.id]))return null;
- if(d.i===9)return {key:'vale',cells:rockTiles929.vale,cx:52,cy:29,offset:0};
+ if(d.i===9)return null;
  if(d.i===4)return {key:'ridge',cells:rockTiles929.ridge,cx:17.5,cy:25,offset:caveO843};
  return null
 }
 function rockSolid929(which,x,y){
+ if(which==='vale')return !wyrmGateCleared9136()&&rockTiles929.vale.some(([a,b])=>Math.round(x)===a&&Math.round(y)===b);
  const d=trails894[which==='vale'?9:4],slide=rockslide929(d);
  if(!slide)return false;
  return slide.cells.some(([a,b])=>Math.round(x-slide.offset)===a&&Math.round(y-slide.offset)===b)
@@ -14808,6 +14811,7 @@ function buriedGateSolid977(x,y){
  return Math.abs(x-caveO843-17.5)<1.6&&y-caveO843>=24.5&&y-caveO843<25.5;
 }
 function trailNear894(d){
+ if(d.i===9&&!wyrmGateCleared9136())return wyrmGateNear9136();
  // The carved portal is a wall, not a tile the player can stand inside.
  // Always interact from the gallery side; the visible approach is clear.
  if(d.i===4){const o=trailGate894(d);return p.y>=o.y+.52&&!blocked(p.x,p.y)&&doorReach8658(o,1.72,.76)}
@@ -16240,20 +16244,21 @@ function leave894(){
  passage918(r.d,true,()=>{
  if(r.d.i===4)buriedRelease977();
  dungeonActive91=r.previous;
- dungeonWarp91(r.parent.x,r.parent.y);encounterGrace=3;trail827=[];setMusicScene('world');trailRefresh894();
+ dungeonWarp91(r.d.i===9?50.8:r.parent.x,r.d.i===9?29:r.parent.y);encounterGrace=3;trail827=[];setMusicScene('world');trailRefresh894();
  say(save(true)?'Returned to '+r.d.parent+'.':'Returned to '+r.d.parent+'. Save failed. Please retry.')
  });
 }
 function enter894(d){
  if(mode!=='world'||parent894()!==d||!trailNear894(d))return;
  if(!fieldOpen928(fieldBy928[d.id]))return guide894(d);
- const a=position8558();
+ const a=position8558();if(d.i===9){a.x=50.8;a.y=29;}
  passage918(d,false,()=>{
  arrive894(d,a,...d.nodes[0]);
  say(save(true)?d.name+' · Follow the path to '+d.guide+'.':'Save unavailable. Retry before leaving the game.')
  });
 }
 function guide894(d){
+ if(d.i===9){if(wyrmGateCleared9136()){say('Walk east along the trail to enter Wyrmfall Vale.');return true;}return wyrmGateOffer9136();}
  quarterLoad973(d);
  scene918(d);
  settlementLoad912();dryRockLoad914();
@@ -16313,7 +16318,7 @@ function talk894(r,o){
  button('Leave',close);tvEnsure()
 }
 function fight894(o){
-   unlock();keys.clear();touch=[0,0];const enemy=create(o.id,o.lv);
+   unlock();keys.clear();touch=[0,0];const enemy=create(o.id,o.lv,o.wyrmGate9136?o.prismatic:undefined);
    battle={w:o,enemy,max:enemy.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false};
    testArt(o.id,'front');testArt(party[lead].id,'back');suppliedArenaImage();mode='enter';transition=0;setMusicScene('battle');say('A wild '+species(enemy).name+' appeared!');return true
 }
@@ -16400,7 +16405,7 @@ function gatewayAsset978(){
  return gatewayAtlas978.naturalWidth===384&&gatewayAtlas978.naturalHeight===720?gatewayAtlas978:null
 }
 function gatewayView978(d){
- if(!d||d.i===4)return null;
+ if(!d||d.i===4||d.i===9)return null;
  const o=trailGate894(d),salt=d.i===0;
  // Saltwind uses its existing skiff and boarding reach. The mooring landmark
  // stands on the sand, beside the hull, never on top of it.
@@ -16431,6 +16436,7 @@ drawWorld=function(t,moving){
  }else trailBase894.drawWorld(t,moving);
  if(v&&!painted)painted=gatewayDraw978(v);
  if(!d)return;
+ if(d.i===9){const opened=wyrmGateCleared9136(),x=opened?53.5:52;if(Math.hypot(p.x-52,p.y-29)<8)nameplate(x*48,29*40-(opened?38:102),opened?'Wyrmfall Vale →':(questState.__wyrmGate9136?.prismatic?'✦ ':'')+'Pyravane · Lv. 45','#ffe3a2',12);return;}
  if(d.i===4){const o=trailGate894(d),opened=fieldOpen928(fieldBy928[d.id]);
   if(Math.hypot(p.x-o.x,p.y-o.y)<6)nameplate(o.x*48,o.y*40-125,d.name+(opened?' · Enter':' · Rockbreak'),'#ffe3a2',12);
   return;
@@ -16470,7 +16476,7 @@ journalData8593=function(){
   const s=progress894(d),ready=!!s.solved&&!s.done;
   if(d.i===9){
    const n=valeCount920(),paid=!!s.rings920;
-   rows.push({id:'rings920',title:'The Six Rings',category:'Side quests',status:paid?'completed':n?'active':'available',ready:n===6&&!paid,from:'Six Rings board',location:'Wyrmfall Vale · Verdant east path',description:(fieldOpen928(fieldBy928[trails894[9].id])?'':'Entrance locked · Rockbreak (Stone). ')+districts896[9].story,objectives:[...valeTeam920.map(o=>({text:'Defeat '+o.name,done:trainerWins.has(o.id)})),{text:'Claim the prize at the hall board',done:paid}],n:n+Number(paid),total:7,rewards:['600 gold · 5 Greater Crystals'],track:'trail894'})
+   rows.push({id:'rings920',title:'The Six Rings',category:'Side quests',status:paid?'completed':n?'active':'available',ready:n===6&&!paid,from:'Six Rings board',location:'Wyrmfall Vale · Verdant east path',description:(fieldOpen928(fieldBy928[trails894[9].id])?'':'Entrance guarded by Pyravane (Lv. 45). Defeat or capture it. ')+districts896[9].story,objectives:[...valeTeam920.map(o=>({text:'Defeat '+o.name,done:trainerWins.has(o.id)})),{text:'Claim the prize at the hall board',done:paid}],n:n+Number(paid),total:7,rewards:['600 gold · 5 Greater Crystals'],track:'trail894'})
   }
   const objectives=['Speak to '+d.guide,...d.clues.map(c=>c[0]),'Return to '+d.guide].map((text,i)=>({text,done:!!s[['active','a','b','solved','done'][i]]}));
   rows.push({id:d.id,title:d.title,category:'Side quests',status:s.done?'completed':s.active?'active':'available',ready,from:d.guide,location:d.name+' · '+d.parent,description:d.hint+'. '+(fieldOpen928(fieldBy928[d.id])?'':('Entrance locked · '+fieldBy928[d.id].ability+' ('+fieldBy928[d.id].type+'). '))+d.intro,objectives,n:objectives.filter(a=>a.done).length,total:5,rewards:[(150+d.lv*10)+' gold · 3 Greater Crystals'],track:'trail894'})
@@ -16498,7 +16504,7 @@ update=function(){
  const r=trailOn894();
  if(!r){
   const result=trailBase894.update(),d=mode==='world'&&!modal&&parent894();
-  if(d&&trailNear894(d)){$('prompt').hidden=false;$('prompt').textContent='Interact · '+d.name+(fieldOpen928(fieldBy928[d.id])?'':' · '+fieldBy928[d.id].ability)}
+  if(d&&trailNear894(d)){$('prompt').hidden=false;$('prompt').textContent=d.i===9?(wyrmGateCleared9136()?'Walk east · Wyrmfall Vale':'Challenge Pyravane · Lv. 45'):'Interact · '+d.name+(fieldOpen928(fieldBy928[d.id])?'':' · '+fieldBy928[d.id].ability)}
   if(briarNear928()){$('prompt').hidden=false;$('prompt').textContent='Interact · Bramble Cut'}
   return result
  }
@@ -20447,7 +20453,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.35';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.36';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -24271,7 +24277,7 @@ function fieldHuntNext9135(){
 function fieldHuntInfo9135(h){
  const d=trails894[h.route],gate=fieldBy928[d.id],name=byId[h.id].name;
  return 'Capture '+name+' in '+d.name+'. Entrance: '+gate.location+'.'+
-  (fieldOpen928(gate)?'':' Open the entrance with '+gate.ability+' ('+gate.type+' companion).')+
+  (fieldOpen928(gate)?'':d.i===9?' Defeat or capture the Lv. 45 Pyravane guarding the eastern entrance.':' Open the entrance with '+gate.ability+' ('+gate.type+' companion).')+
   ' Explore its roaming wildlife. The species rotate after encounters or while you are away.';
 }
 function fieldHuntNear9135(o){
@@ -24350,6 +24356,55 @@ journalData8593=function(...args){
  if(pgReplayEligible9135(pgTower8632))eligible.push(pgTower8632);
  if(eligible.length)rows.push({id:'championRematches9135',title:'Ascendant rematches',category:'Postgame',status:'available',from:'Ascendant champions',location:'New Taured',description:'Return to any defeated champion to face a rotating mature team. Repeat battles award normal training XP and half the usual base gold, not duplicate patches or ancient prizes. Total rematches won: '+replayTotal9135()+'.',objectives:eligible.map(o=>({text:o.name+' · '+(pgZones[o.loc]||'Hall of Ascendants')+' · '+replayWins9135(o.id)+' rematches won',done:replayWins9135(o.id)>0})),n:eligible.filter(o=>replayWins9135(o.id)>0).length,total:eligible.length,rewards:['Training XP','Reduced repeat-battle gold']});
  return rows;
+};
+
+// 9.1.36 — Wyrmfall's sentinel is a real, one-time Dragon encounter.
+// Old saves inside the valley still restore and exit safely; all existing progress is kept.
+function wyrmGateCleared9136(){return questState.__wyrmGate9136?.cleared===true}
+function wyrmGateActor9136(){return {k:'wyrmGate9136',wyrmGate9136:true,id:'308-2',x:52,y:29,lv:45,phase:0,face:-1,prismatic:questState.__wyrmGate9136?.prismatic===true,myth:false,respawn:0}}
+function wyrmGateDraw9136(q,o,x,y){q.save();q.translate(x,y);q.scale(1.65,1.65);try{prismPaint874(q,o,()=>monster(q,o.id,0,0,1,-1,0,false,false,10));}finally{q.restore()}}
+function wyrmGateNear9136(){return vfActive806()&&parent894()===trails894[9]&&p.x>=50.1&&p.x<51.6&&p.y>=27.5&&p.y<30.5&&!blocked(p.x,p.y)}
+function wyrmGateEnsure9136(){
+ if(wyrmGateCleared9136())return false;
+ const old=questState.__wyrmGate9136;if(old&&typeof old.prismatic==='boolean')return true;
+ questState.__wyrmGate9136={prismatic:Math.random()<.45,cleared:false};
+ if(!save(true)){if(old===undefined)delete questState.__wyrmGate9136;else questState.__wyrmGate9136=old;return false;}
+ lastPaint=-Infinity;return true;
+}
+function wyrmGateBattle9136(){
+ if(mode!=='world'||area840||worldHandoff8519||!wyrmGateNear9136()||wyrmGateCleared9136())return false;
+ fixParty86();if(!party[lead]?.hp){say('Rest your companions before challenging Pyravane.');return false;}
+ if(!wyrmGateEnsure9136()){say('Your expedition could not be saved. Try again before challenging Pyravane.');return false;}
+ close();return fight894(wyrmGateActor9136());
+}
+function wyrmGateOffer9136(){
+ if(!wyrmGateNear9136()||wyrmGateCleared9136())return false;
+ const ready=wyrmGateEnsure9136(),o=wyrmGateActor9136(),e=questPanel('Wyrmfall Vale','Eastern trail · Guarded by '+(o.prismatic?'✦ Prismatic ':'')+'Pyravane · Lv. 45','menu');
+ pgText(e,'The dragon stands across the narrow trail. Defeat or capture it to open the passage permanently. It will allow a capture attempt once weakened to 25% health.');
+ if(ready)qButton(e,'Challenge Pyravane',wyrmGateBattle9136);else pgText(e,'Save unavailable. Close and try again.');
+ qButton(e,'Leave',close);tvEnsure();return true;
+}
+function wyrmGateWin9136(b,captured){
+ if(!b?.w?.wyrmGate9136||b.w.id!=='308-2'||b.enemy?.id!=='308-2'||(!captured&&b.enemy.hp>0))return false;
+ questState.__wyrmGate9136={prismatic:prism874(b.enemy),cleared:true,captured:!!captured};
+ b.w.removed=true;lastPaint=-Infinity;return true;
+}
+let wyrmSeedTime9136=0;
+const wyrmTouchBase9136=touchEncounter;
+touchEncounter=function(dt){
+ if(vfActive806()&&exitWorld8618()&&!wyrmGateCleared9136()&&Math.hypot(p.x-52,p.y-29)<7&&typeof questState.__wyrmGate9136?.prismatic!=='boolean'&&performance.now()>=wyrmSeedTime9136){
+  wyrmSeedTime9136=performance.now()+2500;wyrmGateEnsure9136();
+ }
+ return wyrmTouchBase9136(dt);
+};
+const wyrmMoveBase9136=move;
+move=function(o,dx,dy){
+ const was=o===p&&vfActive806()&&exitWorld8618(),moved=wyrmMoveBase9136(o,dx,dy);
+ if(!was||!vfActive806()||!exitWorld8618()||dx<=.0001)return moved;
+ if(!wyrmGateCleared9136()){
+  if(wyrmGateNear9136()&&p.x>=51.1&&encounterGrace<=0)wyrmGateBattle9136();
+ }else if(p.x>=53.55&&p.x<=54.5&&Math.abs(p.y-29)<.85)enter894(trails894[9]);
+ return moved;
 };
 
 })();
