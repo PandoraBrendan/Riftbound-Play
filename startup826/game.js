@@ -1037,7 +1037,7 @@ function trainerGold918(e,w,alreadyWon){
 function dmg(a,e,power,type,boost=1){let aa=statsFor(a),ee=statsFor(e);let n=Math.max(2,Math.round((aa.atk*power-ee.def*.45)*effAgainst(type,species(e))*weatherBoost(type)*boost*(.91+Math.random()*.18)));return trainerDamage918(n,a,e,type,boost)}
 function attack(i){let b=battle,c=party[lead];if(!b||b.anim||!c||i>=0&&!c.pp[i]||i<0&&moveDefs(c).some((m,j)=>m.power&&c.pp[j]>0))return;if(c.id==='m6'){if(!(c.treatTurns>0)){say('Luna ignores you. She wants a treat!');animate('focus',.8,'Neutral',0,afterAttack834);return}c.treatTurns--;}let m=i<0?struggle852:moveDefs(c)[i];if(!m)return;let target=m.target==='ally'?b.chosen852:c;b.chosen852=null;if(m.target==='ally'&&!targetOK852(m,target)){say('That companion is no longer an eligible target.');afterAttack834();return;}if(i>=0)c.pp[i]--;b.action852={m,actor:c,target:m.power?b.enemy:target};if(!m.power){say(species(c).name+' used '+m.name+'!');animate('focus',.7,m.type,0,afterAttack834);return}let n=dmg(c,b.enemy,m.power,m.type,boostTake852(c)),armor=b.enemy.id==='m7'&&b.phase<3&&!b.exhausted;if(armor)n=Math.max(2,Math.round(n*(b.phase===1?.65:.8)));b.boost=1;bars();say(species(c).name+' used '+m.name+'!'+(effAgainst(m.type,species(b.enemy))>=1.5?' Super effective!':'')+(armor?' Violet’s crystal armour absorbs part of the blow.':''));animate('attack',m.power>=1.75?1.65:.85,m.type,n,()=>{if(b.enemy.hp<=0){if(b.w.myth&&b.phase<3){b.phase++;b.enemy.hp=Math.round(b.max*(b.phase===2?.8:.62));bars();say('The guardian awakens phase '+b.phase+'! Its power increases.');sfx('signature');afterAttack834()}else if(b.w.myth){if(exclusive922(b.enemy.id)){win(false);return}b.enemy.hp=1;bars();say('The ancient is exhausted! Capture now, or strike again to earn training XP without capturing it.');if(b.exhausted){win(false)}else{b.exhausted=true;menu()}}else win(false)}else afterAttack834()},m.power>=1.75)}
 function victoryFinish(){save(true);bars();battle.results825=true;animate('victory',battle.capture827?7.35:4.65,'Neutral',0,exitBattle);}
-function win(captured){let storedCapture=false,b=battle,c=party[lead],e=b.enemy,w=b.w;if(w.trainer){let earned=teamAward848(e,w);if(b.teamIndex+1<w.team.length){b.teamIndex++;let next=w.team[b.teamIndex];b.enemy=create(next[0],next[1]);testArt(b.enemy.id,'front');b.max=b.enemy.hp;b.boost=1;bars();say(w.trainer.name+' sends out '+(w.order8540?'Rift-afflicted ':'')+species(b.enemy).name+'!'+earned);menu();return}let alreadyWon=trainerWins.has(w.trainer.id);if(!w.corrupt832)trainerWins.add(w.trainer.id);if(w.trainer.id==='side_niall')sideAdvance(sideQuests.find(q=>q.id==='side_niall'),a=>a.n=1);coins+=trainerGold918(e,w,alreadyWon);say(w.corrupt832?'The corruption disperses. '+earned:w.crimsonSentinel?'The Crimson Sentinel yields. '+earned:'Trainer victory! '+w.trainer.name+' was defeated. '+earned);victoryFinish();return}if(w.reef&&!captured){let a=reefState();a.wins??=[];if(!a.wins.includes(w.reef))a.wins.push(w.reef);w.removed=true;}if(!tiActive809()){if(!captured){sideBattle(false,w,e);qevent('win');if(species(e).type==='Flame')qevent('storm')}}if(captured){b.capture827={id:e.id,level:e.lv,first:!caught.has(e.id),storage:party.length>=6};if(w.myth){bosses.add(w.id);w.removed=true} else w.respawn=25;let clone=create(e.id,e.lv,prism874(e));storedCapture=storeCapture86(clone);caught.add(e.id);recordCreature84(e.id,e.lv,'Capture');if(!tiActive809()){sideBattle(true,w,e);qevent('catch')}}else{w.respawn=w.myth?30:w.riverMax8521?12:18}coins+=w.myth?160:20+e.lv*3;let xp=battleXP831(c,e,w,captured);let text=teamAward848(e,w,captured);say((captured?'Captured '+species(e).name+'!':'Victory over '+species(e).name+'!')+(captured&&!w.myth&&!tiActive809()&&b.capture827?.first?' New species XP bonus!':'')+(storedCapture?' Sent to Taureling storage (party full).':'')+' '+text);victoryFinish()}
+function win(captured){let huntCaptured9135=false,storedCapture=false,b=battle,c=party[lead],e=b.enemy,w=b.w;if(w.trainer){let earned=teamAward848(e,w);if(b.teamIndex+1<w.team.length){b.teamIndex++;let next=w.team[b.teamIndex];b.enemy=create(next[0],next[1]);testArt(b.enemy.id,'front');b.max=b.enemy.hp;b.boost=1;bars();say(w.trainer.name+' sends out '+(w.order8540?'Rift-afflicted ':'')+species(b.enemy).name+'!'+earned);menu();return}let alreadyWon=trainerWins.has(w.trainer.id);if(!w.corrupt832)trainerWins.add(w.trainer.id);if(w.trainer.id==='side_niall')sideAdvance(sideQuests.find(q=>q.id==='side_niall'),a=>a.n=1);if(w.replay9135)pgReplayRecord9135(b);coins+=trainerGold918(e,w,alreadyWon);say(w.corrupt832?'The corruption disperses. '+earned:w.crimsonSentinel?'The Crimson Sentinel yields. '+earned:'Trainer victory! '+w.trainer.name+' was defeated. '+earned);victoryFinish();return}if(w.reef&&!captured){let a=reefState();a.wins??=[];if(!a.wins.includes(w.reef))a.wins.push(w.reef);w.removed=true;}if(!tiActive809()){if(!captured){sideBattle(false,w,e);qevent('win');if(species(e).type==='Flame')qevent('storm')}}if(captured){b.capture827={id:e.id,level:e.lv,first:!caught.has(e.id),storage:party.length>=6};if(w.myth){bosses.add(w.id);w.removed=true} else w.respawn=25;let clone=create(e.id,e.lv,prism874(e));storedCapture=storeCapture86(clone);caught.add(e.id);recordCreature84(e.id,e.lv,'Capture');if(!tiActive809()){huntCaptured9135=fieldHuntRecord9135(b);sideBattle(true,w,e);qevent('catch')}}else{w.respawn=w.myth?30:w.riverMax8521?12:18}coins+=w.myth?160:20+e.lv*3;let xp=battleXP831(c,e,w,captured);let text=teamAward848(e,w,captured);say((captured?'Captured '+species(e).name+'!':'Victory over '+species(e).name+'!')+(captured&&!w.myth&&!tiActive809()&&b.capture827?.first?' New species XP bonus!':'')+(storedCapture?' Sent to Taureling storage (party full).':'')+(huntCaptured9135?' Research hunt complete! Return to the researcher.':'')+' '+text);victoryFinish()}
 function enemyTurn(){let b=battle,c=party[lead];if(!b)return;if(b.exhausted){say('The ancient can barely move. Now is your chance!');menu();return}let e=b.enemy,signature=false,type,n,m;if(b.w.myth){signature=(species(e).ultimate||b.phase>=2)&&Math.random()<(species(e).ultimate?.72:.45);type=species(e).ultimate?(Math.random()<.5?'Flame':'Stone'):Math.random()<.72?species(e).type:(species(e).secondary||'Neutral');m={name:signature?(species(e).ultimate&&type==='Stone'?'Obsidian Cataclysm':species(e).move):type==='Neutral'?'Quick Strike':type===species(e).secondary?secondaryMove836[type]:type+' Pulse',type,power:signature?1.5:.82,accuracy:signature?85:95,effect:'damage',chance:0,target:'enemy'};if(e.id==='m7'){signature=true;m={...violetMoves[Math.floor(Math.random()*(b.phase===3?4:3))],accuracy:85,effect:'damage',chance:0,target:'enemy'};}else if(e.id==='m6'){m={...lunaMoves[Math.floor(Math.random()*lunaMoves.length)],accuracy:90,effect:'damage',chance:0,target:'enemy'};}}else{let i=enemyChoice852(e);m=i<0?struggle852:moveDefs(e)[i];if(i>=0)e.pp[i]--;signature=m.power>=1.75;if(afflicted8542(b)){m=riftMove8542(m);signature=m.power>=1.75||!!m.rift8542;}}type=m.type;n=m.power?dmg(e,c,m.power,type,(b.w.myth?1+(b.phase-1)*.10:1)*boostTake852(e)):0;n=orderDamage8565(n,c,type,b);b.action852={m,actor:e,target:m.power?c:e};say(species(e).name+' used '+m.name+'!');animate('enemy',signature?1.4:.85,type,n,()=>{if(afflicted8542(b)&&e.hp<=0&&party.some(x=>x.hp>0)){win(false);return;}if(c.hp<=0){if(party.some(x=>x.hp>0)){b.turn=(b.turn||1)+1;requestNext8548(b);return;}if(b.w.storyRival810){finishRival810('loss');return;}defeatRecovery8547()}else{b.turn=(b.turn||1)+1;say('Choose your next move.');menu()}},signature)}
 function capture(k){let b=battle;if(!b||b.anim||!bag[k]||b.w.trainer)return;if(b.w.myth&&b.phase<3){say('The ancient is still too powerful. Defeat its first two phases before attempting capture.');return}bag[k]--;let r=b.enemy.hp/b.max,bonus={basic:.12,great:.36,ancient:.65}[k],rate=b.w.myth?(b.exhausted?bonus+.26:bonus*.65+(1-r)*.18):bonus+(1-r)*.75;let roll=Math.random(),chance=Math.min(.99,rate);b.captureSuccess=roll<chance;say('You threw a '+labels[k].toLowerCase()+'!');animate('capture',5.0,species(b.enemy).type,0,()=>{if(b.captureSuccess)win(true);else{say('The crystal shattered!');enemyTurn()}});b.anim.crystal=k;capAttach8520(b.anim,k,roll,chance)}
 function updateBattle(dt){let a=battle?.anim;if(!a)return;if(a.cap8520){capTick8520(a,dt);return;}a.elapsed+=dt;let f=a.elapsed/a.duration;if(!a.hit&&f>=(a.impact814??(a.impact813?390/770:.54))){a.hit=true;battleMiss920(a);if(a.kind==='attack'){impact852(a,battle.enemy,party[lead],false)}else if(a.kind==='enemy'){impact852(a,party[lead],battle.enemy,false)}bars()}if(a.kind==='capture'){let shake=f>=.47&&f<.83?Math.min(3,1+Math.floor((f-.47)/.12)):0;if(shake&&shake!==(a.shake||0)){a.shake=shake;(sfxSample828('capturepulse',{rate:.88+shake*.12})||tone(410+shake*100,560+shake*130,.14,.045,'sine'))}if(f>=.83&&!a.reveal811){a.reveal811=true;if(battle.captureSuccess)captureChime827();else if(!sfxSample828('capturefail'))sfx('fail');say(battle.captureSuccess?'Bond established!':'The crystal is breaking!')}}if(a.kind==='enemy'&&a.signature&&a.elapsed>=.45&&!a.warnCleared){a.warnCleared=true;updateBattleInfo()}if(f>=1){battle.anim=null;a.done()}}
@@ -2253,6 +2253,14 @@ close=function(){pausePage811='';$('overlay').classList.remove('pauseOverlay811'
 $('close').onclick=close;
 // Small vector icons use the same palette and stay crisp at TV and mobile resolutions.
 const pauseIcons8550={
+ party:'<circle cx="12" cy="7" r="3"/><path d="M6 20v-3a6 6 0 0 1 12 0v3M2 17v-2a4 4 0 0 1 4-4m12 0a4 4 0 0 1 4 4v2"/><path d="M4 6a2 2 0 1 0 0 4m16-4a2 2 0 1 1 0 4"/>',
+ network:'<circle cx="6" cy="7" r="3"/><circle cx="18" cy="7" r="3"/><path d="M2 19v-3a4 4 0 0 1 7-2.6m13 5.6v-3a4 4 0 0 0-7-2.6M9 7h6m-5 10 2-2 2 2m-2-2v5"/>',
+ egg:'<path d="M12 3c-4 0-8 8.4-8 12a8 8 0 0 0 16 0c0-3.6-4-12-8-12zM5 13l4 2 4-3 4 3 2-1"/>',
+ storage:'<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M2 6V3h20v3M3 11h18M9 15h6"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2M12 3v1m0 16v1M3 12h1m16 0h1"/>',
+ wardrobe:'<path d="M4 7l4-4 4 3 4-3 4 4-2 5-3-2v11H9V10l-3 2zM8 3l4 5 4-5"/>',
+ crystal:'<path d="m12 2 6 5 2 8-8 7-8-7 2-8zM12 2v20M6 7l6 8 6-8M4 15h16"/>',
+ language:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/>',
  play:'<path d="M8 5v14l12-7z" fill="currentColor" stroke="none"/>',
  journal:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12 8h4m-4 4h4m-4 4h3"/>',
  dex:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 15h16M9 18h6M12 5l4 4-4 4-4-4z"/>',
@@ -2277,7 +2285,7 @@ function pausePanel811(page,title,sub,entries){
  let head=document.createElement('div');head.className='pauseHeading811';head.innerHTML='<span>TAUREWILD</span><b></b>';head.querySelector('b').textContent=title;
  if(page==='main'&&mobileCoarse998.matches&&!tvNative&&!tvMode){head.classList.add('hasResume998');const resume=document.createElement('button');resume.type='button';resume.id='mobileResume998';resume.setAttribute('aria-label','Resume adventure');resume.textContent='Resume';resume.onclick=close;head.append(resume);}
  el.append(head);
- let list=document.createElement('div');list.className='pauseList811';el.append(list);
+ let list=document.createElement('div');list.className='pauseList811';list.dataset.pausePage9135=page;el.append(list);
  for(let [label,action,icon] of entries){let b=document.createElement('button');b.type='button';b.className='pauseItem811';let copy=document.createElement('span');copy.className='pauseLabel8550';copy.textContent=label;b.append(pauseIcon8550(icon),copy);b.onclick=()=>action(b);list.append(b);}
  let foot=document.createElement('div');foot.className='pauseFoot811';foot.textContent=sub;el.append(foot);
  tvFocus(list.firstElementChild);return el;
@@ -2323,7 +2331,7 @@ function pauseSettings811(){const el=pausePanel811('settings','Settings','Choose
  [$('worldQualitySetting').textContent,b=>{cycleWorldQuality();pauseSetLabel8550(b,$('worldQualitySetting').textContent);},'graphics'],
  [battleQualityLabel86(),b=>{pauseSetLabel8550(b,cycleBattleQuality86());},'battle'],
  ['Accessibility',pauseAccessibility919,'settings'],
- ['Language',()=>window.TWLang9128?.choose(true),'settings'],
+ ['Language',()=>window.TWLang9128?.choose(true),'language'],
  ['Back',pauseExit811,'back']
  ]);
  if(el){const list=el.querySelector('.pauseList811');list.insertBefore(createInstagram939(),list.lastElementChild);}
@@ -2337,23 +2345,23 @@ function pauseExit811(){
  entries.push(
  ['Quest Journal',()=>pauseRoute811(openQuests),'journal'],
  ['Map',()=>pauseRoute811(()=>open('map')),'map'],
- ['Rest / time',()=>pauseRoute811(()=>$('timeChoice').click()),'home'],
- ['Egg Nursery',()=>pauseRoute811(eggPanel8558),'journal'],
- ['Taureling storage',()=>pauseRoute811(()=>open('storage')),'journal'],
+ ['Rest / time',()=>pauseRoute811(()=>$('timeChoice').click()),'clock'],
+ ['Egg Nursery',()=>pauseRoute811(eggPanel8558),'egg'],
+ ['Taureling storage',()=>pauseRoute811(()=>open('storage')),'storage'],
  ['Save expedition',()=>pauseRoute811(()=>save()),'save'],
  ...(!tvNative?[['Export save backup',()=>pauseRoute811(backupSaveNow921),'save']]:[]),
  ['Save & exit to title',()=>pauseRoute811(()=>$('toTitle').click()),'exit'],
- ['Wardrobe',()=>pauseRoute811(wardrobe24),'idcard'],
- ['Supporter shop',shopPanel911,'bag'],['Rift Signs / Emotes',riftEmoteMenu9126,'idcard'],['Settings',pauseSettings811,'settings'],
+ ['Wardrobe',()=>pauseRoute811(wardrobe24),'wardrobe'],
+ ['Supporter shop',shopPanel911,'bag'],['Rift Signs / Emotes',riftEmoteMenu9126,'crystal'],['Settings',pauseSettings811,'settings'],
  ['Back',pauseMain811,'back']);
  pausePanel811('exit','Options','Exploration, save and settings · Back to pause',entries);
 }
 function pauseMain811(){pausePanel811('main','Paused',tiActive809()?'Testing island · D-pad / confirm':mobileCoarse998.matches&&!tvNative&&!tvMode?'Tap an option · Resume to return':'D-pad / confirm · Back to resume',[
  ['Critterdex',()=>pauseRoute811(()=>openPedia84()),'dex'],
- ['Party',()=>pauseRoute811(()=>open('journal')),'journal'],
+ ['Party',()=>pauseRoute811(()=>open('journal')),'party'],
  ['ID',()=>idCardOpen8631('pause'),'idcard'],
  ['Bag',()=>pauseRoute811(()=>open('supplies')),'bag'],
- ['Multiplayer',()=>pauseRoute811(mpPanel8614),'more'],
+ ['Multiplayer',()=>pauseRoute811(mpPanel8614),'network'],
  ['Options',pauseExit811,'settings']
  ]);}
 tvMenu=function(){if(mode!=='world'||modal)return;pauseMain811();};
@@ -10974,6 +10982,7 @@ function pgLedger(){
  if(!pgStarted()){pgText(el,'Meet Rowan in Tidewake after the main story to begin this expedition.');qButton(el,'Close',close);tvEnsure();return}
  pgText(el,'The Guild has stationed the eight champions at specific regional challenge posts. The ancient elemental portals stand dormant in the landscape; a Guardian’s own patch and its trace awaken the sanctuary. Seek the traces without a compass marker, then solve all three echoes and challenge the guardian.');
  qButton(el,'View ID Card',()=>idCardOpen8631('ledger'));
+ pgText(el,'Once defeated, champions offer rotating-team rematches. Rematches won: '+replayTotal9135()+'. Return to the Rare Taureling Researcher in Tidewake for repeatable wildlife assignments.');
  let list=document.createElement('ul');list.style.cssText='max-width:720px;margin:12px auto;padding:8px 12px 8px 33px;color:#e8e7ff;line-height:1.45';
  for(let c of pgChampions){let li=document.createElement('li');li.style.margin='6px 0';li.textContent=(pgWon(c.id)?'✓ ':'')+c.name+' · '+pgZones[c.loc]+'. '+c.hint;list.append(li)}el.append(list);
  for(let [i,v] of pgGuardians.entries())pgText(el,v.name+' · '+(pgOwn(v.id)?'Captured':pgUnlocked(i)?'Sanctuary revealed. '+v.gate[2]:pgState().clues[v.id]?'Trace found · Earn the '+v.type+' Crystal Patch.':'Trace: '+v.clue[3]));
@@ -10991,17 +11000,17 @@ function pgTeam(type,lv,preferred=[],count=6){
  return list.map((id,j)=>[id,lv+Math.min(4,Math.floor(j*5/count))]);
 }
 function pgTrainer(o){
- const ashton=o.id===pgAshton963.id,repeatAshton=ashton&&pgWon(o.id);
- if((ashton?!pgEligible():!pgStarted())||!(pgSame(o)||o.id===pgRowan[0].id&&pgSame(pgHub))||mode!=='world'||area840||pgWon(o.id)&&!repeatAshton)return false;
+ const ashton=o.id===pgAshton963.id,repeatAshton=ashton&&pgWon(o.id),repeatChallenge=pgReplayEligible9135(o);
+ if((ashton?!pgEligible():!pgStarted())||!(pgSame(o)||o.id===pgRowan[0].id&&pgSame(pgHub))||mode!=='world'||area840||pgWon(o.id)&&!repeatAshton&&!repeatChallenge)return false;
  if(o.kind==='high'&&pgCount()!==8)return false;if(o.kind==='master'&&!pgWon(pgHigh.id))return false;
  if(o.kind==='rowan'&&(pgRowNext()?.id!==o.id||pgCount()<o.need))return false;
  if(o.kind==='warden'&&(pgRune(o.i).length!==3||pgTrialWon(o.i)))return false;
  fixParty86();if(!party[lead]?.hp){say('Rest your companions first.');return false}
- let type=o.kind==='warden'?pgGuardians[o.i].type:o.type,lvBase=pgLevel8634(o),count=ashton?5:o.kind==='warden'?3:6,team=ashton?pgAshton963.exclusive964.map((id,j)=>[id,lvBase+j]):pgTeam(type,lvBase,o.preferred||[],count);
+ let type=o.kind==='warden'?pgGuardians[o.i].type:o.type,lvBase=pgLevel8634(o),count=ashton?5:o.kind==='warden'?3:6,team=ashton?pgAshton963.exclusive964.map((id,j)=>[id,lvBase+j]):repeatChallenge?pgReplayTeam9135(o,type,lvBase,count):pgTeam(type,lvBase,o.preferred||[],count);
  if(team.length!==count||ashton&&team.some(([id])=>!ashtonOnly964(id)||!byId[id])){say('Unable to assemble the challenge team.');return false}
  if(ashton)ashtonSplashImages964();
  close();unlock();keys.clear();touch=[0,0];let [id,lv]=team[0],e=create(id,lv);
- battle={w:{trainer:{id:o.id,name:o.name,gender:o.gender||'male',rowan:o.kind==='rowan'},team,id,lv,x:p.x,y:p.y,myth:false,pgTrainer8630:o.kind,pgType:o.type||type,rematch832:repeatAshton},enemy:e,max:e.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false,_arenaArt:pgArena(type)};
+ battle={w:{trainer:{id:o.id,name:o.name,gender:o.gender||'male',rowan:o.kind==='rowan'},team,id,lv,x:p.x,y:p.y,myth:false,pgTrainer8630:o.kind,pgType:o.type||type,rematch832:repeatAshton||repeatChallenge,replay9135:repeatChallenge},enemy:e,max:e.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false,_arenaArt:pgArena(type)};
  testArt(id,'front');testArt(party[lead].id,'back');egImage8632(o.id,'battle_front');suppliedArenaImage();mode='enter';transition=0;setMusicScene(ashton?'ashton965':o.id===pgHigh.id?'champion884':['high','rowan','master'].includes(o.kind)?'boss':'battle');sfx('glitch');say(o.name+' challenges you!');return true;
 }
 function pgArena(type){return type==='Nature'||type==='Bug'?'Neutral':type==='Storm'?'Air':suppliedBattleArt[type]?type:'Neutral'}
@@ -11040,10 +11049,10 @@ function pgTalk(o){
   qButton(el,'Replay Homecoming',finCredits);return closeBtn()
  }
  if(o.kind==='researcher'){pgText(el,'I study the ancient Guardians and how their elemental traces reveal hidden sanctuaries. I can show you your research progress and the clues we have gathered.');qButton(el,'View Guardian research',()=>egResearch8632(o));pgSideMenu8634(el,o);return closeBtn()}
- if(o.kind==='master'){pgText(el,pgWon(o.id)?'Your exhibition victory is recorded. You have proven your ability to face the challenges of the Rift Tower.':pgWon(pgHigh.id)?'You have earned the title of Ascendant Champion. Before the Rift Tower opens, test your team against my six elite companions in a final exhibition.':'The champions’ techniques reward adaptability. Train a balanced party and conserve your PP. Win against Aedran before challenging me.');if(pgWon(pgHigh.id)&&!pgWon(o.id))qButton(el,'Exhibition battle',()=>pgTrainer(o));return closeBtn()}
+ if(o.kind==='master'){pgText(el,pgWon(o.id)?'Your exhibition victory is recorded. You have proven your ability to face the challenges of the Rift Tower.':pgWon(pgHigh.id)?'You have earned the title of Ascendant Champion. Before the Rift Tower opens, test your team against my six elite companions in a final exhibition.':'The champions’ techniques reward adaptability. Train a balanced party and conserve your PP. Win against Aedran before challenging me.');if(pgWon(pgHigh.id)&&!pgWon(o.id))qButton(el,'Exhibition battle',()=>pgTrainer(o));else if(pgReplayEligible9135(o)){pgText(el,'Rematches won: '+replayWins9135(o.id)+'. A rotating exhibition team awaits.');qButton(el,'Exhibition rematch',()=>pgTrainer(o));}return closeBtn()}
  if(o.kind==='keeper'){pgText(el,'I preserve the history of New Taured’s greatest trainers. Once the High Champion falls, your victory belongs in these archives.');qButton(el,'View Hall of Legends',()=>egHallRecord8632(o));return closeBtn()}
  if(o.kind==='champion'){pgText(el,pgWon(o.id)?'You have earned the '+o.type+' Crystal Patch. Wear it proudly.':'I am the '+o.type+' Champion. You have saved New Taured, but I want to see how far your bond with your Taurelings can take you. Six companions. No shortcuts. Recommended level '+pgLevel8634(o)+'–'+(pgLevel8634(o)+4)+'.');
-  if(!pgWon(o.id))qButton(el,'Challenge '+o.type+' Champion',()=>pgTrainer(o));else qButton(el,'View ID Card',()=>idCardOpen8631('pause'));return closeBtn()}
+  if(!pgWon(o.id))qButton(el,'Challenge '+o.type+' Champion',()=>pgTrainer(o));else {qButton(el,'View ID Card',()=>idCardOpen8631('pause'));if(pgReplayEligible9135(o)){pgText(el,'Rematches won: '+replayWins9135(o.id)+'. A rotating team awaits.');qButton(el,'Challenge champion again',()=>pgTrainer(o));}}return closeBtn()}
  if(o.kind==='rowan'){pgText(el,['Rowan: It’s been a while since our first battle. Show me how much we’ve both grown!','Rowan: Three patches already? I’ve revised my team. I’m not falling behind.','Rowan: Six patches. We’ve come further than either of us imagined. Let’s battle above the clouds.','Rowan: Eight patches. This is our last test before the High Champion. No holding back!'][o.i]);qButton(el,'Battle Rowan',()=>pgTrainer(o));return closeBtn()}
  if(['optionalSurvey','optionalRelic'].includes(o.kind)){pgText(el,o.kind==='optionalSurvey'?'Ancient markings describe the sanctuary’s original builders. Record this optional discovery for the researcher.':'A relic from the old roads of New Taured. Restore it by taking a record to the researcher.');qButton(el,'Record discovery',()=>pgSideCollect8634(o));return closeBtn()}
  if(o.kind==='clue'){let v=pgGuardians[o.i];pgText(el,'The trace resonates with the '+v.type+' Seal. It leaves a vision of '+v.sanctuary+'. '+v.gate[2]+' To reveal the door, earn the '+v.type+' Crystal Patch.');qButton(el,'Record the trace',()=>{if(!pgSame(o)||pgState().clues[v.id])return;pgState().clues[v.id]=true;if(!save(true)){delete pgState().clues[v.id];say('Save failed. Please try again.');return}close();update();say(v.name+' · Ancient trace recorded.')});return closeBtn()}
@@ -11053,7 +11062,7 @@ function pgTalk(o){
  if(o.kind==='rune'){let r=pgRiddle(o.i,o.j);pgText(el,r.done?'This echo already resonates with your patch.':r.body);if(!r.done&&!r.blocked)r.answers.forEach((a,i)=>qButton(el,a,()=>pgRuneCommit(o,i)));return closeBtn()}
  if(o.kind==='warden'){pgText(el,'The sanctuary tests your mastery of the '+pgGuardians[o.i].type+' element. Defeat this three-Taureling trial before the Guardian will face you.');qButton(el,'Challenge the trial',()=>pgTrainer(o));return closeBtn()}
  if(o.kind==='guardian'||o.kind==='guardianRest'){let v=pgGuardians[o.i];pgText(el,o.kind==='guardianRest'?'The sanctuary is at peace. Your bond with '+v.name+' has already been recorded.':'The Guardian shall test your bond in three phases. Only Ancient Capture Crystals can resonate in this sanctuary. Weaken the final phase to 20% HP or lower; even then, success is rare. The Guardian may still fight back when a crystal breaks.');let im=document.createElement('img');im.src=guardianImage815(v.id,'normal').src;im.style.cssText='display:block;height:180px;max-width:100%;object-fit:contain;margin:auto';el.prepend(im);if(o.kind==='guardian')qButton(el,'Challenge '+v.name,()=>pgGuardian(o));return closeBtn()}
- if(o.kind==='high'){pgText(el,pgWon(o.id)?'You have surpassed every champion in New Taured. Your title is earned.':'Aedran: The eight patches resonate. None of their champions gave you an easy path. Now show me everything you have learned. Six companions, and my full strength.');if(!pgWon(o.id))qButton(el,'Challenge the High Champion',()=>pgTrainer(o));return closeBtn()}
+ if(o.kind==='high'){pgText(el,pgWon(o.id)?'You have surpassed every champion in New Taured. Your title is earned.':'Aedran: The eight patches resonate. None of their champions gave you an easy path. Now show me everything you have learned. Six companions, and my full strength.');if(!pgWon(o.id))qButton(el,'Challenge the High Champion',()=>pgTrainer(o));else if(pgReplayEligible9135(o)){pgText(el,'Rematches won: '+replayWins9135(o.id)+'. A rotating elite team awaits.');qButton(el,'High Champion rematch',()=>pgTrainer(o));}return closeBtn()}
  return closeBtn()
 }
 function pgDrawIcon(q,img,x,y,w,h=w,alpha=1){if(!img?.complete||!img.naturalWidth)return false;q.save();q.globalAlpha=alpha;q.imageSmoothingEnabled=false;q.drawImage(img,x-w/2,y-h,w,h);q.restore();return true}
@@ -11432,6 +11441,7 @@ function pgSideClaim8634(key){
  close();update();sfx('success');say(d.title+' complete · '+d.gold+' G · '+d.crystals+' Ancient Capture Crystals');return true;
 }
 function pgSideMenu8634(el,o){
+ if(pgStarted()){const h=fieldHuntCurrent9135();pgText(el,h?.found?'Research assignment ready to claim.':h?'Research assignment: '+byId[h.id].name+' · '+trails894[h.route].name:'New repeatable research assignments are available.');qButton(el,'Rare Taureling research',()=>fieldHuntBoard9135(o));}
  for(let d of pgSide8634){
   let s=pgSideState8634(d.id);pgText(el,d.title+' · '+(s?s.found.length+'/'+d.goal:'Available')+' — '+d.description+' Reward: '+d.gold+' G and '+d.crystals+' Ancient Capture Crystals.');
   if(!s)qButton(el,'Accept '+d.title,()=>{if(pgSame(o))pgSideStart8634(d.id)});
@@ -20437,7 +20447,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.34';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.35';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -24187,4 +24197,159 @@ rlProp820=function(q,o){
  }
  return riverTreeBase9131(q,o);
 };
+
+// 9.1.35 — Post-story repeatable challenges and field research.
+// No additional land, encounter actors, story flags, paid items or ownership changes.
+const replayKey9135='__endgameReplay9135';
+const replayState9135=()=>questState[replayKey9135]&&typeof questState[replayKey9135]==='object'&&!Array.isArray(questState[replayKey9135])?questState[replayKey9135]:{};
+const replayCount9135=n=>Number.isSafeInteger(n)&&n>=0?Math.min(999999,n):0;
+function replayWins9135(id){return replayCount9135(replayState9135().rematches?.[id])}
+function replayIds9135(){return [...pgChampions.map(o=>o.id),pgHigh.id,pgTower8632.id]}
+function replayTotal9135(){return replayIds9135().reduce((n,id)=>n+replayWins9135(id),0)}
+function pgReplayEligible9135(o){
+ return pgStarted()&&!!o&&replayIds9135().includes(o.id)&&pgWon(o.id)&&
+  (o.id!==pgHigh.id||pgCount()===8)&&(o.id!==pgTower8632.id||pgWon(pgHigh.id));
+}
+function pgReplayTeam9135(o,type,lv,count){
+ // Restrict exhibition teams to ordinary public roster entries (not guardians,
+ // Luna, Violet, Ashton, hidden future forms or eggs). Rotate the mature pool.
+ const eligible=dexRoster831.filter(a=>byId[a.id]&&!a.myth&&!exclusive922(a.id)&&
+  (a.standalone||a.names?.length===1||a.s===a.names?.length-1));
+ const sort=(a,b)=>String(a.id).localeCompare(String(b.id));
+ const typed=eligible.filter(a=>!type||a.type===type||a.secondary===type).sort(sort);
+ const other=eligible.filter(a=>!typed.includes(a)).sort(sort);
+ const round=replayWins9135(o.id),seen=new Set(),ids=[];
+ const take=(list,shift)=>{for(let i=0;i<list.length&&ids.length<count;i++){
+  const a=list[(i+shift)%list.length];if(!seen.has(a.id)){seen.add(a.id);ids.push(a.id)}
+ }};
+ // Rotate one position per win, including types with only six mature species.
+ take(typed,(round+replayIds9135().indexOf(o.id)+1)%Math.max(1,typed.length));
+ take(other,(round+3)%Math.max(1,other.length));
+ return ids.map((id,j)=>[id,lv+Math.min(4,Math.floor(j*5/count))]);
+}
+function pgReplayRecord9135(b){
+ const w=b?.w,id=w?.trainer?.id;
+ if(!pgStarted()||!w?.replay9135||!replayIds9135().includes(id)||
+  !pgWon(id)||b.enemy.hp>0||b.teamIndex!==w.team.length-1||b.replayRecorded9135)return false;
+ b.replayRecorded9135=true;
+ const s=replayState9135();
+ questState[replayKey9135]={...s,rematches:{...s.rematches,[id]:Math.min(999999,replayWins9135(id)+1)}};
+ return true;
+}
+function fieldHuntEligible9135(v){
+ const a=byId[v?.id];
+ return !!a&&v.kind==='land'&&v.min>=20&&!a.myth&&!exclusive922(a.id)&&
+  dexRoster831.some(x=>x.id===a.id)&&!!trails894[v.route]&&(!v.gate||pgStarted()||wildUnlocked922(v));
+}
+function fieldHuntCandidates9135(){
+ // Only mature wildlife in the actual existing migration tables. Prefer
+ // permanently accessible areas, or clearable field gates if none are open.
+ const eligible=wildPlan922.filter(fieldHuntEligible9135);
+ let routes=trails894.filter(d=>fieldOpen928(fieldBy928[d.id]));
+ if(!routes.some(d=>eligible.some(v=>v.route===d.i)))
+  routes=trails894.filter(d=>fieldEligible928(fieldBy928[d.id]).length);
+ const rows=routes.map(d=>eligible.filter(v=>v.route===d.i).sort((a,b)=>b.min-a.min||String(a.id).localeCompare(String(b.id))));
+ const result=[];
+ for(let j=0;j<Math.max(0,...rows.map(r=>r.length));j++)
+  for(const r of rows)if(r[j])result.push(r[j]);
+ return result;
+}
+function fieldHuntCurrent9135(){
+ const h=replayState9135().hunt;
+ if(!h||typeof h!=='object')return null;
+ const v=wildPlan922.find(v=>v.id===h.id&&v.route===h.route&&fieldHuntEligible9135(v));
+ return v?{id:v.id,route:v.route,found:h.found===true,prismatic:h.found===true&&h.prismatic===true}:null;
+}
+function fieldHuntNext9135(){
+ const s=replayState9135(),list=fieldHuntCandidates9135();
+ if(!list.length)return null;
+ const start=replayCount9135(s.huntCursor)%list.length;
+ // Avoid repeating the preceding target if another is accessible.
+ const choices=list.slice(start).concat(list.slice(0,start)),different=choices.filter(v=>v.id!==s.lastHunt);
+ return different.find(v=>v.route!==s.lastRoute)||different[0]||choices[0];
+}
+function fieldHuntInfo9135(h){
+ const d=trails894[h.route],gate=fieldBy928[d.id],name=byId[h.id].name;
+ return 'Capture '+name+' in '+d.name+'. Entrance: '+gate.location+'.'+
+  (fieldOpen928(gate)?'':' Open the entrance with '+gate.ability+' ('+gate.type+' companion).')+
+  ' Explore its roaming wildlife. The species rotate after encounters or while you are away.';
+}
+function fieldHuntNear9135(o){
+ return mode==='world'&&pgStarted()&&o?.id===pgResearcher8632.id&&pgSame(o);
+}
+function fieldHuntChange9135(o,action){
+ if(!fieldHuntNear9135(o))return false;
+ const old=questState[replayKey9135],s=replayState9135(),h=fieldHuntCurrent9135();
+ const oldCoins=coins,oldGreat=bag.great,oldAncient=bag.ancient;
+ let next={...s},message='';
+ if(action==='accept'){
+  if(h)return false;const v=fieldHuntNext9135();if(!v)return false;
+  next.hunt={id:v.id,route:v.route,found:false,prismatic:false};
+  message='Research hunt accepted · '+byId[v.id].name+' · '+trails894[v.route].name;
+ }else if(action==='claim'){
+  if(!h?.found)return false;
+  next.huntsCompleted=Math.min(999999,replayCount9135(s.huntsCompleted)+1);
+  next.huntCursor=Math.min(999999,replayCount9135(s.huntCursor)+1);
+  next.lastHunt=h.id;next.lastRoute=h.route;delete next.hunt;
+  coins+=900;bag.great=(bag.great||0)+4;if(h.prismatic)bag.ancient=(bag.ancient||0)+1;
+  message='Research hunt complete · 900 G · 4 Greater Capture Crystals'+(h.prismatic?' · Prismatic bonus: 1 Ancient Capture Crystal':'');
+ }else if(action==='abandon'){
+  if(!h||h.found)return false;
+  next.huntCursor=Math.min(999999,replayCount9135(s.huntCursor)+1);
+  next.lastHunt=h.id;next.lastRoute=h.route;delete next.hunt;message='Research hunt abandoned. You can accept another assignment.';
+ }else return false;
+ questState[replayKey9135]=next;
+ if(!save(true)){
+  if(old===undefined)delete questState[replayKey9135];else questState[replayKey9135]=old;
+  coins=oldCoins;bag.great=oldGreat;bag.ancient=oldAncient;say('Could not save the research assignment. Please try again.');return false;
+ }
+ close();update();if(action==='claim')sfx('success');say(message);return true;
+}
+function fieldHuntRecord9135(b){
+ // Called only inside the core successful capture path, after ownership is
+ // registered and before the ordinary battle save. No catch-count shortcuts.
+ if(!pgStarted()||!b?.w?.trail894||b.w.trainer||b.w.myth||b.researchRecorded9135||
+  exclusive922(b.enemy?.id))return false;
+ const h=fieldHuntCurrent9135(),r=trailOn894();
+ if(!h||h.found||h.id!==b.enemy?.id||r?.d.i!==h.route)return false;
+ b.researchRecorded9135=true;
+ questState[replayKey9135]={...replayState9135(),hunt:{...h,found:true,prismatic:prism874(b.enemy)}};
+ return true;
+}
+function fieldHuntBoard9135(o){
+ if(!fieldHuntNear9135(o))return false;
+ const h=fieldHuntCurrent9135(),el=questPanel('Rare Taureling research','Repeatable field assignments · '+replayCount9135(replayState9135().huntsCompleted)+' completed','menu');
+ pgText(el,'Help the guild document mature wild Taurelings. Every captured Taureling remains yours. Earn 900 G and 4 Greater Capture Crystals per assignment; a Prismatic capture earns one extra Ancient Capture Crystal.');
+ if(h){
+  pgText(el,h.found?'Research recorded. Claim your reward.':fieldHuntInfo9135(h));
+  if(h.found)qButton(el,'Claim research reward',()=>fieldHuntChange9135(o,'claim'));
+  else qButton(el,'Choose another assignment',()=>fieldHuntAbandonPanel9135(o));
+ }else{
+  const v=fieldHuntNext9135();
+  if(v){pgText(el,fieldHuntInfo9135(v));qButton(el,'Accept research hunt',()=>fieldHuntChange9135(o,'accept'))}
+  else pgText(el,'Open a side trail using a field ability to unlock research assignments. Bring a healthy elemental companion.');
+ }
+ qButton(el,'Back',()=>pgTalk(o));qButton(el,'Close',close);tvEnsure();return true;
+}
+function fieldHuntAbandonPanel9135(o){
+ if(!fieldHuntNear9135(o)||!fieldHuntCurrent9135()||fieldHuntCurrent9135().found)return false;
+ const el=questPanel('Change research assignment','Your Taurelings and existing quest records are not affected.','menu');
+ pgText(el,'Withdraw this unfinished assignment and return to the researcher for a different target?');
+ qButton(el,'Withdraw assignment',()=>fieldHuntChange9135(o,'abandon'));
+ qButton(el,'Keep assignment',()=>fieldHuntBoard9135(o));tvEnsure();return true;
+}
+const replayJournalBase9135=journalData8593;
+journalData8593=function(...args){
+ const rows=replayJournalBase9135(...args);
+ if(!pgStarted())return rows;
+ const s=replayState9135(),h=fieldHuntCurrent9135(),v=h||fieldHuntNext9135();
+ const target=v?byId[v.id].name:'a mature wild Taureling',loc=v?trails894[v.route].name:'Tidewake Village';
+ rows.push({id:'researchHunt9135',title:'Rare Taureling research',category:'Postgame',status:h?'active':'available',ready:!!h?.found,from:'Rare Taureling Researcher · Tidewake Village',location:h?.found?'Tidewake Village':loc,description:h?.found?'Return to the Rare Taureling Researcher in Tidewake Village to claim the reward.':v?fieldHuntInfo9135(v):'Open one of the side trails to unlock repeatable research hunts.',objectives:[{text:'Accept an assignment in Tidewake Village',done:!!h},{text:'Capture '+target+' in '+loc,done:!!h?.found},{text:'Return to the researcher for your reward',done:false}],n:h?.found?2:h?1:0,total:3,rewards:['900 G','4 Greater Capture Crystals','1 Ancient Capture Crystal for a Prismatic capture']});
+ const eligible=pgChampions.filter(o=>pgReplayEligible9135(o));
+ if(pgReplayEligible9135(pgHigh))eligible.push(pgHigh);
+ if(pgReplayEligible9135(pgTower8632))eligible.push(pgTower8632);
+ if(eligible.length)rows.push({id:'championRematches9135',title:'Ascendant rematches',category:'Postgame',status:'available',from:'Ascendant champions',location:'New Taured',description:'Return to any defeated champion to face a rotating mature team. Repeat battles award normal training XP and half the usual base gold, not duplicate patches or ancient prizes. Total rematches won: '+replayTotal9135()+'.',objectives:eligible.map(o=>({text:o.name+' · '+(pgZones[o.loc]||'Hall of Ascendants')+' · '+replayWins9135(o.id)+' rematches won',done:replayWins9135(o.id)>0})),n:eligible.filter(o=>replayWins9135(o.id)>0).length,total:eligible.length,rewards:['Training XP','Reduced repeat-battle gold']});
+ return rows;
+};
+
 })();
