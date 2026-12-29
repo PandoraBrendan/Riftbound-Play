@@ -20227,7 +20227,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.29';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.30';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -23635,7 +23635,7 @@ guideQuest972=function(){
  return auditQuest9127()
 };
 
-// 9.1.29 — regional render preparation. Only baked presentation data; map
+// 9.1.30 — regional render preparation. Only baked presentation data; map
 // collision, authored paths, NPCs, quest state and save locations stay live.
 // Generated from the 9.1.27 renderer/ground art with all source images loaded.
 const crossRows9128=["gggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggg","ggggggg--ggggggggggggggggggggggggggggggggg","ggggggg-----gggggggggggggggggggggggggggggg","ggggggggggg-gggggggggggggggggggggggggggggg","ggggggggggg-gggggggg--gggggggggggggggggggg","ggggggggggg-ggggggg----ggggggggg-ggggggggg","ggggggggggg-g-ggggg----ggggggggg-ggggggggg","ggggggg-ggg-g-ggggg----ggggggggg-ggggggggg","ggggggg-ggg-g-ggggg----ggggggggg-ggggggggg","ggggggg-ggg-g-ggggg----g-ggggggg-ggggggggg","ggggggg-ggg-g-g------------ggggg-ggggggggg","ggggggg-ggg-g--------------ggggg-ggggggggg","ggggggg-ggg-ggg------------ggggg-ggggggggg","gg----------------------------------------","g-----------------------------------------","g-----------------------------------------","gg----------------------------------------","gggggggggggg-gg------------gggggggg-gggggg","gggggggggggg-gg------------gggggggg-gggggg","gggggggggggg-gg------------gggggggg-gggggg","gggggggggggg-gggggg----gggggggggggg-gggggg","gggggggg-ggg-gggggg----ggggggggg-gg-gggggg","gggggggg-----gggggg----ggggggggg----gggggg","gggggggg-----gggggg----ggggggggg----gggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggg-ggggg----gggg-gggggggggggggg","ggggggggggggg---------------gggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg"];
@@ -23832,6 +23832,133 @@ drawWorld=function(t,moving){
   foliageSheet9129=null;foliageWoodland9129=null;
  }
  return r;
+};
+
+// 9.1.30 — travelling canopy waves across the existing overhead world.
+// The registry contains only verified original tree/shrub sprites and exact
+// atlas subrectangles. It never matches houses, terrain, actors or quests.
+// Each eligible draw substitutes a cached frame with identical source size,
+// destination rectangle, depth order, clipping, alpha and pixel smoothing.
+// All new sheets are offline lossless animations; no canvas readback appears
+// in the gameplay loop. Static backdrop rasters, minimaps, battle and 3D
+// experiment remain untouched. Existing Verdant animation is retained.
+const windArt9130={"detailed825/trees/pine.png":{"*":{"page":"verdant-small","x":0,"y":0,"w":96,"h":144,"n":8,"cols":8,"layout":"bands","sheetW":768,"sheetH":1152}},"detailed825/trees/oak_lime.png":{"*":{"page":"verdant-small","x":0,"y":288,"w":96,"h":144,"n":8,"cols":8,"layout":"bands","sheetW":768,"sheetH":1152}},"detailed825/trees/oak_green.png":{"*":{"page":"verdant-small","x":0,"y":576,"w":96,"h":144,"n":8,"cols":8,"layout":"bands","sheetW":768,"sheetH":1152}},"detailed825/trees/blossom_pink.png":{"*":{"page":"verdant-small","x":0,"y":864,"w":96,"h":144,"n":8,"cols":8,"layout":"bands","sheetW":768,"sheetH":1152}},"living901/woodland-coast.png":{"611,590,312,333":{"page":"verdant-wood","x":0,"y":0,"w":312,"h":333,"n":8,"cols":4,"layout":"grid","sheetW":1248,"sheetH":1332},"935,584,310,337":{"page":"cherry-0","x":0,"y":0,"w":310,"h":337,"n":4,"cols":4,"layout":"grid","sheetW":1240,"sheetH":674},"953,78,271,205":{"page":"shrubs-0","x":0,"y":0,"w":271,"h":205,"n":8,"cols":4,"layout":"grid","sheetW":1468,"sheetH":976},"28,682,265,204":{"page":"shrubs-1","x":0,"y":0,"w":265,"h":204,"n":8,"cols":4,"layout":"grid","sheetW":1060,"sheetH":816},"328,696,261,188":{"page":"shrubs-2","x":0,"y":0,"w":261,"h":188,"n":8,"cols":4,"layout":"grid","sheetW":1044,"sheetH":752}},"finale8629/hollow.png":{"*":{"page":"ancients-0","x":0,"y":0,"w":192,"h":192,"n":8,"cols":4,"layout":"grid","sheetW":1536,"sheetH":768}},"finale8629/trapped.png":{"*":{"page":"ancients-0","x":768,"y":0,"w":192,"h":192,"n":8,"cols":4,"layout":"grid","sheetW":1536,"sheetH":768}},"finale8629/ancient.png":{"*":{"page":"ancients-1","x":0,"y":0,"w":288,"h":288,"n":4,"cols":4,"layout":"grid","sheetW":1152,"sheetH":1152}},"finale8629/memorial_tree.png":{"*":{"page":"ancients-1","x":0,"y":576,"w":288,"h":288,"n":4,"cols":4,"layout":"grid","sheetW":1152,"sheetH":1152}},"finale8629/willow_colossal.png":{"*":{"page":"ancients-2","x":0,"y":0,"w":288,"h":288,"n":4,"cols":4,"layout":"grid","sheetW":1152,"sheetH":576}},"detailed825/tree_walls/oak_wall_horizontal.png":{"*":{"page":"common-0","x":0,"y":0,"w":192,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1280,"sheetH":1152}},"settlements824/ST101_tree_cherry.png":{"*":{"page":"common-0","x":768,"y":0,"w":128,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1280,"sheetH":1152}},"settlements824/ST102_tree_gold.png":{"*":{"page":"common-0","x":0,"y":576,"w":115,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1280,"sheetH":1152}},"detailed825/trees/oak_autumn.png":{"*":{"page":"common-0","x":460,"y":576,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1280,"sheetH":1152}},"detailed825/trees/palm.png":{"*":{"page":"common-0","x":844,"y":576,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1280,"sheetH":1152}},"settlements824/ST100_tree_green.png":{"*":{"page":"common-1","x":0,"y":0,"w":141,"h":141,"n":8,"cols":4,"layout":"grid","sheetW":564,"sheetH":564}},"crossroads817/aut_tree_0.png":{"*":{"page":"crossroads-0","x":0,"y":0,"w":99,"h":115,"n":8,"cols":4,"layout":"grid","sheetW":1504,"sheetH":920}},"crossroads817/aut_tree_1.png":{"*":{"page":"crossroads-0","x":396,"y":0,"w":99,"h":115,"n":8,"cols":4,"layout":"grid","sheetW":1504,"sheetH":920}},"crossroads817/aut_tree_9.png":{"*":{"page":"crossroads-0","x":792,"y":0,"w":99,"h":115,"n":8,"cols":4,"layout":"grid","sheetW":1504,"sheetH":920}},"crossroads817/aut_tree_5.png":{"*":{"page":"crossroads-0","x":0,"y":460,"w":96,"h":115,"n":8,"cols":4,"layout":"grid","sheetW":1504,"sheetH":920}},"crossroads817/aut_tree_2.png":{"*":{"page":"crossroads-0","x":384,"y":460,"w":95,"h":115,"n":8,"cols":4,"layout":"grid","sheetW":1504,"sheetH":920}},"crossroads817/aut_tree_3.png":{"*":{"page":"crossroads-0","x":764,"y":460,"w":94,"h":115,"n":8,"cols":4,"layout":"grid","sheetW":1504,"sheetH":920}},"crossroads817/aut_tree_4.png":{"*":{"page":"crossroads-0","x":1140,"y":460,"w":91,"h":115,"n":8,"cols":4,"layout":"grid","sheetW":1504,"sheetH":920}},"crossroads817/aut_tree_8.png":{"*":{"page":"crossroads-0","x":1188,"y":0,"w":74,"h":115,"n":8,"cols":4,"layout":"grid","sheetW":1504,"sheetH":920}},"crossroads817/aut_tree_7.png":{"*":{"page":"crossroads-1","x":0,"y":0,"w":72,"h":115,"n":8,"cols":4,"layout":"grid","sheetW":580,"sheetH":460}},"crossroads817/aut_tree_6.png":{"*":{"page":"crossroads-1","x":288,"y":0,"w":73,"h":113,"n":8,"cols":4,"layout":"grid","sheetW":580,"sheetH":460}},"duskshore8628/props/black_conifer.png":{"*":{"page":"dusk-0","x":0,"y":0,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1520,"sheetH":948}},"duskshore8628/props/crooked_dead_tree.png":{"*":{"page":"dusk-0","x":384,"y":0,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1520,"sheetH":948}},"duskshore8628/props/mossy_dead_tree.png":{"*":{"page":"dusk-0","x":768,"y":0,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1520,"sheetH":948}},"lantern973/dusk-quarter.webp":{"4,4,92,111":{"page":"dusk-0","x":1152,"y":0,"w":92,"h":111,"n":8,"cols":4,"layout":"grid","sheetW":1520,"sheetH":948},"196,4,92,93":{"page":"dusk-0","x":0,"y":576,"w":92,"h":93,"n":8,"cols":4,"layout":"grid","sheetW":1520,"sheetH":948},"100,4,92,92":{"page":"dusk-0","x":368,"y":576,"w":92,"h":92,"n":8,"cols":4,"layout":"grid","sheetW":1520,"sheetH":948},"292,4,44,33":{"page":"dusk-0","x":928,"y":576,"w":44,"h":33,"n":8,"cols":4,"layout":"grid","sheetW":1520,"sheetH":948},"340,4,44,32":{"page":"dusk-0","x":1104,"y":576,"w":44,"h":32,"n":8,"cols":4,"layout":"grid","sheetW":1520,"sheetH":948}},"duskshore8628/props/dead_thorn_bush.png":{"*":{"page":"dusk-0","x":736,"y":576,"w":48,"h":48,"n":8,"cols":4,"layout":"grid","sheetW":1520,"sheetH":948}},"riverlands823/oak.png":{"*":{"page":"river-0","x":0,"y":0,"w":81,"h":96,"n":8,"cols":4,"layout":"grid","sheetW":1492,"sheetH":708}},"riverlands823/oak_white.png":{"*":{"page":"river-0","x":324,"y":0,"w":77,"h":96,"n":8,"cols":4,"layout":"grid","sheetW":1492,"sheetH":708}},"riverlands823/blossom.png":{"*":{"page":"river-0","x":632,"y":0,"w":75,"h":96,"n":8,"cols":4,"layout":"grid","sheetW":1492,"sheetH":708}},"riverlands823/oak_autumn.png":{"*":{"page":"river-0","x":932,"y":0,"w":72,"h":96,"n":8,"cols":4,"layout":"grid","sheetW":1492,"sheetH":708}},"riverlands823/willow.png":{"*":{"page":"river-0","x":1220,"y":0,"w":68,"h":96,"n":8,"cols":4,"layout":"grid","sheetW":1492,"sheetH":708}},"riverlands823/pine.png":{"*":{"page":"river-0","x":0,"y":384,"w":48,"h":81,"n":8,"cols":4,"layout":"grid","sheetW":1492,"sheetH":708}},"living903/river-crossroads.png":{"336,948,275,249":{"page":"river-shrub-0","x":0,"y":0,"w":275,"h":249,"n":8,"cols":4,"layout":"grid","sheetW":1100,"sheetH":996}},"detailed825/nature_props/shrub_01_01.png":{"*":{"page":"shrubs-0","x":1084,"y":0,"w":48,"h":48,"n":8,"cols":4,"layout":"grid","sheetW":1468,"sheetH":976}},"detailed825/nature_props/shrub_01_02.png":{"*":{"page":"shrubs-0","x":1276,"y":0,"w":48,"h":48,"n":8,"cols":4,"layout":"grid","sheetW":1468,"sheetH":976}},"riverlands823/leafbush.png":{"*":{"page":"shrubs-0","x":0,"y":820,"w":48,"h":39,"n":8,"cols":4,"layout":"grid","sheetW":1468,"sheetH":976}},"settlements824/ST125_shrub_berries.png":{"*":{"page":"shrubs-0","x":192,"y":820,"w":40,"h":35,"n":8,"cols":4,"layout":"grid","sheetW":1468,"sheetH":976}},"sky8536/sky_tree_green.png":{"*":{"page":"sky-0","x":0,"y":0,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1488,"sheetH":960}},"sky8536/sky_tree_pale.png":{"*":{"page":"sky-0","x":384,"y":0,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1488,"sheetH":960}},"sky8536/sky_tree_pink.png":{"*":{"page":"sky-0","x":768,"y":0,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1488,"sheetH":960}},"sky8536/verdant8562_oak_lime.png":{"*":{"page":"sky-0","x":1152,"y":0,"w":84,"h":96,"n":8,"cols":4,"layout":"grid","sheetW":1488,"sheetH":960}},"sky8536/sky_landmarks890.png":{"360,0,84,96":{"page":"sky-0","x":0,"y":576,"w":84,"h":96,"n":8,"cols":4,"layout":"grid","sheetW":1488,"sheetH":960},"160,0,84,94":{"page":"sky-0","x":672,"y":576,"w":84,"h":94,"n":8,"cols":4,"layout":"grid","sheetW":1488,"sheetH":960},"116,118,84,87":{"page":"sky-1","x":0,"y":0,"w":84,"h":87,"n":8,"cols":4,"layout":"grid","sheetW":1008,"sheetH":348},"116,458,84,84":{"page":"sky-1","x":672,"y":0,"w":84,"h":84,"n":8,"cols":4,"layout":"grid","sheetW":1008,"sheetH":348}},"sky8536/verdant8562_pine.png":{"*":{"page":"sky-0","x":336,"y":576,"w":84,"h":94,"n":8,"cols":4,"layout":"grid","sheetW":1488,"sheetH":960}},"sky8536/verdant8562_oak_green.png":{"*":{"page":"sky-0","x":1008,"y":576,"w":84,"h":87,"n":8,"cols":4,"layout":"grid","sheetW":1488,"sheetH":960}},"sky8536/verdant8562_blossom_pink.png":{"*":{"page":"sky-1","x":336,"y":0,"w":84,"h":84,"n":8,"cols":4,"layout":"grid","sheetW":1008,"sheetH":348}},"procedural/frost-pine.png":{"*":{"page":"snow-0","x":0,"y":0,"w":32,"h":42,"n":8,"cols":4,"layout":"grid","sheetW":128,"sheetH":168}},"moor8613/dead_trees_1.png":{"*":{"page":"storm-0","x":0,"y":0,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1536,"sheetH":1152}},"sanctumroad8617/windswept_trees_1.png":{"*":{"page":"storm-0","x":384,"y":0,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1536,"sheetH":1152}},"stormhold8616/windswept_trees_1.png":{"*":{"page":"storm-0","x":384,"y":0,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1536,"sheetH":1152}},"stormlands8609/windswept_trees_1.png":{"*":{"page":"storm-0","x":384,"y":0,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1536,"sheetH":1152}},"stormlands8609/coastal_trees_1.png":{"*":{"page":"storm-0","x":768,"y":0,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1536,"sheetH":1152}},"stormlands8609/coastal_trees_2.png":{"*":{"page":"storm-0","x":1152,"y":0,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1536,"sheetH":1152}},"stormlands8609/windswept_trees_2.png":{"*":{"page":"storm-0","x":0,"y":576,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1536,"sheetH":1152}},"stormlands8609/windswept_trees_3.png":{"*":{"page":"storm-0","x":384,"y":576,"w":96,"h":144,"n":8,"cols":4,"layout":"grid","sheetW":1536,"sheetH":1152}}};
+const windNames9130=new Map(),windLookupCache9130=new WeakMap(),windSnow9130=new WeakSet();
+for(const path of Object.keys(windArt9130)){
+ const name=path.slice(path.lastIndexOf('/')+1);
+ if(!windNames9130.has(name))windNames9130.set(name,[]);
+ windNames9130.get(name).push(path);
+}
+const windPineBase9130=pine896;
+pine896=function(r){const c=windPineBase9130(r);windSnow9130.add(c);return c};
+const windPages9130=new Map();
+let windPixels9130=0,windFrame9130=null;
+const windBudget9130=6000000;
+function windRelease9130(key){
+ const e=windPages9130.get(key);
+ if(!e)return;
+ windPixels9130-=e.pixels;windPages9130.delete(key);
+ e.im.onload=e.im.onerror=null;
+ // Drop our own reference; the HTML image can be GC'd by the browser.
+}
+function windAllowed9130(){
+ return mode==='world'&&worldQuality!=='performance'&&
+ !(worldQuality==='auto'&&(worldTier===0||tvPerf))&&
+ !weatherReduced829.matches&&!rbFloor813&&
+ !fp983.on;
+}
+function windSource9130(im){
+ if(!im||typeof im!=='object')return null;
+ if(windSnow9130.has(im))return windArt9130['procedural/frost-pine.png']||null;
+ if(!im.naturalWidth||typeof im.src!=='string')return null;
+ const old=windLookupCache9130.get(im);
+ if(old&&old.src===im.src)return old.map;
+ const path=im.src.split(/[?#]/,1)[0],name=path.slice(path.lastIndexOf('/')+1);
+ const key=windNames9130.get(name)?.find(k=>path===k||path.endsWith('/'+k));
+ const map=key?windArt9130[key]:null;
+ windLookupCache9130.set(im,{src:im.src,map});
+ return map;
+}
+function windPage9130(spec){
+ // Reuse original confirmed Verdant sheets exactly (also reused by common
+ // trees and the same authored large woodland sprite in other locations).
+ if(spec.page==='verdant-small'||spec.page==='verdant-wood'){
+  foliageSeen9129=windFrame9130.now;
+  const im=spec.page==='verdant-small'?
+   (foliageSheet9129??=foliageFetch9129('verdant9129/canopies.png')):
+   (foliageWoodland9129??=foliageFetch9129('verdant9129/woodland.png'));
+  return im.complete&&im.naturalWidth===spec.sheetW&&im.naturalHeight===spec.sheetH?im:null;
+ }
+ let e=windPages9130.get(spec.page);
+ if(e){e.seen=windFrame9130.now;return e.ready&&e.im.naturalWidth===spec.sheetW&&e.im.naturalHeight===spec.sheetH?e.im:null}
+ if(windFrame9130.loads>=1)return null;
+ const pixels=spec.sheetW*spec.sheetH;
+ // Keep only a bounded set of actively used regional pages. Never evict a
+ // page drawn this frame, so a busy grove doesn't hammer image creation.
+ if(windPixels9130+pixels>windBudget9130){
+  const stale=Array.from(windPages9130).filter(([,old])=>windFrame9130.now-old.seen>800).sort((a,b)=>a[1].seen-b[1].seen);
+  for(const [key] of stale){windRelease9130(key);if(windPixels9130+pixels<=windBudget9130)break}
+ }
+ if(windPixels9130+pixels>windBudget9130)return null;
+ windFrame9130.loads++;
+ const im=new Image();
+ im.decoding='async';
+ e={im,pixels,seen:windFrame9130.now,ready:false};windPages9130.set(spec.page,e);windPixels9130+=pixels;
+ const ready=()=>{if(windPages9130.get(spec.page)===e){e.ready=true;lastPaint=-Infinity}};
+ im.onload=()=>{if(typeof im.decode==='function')im.decode().then(ready,ready);else ready()};
+ im.onerror=()=>{e.ready=false};
+ im.src='wind9130/'+spec.page+'.webp';
+ return null;
+}
+function windPhase9130(spec,x,y,w,h,t){
+ // Same directional phase used for leaf clusters; spatial phase is based
+ // on the authored object coordinates, never camera position or frame order.
+ const xx=(x+w/2)/48,yy=(y+h)/40;
+ const exposed=spec.page.startsWith('storm-')||spec.page.startsWith('sky-');
+ const wind=weather==='Storm'||weather==='Wind'||exposed;
+ const gust=wind&&Math.sin(t*.70-xx*.30-yy*.09)>-.15?1:0;
+ const rate=weather==='Storm'?10:weather==='Wind'||exposed?8:6;
+ const raw=((Math.floor(t*rate-xx*.60-yy*.18)%8)+8)%8;
+ return [Math.floor(raw*spec.n/8),gust];
+}
+function windRect9130(spec,phase,gust){
+ const x=spec.x+(phase%spec.cols)*spec.w;
+ const y=spec.y+(spec.layout==='bands'?gust:gust*(spec.n/spec.cols)+Math.floor(phase/spec.cols))*spec.h;
+ return [x,y,spec.w,spec.h];
+}
+const windDrawBase9130=drawWorld;
+drawWorld=function(t,moving){
+ const now=performance.now();
+ // Release inactive regional pages and their decode memory outside combat.
+ for(const [key,e] of windPages9130)if(now-e.seen>15000)windRelease9130(key);
+ if(!windAllowed9130()||windFrame9130)return windDrawBase9130(t,moving);
+ const original=g.drawImage;
+ windFrame9130={now,t:Number.isFinite(t)?t:clock,loads:0};
+ function draw(im,a,b,c,d,e,f,h,i){
+  const argc=arguments.length;
+  if(argc!==5&&argc!==9)return original.apply(g,arguments);
+  const map=windSource9130(im);
+  if(!map)return original.apply(g,arguments);
+  let spec,x,y,w,hh;
+  if(argc===5){spec=map['*'];x=a;y=b;w=c;hh=d}
+  else{spec=map[a+','+b+','+c+','+d];x=e;y=f;w=h;hh=i;}
+  // No partial crop or unrecognized source is changed, and negative sizes
+  // or non-finite geometry keep the original Canvas draw semantics.
+  if(!spec||!Number.isFinite(x)||!Number.isFinite(y)||!(w>0&&hh>0)||!Number.isFinite(w)||!Number.isFinite(hh))
+   return original.apply(g,arguments);
+  if(windSnow9130.has(im)){
+   if(im.width!==spec.w||im.height!==spec.h)return original.apply(g,arguments);
+  }else if(argc===5&&(im.naturalWidth!==spec.w||im.naturalHeight!==spec.h))return original.apply(g,arguments);
+  const page=windPage9130(spec);
+  if(!page)return original.apply(g,arguments);
+  const [phase,gust]=windPhase9130(spec,x,y,w,hh,windFrame9130.t);
+  const r=windRect9130(spec,phase,gust);
+  if(r[0]+r[2]>page.naturalWidth||r[1]+r[3]>page.naturalHeight)return original.apply(g,arguments);
+  return original.call(g,page,...r,x,y,w,hh)
+ }
+ g.drawImage=draw;
+ try{return windDrawBase9130(t,moving)}
+ finally{g.drawImage=original;windFrame9130=null}
 };
 
 })();
