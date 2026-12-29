@@ -2317,7 +2317,7 @@ function pauseExit811(){
  ...(!tvNative?[['Export save backup',()=>pauseRoute811(backupSaveNow921),'save']]:[]),
  ['Save & exit to title',()=>pauseRoute811(()=>$('toTitle').click()),'exit'],
  ['Wardrobe',()=>pauseRoute811(wardrobe24),'idcard'],
- ['Supporter shop',shopPanel911,'bag'],['Settings',pauseSettings811,'settings'],
+ ['Supporter shop',shopPanel911,'bag'],['Rift Signs / Emotes',riftEmoteMenu9126,'idcard'],['Settings',pauseSettings811,'settings'],
  ['Back',pauseMain811,'back']);
  pausePanel811('exit','Options','Exploration, save and settings · Back to pause',entries);
 }
@@ -3119,8 +3119,8 @@ let trail827=[],trailRegion827='',petEmote827=null,trailLead827=null;
 function trailKey827(){return [vfRegion806,rbFloor813,!!dungeonActive91,tiActive809(),rlActive820()].join('|');}
 function follow827(dt){if(coastRegion838()&&tideTerraceSolid951(pet.x,pet.y)&&!blocked(p.x,p.y)){pet.x=p.x;pet.y=p.y;trail827=[];}let key=trailKey827(),last=trail827.at(-1),id=party[lead]?.id;pet.moving=false;if(!companionOn||!id){trail827=[];petEmote827=null;return;}let step=last?Math.hypot(p.x-last.x,p.y-last.y):Infinity;if(key!==trailRegion827||id!==trailLead827||step>1.15||!last){trailRegion827=key;trailLead827=id;petEmote827=null;let a=playerDir*Math.PI/4;let candidates=[[p.x-Math.sin(a),p.y-Math.cos(a)], [p.x-1,p.y],[p.x+1,p.y],[p.x,p.y+1],[p.x,p.y-1]];let v=candidates.find(([x,y])=>!blocked(x,y)&&!blocked((p.x+x)/2,(p.y+y)/2))||[p.x,p.y];trail827=[{x:v[0],y:v[1]},{x:p.x,y:p.y}];pet.x=v[0];pet.y=v[1];last=trail827.at(-1);step=0;}if(step>.0001)trail827.push({x:p.x,y:p.y});let remaining=1,index=trail827.length-1,goal=trail827[index];while(index>0){let a=trail827[index],b=trail827[index-1],d=Math.hypot(a.x-b.x,a.y-b.y);if(d>=remaining&&d>.00001){let f=remaining/d;goal={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};break;}remaining-=d;index--;goal=b;}if(index>1)trail827.splice(0,index-1);let dx=goal.x-pet.x,dy=goal.y-pet.y;if(!blocked(goal.x,goal.y)){pet.x=goal.x;pet.y=goal.y;}else if(Math.hypot(pet.x-p.x,pet.y-p.y)>1.6){trail827=[];pet.x=p.x;pet.y=p.y;}let moved=Math.hypot(dx,dy);if(!blocked(goal.x,goal.y)&&moved>.001){pet.moving=true;pet.phase+=moved*3.4;pet.burrowDir8561=walkHeading930(dx*48,dy*40,pet.burrowDir8561??8);pet.walkDir930=pet.burrowDir8561;pet.worldDir=Math.abs(dx*FX94)>Math.abs(dy*FY94)?(dx>0?2:1):(dy>0?0:3);pet.face=dx<0?-1:1;petEmote827=null;}}
 const hallClose827=close;close=function(){$('overlay').classList.remove('hallOverlay827');return hallClose827();};$('close').onclick=close;
-const petTalkBase827=interact;interact=function(){if(mode==='world'&&!modal&&companionOn&&!unbonded810()&&!storyWalking811()&&party[lead]){let dx=pet.x-p.x,dy=pet.y-p.y,d=Math.hypot(dx,dy),a=playerDir*Math.PI/4;if(d>.15&&d<1.55&&(dx*Math.sin(a)+dy*Math.cos(a))/d>.55){let c=party[lead],name=species(c).name,moods=[['♥','looks delighted to be travelling with you.'],['♪','is full of energy!'],['…','is quietly watching the surroundings.'],['!','seems curious about the road ahead.'],['✦','rubs against your leg affectionately.']];if(c.hp<statsFor(c).hp*.4)moods.push(['…','looks a little tired.']);let m=moods[Math.floor(Math.random()*moods.length)];pet.worldDir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:2):(dy>0?3:0);pet.burrowDir8561=walkHeading930(-dx*48,-dy*40,pet.burrowDir8561??8);pet.walkDir930=pet.burrowDir8561;petEmote827={symbol:m[0],until:clock+3};say(name+' '+m[1]);if(!sfxSample828('companion'))tone(660,880,.12,.025,'sine');lastPaint=-Infinity;return;}}return petTalkBase827();};$('interact').onclick=interact;$('mobileInteract').onclick=interact;
-const petPaintBase827=paintCompanion84;paintCompanion84=function(q,o,x,y){petPaintBase827(q,o,x,y);if(petEmote827&&clock<petEmote827.until&&companionOn){q.save();let yy=y-55-Math.sin(clock*5)*2;q.fillStyle='#f8eac9';q.strokeStyle='#714b8d';q.lineWidth=1.5;q.beginPath();q.roundRect(x-13,yy-16,26,24,6);q.fill();q.stroke();q.fillStyle='#7b429e';q.font='bold 19px system-ui';q.textAlign='center';q.fillText(petEmote827.symbol,x,yy+2);q.restore();}};
+const petTalkBase827=interact;interact=function(){if(mode==='world'&&!modal&&companionOn&&!unbonded810()&&!storyWalking811()&&party[lead]){let dx=pet.x-p.x,dy=pet.y-p.y,d=Math.hypot(dx,dy),a=playerDir*Math.PI/4;if(d>.15&&d<1.55&&(dx*Math.sin(a)+dy*Math.cos(a))/d>.55){let c=party[lead],name=species(c).name,moods=[['bond','looks delighted to be travelling with you.'],['energy','is full of energy!'],['watch','is quietly watching the surroundings.'],['curious','seems curious about the road ahead.'],['affection','rubs against your leg affectionately.']];if(c.hp<statsFor(c).hp*.4)moods=[['tired','looks a little tired.'],['bond','looks pleased to be travelling with you.']];let m=moods[Math.floor(Math.random()*moods.length)];pet.worldDir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:2):(dy>0?3:0);pet.burrowDir8561=walkHeading930(-dx*48,-dy*40,pet.burrowDir8561??8);pet.walkDir930=pet.burrowDir8561;petEmote827={symbol:m[0],until:clock+3};say(name+' '+m[1]);if(!sfxSample828('companion'))tone(660,880,.12,.025,'sine');lastPaint=-Infinity;return;}}return petTalkBase827();};$('interact').onclick=interact;$('mobileInteract').onclick=interact;
+const petPaintBase827=paintCompanion84;paintCompanion84=function(q,o,x,y){petPaintBase827(q,o,x,y);if(petEmote827&&clock<petEmote827.until&&companionOn){riftSignDraw9126(q,petEmote827.symbol,x,y-69,32,clock,Math.min(1,(petEmote827.until-clock)*4));}};
 const exit827=exitBattle;exitBattle=function(){$('battleHud').classList.remove('captureReveal827');return exit827();};
 function captureChime827(){if(sfxSample828('capturewin'))return;[587.33,783.99,880,1174.66,1567.98].forEach((f,i)=>tone(f,f,.29,.045,'triangle',i*.105));tone(587.33,587.33,.45,.025,'sine',.46);}
 const resultBase827=resultsDraw825;resultsDraw825=function(){let b=battle,a=b?.anim,c=b?.capture827;if(!c||a?.kind!=='victory'){$('battleHud').classList.remove('captureReveal827');return resultBase827();}if(a.elapsed>=2.7){$('battleHud').classList.remove('captureReveal827');let original=a.elapsed;a.elapsed-=2.7;try{return resultBase827();}finally{a.elapsed=original;}}if(a.elapsed<.18)return;$('battleHud').classList.add('captureReveal827');$('battleNotice').hidden=true;$('movePreview').hidden=true;let sp=byId[c.id],w=Math.min(560,W*.76),h=Math.min(240,H*.55),x=(W-w)/2,y=(H-h)/2;g.save();g.globalAlpha=clamp((a.elapsed-.18)/.25,0,1);g.fillStyle='#171125f5';g.fillRect(x,y,w,h);g.strokeStyle='#d9b86e';g.lineWidth=2;g.strokeRect(x+1,y+1,w-2,h-2);g.textAlign='center';g.fillStyle='#ffdfa1';g.font='bold '+Math.min(25,W*.035)+'px Georgia';g.fillText(c.first?'NEW CRITTERDEX ENTRY':'CAPTURE COMPLETE',W/2,y+32);let img=testArt(c.id,'front');if(img?.complete&&img.naturalWidth){let maxH=h-104,maxW=w*.34,sc=Math.min(maxH/img.naturalHeight,maxW/img.naturalWidth);g.drawImage(img,x+w*.23-img.naturalWidth*sc/2,y+49,img.naturalWidth*sc,img.naturalHeight*sc);}g.textAlign='left';g.fillStyle='#f2e3ff';g.font='bold 19px system-ui';g.fillText(dexNumber831(c.id)+' · '+sp.name,x+w*.43,y+73,w*.54);g.fillStyle=C[sp.type]||'#e4d8c4';g.font='bold 14px system-ui';g.fillText(typeText836(sp)+' · Level '+c.level,x+w*.43,y+98);g.fillStyle='#e6d7f5';g.font='13px system-ui';g.fillText(c.first?'Registered in your Critterdex':'Already registered',x+w*.43,y+123,w*.54);g.textAlign='center';g.fillStyle='#d7c399';g.fillText(c.storage?'Safely sent to Taureling storage':'A new companion joins your party!',W/2,y+h-22);g.restore();};
@@ -4279,15 +4279,14 @@ function questMarkerCandidates8513(nav){syncLewis8529();let entries=new Map();
  return [...entries.values()].sort((a,b)=>b.priority-a.priority||a.d-b.d);
 }
 function questMarkerRender8513(labels){let nav=questNavTarget(),[cx,cy]=project(cam.x,cam.y),drawn=[];for(let o of questMarkerCandidates8513(nav)){
- let [px,py]=project(o.x,o.y),x=W/2+(px-cx)*Z,foot=H*.55+(py-cy)*Z,size=22,y=foot-o.height*Z-size/2-3;
+ let [px,py]=project(o.x,o.y),x=W/2+(px-cx)*Z,foot=H*.55+(py-cy)*Z,size=26,y=foot-o.height*Z-size/2-3;
  // Lift above the associated nameplate if necessary; reject unrelated overlaps.
  for(let r of labels)if(Math.abs(x-(r.x+r.w/2))<24&&r.y<foot&&r.y>foot-o.height*Z-42)y=Math.min(y,r.y-size/2-3);
  if(x<size/2||x>W-size/2||y<size/2||y>H-size/2)continue;
  if(drawn.some(r=>Math.abs(x-r.x)<size&&Math.abs(y-r.y)<size))continue;
- let m=questMarkerMeta8513[questMarkerNames8513[o.kind]],im=questMarkerImage8513(questMarkerFrame8513(o.kind,clock,o.kind!=='progress'&&o.kind!=='info'&&o.kind!=='heal'));if(!im.complete||!im.naturalWidth)im=questMarkerImage8513(m.Static);if(!im.complete||!im.naturalWidth)continue;
- lg.save();lg.imageSmoothingEnabled=false;lg.globalAlpha=o.alpha;lg.drawImage(im,Math.round(x-size/2),Math.round(y-size/2),size,size);lg.restore();drawn.push({x,y});
+ if(riftSignDraw9126(lg,o.kind,x,y,size,clock,o.alpha,!['progress','info','heal'].includes(o.kind)))drawn.push({x,y});
  }}
-for(let m of Object.values(questMarkerMeta8513))for(let file of Object.values(m))questMarkerImage8513(file);
+// 9.1.26: shared Rift Signs atlas is built once on the first render.
 
 // V8.5.18: object bases, corrected light alignment, and Stone expedition prologue.
 // Keep footprints at the ground contact point. Tall artwork may overhang, but the base is solid.
@@ -8403,7 +8402,7 @@ function nestState8607(){return questState[eggQuestId8607]??={state:'available',
 function nestActors8607(){if(!fieldActive832())return [];let s=nestState8607();return [eggKeeper8607,...(s.state==='active'?eggSites8607.filter(o=>!s.found.includes(o.id)):[])];}
 // These actors are not trainers; the forest renderer draws them separately.
 const nestDrawBase8607=fieldDraw832;
-fieldDraw832=function(q,o,x,y,t){if(o.id===eggKeeper8607.id){drawNPC(q,o,x,y,t);if(nestState8607().state!=='done'){q.save();q.fillStyle='#ffe39a';q.font='bold 18px system-ui';q.textAlign='center';q.fillText(nestState8607().state==='available'?'!':'?',x,y-68+Math.sin(t*3)*2);q.restore();}return;}if(eggSites8607.some(e=>e.id===o.id)){q.save();q.imageSmoothingEnabled=false;E(q,x,y-3,16,7,'#705035');E(q,x,y-4,12,4,'#b3945e');E(q,x,y-11,7,10,'#f3e6bf');E(q,x-2,y-14,2,2,'#a5c58e');q.restore();return;}return nestDrawBase8607(q,o,x,y,t);};
+fieldDraw832=function(q,o,x,y,t){if(o.id===eggKeeper8607.id){drawNPC(q,o,x,y,t);if(nestState8607().state!=='done'){q.save();q.fillStyle='#ffe39a';q.font='bold 18px system-ui';q.textAlign='center';riftSignDraw9126(q,nestState8607().state==='available'?'capture':'curious',x,y-68,32,t);q.restore();}return;}if(eggSites8607.some(e=>e.id===o.id)){q.save();q.imageSmoothingEnabled=false;E(q,x,y-3,16,7,'#705035');E(q,x,y-4,12,4,'#b3945e');E(q,x,y-11,7,10,'#f3e6bf');E(q,x-2,y-14,2,2,'#a5c58e');q.restore();return;}return nestDrawBase8607(q,o,x,y,t);};
 const nestMoveBase8607=move;move=function(o,dx,dy){if(o===p&&fieldActive832()&&Math.hypot(o.x-eggKeeper8607.x,o.y-eggKeeper8607.y)>=.42&&Math.hypot(o.x+dx-eggKeeper8607.x,o.y+dy-eggKeeper8607.y)<.42)return false;return nestMoveBase8607(o,dx,dy);};
 function nestNear8607(){return nestActors8607().filter(o=>Math.hypot(p.x-o.x,p.y-o.y)<1.7).sort((a,b)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(p.x-b.x,p.y-b.y))[0];}
 function nestCommit8607(action,id){if(mode!=='world'||!fieldActive832()||area840||mount838)return false;const s=nestState8607(),o=nestNear8607(),e=eggSites8607.find(v=>v.id===id),old={state:s.state,found:s.found.slice()},oldCoins=coins,oldBasic=bag.basic||0,eggs=eggState8558().eggs,oldEggs=eggs.slice(),oldTrack=trackedQuestId;
@@ -8957,7 +8956,7 @@ function mpConnect8614(which='join'){const cloud=mp8614.network==='cloud',intent
 if(cloud&&!mpCloudAllowed8617()){mpStatus8614('Use the native Fire TV app or hosted Taurewild website to join online.');return;}if(cloud&&mpPending8615()){mpStatus8614('Recover your pending LAN trade on the original server before joining online.');return;}if(!cloud&&location.protocol==='https:'&&!tvNative){mpStatus8614('Use your local PC game launcher for LAN multiplayer.');return;}mpLeave8614(cloud?'Connecting online… Free server may need time to wake.':'Connecting…');let s;try{s=new WebSocket(cloud?mpCloudURL8617:'ws://'+mp8614.host+':8765/riftbound');}catch(e){mpStatus8614('Unable to open a multiplayer connection.');return;}mp8614.socket=s;if(!cloud){try{localStorage.setItem('riftbound-lan-host',mp8614.host);}catch(e){}}
 mp8614.timeout=setTimeout(()=>{if(mp8614.socket===s&&!mp8614.joined)mpLeave8614(cloud?'Online connection timed out. Try joining again.':'Connection timed out. Check Wi-Fi, PC firewall and server.');},cloud?90000:9000);
 s.onopen=()=>{if(mp8614.socket===s)mpSend8614({type:'join',version:cloud?3:2,code,...(cloud?{mode:intent}:{}),name:profile.name,gender:profile.gender});};
-s.onmessage=e=>{if(mp8614.socket!==s)return;let m;try{m=JSON.parse(e.data);}catch(err){return;}if(m.type==='twin'){twReceive(m);return;}if(m.type==='joined'){mp8614.twin=m.twin;clearTimeout(mp8614.timeout);mp8614.id=m.id;mp8614.joined=true;mp8614.roomMode=cloud?(['public','private','legacy'].includes(m.roomMode)?m.roomMode:'private'):'lan';mp8614.roomCode=cloud&&typeof m.roomCode==='string'&&/^\d{6}$/.test(m.roomCode)?m.roomCode:cloud?'':code;mp8614.capacity=Number.isInteger(m.capacity)?clamp(m.capacity,1,8):8;mpStatus8614('Connected · waiting for other players');mp8614.lastX=NaN;mpTick8614();if($('mp8614Status')&&modal){mpPanel8614();}return;}if(m.type==='error'){const reason=String(m.message||'Room refused');mpLeave8614(cloud&&/incompatible multiplayer version/i.test(reason)?'Online server is still on the old version. The lobby update must be deployed first.':reason);return;}if(!mp8614.joined)return;if(m.type==='social'||m.type==='trade_receipt'){mpSocialEvent8615(m);return;}if(m.type==='state'&&Array.isArray(m.players)){let live=new Set(),now=performance.now();for(let a of m.players.slice(0,8)){if(a.id===mp8614.id||typeof a.id!=='string'||!Number.isFinite(a.x)||!Number.isFinite(a.y))continue;live.add(a.id);let old=mp8614.peers.get(a.id),same=old&&old.region===a.region&&Math.hypot(old.x-a.x,old.y-a.y)<4;mp8614.peers.set(a.id,{...a,name:String(a.name||'Explorer').slice(0,24),gender:a.gender==='female'?'female':'male',dir:Number.isInteger(a.dir)?a.dir%8:0,fromX:same?mpSmooth8614(old,now)[0]:a.x,fromY:same?mpSmooth8614(old,now)[1]:a.y,at:now});}for(let id of mp8614.peers.keys())if(!live.has(id))mp8614.peers.delete(id);mpStatus8614('Connected · '+(mp8614.peers.size+1)+' / '+mp8614.capacity+' players in '+(mp8614.roomMode==='public'?'public lobby':'room'));if(mp8614.peers.size)lastPaint=-Infinity;return;}if(m.type==='wave'||m.type==='challenge'||m.type==='notice'){let msg=m.type==='wave'?String(m.name)+' waved at you!':m.type==='challenge'?String(m.name)+' sent a test challenge (PvP not enabled).':String(m.message||'');say(msg);mp8614.lastNotice=performance.now();}};
+s.onmessage=e=>{if(mp8614.socket!==s)return;let m;try{m=JSON.parse(e.data);}catch(err){return;}if(m.type==='twin'){twReceive(m);return;}if(m.type==='joined'){mp8614.twin=m.twin;clearTimeout(mp8614.timeout);mp8614.id=m.id;mp8614.joined=true;mp8614.roomMode=cloud?(['public','private','legacy'].includes(m.roomMode)?m.roomMode:'private'):'lan';mp8614.roomCode=cloud&&typeof m.roomCode==='string'&&/^\d{6}$/.test(m.roomCode)?m.roomCode:cloud?'':code;mp8614.capacity=Number.isInteger(m.capacity)?clamp(m.capacity,1,8):8;mpStatus8614('Connected · waiting for other players');mp8614.lastX=NaN;mpTick8614();if($('mp8614Status')&&modal){mpPanel8614();}return;}if(m.type==='error'){const reason=String(m.message||'Room refused');mpLeave8614(cloud&&/incompatible multiplayer version/i.test(reason)?'Online server is still on the old version. The lobby update must be deployed first.':reason);return;}if(!mp8614.joined)return;if(m.type==='social'||m.type==='trade_receipt'){mpSocialEvent8615(m);return;}if(m.type==='state'&&Array.isArray(m.players)){let live=new Set(),now=performance.now();for(let a of m.players.slice(0,8)){if(a.id===mp8614.id||typeof a.id!=='string'||!Number.isFinite(a.x)||!Number.isFinite(a.y))continue;live.add(a.id);let old=mp8614.peers.get(a.id),same=old&&old.region===a.region&&Math.hypot(old.x-a.x,old.y-a.y)<4;mp8614.peers.set(a.id,{...a,name:String(a.name||'Explorer').slice(0,24),gender:a.gender==='female'?'female':'male',dir:Number.isInteger(a.dir)?a.dir%8:0,fromX:same?mpSmooth8614(old,now)[0]:a.x,fromY:same?mpSmooth8614(old,now)[1]:a.y,at:now});}for(let id of mp8614.peers.keys())if(!live.has(id))mp8614.peers.delete(id);mpStatus8614('Connected · '+(mp8614.peers.size+1)+' / '+mp8614.capacity+' players in '+(mp8614.roomMode==='public'?'public lobby':'room'));if(mp8614.peers.size)lastPaint=-Infinity;return;}if(m.type==='wave'||m.type==='challenge'||m.type==='notice'){let msg=m.type==='wave'?String(m.name)+' waved at you!':m.type==='challenge'?String(m.name)+' sent a test challenge (PvP not enabled).':String(m.message||'');say(msg);if(m.type==='wave')riftRemoteWave9126(m);mp8614.lastNotice=performance.now();}};
 s.onerror=()=>{if(mp8614.socket===s)mpLeave8614(cloud?'Online connection failed. Check internet and try again.':'Connection failed. Check the host PC and LAN firewall.');};s.onclose=()=>{if(mp8614.socket===s)mpLeave8614('Disconnected from room.');};}
 function mpTick8614(){if(!mp8614.joined)return;if(mode==='title'){mpLeave8614();return;}let r=mpRegion8614(),x=r?p.x:0,y=r?p.y:0,moving=Number.isFinite(mp8614.lastX)&&Math.hypot(x-mp8614.lastX,y-mp8614.lastY)>.015;mp8614.lastX=x;mp8614.lastY=y;mpSend8614({type:'pose',region:r,x,y,dir:playerDir,moving});}
 function mpSmooth8614(a,now){let f=Math.min(1,Math.max(0,(now-a.at)/120));return [a.fromX+(a.x-a.fromX)*f,a.fromY+(a.y-a.fromY)*f];}
@@ -13114,7 +13113,7 @@ function ewRender8660(t,moving){
  }
  let a=front.concat(ewActors8660,ewFerry8661?.boarded?[]:[{x:p.x-ewO8660,y:p.y-ewO8660,hero:true}]);if(!ewFerry8661?.boarded&&(companionOn||companionFx)&&party[lead])a.push({x:pet.x-ewO8660,y:pet.y-ewO8660,pet:true});
  for(let o of a.sort((a,b)=>a.y-b.y)){let x=o.x*48,y=o.y*40;if(o.prop){if(Math.abs(x-cx*48)>W/(2*Z)+o.w*48||Math.abs(y-cy*40)>H*.55/Z+Math.max(o.h,o.w)*58)continue;tideSprite8(q,o.id,x,y,o.w*48);eastHouseLight909(q,o);continue;}if(o.hero){hero(q,x,y,moving);continue;}if(o.pet){paintCompanion84(q,pet,x,y);continue;}if(o.id!=='dock'&&(Math.abs(x-cx*48)>W/Z/2+120||Math.abs(y-cy*40)>H*.55/Z+110))continue;if(o.kind==='npc'||o.kind==='heal'){drawNPCArt(q,{id:o.id==='captain'?'captain':o.id==='james'?'trainer':o.id==='isla'?'side_isla':'herbalist',name:o.name,gender:o.gender},x-25,y-66,50,66,0,0);}else if(o.id==='manifest')tideSprite8(q,'crate',x,y,44);else if(o.id==='lens')tideSprite8(q,'crate',x,y,44);else if(o.id==='beacon'){tideSprite8(q,'lantern_post',x,y,40);if(ewN8660()>=4||questState.courier?.state==='done')dsGlow(q,x,y-35,100,'#fee3a3',.45);}else if(o.id==='dock'){let f=ewFerry8661?.from==='eastwatch'?ewFerry8661:null;ewVessel8661(q,f?(f.x-ewO8660)*48:ewPierBoat8661.x,f?(f.y-ewO8660)*40:ewPierBoat8661.y,ewPierBoat8661.w,t,f?.progress||0,1);}
-  if(o===ewTarget8660()&&questState.courier?.state==='active'){q.fillStyle='#f5d27a';q.font='bold 12px system-ui';q.textAlign='center';q.fillText('◆',x,y-(o.kind==='npc'?76:52));}
+  if(o===ewTarget8660()&&questState.courier?.state==='active'){q.fillStyle='#f5d27a';q.font='bold 12px system-ui';q.textAlign='center';riftSignDraw9126(q,'object',x,y-(o.kind==='npc'?76:52),32,clock);}
   if(Math.hypot(p.x-ewO8660-o.x,p.y-ewO8660-o.y)<3.7){q.font='bold 10px system-ui';q.textAlign='center';let w=Math.min(180,q.measureText(o.name).width+12),yy=y-(o.kind==='npc'||o.kind==='heal'?88:60);q.fillStyle='#10232be8';q.fillRect(x-w/2,yy,w,15);q.fillStyle='#fff4da';q.fillText(o.name,x,yy+11,w-6);}
  }
  if(Math.abs(1104-cx*48)<W/(2*Z)+650&&cy*40-H*.55/Z<240)ewBeam8661(q,t);q.restore();eastRain875(q,t);
@@ -13317,8 +13316,8 @@ const pMarkerBase8663=questMarkerCandidates8513;questMarkerCandidates8513=functi
 const pLabelsBase8663=renderLabels;renderLabels=function(world){pLabelsBase8663(world);if(!world||mode!=='world'||modal||flight8537||!skyActive8536())return;const n=questNavTarget();if(!n?.orderWaypoint8662&&!n?.orderObjective8662)return;
  const x=W/2+(n.x-cam.x)*48*Z,y=H*.55+(n.y-cam.y)*40*Z-skyBridgeLift8562(n.x-caveO843,n.y-caveO843)*Z;if(x<18||x>W-18||y<20||y>H-18)return;
  lg.save();lg.lineWidth=2.2;lg.strokeStyle='#ffde8c';lg.fillStyle='#ffde8c';lg.beginPath();
- if(n.orderWaypoint8662){lg.moveTo(x,y-13);lg.lineTo(x+9,y-5);lg.lineTo(x,y+3);lg.lineTo(x-9,y-5);lg.closePath();lg.fill();lg.fillStyle='#16252b';lg.font='bold 12px system-ui';lg.textAlign='center';lg.fillText('›',x,y-1);}
- else{let o=orderTarget8662()||stolenObjective8667()||galeCairn877()||freightActor887(freightPlan887());if(o){let ax=W/2+(o.x+caveO843-cam.x)*48*Z,ay=H*.55+(o.y+caveO843-cam.y)*40*Z-82*Z;if(ax>16&&ax<W-16&&ay>12&&ay<H-12){lg.beginPath();lg.arc(ax,ay,11,0,Math.PI*2);lg.fill();lg.fillStyle='#211a2c';lg.font='bold 15px system-ui';lg.textAlign='center';lg.textBaseline='middle';lg.fillText('!',ax,ay+1);}}}lg.restore();
+ if(n.orderWaypoint8662){riftSignDraw9126(lg,'route',x,y-7,26,clock);}
+ else{let o=orderTarget8662()||stolenObjective8667()||galeCairn877()||freightActor887(freightPlan887());if(o){let ax=W/2+(o.x+caveO843-cam.x)*48*Z,ay=H*.55+(o.y+caveO843-cam.y)*40*Z-82*Z;if(ax>16&&ax<W-16&&ay>12&&ay<H-12){riftSignDraw9126(lg,'main',ax,ay,26,clock);}}}lg.restore();
 };
 const pCompassBase8663=questCompassUpdate;questCompassUpdate=function(...a){if(!a[1]&&(a[0]??performance.now())-questNavLast<100)return;pCompassBase8663(...a);if(mode!=='world'||modal||!skyActive8536())return;let n=questNavTarget();if(n?.orderObjective8662&&orderStage8540()===3){let d=Math.hypot(p.x-n.x,p.y-n.y);let t=n.orderReady8662?'Interact · Order handler':d<5?'Approach order handler':Math.ceil(d)+' map units · Order handler';$('questCompass').classList.add('mainNav8657');$('questNavDistance').textContent=$('questNavShort8657').textContent=t;}};
 $('questCompass').addEventListener('click',()=>{if(mode==='world'&&!modal&&!area840&&!flight8537&&orderStage8540()===3){let o=orderTarget8662();if(o&&orderReach8662(o))interact();}});
@@ -18738,7 +18737,7 @@ function cosFlourish917(q,x,y,phase,item,rad=28){
 const cosCapBase917=capDraw8520;capDraw8520=function(q,c,behind){const r=cosCapBase917(q,c,behind);if(!behind&&!c.v.waiting&&c.m>=200&&c.m<950)cosFlourish917(q,c.x,c.y,(c.m-200)/750,equippedCos917('capture'),Math.min(36,c.gem*.25));return r};
 const cosCapFallback917=captureFX811;captureFX811=function(q,a,e,anim,f,success,t){const r=cosCapFallback917(q,a,e,anim,f,success,t);if(f<.36)cosFlourish917(q,e.x,e.y-24*e.s,f/.36,equippedCos917('capture'),28);return r};
 const cosBattleTimes917=new WeakMap();const cosBattleBase917=drawBattle;drawBattle=function(t){const r=cosBattleBase917(t);if(battle&&equippedCos917('entry')){if(!cosBattleTimes917.has(battle))cosBattleTimes917.set(battle,clock);const p917=positions()?.a;if(p917)cosFlourish917(g,p917.x,p917.y-25*p917.s,(clock-cosBattleTimes917.get(battle))/.9,equippedCos917('entry'),34)}return r};
-const cosHeroBase917=hero;hero=function(q,x,y,moving){const r=cosHeroBase917(q,x,y,moving);if(cosEmote917&&clock<cosEmote917.until&&!mount838){let item=cosMap917.get(cosEmote917.key);if(item&&hasCos917(item.key))cosMark917(q,x,y-79,.9,item)}return r};
+const cosHeroBase917=hero;hero=function(q,x,y,moving){const r=cosHeroBase917(q,x,y,moving);if(cosEmote917&&clock<cosEmote917.until&&!mount838){let item=cosMap917.get(cosEmote917.key);if(item&&hasCos917(item.key))riftSignDraw9126(q,item.shape==='moon'?'moon':'sun',x,y-92,33,clock)}return r};
 function playCosEmote917(){let item=equippedCos917('emote');if(!item)return;cosEmote917={key:item.key,until:clock+2};close();say(item.name+' · cosmetic emote');}
 const cosMpSend917=mpSend8614;mpSend8614=function(obj){if(obj?.type==='wave'){let item=equippedCos917('emote');if(item)cosEmote917={key:item.key,until:clock+2}}return cosMpSend917(obj)};
 const cosIdBase917=idCardOpen8631;idCardOpen8631=function(...args){const r=cosIdBase917(...args),item=equippedCos917('banner'),card=$('overlayBody').querySelector('.idCard8631');if(item&&card){card.style.outline='3px solid '+item.color;let d=document.createElement('div');d.className='cosProfile917';d.style.setProperty('--cos-accent',item.color);d.textContent='◆ '+item.name+' · Cosmetic';card.prepend(d)}return r};
@@ -20227,7 +20226,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.25';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.26';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -23428,6 +23427,177 @@ questChestDraw8511=function(q,type,id,opened,x,y){
  if(rbFloor813!==1||id!=='rootbound_loot'||!rootLandmarkReady9125())return rootChestBase9125(q,type,id,opened,x,y);
  const state=questChestState8511(id,opened),frame=state==='Closed'?0:state.startsWith('Opening_')?Math.max(1,Math.min(4,Number(state.slice(-2)))):5;
  return rootLandmarkDraw9125(q,'chest',frame,x-24,y-47,48,48);
+};
+
+
+// 9.1.26 — Taurewild "Rift Signs": an original, cached pixel icon language.
+// No fonts, emoji glyphs, external art, additional texture fetches or readbacks.
+// Each sign has a distinct silhouette as well as colour for colour-blind players.
+const riftSigns9126={
+ main:['#f1cc73','compass'], optional:['#73c9ed','scroll'],object:['#b79be9','rune'], battle:['#ed947c','blades'], ready:['#9edca0','laurel'],progress:['#bbc7c9','hourglass'],heal:['#84e1b2','sprout'],treasure:['#f1cf84','chest'],info:['#9ad0f3','book'],rift:['#c29af4','fracture'],
+ alert:['#ffb46e','burst'],pursuit:['#ef887e','fang'],bond:['#f1a5bf','bond'],energy:['#ffda85','bolt'],watch:['#a4c3d9','eye'],curious:['#b6dce4','lens'],affection:['#e8aed7','paw'],tired:['#aec3e8','droop'],wave:['#9cdfed','wave'],cheer:['#f8db95','crown'],thanks:['#e3b6df','gift'],agree:['#a0dfa6','gemup'],help:['#f0b985','beacon'],rest:['#b1abd9','pillow'],victory:['#f4cd75','trophy'],capture:['#c6acf2','capture'],sun:['#f4d06c','sun'],moon:['#baacee','moon'],route:['#f1cf82','arrow'],burn:['#f8ad75','flame'],poison:['#aad285','venom'],dizzy:['#dbc6ff','spiral'],miss:['#c5d0e7','miss']
+};
+const riftSignKeys9126=Object.keys(riftSigns9126),riftSignFrames9126=4,riftSignCell9126=28;
+let riftSignAtlas9126=null;
+function riftSignMake9126(){
+ if(riftSignAtlas9126)return riftSignAtlas9126;
+ const c=document.createElement('canvas');c.width=riftSignCell9126*4;c.height=riftSignCell9126*riftSignKeys9126.length;const q=c.getContext('2d');
+ q.imageSmoothingEnabled=false;
+ for(let i=0;i<riftSignKeys9126.length;i++){
+  const [color,glyph]=riftSigns9126[riftSignKeys9126[i]];
+  for(let f=0;f<4;f++){
+   q.save();q.translate(f*28,i*28);
+   const poly=(pts,fill)=>{q.fillStyle=fill;q.beginPath();pts.forEach(([x,y],n)=>n?q.lineTo(x,y):q.moveTo(x,y));q.closePath();q.fill()};
+   const rect=(x,y,w,h,fill)=>{q.fillStyle=fill;q.fillRect(x,y,w,h)};
+   const ink='#132536',light='#fff2c9',dark='#253e50',mid=color;
+   // Faceted lantern-crystal body with a tapered lower point, independent of glyph.
+   poly([[10,1],[18,1],[22,4],[26,10],[26,18],[20,23],[16,25],[14,28],[12,25],[8,23],[2,18],[2,10],[6,4]],ink);
+   poly([[10,2],[18,2],[22,5],[25,11],[25,17],[20,22],[16,24],[14,26],[12,24],[8,22],[3,17],[3,11],[7,5]],'#987849');
+   poly([[10,3],[18,3],[21,6],[24,11],[24,17],[19,21],[14,24],[9,21],[4,17],[4,11],[7,6]],dark);
+   poly([[10,3],[18,3],[21,6],[24,11],[21,9],[18,5],[10,5],[7,8],[4,11],[7,6]],'#e4c892');
+   poly([[4,11],[7,8],[7,18],[14,23],[9,21],[4,17]],'#34515d');
+   poly([[21,9],[24,11],[24,17],[19,21],[14,24],[17,20],[21,17]],'#172b3a');
+   const line=(pts,w=2,col=mid)=>{q.strokeStyle=col;q.lineWidth=w;q.lineCap='square';q.lineJoin='bevel';q.beginPath();pts.forEach(([x,y],n)=>n?q.lineTo(x,y):q.moveTo(x,y));q.stroke()};
+   const gem=(x,y,w,h,col=mid)=>poly([[x,y-h],[x+w,y],[x,y+h],[x-w,y]],col);
+   switch(glyph){
+    case 'compass': gem(14,13,7,9);gem(14,13,3,5,ink);poly([[14,6],[17,13],[14,11]],light);break;
+    case 'scroll': poly([[8,6],[18,6],[21,9],[19,11],[19,19],[9,19],[7,17],[9,15],[9,9],[7,8]],mid);rect(11,9,6,2,ink);rect(11,13,6,1,ink);rect(11,16,4,1,ink);rect(9,7,7,1,light);break;
+    case 'rune':gem(14,13,8,9);gem(14,13,5,6,ink);gem(14,13,2,3,light);line([[7,13],[11,13]],1,light);line([[17,13],[21,13]],1,light);break;
+    case 'blades':poly([[7,6],[10,7],[20,17],[18,20],[8,10]],mid);poly([[21,6],[18,7],[8,17],[10,20],[20,10]],light);line([[7,17],[11,21]],2,mid);line([[17,21],[21,17]],2,mid);break;
+    case 'laurel':line([[7,15],[9,18],[13,19],[17,18],[21,15]],2,mid);line([[7,9],[9,12],[7,13]],2,mid);line([[21,9],[19,12],[21,13]],2,mid);line([[10,13],[13,16],[18,9]],3,light);break;
+    case 'hourglass':rect(8,6,12,2,mid);rect(8,19,12,2,mid);poly([[9,8],[19,8],[17,11],[14,13],[17,15],[19,19],[9,19],[11,15],[14,13],[11,11]],mid);rect(11,9,6,1,ink);poly([[11,18],[14,15],[17,18]],light);break;
+    case 'sprout':rect(12,9,4,12,light);rect(8,13,12,4,mid);poly([[14,10],[8,10],[6,5],[11,6]],mid);poly([[14,10],[20,10],[22,5],[17,6]],mid);break;
+    case 'chest':poly([[7,10],[9,7],[19,7],[21,10],[21,19],[7,19]],mid);rect(8,11,12,2,ink);rect(13,11,3,5,light);rect(8,17,12,2,'#a87343');break;
+    case 'book':poly([[6,7],[12,7],[14,9],[16,7],[22,7],[22,19],[16,18],[14,20],[12,18],[6,19]],mid);line([[14,9],[14,18]],1,ink);rect(8,10,4,1,light);rect(8,13,4,1,ink);rect(16,10,4,1,light);rect(16,13,4,1,ink);break;
+    case 'fracture':poly([[10,5],[19,6],[23,12],[19,20],[9,20],[5,13]],mid);poly([[15,5],[11,11],[16,13],[12,21],[20,13],[15,10],[19,6]],ink);line([[8,8],[7,11]],2,light);break;
+    case 'burst':poly([[14,4],[17,9],[22,7],[20,12],[24,14],[19,16],[20,21],[14,18],[8,21],[9,16],[4,14],[8,12],[6,7],[11,9]],mid);gem(14,13,3,5,ink);gem(14,13,1,2,light);break;
+    case 'fang':poly([[6,7],[12,11],[14,8],[16,11],[22,7],[19,17],[15,20],[15,16],[13,16],[13,20],[9,17]],mid);poly([[8,9],[11,13],[13,12],[13,15],[10,15]],light);poly([[20,9],[17,13],[15,12],[15,15],[18,15]],light);break;
+    case 'bond':poly([[14,19],[7,13],[6,9],[9,6],[12,6],[14,9],[16,6],[19,6],[22,9],[21,13]],mid);line([[8,9],[10,8],[12,10]],1,light);poly([[14,9],[14,19],[18,15],[20,11]],'#ac678e');break;
+    case 'bolt':poly([[15,4],[7,14],[13,14],[10,22],[22,11],[16,11],[19,4]],mid);poly([[15,5],[10,12],[15,12],[13,16],[19,12],[15,12]],light);break;
+    case 'eye':poly([[5,13],[10,8],[18,8],[23,13],[18,18],[10,18]],mid);gem(14,13,5,5,ink);gem(14,13,2,3,light);break;
+    case 'lens':gem(12,11,6,6,mid);gem(12,11,3,3,ink);line([[16,15],[21,20]],3,mid);rect(10,8,2,2,light);break;
+    case 'paw':gem(14,16,6,5,mid);for(let [x,y] of [[7,10],[11,7],[17,7],[21,10]])gem(x,y,2,3,mid);gem(13,14,2,1,light);break;
+    case 'droop':poly([[14,5],[19,12],[19,16],[16,19],[12,19],[9,16],[9,12]],mid);line([[12,11],[11,14],[12,16]],2,light);rect(10,21,8,1,mid);break;
+    case 'wave':poly([[6,14],[9,11],[12,14],[12,6],[14,6],[15,12],[16,8],[18,8],[18,13],[20,11],[22,13],[20,18],[16,21],[11,19]],mid);line([[7,10],[5,7],[7,5]],1,light);line([[21,8],[23,6]],1,light);break;
+    case 'crown':poly([[6,8],[10,11],[14,5],[18,11],[22,8],[20,19],[8,19]],mid);rect(9,17,10,2,'#ab814b');gem(14,14,2,3,light);break;
+    case 'gift':rect(7,10,14,11,mid);rect(5,9,18,4,light);rect(12,9,4,12,'#a166a5');line([[14,9],[8,6],[9,4],[12,5],[14,9],[17,5],[20,6],[14,9]],2,mid);break;
+    case 'gemup':gem(14,13,8,9,mid);poly([[14,7],[19,12],[16,12],[16,17],[12,17],[12,12],[9,12]],ink);rect(14,8,1,3,light);break;
+    case 'beacon':poly([[14,5],[18,11],[18,20],[10,20],[10,11]],mid);gem(14,11,3,4,light);line([[7,6],[5,10],[7,13]],1,light);line([[21,6],[23,10],[21,13]],1,light);break;
+    case 'pillow':poly([[6,11],[9,8],[19,8],[22,11],[22,18],[19,20],[9,20],[6,18]],mid);rect(9,11,10,6,'#d5c9ea');line([[8,11],[8,17],[10,18]],1,light);line([[18,6],[21,6],[18,9],[21,9]],1,light);break;
+    case 'flame':poly([[15,4],[17,9],[20,11],[21,16],[18,20],[10,20],[7,15],[9,10],[12,14],[12,8]],mid);poly([[14,12],[17,16],[16,19],[12,19],[11,16]],light);break;
+    case 'venom':poly([[14,5],[20,13],[20,17],[17,20],[11,20],[8,17],[8,13]],mid);rect(10,13,3,3,ink);rect(15,13,3,3,ink);rect(12,17,4,1,light);break;
+    case 'spiral':line([[8,18],[5,13],[8,7],[16,6],[22,11],[20,18],[14,20],[9,16],[10,11],[15,10],[17,13],[14,15]],2,mid);gem(20,6,2,2,light);break;
+    case 'miss':line([[6,8],[10,12],[6,16]],2,mid);line([[11,8],[15,12],[11,16]],2,mid);line([[20,8],[20,17]],2,light);rect(20,19,2,2,light);break;
+    case 'moon':poly([[17,5],[11,7],[8,13],[11,18],[17,20],[22,17],[17,17],[13,13],[13,9]],mid);gem(19,8,2,3,light);break;
+    case 'trophy':poly([[9,6],[19,6],[19,12],[16,15],[12,15],[9,12]],mid);line([[9,8],[6,8],[6,11],[10,13]],2,mid);line([[19,8],[22,8],[22,11],[18,13]],2,mid);rect(13,15,2,4,light);rect(10,19,8,2,mid);break;
+    case 'capture':poly([[11,5],[17,5],[20,9],[20,17],[17,21],[11,21],[8,17],[8,9]],mid);poly([[11,5],[14,5],[14,12],[8,9]],light);poly([[14,12],[20,9],[20,17],[17,21],[14,17]],'#8064b6');line([[8,13],[14,16],[20,13]],2,ink);gem(14,15,2,2,light);break;
+    case 'sun':for(let j=0;j<8;j++){let a=j*Math.PI/4;line([[14+Math.sin(a)*7,13+Math.cos(a)*7],[14+Math.sin(a)*10,13+Math.cos(a)*10]],2,mid)}gem(14,13,6,6,mid);gem(14,13,2,2,light);break;
+    case 'arrow':poly([[14,5],[21,12],[17,12],[17,19],[11,19],[11,12],[7,12]],mid);rect(13,9,2,6,light);break;
+   }
+   // Small border glints, not flashing solid backgrounds.
+   rect(4,12,1,2,f===1||f===2?light:mid);rect(23,14,1,2,f===3?light:mid);
+   q.restore();
+  }
+ }
+ riftSignAtlas9126=c;return c
+}
+function riftSignDraw9126(q,kind,x,y,size=26,t=clock,alpha=1,animated=true){
+ const row=riftSignKeys9126.indexOf(kind);if(row<0)return false;
+ const motion=animated&&!weatherReduced829.matches&&!(tvPerf||worldQuality==='performance');
+ const frame=motion?Math.floor(Math.max(0,t)*5)%4:0,bob=motion?[0,-1,-1,0][frame]:0;
+ q.save();q.imageSmoothingEnabled=false;q.globalAlpha*=Math.max(0,Math.min(1,alpha));q.drawImage(riftSignMake9126(),frame*28,row*28,28,28,Math.round(x-size/2),Math.round(y-size/2+bob),size,size);q.restore();return true;
+}
+// Keep every authored marker kind and priority, including tracking, puzzles and healers.
+const riftSignCandidatesBase9126=questMarkerCandidates8513;
+questMarkerCandidates8513=function(nav){
+ const out=riftSignCandidatesBase9126(nav);
+ if(trainerApproach8533){const pt=trainerPoint8533(trainerApproach8533);for(const o of out)if(Math.hypot(o.x-pt.x,o.y-pt.y)<.6)o.kind='alert'}
+ return out
+};
+let riftHeroSign9126=null;
+const riftRemoteSigns9126=new Map();
+function riftHeroReact9126(kind,seconds=2.6){if(!riftSigns9126[kind])return;riftHeroSign9126={kind,until:clock+seconds,region:trailKey827()};lastPaint=-Infinity}
+const riftHeroBase9126=hero;
+hero=function(q,x,y,moving){
+ const r=riftHeroBase9126(q,x,y,moving);
+ const sign=riftHeroSign9126;
+ if(sign&&sign.until>clock&&sign.region===trailKey827()&&mode==='world'&&!mount838&&!flight8537&&!(cosEmote917&&cosEmote917.until>clock)){
+  riftSignDraw9126(q,sign.kind,x,y-92,33,clock,Math.min(1,(sign.until-clock)*4));
+ }return r
+};
+const riftHealBase9126=healParty;healParty=function(...a){const r=riftHealBase9126(...a);if(mode==='world')riftHeroReact9126('heal');return r};
+const riftExitBase9126=exitBattle;exitBattle=function(...a){
+ const b=battle,kind=b?.captureSuccess?'capture':b?.enemy?.hp===0&&party.some(c=>c.hp>0)?'victory':null;
+ const r=riftExitBase9126(...a);if(kind)riftHeroReact9126(kind,4);return r
+};
+const riftPeerBase9126=mpDrawPeer8614;
+mpDrawPeer8614=function(q,a,x,y){const r=riftPeerBase9126(q,a,x,y),e=riftRemoteSigns9126.get(a.id)||riftRemoteSigns9126.get(a.name);
+ if(e&&performance.now()<e.until){riftSignDraw9126(q,e.kind,x,y-107,31,clock)}return r};
+const riftSendBase9126=mpSend8614;
+mpSend8614=function(o){const r=riftSendBase9126(o);if(r&&o?.type==='wave')riftHeroReact9126('wave');return r};
+function riftRemoteWave9126(m){
+ const a=[...mp8614.peers.values()].find(o=>o.id===m.from||o.id===m.id||o.name===m.name);if(!a)return;
+ if(riftRemoteSigns9126.size>=16)riftRemoteSigns9126.delete(riftRemoteSigns9126.keys().next().value);
+ riftRemoteSigns9126.set(a.id,{kind:'wave',until:performance.now()+2800});lastPaint=-Infinity
+}
+// Free local reaction picker. The established multiplayer wave remains network-visible.
+const riftFreeSigns9126=[['wave','Wave hello'],['cheer','Celebrate'],['thanks','Thank you'],['agree','Ready / agree'],['help','Need help'],['rest','Time to rest']];
+function riftEmoteMenu9126(){
+ const entries=riftFreeSigns9126.map(([key,label])=>[label,()=>{close();riftHeroReact9126(key);say(label+'.')},'idcard']);
+ entries.push(['Back',pauseExit811,'back']);
+ const el=pausePanel811('emotes9126','Rift Signs','Free adventurer emotes · Choose a reaction',entries);
+ if(!el)return;el.querySelectorAll('.pauseItem811').forEach((b,i)=>{if(i>=riftFreeSigns9126.length)return;const icon=document.createElement('canvas');icon.width=icon.height=28;icon.style.cssText='width:32px;height:32px;image-rendering:pixelated;flex:none';riftSignDraw9126(icon.getContext('2d'),riftFreeSigns9126[i][0],14,14,28,0,1,false);icon.setAttribute('aria-hidden','true');b.firstElementChild.replaceWith(icon)});
+}
+const riftPauseAction9126=tvAction;tvAction=function(a){if(mode==='world'&&modal==='pause811'&&pausePage811==='emotes9126'&&['back','menu','options'].includes(a)){pauseExit811();return}return riftPauseAction9126(a)};
+// Actual roaming hostility, not a random or permanent status badge.
+// Retain at most twelve recently observed actors; region+TTL avoids ghost markers.
+const riftPursuers9126=new Map();
+function riftWatchPursuit9126(o,active){
+ if(!o||!active||Math.hypot(p.x-o.x,p.y-o.y)>4.5){riftPursuers9126.delete(o);return}
+ if(riftPursuers9126.size>=12&&!riftPursuers9126.has(o))riftPursuers9126.delete(riftPursuers9126.keys().next().value);
+ riftPursuers9126.set(o,{until:clock+.35,region:trailKey827()})
+}
+const riftWander9126=wander;wander=function(o,dt){const r=riftWander9126(o,dt);if(wildAggro8623.has(o))riftWatchPursuit9126(o,true);else if(riftPursuers9126.has(o))riftPursuers9126.delete(o);return r};
+const riftRoam9126=roamStep8528;roamStep8528=function(o,list,dt,chase){const r=riftRoam9126(o,list,dt,chase);if(roamState8528.get(o)?.chasing8623)riftWatchPursuit9126(o,true);else if(riftPursuers9126.has(o))riftPursuers9126.delete(o);return r};
+const riftPursuitCandidates9126=questMarkerCandidates8513;
+questMarkerCandidates8513=function(nav){
+ const out=riftPursuitCandidates9126(nav);if(mode!=='world'||modal||!riftPursuers9126.size)return out;
+ const key=trailKey827();let count=0;
+ for(const [o,e] of riftPursuers9126){
+  if(e.until<=clock||e.region!==key||o.removed||o.respawn>0){riftPursuers9126.delete(o);continue}
+  const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<4.5&&count<2&&!out.some(v=>Math.hypot(v.x-o.x,v.y-o.y)<.75)){out.push({kind:'pursuit',x:o.x,y:o.y,d,alpha:questMarkerAlpha8513(d,4.5),height:76,priority:80});count++}
+ }return out.sort((a,b)=>b.priority-a.priority||a.d-b.d);
+};
+// Draw a readable small contextual badge on dialogue portraits (no extra row).
+const riftTalkPortrait9126=npcDialoguePortrait;
+npcDialoguePortrait=function(el,o){
+ const r=riftTalkPortrait9126(el,o);
+ if(!el||!o||mode!=='world'||el.querySelector('.riftDialogueSign9126'))return r;
+ const state=questState[o.id],quest=quests.find(q=>q.id===o.id);
+ let kind=quest&&qready(quest)?'ready':state?.state==='active'?'progress':quest&&state?.state!=='done'?'optional':o.team?'battle':/heal|mira/i.test(o.role||o.name||'')?'heal':'wave';
+ const badge=document.createElement('canvas');badge.width=badge.height=28;badge.className='riftDialogueSign9126';badge.setAttribute('aria-hidden','true');
+ badge.style.cssText='position:absolute;top:3px;left:3px;width:24px;height:24px;image-rendering:pixelated;pointer-events:none;z-index:1';
+ if(getComputedStyle(el).position==='static')el.style.position='relative';riftSignDraw9126(badge.getContext('2d'),kind,14,14,28,0,1,false);el.append(badge);return r
+};
+
+// Battle reactions reflect the existing real status/accuracy outcomes.
+// Keep damaging-hit text and active combat effects unobstructed.
+const riftBattleDraw9126=drawBattle;
+drawBattle=function(t){
+ const r=riftBattleDraw9126(t),b=battle;if(!b||mode!=='battle'||b.results825)return r;
+ const d=db833(),a=b.anim,ps=d?doublePositions833():positions();
+ function badge(c,pos,side){
+  if(!c?.hp||!pos)return;
+  let kind=({Burn:'burn',Poisoned:'poison',Dizzy:'dizzy'})[statusGet848(c)?.name];
+  if(!d&&a?.missed852&&a.elapsed>a.duration*.48&&a.elapsed<a.duration*.92&&side===(a.kind==='enemy'?'e':'a'))kind='miss';
+  if(!kind||a&&!a.missed852&&['attack','enemy','capture','victory'].includes(a.kind))return;
+  const size=Math.max(18,Math.min(26,W*.048)),x=pos.x+(side==='a'?-1:1)*Math.max(23,Math.min(W*.10,57*pos.s)),y=pos.y-25*pos.s;
+  if(x<size/2||x>W-size/2||y<size/2||y>H-size/2)return;
+  g.save();g.setTransform(D,0,0,D,0,0);riftSignDraw9126(g,kind,x,y,size,t,1,false);g.restore()
+ }
+ if(d){for(const side of ['a','e'])for(let slot=0;slot<2;slot++){const i=d[side][slot];if(i!=null)badge(dc833(side,i),ps[side][slot],side)}}
+ else{badge(party[lead],ps.a,'a');badge(b.enemy,ps.e,'e')}
+ return r
 };
 
 })();
