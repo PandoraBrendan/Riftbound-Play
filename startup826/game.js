@@ -3014,7 +3014,7 @@ function devStartFrames990(reason){
  devFrameSound990=new Audio();devFrameSound990.preload='auto';devFrameSound990.src='intro990/sound.m4a';
  devDeadline989=Date.now()+12500;clearTimeout(devHardTimer989);devHardTimer989=setTimeout(()=>devFinish820('intro deadline'),12500);
  devFrameLoadTimer990=setTimeout(()=>devFinish820('frame assets unavailable'),5500);
- const loads=[1,2,3].map(i=>new Promise((resolve,reject)=>{let img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src='intro990/frames-'+i+'.jpg';devFrameImages990.push(img)}));
+ const loads=[1,2,3].map(i=>new Promise((resolve,reject)=>{let img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src='intro9145/frames-'+i+'.jpg';devFrameImages990.push(img)}));
  Promise.all(loads).then(()=>{
   if(!devActive820||!devFrames990)return;clearTimeout(devFrameLoadTimer990);
   devFrameReady990=true;devFrameCanvas990.style.display='block';devFallback989.style.visibility='hidden';devSoundLabel989();devFrameResume990()
@@ -3094,8 +3094,8 @@ function devStart989(){
  if(devStandalone990){devStartFrames990('installed iOS app');return}
  devSoundLabel989();
  // Visible inline element and baseline 720p30 for Safari, original native and desktop video retained.
- if(devApple990){devVideo989.defaultMuted=true;devVideo989.setAttribute('muted','');devVideo989.autoplay=true;devVideo989.poster='intro990/poster.jpg';devVideo989.style.opacity='1';devVideo989.src='intro990/coin-mobile.mp4'}
- else devVideo989.src='intro989/coin-intro.mp4';
+ if(devApple990){devVideo989.defaultMuted=true;devVideo989.setAttribute('muted','');devVideo989.autoplay=true;devVideo989.poster='intro9145/poster.jpg';devVideo989.style.opacity='1';devVideo989.src='intro9145/coin-mobile.mp4'}
+ else devVideo989.src='intro9145/coin-intro.mp4';
  try{devVideo989.load()}catch(_){}
  devPlay820()
 }
@@ -20547,7 +20547,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.44';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.45';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
