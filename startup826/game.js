@@ -781,7 +781,7 @@ let tvLabelsEmpty8656=false;
 function renderLabels(world){if(!world&&tvLabelsEmpty8656)return;tvLabelsEmpty8656=!world;lg.setTransform(LD,0,0,LD,0,0);lg.clearRect(0,0,W,H);if(!world)return;let [cx,cy]=project(cam.x,cam.y);let drawn=[];for(let n of nameplates){let x=W/2+(n.x-cx)*Z,y=H*.55+(n.y-cy)*Z;lg.font='700 '+n.size+'px system-ui, sans-serif';let w=lg.measureText(n.text).width+14,h=n.size+8;if(x<0||x>W||y<3||y>H-5)continue;let rect={x:x-w/2,y:y-h/2,w,h};if(drawn.some(a=>rect.x<a.x+a.w&&rect.x+rect.w>a.x&&rect.y<a.y+a.h&&rect.y+rect.h>a.y))continue;drawn.push(rect);lg.fillStyle='#102c32eb';lg.beginPath();lg.roundRect(rect.x,rect.y,w,h,4);lg.fill();lg.strokeStyle='#b3c7b460';lg.lineWidth=1;lg.stroke();lg.fillStyle=n.accent;lg.textAlign='center';lg.textBaseline='middle';lg.fillText(n.text,x,y+.4)}questMarkerRender8513(drawn);}function visualMode842(){return mode==='enter'?(transition>=.5?'battle':'world'):mode==='exit'?(transition<.5?'battle':'world'):mode;}
 function resize(){tvLabelsEmpty8656=false;let r=cv.getBoundingClientRect();if(r.width<1||r.height<1)return;W=r.width;H=r.height;let vm=visualMode842();D=(vm==='battle'||vm==='evolution'||vm.endsWith('Intro'))?battleScale86():worldRenderScale();let rw=Math.max(1,Math.round(W*D)),rh=Math.max(1,Math.round(H*D));if(cv.width!==rw||cv.height!==rh){cv.width=rw;cv.height=rh;}LD=tvPerf?Math.min(1,(['auto','performance'].includes(worldQuality)?960:1920)/Math.max(W,1),(['auto','performance'].includes(worldQuality)?540:1080)/Math.max(H,1)):Math.min(3,Math.max(1,devicePixelRatio||1));let lw=Math.max(1,Math.round(W*LD)),lh=Math.max(1,Math.round(H*LD));if(labelCanvas.width!==lw||labelCanvas.height!==lh){labelCanvas.width=lw;labelCanvas.height=lh;}g.imageSmoothingEnabled=false;Z=H<420&&W>H?clamp(W/1100,.62,.80):clamp(W/1450,.60,.83)}resize();window.addEventListener('resize',resize);worldQualityLabel();$('worldQualitySetting').onclick=cycleWorldQuality;
 const keys=new Set();let touch=[0,0],pointer=null,mobileSprint=false;function input(){let x=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+touch[0],y=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0)+touch[1],l=Math.hypot(x,y);return l?[x/l,y/l]:[0,0]}
-function say(s){$('msg').textContent=s}function update(){setText919('playerTag',profile.name+' · '+(profile.gender==='female'?'Female':'Male')+' adventurer');let c=party[lead],a=species(c);setHtml919('stats','● '+coins+' gold &nbsp; ◈ '+(bag.basic+bag.great+bag.ancient)+' crystals<br>'+a.name+' Lv. '+c.lv+' · ♥ '+c.hp+'/'+statsFor(c).hp);setText919('quest','Quests: '+quests.filter(q=>questState[q.id]?.state==='done').length+'/'+quests.length+' · Ancients: '+bosses.size+'/'+ancients.length);setText919('weather',({Clear:'☀',Overcast:'☁',Rain:'☂',Storm:'ϟ',Fog:'≋',Wind:'↝',Heatwave:'☀',Moonlit:'☾'}[weather])+' '+weather+' · '+solarLabel830());setText919('target','Next evolution: '+(!a.myth&&a.s<a.lv.length?'Lv. '+a.lv[a.s]:'fully evolved'));setText919('zone',safe(p.x,p.y)?(village(p.x,p.y)?.name||biome(p.x,p.y)||'Safe rest area').toUpperCase()+' · SAFE ZONE':haven(p.x,p.y)?haven(p.x,p.y).name.toUpperCase()+' · SAFE REST STOP':habitat(p.x,p.y)?habitat(p.x,p.y).name.toUpperCase()+' · CATCH AREA':biome(p.x,p.y).toUpperCase()+' · SAFE TRAVEL');let n=nearest();$('prompt').hidden=!n;if(n)$('prompt').textContent=n.dungeonAction?'Interact · '+n.name:n.service||n.npc?'Talk · '+n.name:n.herb?'Gather · Golden herb':'Touch to battle · '+(byId[n.id]?.name||n.name||'Taureling')+' Lv. '+(n.lv??'—')+(n.myth?' · MYTHICAL':'')}
+function say(s){$('msg').textContent=s}function update(){window.TWLang9128?.protect(profile.name);setText919('playerTag',profile.name+' · '+(profile.gender==='female'?'Female':'Male')+' adventurer');let c=party[lead],a=species(c);setHtml919('stats','● '+coins+' gold &nbsp; ◈ '+(bag.basic+bag.great+bag.ancient)+' crystals<br>'+a.name+' Lv. '+c.lv+' · ♥ '+c.hp+'/'+statsFor(c).hp);setText919('quest','Quests: '+quests.filter(q=>questState[q.id]?.state==='done').length+'/'+quests.length+' · Ancients: '+bosses.size+'/'+ancients.length);setText919('weather',({Clear:'☀',Overcast:'☁',Rain:'☂',Storm:'ϟ',Fog:'≋',Wind:'↝',Heatwave:'☀',Moonlit:'☾'}[weather])+' '+weather+' · '+solarLabel830());setText919('target','Next evolution: '+(!a.myth&&a.s<a.lv.length?'Lv. '+a.lv[a.s]:'fully evolved'));setText919('zone',safe(p.x,p.y)?(village(p.x,p.y)?.name||biome(p.x,p.y)||'Safe rest area').toUpperCase()+' · SAFE ZONE':haven(p.x,p.y)?haven(p.x,p.y).name.toUpperCase()+' · SAFE REST STOP':habitat(p.x,p.y)?habitat(p.x,p.y).name.toUpperCase()+' · CATCH AREA':biome(p.x,p.y).toUpperCase()+' · SAFE TRAVEL');let n=nearest();$('prompt').hidden=!n;if(n)$('prompt').textContent=n.dungeonAction?'Interact · '+n.name:n.service||n.npc?'Talk · '+n.name:n.herb?'Gather · Golden herb':'Touch to battle · '+(byId[n.id]?.name||n.name||'Taureling')+' Lv. '+(n.lv??'—')+(n.myth?' · MYTHICAL':'')}
 const mapBases=new Map();function drawMap(q,w,h,full=false){let island=islandOf(p.x,p.y),bounds=atlasBounds[island],bw=bounds[2]-bounds[0],bh=bounds[3]-bounds[1],sc=Math.min((w-12)/bw,(h-24)/bh),ox=(w-bw*sc)/2,oy=(h-12-bh*sc)/2+8,X=x=>ox+(x-bounds[0])*sc,Y=y=>oy+(y-bounds[1])*sc;let key=island+','+w+','+h,base=mapBases.get(key);if(!base){base=document.createElement('canvas');base.width=w;base.height=h;let b=base.getContext('2d');b.fillStyle='#122b39';b.fillRect(0,0,w,h);b.imageSmoothingEnabled=true;b.drawImage(illustratedMap(island,false),ox,oy,bw*sc,bh*sc);b.fillStyle='#f0dfae';b.font='bold 10px system-ui';b.textAlign='center';b.fillText(atlasNames[island],w/2,12);for(let o of camps.concat(services.filter(o=>['healer','boat','flight','submarine'].includes(o.k))))if(islandOf(o.x,o.y)===island){b.fillStyle=o.k==='healer'?'#e8eed1':'#e9bf83';b.fillRect(X(o.x)-1.5,Y(o.y)-1.5,3,3)}mapBases.set(key,base);if(mapBases.size>8)mapBases.delete(mapBases.keys().next().value)}q.drawImage(base,0,0);let n=questNavTarget();if(n&&islandOf(n.x,n.y)===island){E(q,X(n.x),Y(n.y),5,5,'#302743');E(q,X(n.x),Y(n.y),3.7,3.7,'#ffdf79')}E(q,X(p.x),Y(p.y),4.2,4.2,'#132d40');E(q,X(p.x),Y(p.y),3,3,'#ffca6d');E(q,X(p.x),Y(p.y),1.25,1.25,'#fff9e8')}
 
 const lampCache87={};function lampGlow87(bright){let k=bright?'lamp':'window';if(lampCache87[k])return lampCache87[k];let c=document.createElement('canvas');c.width=c.height=96;let q=c.getContext('2d'),l=q.createRadialGradient(48,48,0,48,48,48);l.addColorStop(0,bright?'#fff1b6bd':'#ffdb7c72');l.addColorStop(.25,bright?'#ffdb7780':'#ffcd503d');l.addColorStop(.65,'#ffb64b25');l.addColorStop(1,'#ffb64b00');q.fillStyle=l;q.fillRect(0,0,96,96);return lampCache87[k]=c}
@@ -1530,8 +1530,8 @@ let tvMode=false,tvPaused=false,tvNative=false,tvSelected=null,tvAxes=[0,0],tvBu
 const tvDead=.23;
 const tvActivate=()=>{if(tvMode&&(!tvNative||tvPerf))return;tvMode=true;tvPerf=tvNative;if(tvPerf&&worldQuality==='auto')worldTier=Math.min(1,worldTier);lastPaint=-Infinity;for(let c of chunkCache.values())c.width=c.height=1;chunkCache.clear();root.classList.add('tvMode');$('tvHints').hidden=false;requestAnimationFrame(resize)};
 function tvClear(){tvAxes=[0,0];tvButtons={};tvDirections='';tvTap878='';tvBattleEdge879='';['arrowup','arrowdown','arrowleft','arrowright','r'].forEach(k=>keys.delete(k));}
-function tvScreen(){if(modal==='twin8666')return twWalking871()?'world':'modal';if(worldHandoff8519)return 'transition';return tvKeyboard?'name':tvConfirm?'confirm':mode==='title'?'title':mode==='battle'?'battle':mode==='world'?(modal?'modal':'world'):'transition'}
-function tvElements(){let container=modal==='twin8666'?twRun?.box:tvKeyboard||tvConfirm||(mode==='title'?$('titleScreen'):mode==='world'&&modal?$('overlay'):null);return container?Array.from(container.querySelectorAll('button,input,select,a[data-social-link939]')).filter(b=>!b.disabled&&b.getClientRects().length&&b.type!=='hidden'):[];}
+function tvScreen(){if(window.TWLang9128?.isOpen())return 'modal';if(modal==='twin8666')return twWalking871()?'world':'modal';if(worldHandoff8519)return 'transition';return tvKeyboard?'name':tvConfirm?'confirm':mode==='title'?'title':mode==='battle'?'battle':mode==='world'?(modal?'modal':'world'):'transition'}
+function tvElements(){let container=window.TWLang9128?.isOpen()?$('twLang9128'):modal==='twin8666'?twRun?.box:tvKeyboard||tvConfirm||(mode==='title'?$('titleScreen'):mode==='world'&&modal?$('overlay'):null);return container?Array.from(container.querySelectorAll('button,input,select,a[data-social-link939]')).filter(b=>!b.disabled&&b.getClientRects().length&&b.type!=='hidden'):[];}
 function tvFocus(el,scroll=true){if(tvSelected)tvSelected.classList.remove('tvSelected');tvSelected=el;if(el){el.classList.add('tvSelected');if(scroll)el.scrollIntoView({block:'nearest',inline:'nearest'});}}
 function tvEnsure(){let a=tvElements();if(a.length&&!a.includes(tvSelected))tvFocus(mode==='world'&&modal?a.find(e=>e.id!=='close')||a[0]:a[0]);if(!a.length&&tvSelected)tvFocus(null,false);return a;}
 function tvNav(dir){let a=tvEnsure();if(!a.length)return;let i=a.indexOf(tvSelected),el=tvSelected;
@@ -1553,7 +1553,7 @@ function tvNewConfirm(){
  b[1].onclick=()=>{box.remove();tvConfirm=null;welcomeBegin923(snapshot.raw)};tvFocus(b[0]);
 }
 function tvMenu(){if(mode!=='world'||modal)return;let el=questPanel('Expedition menu','Controller · Cross confirm · Circle back');for(let [name,fn] of [['Resume adventure',close],['Taureling journal',()=>{close();open('journal')}],['Guardian dungeons',dungeonDirectory91],['Taureling storage · '+storage.length,()=>openStorage86()],['Critterdex',()=>{close();openPedia84()}],[companionOn?'Return companion to crystal':'Summon active companion',toggleCompanion84],['Island map',()=>{close();open('map')}],['Quests',()=>{close();openQuests()}],['Expedition bag',()=>{close();open('supplies')}],['Save expedition',()=>{save();close()}],['Music on / off',()=>{$('musicToggle').click()}],['Sound effects on / off',()=>{$('sound').click()}],['Overworld quality: '+({auto:'Auto',performance:'Performance',hd:'HD 720p',full:'Full HD 1080p'}[worldQuality]),()=>{cycleWorldQuality();let b=Array.from(el.querySelectorAll('button')).find(b=>b.textContent.startsWith('Overworld quality:'));if(b)b.textContent=$('worldQualitySetting').textContent}],[battleQualityLabel86(),()=>{let b=Array.from(el.querySelectorAll('button')).find(b=>b.textContent.startsWith('Battle quality:'));let label=cycleBattleQuality86();if(b)b.textContent=label}],['Return to title',()=>{close();$('toTitle').click()}]]){let b=qButton(el,name,fn);b.classList.add('tvMenuItem')}tvEnsure()}
-function tvAction(a){if(tvPaused)return;if(modal==='twin8666'){twTVAction871(a);return;}if(mode==='title')finishTitleIntro();unlock();if(!musicStarted&&musicOn)startMusic();let screen=tvScreen();if(screen==='transition'){if(mode==='evolution'&&(a==='confirm'||a==='back'))skipEvolution85();return;}
+function tvAction(a){if(tvPaused)return;if(window.TWLang9128?.input(a))return;if(modal==='twin8666'){twTVAction871(a);return;}if(mode==='title')finishTitleIntro();unlock();if(!musicStarted&&musicOn)startMusic();let screen=tvScreen();if(screen==='transition'){if(mode==='evolution'&&(a==='confirm'||a==='back'))skipEvolution85();return;}
  if(screen==='world'){if(a==='confirm')interact();else if(a==='menu'||a==='options'||a==='back')tvMenu();else if(a==='journal')open('journal');else if(a==='map')open('map');else if(a==='quests')openQuests();return;}
  if(screen==='battle'){if(a==='confirm')battleKey('z');else if(a==='back')battleKey('x');else if(a==='run')battleKey('r');else if(['up','down','left','right'].includes(a))battleKey('arrow'+a);return;}
  if(modal==='map'&&atlasState){if(a==='back'){close();return}const action={confirm:'in',journal:'out',map:'island',run:'home',menu:'reset'}[a]||a;atlasAction(action);return}if(['up','down','left','right'].includes(a)){tvNav(a);return;}
@@ -2297,6 +2297,7 @@ function pauseSettings811(){const el=pausePanel811('settings','Settings','Choose
  [$('worldQualitySetting').textContent,b=>{cycleWorldQuality();pauseSetLabel8550(b,$('worldQualitySetting').textContent);},'graphics'],
  [battleQualityLabel86(),b=>{pauseSetLabel8550(b,cycleBattleQuality86());},'battle'],
  ['Accessibility',pauseAccessibility919,'settings'],
+ ['Language',()=>window.TWLang9128?.choose(true),'settings'],
  ['Back',pauseExit811,'back']
  ]);
  if(el){const list=el.querySelector('.pauseList811');list.insertBefore(createInstagram939(),list.lastElementChild);}
@@ -18561,7 +18562,7 @@ function beginWriting916(){
   }});
   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
   for(const n of nodes){
-   let t=n.textContent,chars=sliceGraphemes916(t);
+   let t=window.TWLang9128?.translate(n.textContent)??n.textContent,chars=sliceGraphemes916(t);
    if(!chars.length)continue;
    const wrap=document.createElement('span');wrap.className='typewriter916';
    const reveal=document.createElement('span'),hidden=document.createElement('span');hidden.className='unwritten916';hidden.textContent=t;
@@ -19491,7 +19492,7 @@ function welcomeType923(s){
 function welcomeShow923(index){
  const s=welcomeSession923;if(!s||s.committing||index<0||index>=welcomePageCount923)return;
  welcomeStopTyping923(s);s.index=index;
- const [heading,copy]=welcomeCopy923(s.name)[index];s.chars=sliceGraphemes916(copy);s.shown=0;s.started=performance.now();
+ const [heading,copyEnglish]=welcomeCopy923(s.name)[index];window.TWLang9128?.protect(s.name);const copy=window.TWLang9128?.translate(copyEnglish)??copyEnglish;s.chars=sliceGraphemes916(copy);s.shown=0;s.started=performance.now();
  $('welcomeHeading923').textContent=heading;
  $('welcomeCount923').textContent='PAGE '+(index+1)+' / '+welcomePageCount923;
  $('welcomeProgress923').style.width=((index+1)*100/welcomePageCount923)+'%';
@@ -20226,7 +20227,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.27';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.28';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -23633,4 +23634,122 @@ guideQuest972=function(){
  if(!pgWon(pgHigh.id))return {destination:guidePlaces972.get('ascendant-hall9127'),goal:'Challenge the High Champion',text:'Speak to the Guild Expedition steward in Tidewake to enter the Hall of Ascendants.',nav};
  return auditQuest9127()
 };
+
+// 9.1.28 — regional render preparation. Only baked presentation data; map
+// collision, authored paths, NPCs, quest state and save locations stay live.
+// Generated from the 9.1.27 renderer/ground art with all source images loaded.
+const crossRows9128=["gggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggg","ggggggg--ggggggggggggggggggggggggggggggggg","ggggggg-----gggggggggggggggggggggggggggggg","ggggggggggg-gggggggggggggggggggggggggggggg","ggggggggggg-gggggggg--gggggggggggggggggggg","ggggggggggg-ggggggg----ggggggggg-ggggggggg","ggggggggggg-g-ggggg----ggggggggg-ggggggggg","ggggggg-ggg-g-ggggg----ggggggggg-ggggggggg","ggggggg-ggg-g-ggggg----ggggggggg-ggggggggg","ggggggg-ggg-g-ggggg----g-ggggggg-ggggggggg","ggggggg-ggg-g-g------------ggggg-ggggggggg","ggggggg-ggg-g--------------ggggg-ggggggggg","ggggggg-ggg-ggg------------ggggg-ggggggggg","gg----------------------------------------","g-----------------------------------------","g-----------------------------------------","gg----------------------------------------","gggggggggggg-gg------------gggggggg-gggggg","gggggggggggg-gg------------gggggggg-gggggg","gggggggggggg-gg------------gggggggg-gggggg","gggggggggggg-gggggg----gggggggggggg-gggggg","gggggggg-ggg-gggggg----ggggggggg-gg-gggggg","gggggggg-----gggggg----ggggggggg----gggggg","gggggggg-----gggggg----ggggggggg----gggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggg-ggggg----gggg-gggggggggggggg","ggggggggggggg---------------gggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg","ggggggggggggggggggg----ggggggggggggggggggg"];
+const crossKinds9128=crossRows9128.map(row=>Array.from(row,k=>k==='g'?'grass':k==='p'?'path':''));
+const renderDecode9128=new WeakMap();
+function prepareImage9128(im){
+ if(!im||renderDecode9128.has(im))return im;
+ im.decoding='async';
+ const src=im.src;
+ if(typeof im.decode==='function'){
+  renderDecode9128.set(im,true);
+  im.decode().then(()=>{if(im.src===src)lastPaint=-Infinity},()=>{renderDecode9128.delete(im)});
+ }
+ return im;
+}
+function renderImage9128(src){
+ const im=new Image();im.decoding='async';im.onload=()=>{lastPaint=-Infinity};im.src=src;return prepareImage9128(im)
+}
+const crossBaked9128=renderImage9128('regional9128/cross-paving.png');
+const crossPavingBase9128=crossroadsPaving903;
+crossroadsPaving903=function(){
+ if(crossKinds9128.length===crData816.height&&crossKinds9128[0].length===crData816.width){
+  banks903.crossKinds=crossKinds9128;
+  if(crossBaked9128.complete&&crossBaked9128.naturalWidth===crData816.width*24&&crossBaked9128.naturalHeight===crData816.height*20)
+   return crossBaked9128;
+ }
+ return crossPavingBase9128()
+};
+let saltBaked9128=null,saltMini9128=null;
+function prepareSalt9128(){
+ saltMini9128??=renderImage9128('regional9128/salt-mini.png');
+ return saltBaked9128??=renderImage9128('regional9128/salt-ground.webp')
+}
+const saltGroundBase9128=trailGround894;
+trailGround894=function(r){
+ if(r?.d.i!==0)return saltGroundBase9128(r);
+ const im=prepareSalt9128();
+ // The authored Saltwind layout is static; animated water, lighting, actors,
+ // interactions and every live marker still use the original renderer.
+ if(im.complete&&im.naturalWidth===39*48&&im.naturalHeight===62*40){
+  if(r.ground&&r.ground!==im){r.ground.width=0;r.ground.height=0;r.ground=null;r.mini=null}
+  return im;
+ }
+ return saltGroundBase9128(r)
+};
+const saltMapBase9128=trailMap894;
+trailMap894=function(q,w,h,full=false){
+ const r=trailOn894();
+ if(!full&&r?.d.i===0&&w===180&&h===145&&saltMini9128?.complete&&saltMini9128.naturalWidth===78&&saltMini9128.naturalHeight===123){
+  // Use the original renderer's exact static minimap thumbnail. Its objective,
+  // entrance, NPC and player pins are still drawn every HUD update.
+  if(trailGround894(r)===saltBaked9128)r.mini=saltMini9128;
+ }
+ return saltMapBase9128(q,w,h,full)
+};
+function prepareCairn9128(){
+ for(const n of ['terrain.png','ravine946.png','lower_far.png','lower_near.png','lower_cloud.png'])
+  prepareImage9128(cairnImage8531(n));
+}
+function prepareAsh9128(x=9,y=30){
+ prepareImage9128(ashImg8586('terrain'));
+ prepareImage9128(moltenFrame968(0));
+ // The NPC atlas is split into lazy pages. Prepare at most two pages that
+ // will actually be visible around the landing, not the entire character set.
+ const near=ashAmbient8586.concat(ashStoryActors8586).filter(o=>Math.abs(o.x-x)<W/Z/96+5&&Math.abs(o.y-y)<H/Z/80+5)
+  .sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));
+ const seen=new Set();
+ for(const o of near){const i=castIndex915(o),k=i>>3;if(i<0||seen.has(k))continue;seen.add(k);prepareImage9128(page915(i));if(seen.size===2)break}
+}
+// Prepare the existing route's first heavy raster while the player approaches
+// it, not every chapter on launch. Decode is asynchronous and only one route
+// is warmed per idle callback. Unsupported browsers and failed loads keep
+// the old renderer and loading fallback.
+let routeWarmAt9128=-Infinity,routeWarmPending9128=false,saltUsed9128=-Infinity;
+function routeIdle9128(){
+ if(routeWarmPending9128||performance.now()-routeWarmAt9128<1200||mode!=='world'||document.hidden)return;
+ routeWarmAt9128=performance.now();routeWarmPending9128=true;
+ const work=()=>{
+  routeWarmPending9128=false;
+  if(mode!=='world'||document.hidden)return;
+  const saltNear=(!dungeonActive91&&!rbFloor813&&vfRegion806==='tidewake'&&Math.hypot(p.x-boarding902.x,p.y-boarding902.y)<18)||trailOn894()?.d.i===0;
+  if(saltNear){saltUsed9128=performance.now();prepareSalt9128();return}
+  if(saltBaked9128&&performance.now()-saltUsed9128>30000){
+   // Its old map raster would also be discarded on leaving. Retain it only
+   // long enough for nearby re-entry; not a second world-wide texture cache.
+   saltBaked9128=null;saltMini9128=null;
+  }
+  if(vfActive806()||crActive816()){prepareImage9128(crGround816);return}
+  if(ascentActive8525()||(rlActive820()&&!dungeonActive91&&Math.hypot(p.x-ridgeEntry8523.x,p.y-ridgeEntry8523.y)<12&&ridgeAvailable8523())){
+   prepareCairn9128();return
+  }
+  if(ashActive8586()){prepareAsh9128(p.x-caveO843-ashX8586,p.y-caveO843-ashY8586);return}
+  if(skyActive8536()){
+   const c=skyEvents8536.find(o=>o.id==='cairn');
+   if(c&&ashStage8586()>=1&&Math.hypot(p.x-caveO843-c.x,p.y-caveO843-c.y)<10)prepareAsh9128();
+  }
+ };
+ if(typeof requestIdleCallback==='function')requestIdleCallback(work,{timeout:800});else setTimeout(work,30)
+}
+const routeDrawBase9128=drawWorld;
+drawWorld=function(t,moving){const r=routeDrawBase9128(t,moving);routeIdle9128();return r};
+const routeAscentBase9128=ascentEnter8525;
+ascentEnter8525=function(...a){prepareCairn9128();return routeAscentBase9128(...a)};
+const routeAshBase9128=ashEnter8586;
+ashEnter8586=function(...a){prepareAsh9128();return routeAshBase9128(...a)};
+const routeRestoreBase9128=restorePosition8558;
+restorePosition8558=function(v){
+ if(v?.def===ascentDef8525.id)prepareCairn9128();
+ else if(v?.def===skyDef8536.id&&ashBounds8586(v.x,v.y))prepareAsh9128(v.x-caveO843-ashX8586,v.y-caveO843-ashY8586);
+ else if(v?.def===trailDef894.id&&v.floor===1)prepareSalt9128();
+ else if(v?.region==='crossroads')prepareImage9128(crGround816);
+ return routeRestoreBase9128(v)
+};
+
+// Protect every authored Taureling and directory name at runtime.
+if(window.TWLang9128){for(const a of all)window.TWLang9128.protect(a.name);for(const d of guidePlaces972.values())window.TWLang9128.protect(d.name)}
 })();
