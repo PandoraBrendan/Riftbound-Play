@@ -1200,7 +1200,7 @@ if(anim?.kind==='focus'&&!anim.move852){g.beginPath();g.ellipse(a.x,a.y-12,25+f*
 if(anim?.hit&&anim.damage){let target=anim.kind==='attack'?e:a;cinemaImpact9137(g,anim,anim.kind==='attack'?a:e,target,W,H);let to=anim.kind==='attack'?e:a,damageY=Math.max(H*.12,Math.round(28*a.s),to.y-65-40*f),tagY=Math.max(damageY+Math.max(13,Math.round(16*a.s)),to.y-45-40*f);g.font='bold '+Math.round(26*a.s)+'px system-ui';g.textAlign='center';g.strokeStyle='#223a30';g.lineWidth=4;g.strokeText('−'+anim.damage,to.x,damageY);let effectiveness=effAgainst(anim.type,species(anim.kind==='attack'?b.enemy:party[lead]));g.fillStyle=effectiveness>1?'#ffe36f':effectiveness<1?'#a8d5ff':'#ffffff';g.fillText('−'+anim.damage,to.x,damageY);if(effectiveness!==1){g.font='bold '+Math.max(10,Math.round(13*a.s))+'px system-ui';let tag=effectLabel836(effectiveness).toUpperCase();g.strokeText(tag,to.x,tagY);g.fillText(tag,to.x,tagY)}}g.restore();drawForegroundTrainer(t);drawArenaForeground(t);}
 function glitch(f){let a=f<.5?f*2:(1-f)*2;a=a*a*(3-2*a);let cx=W/2,cy=H/2;g.save();g.fillStyle='rgba(10,8,26,'+a+')';g.fillRect(0,0,W,H);if(!reducedBattleFX()){let h=H*.21*a;g.fillStyle='rgba(72,29,107,'+a*.65+')';g.beginPath();g.moveTo(0,0);g.lineTo(W,0);g.lineTo(W,h);g.lineTo(0,h*.45);g.fill();g.beginPath();g.moveTo(0,H);g.lineTo(W,H);g.lineTo(W,H-h*.45);g.lineTo(0,H-h);g.fill();for(let i=0;i<24;i++){let ang=i*Math.PI*2/24,r=(1-a)*Math.max(W,H)*.65+30;g.fillStyle='rgba(203,151,255,'+a*.75+')';g.fillRect(cx+Math.cos(ang)*r,cy+Math.sin(ang)*r,3,3);}}if(mode==='enter'&&a>.35){g.globalAlpha=a;g.fillStyle='#f1d9ff';g.font='bold '+Math.min(26,W*.045)+'px Georgia';g.textAlign='center';g.fillText(battle?.w?.trainer?'ADVENTURER CHALLENGE':'RIFT ENCOUNTER',cx,cy); }g.restore();}
 function xpState825(r,gained){let lv=r.before.lv,x=r.before.xp+gained;while(x>=xpCap831(lv)&&lv<r.after.lv){x-=xpCap831(lv);lv++;}return {lv,xp:Math.max(0,x),cap:xpCap831(lv)};}
-function resultsDraw825(){let b=battle,a=b?.anim;if(!b?.results825||a?.kind!=='victory')return;let elapsed=a.elapsed;if(elapsed<.55)return;if(!a.fanfare825){a.fanfare825=true;$('movePreview').hidden=true;$('movePreview').classList.remove('isResolving');$('battleNotice').hidden=true;if(!b.capture827&&!sfxSample828('victory'))[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,f,.28,.055,'triangle',i*.105));}let rs=b.xp825||[],r=rs.filter(v=>v.slot===lead).at(-1)||rs.at(-1),pr=clamp((elapsed-.95)/2.35,0,1),state=r?xpState825(r,Math.floor(r.gain*pr)):null;if(state&&state.lv>(a.lastLv825??r.before.lv)){a.lastLv825=state.lv;if(!sfxSample828('levelup'))[660,880,1100].forEach((f,i)=>tone(f,f,.17,.04,'sine',i*.09));}if(state&&a.xpText825!==state.lv+':'+state.xp){a.xpText825=state.lv+':'+state.xp;$('allyLv').textContent='Lv. '+state.lv+' · '+battleType(species(party[lead]));$('xpText').textContent=state.xp+'/'+state.cap;bar('allyXP',state.xp/state.cap);}renderResult8657(b,a,r,state,elapsed);}
+function resultsDraw825(){let b=battle,a=b?.anim;if(!b?.results825||a?.kind!=='victory')return;let elapsed=a.elapsed;if(elapsed<.55)return;if(!a.fanfare825){a.fanfare825=true;$('movePreview').hidden=true;$('movePreview').classList.remove('isResolving');$('battleNotice').hidden=true;if(!b.capture827&&!sfxSample828('victory'))[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,f,.28,.055,'triangle',i*.105));}xpRender9141(b,a,elapsed);}
 function resultPresentation8657(active,showCard=false){
  if(root.classList.contains('results8657')!==active)root.classList.toggle('results8657',active);
  if(!showCard){const el=$('battleResult8657');if(!el.hidden)el.hidden=true;if(el.dataset.ready)delete el.dataset.ready;}
@@ -1211,29 +1211,122 @@ function syncResults8657(){
  if(mode==='exit'&&root.classList.contains('results8657')){resultPresentation8657(true);return;}
  resultPresentation8657(false);
 }
-function renderResult8657(b,a,r,state,elapsed){
- const el=$('battleResult8657');
- if(!root.classList.contains('results8657'))root.classList.add('results8657');
- if(el.dataset.ready!=='yes'){
-  el.dataset.ready='yes';el.hidden=false;
-  $('resultTitle8657').textContent=b.captureSuccess?'BOND ESTABLISHED':'VICTORY!';
-  $('resultAward8657').textContent=r?species(party[lead]).name+' · +'+r.gain+' XP':(b.w?.storyRival810||b.w?.practice8658)?'Training battle complete':'Encounter complete';
-  $('resultProgress8657').hidden=!r;$('resultXP8657').hidden=!r;
-  $('resultLevel8657').hidden=true;
-  const rows=[...(b.teamXp848||[])],list=$('resultRows8657');
-  list.replaceChildren();$('resultTeam8657').hidden=rows.length<2;
-  for(const [c,n] of rows){const row=document.createElement('div'),name=document.createElement('span'),gain=document.createElement('b');name.textContent=species(c).name;gain.textContent='+'+n+' XP';row.append(name,gain);list.append(row);}
+// 9.1.41 — victory experience presentation. All values come from the
+// already-awarded before/after records. No XP reward, stat or timing changes.
+const xpLabels9141={
+ en:{victory:'VICTORY!',bond:'BOND ESTABLISHED',earned:'EXPERIENCE GAINED',next:'to Lv.',level:'LEVEL UP!',ready:'Training battle complete',complete:'Encounter complete',team:'PARTICIPANT XP · TOTAL',collect:'Experience'},
+ fr:{victory:'VICTOIRE !',bond:'LIEN ÉTABLI',earned:'EXPÉRIENCE GAGNÉE',next:'avant niv.',level:'NIVEAU SUPÉRIEUR !',ready:'Entraînement terminé',complete:'Rencontre terminée',team:'EXP DES PARTICIPANTS',collect:'Expérience'},
+ es:{victory:'¡VICTORIA!',bond:'VÍNCULO ESTABLECIDO',earned:'EXPERIENCIA OBTENIDA',next:'para Nv.',level:'¡SUBE DE NIVEL!',ready:'Entrenamiento completado',complete:'Encuentro completado',team:'EXP DE PARTICIPANTES',collect:'Experiencia'},
+ de:{victory:'SIEG!',bond:'BINDUNG GEKNÜPFT',earned:'ERFAHRUNG GEWONNEN',next:'bis Lv.',level:'LEVELAUFSTIEG!',ready:'Training abgeschlossen',complete:'Begegnung abgeschlossen',team:'EP DER TEILNEHMER',collect:'Erfahrung'},
+ it:{victory:'VITTORIA!',bond:'LEGAME STABILITO',earned:'ESPERIENZA OTTENUTA',next:'al Lv.',level:'LIVELLO AUMENTATO!',ready:'Allenamento completato',complete:'Incontro completato',team:'PE DEI PARTECIPANTI',collect:'Esperienza'}
+};
+function xpLanguage9141(){return xpLabels9141[window.TWLang9128?.language?.()||'en']||xpLabels9141.en}
+function xpAggregate9141(records){
+ const map=new Map();
+ for(const v of records||[]){
+  if(!v?.before||!v.after||!Number.isInteger(v.slot)||v.slot<0||!Number.isFinite(v.gain)||v.gain<0)continue;
+  let r=map.get(v.slot);
+  if(!r){r={slot:v.slot,before:{...v.before},after:{...v.after},gain:0};map.set(v.slot,r)}
+  r.gain+=v.gain;r.after={...v.after}
  }
- const opacity=String(clamp((elapsed-.55)/.30,0,1));if(el.style.opacity!==opacity)el.style.opacity=opacity;
- if(r&&state){
-  const fraction=clamp(state.xp/state.cap,0,1),progress=$('resultProgress8657');
-  const width=(100*fraction)+'%',xp='Lv. '+state.lv+' · '+state.xp+' / '+state.cap+' XP',level=$('resultLevel8657');
-  if(progress.firstElementChild.style.width!==width){progress.firstElementChild.style.width=width;progress.setAttribute('aria-valuenow',String(Math.round(fraction*100)));}
-  if($('resultXP8657').textContent!==xp)$('resultXP8657').textContent=xp;
-  const levelText='LEVEL UP! '+r.before.lv+' → '+state.lv,levelHidden=state.lv<=r.before.lv;if(level.hidden!==levelHidden)level.hidden=levelHidden;
-  if(!levelHidden&&level.textContent!==levelText)level.textContent=levelText;
- }
+ return [...map.values()]
 }
+function xpPlan9141(r,duration){
+ // The capture reveal consumes its own 2.7 seconds before this animation.
+ // Every victory retains its original exit time, including tutorial/practice.
+ const start=.76,end=Math.max(start+.10,Math.min(start+2.35,Number(duration||4.65)-.38)),span=end-start;
+ const levels=Math.max(0,Math.min(120,r.after.lv-r.before.lv)),parts=[];
+ let earned=0;
+ for(let n=0;n<=levels;n++){
+  const lv=r.before.lv+n,cap=xpCap831(lv),from=n===0?Math.max(0,Math.min(cap,r.before.xp)):0,
+   to=n===levels?Math.max(0,Math.min(cap,r.after.xp)):cap,amount=Math.max(0,to-from);
+  parts.push({lv,cap,from,to,amount,earned,cross:n<levels});earned+=amount
+ }
+ // Hold a completely filled bar briefly before each reset. Time is bounded,
+ // so even a multi-level gain fits a normal result without delaying play.
+ const hold=levels?Math.min(.23,span*.32/levels):0,budget=Math.max(.08,span-hold*levels),equal=budget*.43/parts.length;
+ let t=start;
+ for(const p of parts){p.start=t;p.end=t+equal+budget*.57*(earned>0?p.amount/earned:1/parts.length);p.holdEnd=p.end+(p.cross?hold:0);t=p.holdEnd}
+ return {r,parts,start,end:t}
+}
+function xpFrame9141(plan,elapsed,reduced=false){
+ const {r,parts,start,end}=plan,last=parts[parts.length-1];
+ function result(p,xp,earned,phase){
+  return {lv:p.lv,cap:p.cap,xp,earned:Math.min(r.gain,Math.max(0,Math.floor(earned))),base:p.from,phase,levelled:p.lv>r.before.lv}
+ }
+ if(reduced||elapsed>=end)return {lv:r.after.lv,cap:xpCap831(r.after.lv),xp:r.after.xp,earned:r.gain,base:r.after.lv===r.before.lv?r.before.xp:0,phase:'settled',levelled:r.after.lv>r.before.lv};
+ if(elapsed<start)return result(parts[0],parts[0].from,0,'waiting');
+ for(const p of parts){
+  if(elapsed<p.end){
+   const u=Math.max(0,Math.min(1,(elapsed-p.start)/Math.max(.001,p.end-p.start)));
+   // Controlled acceleration and gentle ease-out; actual numerical counters
+   // remain monotonic and stay within the real level threshold.
+   const f=u*u*(3-2*u),n=Math.floor(p.amount*f);
+   return result(p,p.from+n,p.earned+n,'filling')
+  }
+  if(p.cross&&elapsed<p.holdEnd)return result(p,p.cap,p.earned+p.amount,'threshold')
+ }
+ return result(last,last.to,r.gain,'settled')
+}
+function xpSet9141(el,value){if(el&&el.textContent!==String(value))el.textContent=String(value)}
+function xpAttr9141(el,key,value){if(el.dataset[key]!==String(value))el.dataset[key]=String(value)}
+function xpTitle9141(r){const sp=byId[r.after.id]||byId[r.before.id]||party[r.slot]&&species(party[r.slot]);return sp?.name||'Taureling'}
+function xpRender9141(b,a,elapsed){
+ const el=$('battleResult8657'),tr=xpLanguage9141();
+ if(!root.classList.contains('results8657'))root.classList.add('results8657');
+ if(!a.xpPlan9141){
+  const rs=xpAggregate9141(b.xp825),main=rs.find(v=>v.slot===lead)||rs.at(-1)||null,duration=Math.max(1,(a.duration||4.65)-(b.capture827?2.7:0));
+  a.xpPlan9141={main,plans:rs.map(r=>xpPlan9141(r,duration)),rows:[]}
+ }
+ const pl=a.xpPlan9141,r=pl.main,main=pl.plans.find(p=>p.r===r),reduced=!!(uiMotion919.matches||weatherReduced829.matches),f=main?xpFrame9141(main,elapsed,reduced):null;
+ if(el.dataset.ready!=='yes'){
+  el.dataset.ready='yes';el.hidden=false;xpAttr9141(el,'phase','waiting');xpAttr9141(el,'levelPulse','none');xpAttr9141(el,'reduced',reduced?'yes':'no');
+  $('resultTitle8657').textContent=b.captureSuccess?tr.bond:tr.victory;
+  xpSet9141($('resultName9141'),r?xpTitle9141(r):(b.w?.storyRival810||b.w?.practice8658)?tr.ready:tr.complete);
+  $('resultGain9141').hidden=!r;$('resultEarned9141').hidden=!r;$('resultProgress8657').hidden=!r;
+  $('resultMetrics9141').hidden=!r;$('resultLevel8657').hidden=true;
+  xpSet9141($('resultEarned9141'),tr.earned);xpSet9141($('resultTeamLabel9141'),tr.team);
+  const list=$('resultRows8657');list.replaceChildren();pl.rows=[];
+  $('resultTeam8657').hidden=pl.plans.length<2;
+  for(const p of pl.plans){
+   const row=document.createElement('div'),left=document.createElement('span'),name=document.createElement('span'),lv=document.createElement('small'),number=document.createElement('b');
+   name.textContent=xpTitle9141(p.r);lv.className='xpTeamLevel9141';left.append(name,lv);row.append(left,number);list.append(row);pl.rows.push({p,number,lv})
+  }
+  if(!r){xpSet9141($('resultGain9141'),'');xpSet9141($('resultXP8657'),'');xpSet9141($('resultRemaining9141'),'')}
+ }
+ const opacity=String(reduced?1:Math.max(0,Math.min(1,(elapsed-.55)/.22)));if(el.style.opacity!==opacity)el.style.opacity=opacity;
+ let leadSound=false;
+ if(r&&f){
+  const cap=Math.max(1,f.cap),fraction=Math.max(0,Math.min(1,f.xp/cap)),baseline=Math.max(0,Math.min(fraction,f.base/cap)),progress=$('resultProgress8657'),fill=progress.firstElementChild,added=$('resultAdded9141'),pip=$('resultPip9141');
+  const width=(fraction*100)+'%',left=(baseline*100)+'%',gold=((fraction-baseline)*100)+'%';
+  if(fill.style.width!==width)fill.style.width=width;
+  if(added.style.left!==left)added.style.left=left;if(added.style.width!==gold)added.style.width=gold;
+  if(pip.style.left!==width)pip.style.left=width;
+  const val=String(Math.round(fraction*100));if(progress.getAttribute('aria-valuenow')!==val)progress.setAttribute('aria-valuenow',val);
+  xpSet9141($('resultXP8657'),'Lv. '+f.lv+' · '+f.xp+' / '+f.cap+' XP');
+  xpSet9141($('resultRemaining9141'),Math.max(0,f.cap-f.xp)+' XP '+tr.next+' '+(f.lv+1));
+  xpSet9141($('resultGain9141'),'+'+f.earned+' XP');xpAttr9141(el,'phase',f.phase);xpAttr9141(el,'reduced',reduced?'yes':'no');
+  const level=$('resultLevel8657'),levelled=f.lv>r.before.lv;if(level.hidden===levelled)level.hidden=!levelled;
+  if(levelled){
+   xpSet9141(level,tr.level+' '+r.before.lv+' → '+f.lv);
+   if(f.lv>(a.lastLv825??r.before.lv)){
+    a.lastLv825=f.lv;leadSound=true;xpAttr9141(el,'levelPulse',String(f.lv%2));
+    if(!sfxSample828('levelup'))[660,880,1100].forEach((hz,i)=>tone(hz,hz,.17,.04,'sine',i*.09))
+   }
+  }
+  // Preserve live HUD accounting even though result mode hides that panel.
+  if(a.xpText825!==f.lv+':'+f.xp){a.xpText825=f.lv+':'+f.xp;xpSet9141($('allyLv'),'Lv. '+f.lv+' · '+battleType(byId[r.after.id]||species(party[lead])));xpSet9141($('xpText'),f.xp+'/'+f.cap);bar('allyXP',fraction)}
+ }
+ let otherUp=0;
+ for(const row of pl.rows){
+  const state=xpFrame9141(row.p,elapsed,reduced);xpSet9141(row.number,'+'+state.earned+' XP');
+  const up=state.lv>row.p.r.before.lv;
+  xpSet9141(row.lv,up?'Lv. '+row.p.r.before.lv+' → '+state.lv:'');if(row.lv.hidden===up)row.lv.hidden=!up;
+  if(up&&row.p.r!==r)otherUp+=state.lv-row.p.r.before.lv
+ }
+ if(otherUp>(a.xpOtherLevels9141||0)){a.xpOtherLevels9141=otherUp;if(!leadSound)sfxSample828('levelup')}
+}
+
 
 
 
@@ -20454,7 +20547,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.40';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.41';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
