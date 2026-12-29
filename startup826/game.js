@@ -7755,7 +7755,7 @@ skyPreload8536=function(){caBase8588.preload();if(caStage8588()>=1)caPreload8588
 function dialogueEligible8588(body,kind,classes){
  if(kind==='healer'||kind==='inn')return true;
  if(kind!=='quests'||classes.some(c=>['pauseOverlay811','atlasOverlay','bagOverlay8564','hallOverlay827'].includes(c)))return false;
- if(body.querySelector('canvas, input, select, textarea, progress, .shoprow, .cards, table, .storyStarters810'))return false;
+ if(body.querySelector('canvas:not(.riftDialogueSign9126), input, select, textarea, progress, .shoprow, .cards, table, .storyStarters810'))return false;
  if(classes.includes('storyOverlay811'))return true;
  const buttons=body.querySelectorAll('button');
  return !!body.querySelector('p, .npcDialoguePortrait')&&buttons.length>0&&buttons.length<=7&&body.textContent.length<1800;
@@ -20226,7 +20226,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.26';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.27';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -20926,7 +20926,7 @@ gp972('root','Rootbound Ruins','verdant','Follow the forest path to the ruins at
 gp972('crossroads','Crossroads Rest','verdant','Continue north from Verdant Fields.','Take the southern road to Verdant Fields.',()=>crActive816()&&p.x>=crOffset816,()=>!!questState.__crossroads816?.arrived);
 gp972('briarfen','Briarfen','crossroads','Follow the western road from Crossroads Rest.','Follow the eastern road to Crossroads Rest.',()=>crActive816()&&p.x<crOffset816,()=>false,['crossroads west']);
 gp972('river','Riverlands Road','crossroads','Follow the east road from Crossroads Rest.','Follow the western road to Crossroads Rest.',rlActive820,()=>!!rlState820().arrived,['temple basin','cascading heights']);
-gp972('temple','Drowned Temple · Tideway Hall','river','Go to Temple Basin in Riverlands and enter the temple.','Use the southern doorway to return to Temple Basin.',()=>caveActive843()&&!deepActive851()&&!sanctuaryActive854(),()=>!!tideState844().opened,['drowned temple','tideway hall']);
+gp972('temple','Drowned Temple · Tideway Hall','river','Go to Temple Basin in Riverlands and enter the temple.','Use the southern doorway to return to Temple Basin.',()=>templeActive844()&&!deepActive851()&&!sanctuaryActive854(),()=>!!tideState844().opened,['drowned temple','tideway hall']);
 gp972('archive','Submerged Archive','temple','Take the northern stairs from Tideway Hall.','Take the south stairs to Tideway Hall.',deepActive851,()=>!!deepState851().complete);
 gp972('tidal','Tidal Sanctuary','archive','Continue through the northern staircase of Submerged Archive.','Use the southern stairs to Submerged Archive.',sanctuaryActive854,()=>!!riftState812()?.seals?.Water);
 gp972('ascent','Cairnstone Ascent','river','Go north from the Cascading Heights survey camp in Riverlands.','Follow the southern trail back to Cascading Heights.',ascentActive8525,()=>!!questState.__ascent8525?.visited);
@@ -21022,7 +21022,7 @@ function guideQuest972(){
  let dest=guideFind972(row?.location)||guideFind972(nav?.destination);
  if(row?.id==='research')dest=guidePlaces972.get('tide');
  if(!dest&&nav&&!nav.transfer)dest=here;
- return {destination:dest,goal:row?.objectives?.find(o=>!o.done)?.text||row?.description||nav?.quest?.title||nav?.name||'Current objective',text:nav&&nav.name!=='Main quest'?'Find '+nav.name+'.':'Follow your current quest marker.',nav}
+ return {destination:dest,goal:row?.objectives?.find(o=>!o.done)?.text||row?.description||nav?.quest?.title||nav?.name||'Current objective',text:nav?.name&&nav.name!=='Main quest'?'Find '+nav.name+'.':'Follow your current quest marker.',nav}
 }
 function guideRoute972(here,dest){
  if(!here||!dest)return '';
@@ -21043,7 +21043,7 @@ function guideMapStatus972(el,here,objective){
   const route=guideRoute972(here,objective.destination);
   const text=here?.id===objective.destination?.id?objective.text:route||objective.text;
   if(text)guideElement972(card,'p','',text);
-  if(objective.nav&&(!objective.destination||here?.id===objective.destination?.id||objective.destination.id==='caldera'&&here?.id==='ash')&&Math.hypot(objective.nav.x-p.x,objective.nav.y-p.y)<150)guideElement972(card,'p','guideAccent972','Gold marker · '+guideDirection972(objective.nav.x,objective.nav.y)+' · '+objective.nav.name)
+  if(objective.nav&&(!objective.destination||here?.id===objective.destination?.id||objective.destination.id==='caldera'&&here?.id==='ash')&&Math.hypot(objective.nav.x-p.x,objective.nav.y-p.y)<150)guideElement972(card,'p','guideAccent972','Gold marker · '+guideDirection972(objective.nav.x,objective.nav.y)+' · '+(objective.nav.name||objective.goal||'Current objective'))
  }
  return card
 }
@@ -23600,4 +23600,37 @@ drawBattle=function(t){
  return r
 };
 
+
+// 9.1.27 release audit: complete the atlas directory for existing maps.
+const auditParent9127={tide:'tide',verdant:'verdant',cross:'crossroads',river:'river',ascent:'ascent',sky:'sky',ash:'ash',storm:'stormhold',dusk:'dusk',hall:'ascendant-hall9127'};
+function auditPlace9127(id,name,parent,enter,leave,here,seen,aliases=[]){
+ const d=gp972(id,name,parent,enter,leave,here,seen,aliases);guideHereOrder972.unshift(d);return d
+}
+auditPlace9127('home9127','Player’s House','tide','Use the front door of your house west of the Village Hall.','Use the front door to return to Tidewake.',homeActive8567,()=>!!questState.__home8567,['player house','player home','explorer’s home']);
+auditPlace9127('riftwater9127','Riftwater Cavern','river','At Temple Basin, follow the Lost Expedition quest and enter the marked cavern.','Use the south passage to return to Temple Basin.',()=>dungeonActive91?.def===caveDef843,()=>!!road843().scout,['riftwater']);
+for(let i=0;i<pgGuardians.length;i++){
+ const a=pgGuardians[i],parent=auditParent9127[a.gate[0]];
+ auditPlace9127('sanctuary9127-'+i,a.sanctuary,parent,a.gate[3]+' Earn the '+a.type+' Crystal Patch and discover the ancient trace to open the portal.','Use the return portal near the entrance.',()=>pgOn()&&pgIndex()===i,()=>pgOn()&&pgIndex()===i||(questState.__postgame8630?.runes?.[i]?.length||0)>0||pgTrialWon(i)||pgOwn(a.id),[a.type+' guardian sanctuary',a.name+' sanctuary']);
+}
+auditPlace9127('ascendant-hall9127','Hall of Ascendants','tide','Earn all eight Elemental Crystal Patches, then speak to the Guild Expedition steward in Tidewake square.','Use the return passage to the Tidewake Guild Expedition steward.',()=>pgOn()&&pgIndex()===7,()=>pgWon(pgHigh.id),['ascendant hall']);
+const auditLock9127=dirLocked979;
+dirLocked979=function(d,here){
+ if(d?.id==='riftwater9127'){const a=questState.__riverlands820?.chapter843;return !a?.met||a?.signs?.length!==3;}
+ if(d?.id==='ascendant-hall9127')return !pgUnlocked(7);
+ if(d?.id?.startsWith('sanctuary9127-'))return !pgUnlocked(Number(d.id.slice('sanctuary9127-'.length)));
+ return auditLock9127(d,here)
+};
+const auditQuest9127=guideQuest972;
+guideQuest972=function(){
+ if(!pgEligible()||trackedQuestId&&!pgOn())return auditQuest9127();
+ const here=guideHere972(),nav=questNavTarget();
+ if(pgOn())return {destination:here,goal:pgGoal(),text:'Use the local map for the trial echoes, recovery altar and return passage.',nav};
+ if(!pgStarted())return {destination:guidePlaces972.get('tide'),goal:'Begin the Ascendant Expedition',text:'Speak to Rowan or the Guild Expedition steward near Tidewake square.',nav};
+ if(pgCount()<8){
+  const c=pgChampions.find(o=>o.loc===pgLocation()&&!pgWon(o.id))||pgChampions.find(o=>!pgWon(o.id));
+  if(c)return {destination:guidePlaces972.get(auditParent9127[c.loc]),goal:'Earn the '+c.type+' Crystal Patch',text:'Find '+c.name+'. '+(c.hint||'Follow the local objective marker.'),nav}
+ }
+ if(!pgWon(pgHigh.id))return {destination:guidePlaces972.get('ascendant-hall9127'),goal:'Challenge the High Champion',text:'Speak to the Guild Expedition steward in Tidewake to enter the Hall of Ascendants.',nav};
+ return auditQuest9127()
+};
 })();
