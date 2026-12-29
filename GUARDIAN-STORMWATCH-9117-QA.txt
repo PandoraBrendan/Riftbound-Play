@@ -1,0 +1,15 @@
+Taurewild 9.1.17 — Ignivar sanctum and Stormwatch Coast battle backdrop
+Parent: 9.1.16 067ac543cb2faeea1a6fca573b5751e725990167
+
+Ignivar:
+- Before: upper Flame Sanctuary's completed Heartstone pedestal, Crown and old records overlapped the guardian; Ignivar used a tiny idle overworld sprite near the northern wall, and portrait labels crowded the scene.
+- After the previously existing rites have completed, retire the redundant temporary props, leave the healer accessible slightly left of the arena, keep active objective and nearby healer labels only. Existing actor/object/quest IDs retained. The guardian is moved into the chamber at (24.5,4.8), placed on a single engraved stone sanctum with detailed existing normal/Rift art, grounded breathing and restrained energy. Seal appears after purification at (24.5,7.3). Token ground decoration is visual only; hidden brazier is nonblocking. Existing prior healer checkpoint at original coordinate validated.
+- Close-range landscape view gradually frames both guardian and player instead of hiding the guardian behind the arrived compass, while ordinary camera/modal behavior remains.
+- Existing intro/phase/purification duration and skip button retained, improved visual reveal, arena background, restrained energy ring and responsive captions; reduced-motion disables new animation.
+- Tests: in actual engine fixture at Flame quest stage 1, approach was walkable, near/interact target exact. Clicked real confrontation button, intro + skip, Lv66 phase one, deterministic defeat test entered Lv68 phase two, purification, returned to world; clicked actual Seal restore action and advanced to stage 3, Flame Seal true. Both portrait (390x844) and landscape (568x320) passed. No page errors; no changed damage, enemy levels, rewards or progression flags.
+
+Stormwatch Coast:
+- Original two orientation-specific new raster backgrounds; coastal cliffs, steel-blue sea, windswept trees, pylons and cloud cover. Compressed WebP 985x1400 portrait, 1400x788 landscape. Encounter location selects the background independently of opponent typing, using existing arena single draw/cache. Other maps unchanged.
+- Actual wild Stormwatch battle loaded dedicated responsive image in both viewports. Visually reviewed rendered battle, sanctum and cinematic screenshots. No page errors. Not tested on physical hardware or a full campaign replay.
+
+Build: 9.1.17, backup version allowlist preserves older versions.

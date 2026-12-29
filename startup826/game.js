@@ -1497,7 +1497,10 @@ let dialogueCamera938=null,lastWorldView938=null;
 function cameraFollow938(dt,moving){
  const a=1-Math.exp(-dt*(rowanWalk811?.returning?3.8:5));
  const scriptedView=ewFerry8661?.camera||(rbRowan870&&!modal&&!rbRowan870.returning?{x:rbRowan870.x+rbOffset813,y:rbRowan870.y+rbOffset813}:lewisScene8658?.phase==='depart'?lewisScene8658.actor:rowanWalk811&&storyWalking811()&&!rowanWalk811.returning?rowan811:null);
- const view=scriptedView||p;
+ const ignivarNear=mode==='world'&&!scriptedView&&W>H&&hvActive8590()&&flameStage8605()===1?Math.hypot(p.x-caveO843-hvX8590-flameGuardian8605.x,p.y-caveO843-hvY8590-flameGuardian8605.y):Infinity;
+ const ignivarFrame=Math.max(0,Math.min(1,(4-ignivarNear)/1.75));
+ root.classList.toggle('ignivarApproach9117',ignivarNear<2.5);
+ const view=scriptedView||(ignivarFrame>0?{x:p.x,y:p.y-1.65*ignivarFrame}:p);
  const ordinary=mode==='world'&&!worldHandoff8519&&!storyWalking811()&&!ewFerry8661;
  if(!ordinary){dialogueCamera938=null;}
  else {
@@ -7763,13 +7766,13 @@ function hvBounds8590(x,y){return x>=caveO843+hvX8590-1&&x<caveO843+hvX8590+hvW8
 function hvActive8590(){return skyActive8536()&&!flight8537&&hvBounds8590(p.x,p.y);}
 function hvActor8590(id,name,x,y,extra={}){return {id:'hv_'+id+'8590',name,x,y,npc:true,...extra};}
 const hvExit8590=hvActor8590('exit','Return to Ashfall',19,36,{object:'exit'});
-const hvHealers8590=[hvActor8590('heal1','Sanctuary camp healer',15,34,{object:'heal'}),hvActor8590('heal2','Covenant rest station',29,21,{object:'heal'}),hvActor8590('heal3','Upper sanctuary recovery',22,6,{object:'heal'})];
+const hvHealers8590=[hvActor8590('heal1','Sanctuary camp healer',15,34,{object:'heal'}),hvActor8590('heal2','Covenant rest station',29,21,{object:'heal'}),hvActor8590('heal3','Upper sanctuary recovery',21,7,{object:'heal'})];
 const hvAmbient8590=[hvActor8590('porter','Fergus · Pilgrim guide',28,32,{copy:'The old sanctuary was once open to every traveller.'}),hvActor8590('medic','Niamh · Rescue medic',11,34,{gender:'female',copy:'Rest here before tackling the upper passage.'}),hvActor8590('worker','Calum · Sanctuary caretaker',30,16,{copy:'The Crown is a promise, not a weapon.'})];
 const hvStory8590=hvSteps8590.filter(s=>s.x!==undefined).map(s=>hvActor8590(s.id,s.name,s.x,s.y,{step:s,object:s.object,gender:s.gender||'male',cloudRole8546:s.role}));
 const hvProps8590=[["brazier", 16, 26, 40, 0.32], ["brazier", 22, 26, 40, 0.32], ["brazier", 22, 11, 40, 0.32], ["brazier", 20, 4, 40, 0.32], ["cart", 6, 31, 72, 0.48], ["cart", 35, 21, 72, 0.48]];
 function hvActors8590(){let s=hvSteps8590[hvStage8590()];return [hvExit8590,...hvHealers8590,...hvAmbient8590,...hvStory8590.filter(o=>(!o.step.team||o.step===s)&&(!['witness'].includes(o.step.id)||!hvState8590()[o.step.id]))];}
 function hvCell8590(x,y){return hvRows8590[Math.round(y)]?.[Math.round(x)]||'.';}
-function hvOpen8590(x,y){let k=hvCell8590(x,y);if(!'ftujab'.includes(k)||k==='a'&&!hvState8590().vent||k==='b'&&!hvState8590().gate)return false;if(hvProps8590.some(o=>Math.hypot(x-o[1],y-o[2])<o[4]))return false;return !hvActors8590().some(o=>!floorControl8601(o)&&Math.hypot(x-o.x,y-o.y)<.48);}
+function hvOpen8590(x,y){let k=hvCell8590(x,y);if(!'ftujab'.includes(k)||k==='a'&&!hvState8590().vent||k==='b'&&!hvState8590().gate)return false;if(hvProps8590.some(o=>!(o[0]==='brazier'&&o[1]===20&&o[2]===4&&flameStage8605()>=0)&&Math.hypot(x-o[1],y-o[2])<o[4]))return false;return !hvActors8590().some(o=>!floorControl8601(o)&&Math.hypot(x-o.x,y-o.y)<.48);}
 function hvNear8590(){let x=p.x-caveO843-hvX8590,y=p.y-caveO843-hvY8590;return hvActors8590().filter(o=>Math.hypot(x-o.x,y-o.y)<1.55).sort((a,b)=>Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0]||null;}
 const hvImages8590={};function hvImg8590(n){if(!hvImages8590[n]){let im=new Image();im.src='sanctuary8590/'+n+'.png';hvImages8590[n]=im;}return hvImages8590[n];}
 function hvPreload8590(){ashRegionalPreload8597();for(let n of ['terrain','cart','support','recovery','regulator','warmth_covenant','restraint_covenant','crown','heartstone_socket','restraint_tablet','seal_inactive','seal_active','brazier_anim'])hvImg8590(n);for(let i=1;i<=4;i++){emberImg8527('ember_pool_f0'+i+'.png');emberImg8527('lit_fire_brazier_f0'+i+'.png');emberImg8527('heat_channel_receiver_active_f0'+i+'.png');}}
@@ -7801,7 +7804,7 @@ healerWarp8547=function(c){if(c?.region!=='sanctuary8590')return hvBase8590.warp
 healerRegion8547=()=>hvActive8590()?'sanctuary8590':hvBase8590.region();healerSite8547=function(region){if(region==='sanctuary8590'){let o=hvHealers8590[0];return {region,name:o.name,x:caveO843+hvX8590+o.x,y:caveO843+hvY8590+o.y+1};}return hvBase8590.site(region);};
 function hvDraw8590(n,x,y,w,h){let im=hvImg8590(n);if(im.complete&&im.naturalWidth){g.drawImage(im,x,y,w,h);return true;}return false;}
 function hvRender8590(t,moving){nameplates=[];g.fillStyle='#171418';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-hvX8590,cy=cam.y-caveO843-hvY8590;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+5&&Math.abs(y-cy)<H/Z/80+5;let terrain=ashTerrainViewport8598(hvImg8590('terrain'),-24,-20,hvW8590*48,hvH8590*40,cx,cy);const molten=moltenSurface968(g,hvRows8590,t,cx,cy,'hvRows8590');let bounds=ashVisibleBounds8598(cx,cy,hvW8590,hvH8590);for(let y=bounds.y0;y<bounds.y1;y++)for(let x=bounds.x0;x<bounds.x1;x++){if(!visible(x,y))continue;let k=hvRows8590[y][x];if(!terrain&&k!=='.'&&!(molten&&k==='l')){g.fillStyle=k==='r'?'#382c2d':k==='l'?'#b54829':'#694d3f';g.fillRect(x*48-24,y*40-20,48,40);}if(k==='l'&&!molten)ashLava8597(t,x*48-24,y*40-20);if(k==='a'&&!hvState8590().vent||k==='b'&&!hvState8590().gate){g.fillStyle='#392f31';g.fillRect(x*48-24,y*40-35,48,42);g.fillStyle='#c39162';for(let a=0;a<48;a+=12)g.fillRect(x*48-24+a,y*40-35,4,42);g.fillRect(x*48-24,y*40-35,48,5);}}
-let actors=hvProps8590.map(o=>({x:o[1],y:o[2],prop:o}));actors.push(...hvActors8590());for(let o of hvWild8590)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-hvX8590,y:o.y-caveO843-hvY8590,wild:true});actors.push({x:p.x-caveO843-hvX8590,y:p.y-caveO843-hvY8590,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-hvX8590,y:pet.y-caveO843-hvY8590,pet:true});for(let o of actors.sort(actorDepth8601)){if(!visible(o.x,o.y))continue;let x=o.x*48,y=o.y*40;if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.prop){let [n,,,w]=o.prop;if(n==='brazier'){let im=hvImg8590('brazier_anim');if(im.complete&&im.naturalWidth){let f=Math.floor(Math.max(0,t)*(ashLowEffects8598()?2:4))%4;g.drawImage(im,f*40,0,40,68,x-w/2,y-68,w,68);}else emberDraw8527(g,emberFrame8527('lit_fire_brazier_f01.png',t),x-w/2,y-66,w,68);}else hvDraw8590(n,x-w/2,y-w+7,w,w);continue;}if(o.object==='cart')hvDraw8590('cart',x-36,y-65,72,72);else if(o.object==='exit')hvDraw8590('support',x-72,y-130,144,144);else if(o.object==='flameGuardian8605'){owGuardian8653(g,'m0',flameState8605().victory?'normal':'rift',x,y,8,t,false);}else if(o.object==='flameSeal8605'){if(!questSealDraw859(g,'Flame',!!flameState8605().restored,x,y))ashRegionalBottom8597('covenant',x,y,80);}else if(o.object==='trialCreature'){let id=rosterTeam844([['Cinderhog',1]])[0]?.[0];if(id)monster(g,id,x,y,.78,1,t*2,false,false,0);}else if(floorControl8601(o)){let lit=o.trial8604?trialState8604()[o.step.id]:hvState8590()[o.step.id];if(!hvDraw8590(lit?'seal_active':'seal_inactive',x-24,y-20,48,40))ashRegionalDraw8597(lit?'rune_on':'rune',x-24,y-20,48,40);continue;}else if(o.object==='vent'){if(!hvDraw8590('regulator',x-24,y-78,48,78))ashRegionalBottom8597(hvState8590()[o.step.id]?'pressure_on':'pressure',x,y,48);}else if(['pump','gate'].includes(o.object))ashRegionalBottom8597(hvState8590()[o.step.id]?'pressure_on':'pressure',x,y,48);else if(o.object==='altar'){let id=o.step?.id,a=id==='key'?['warmth_covenant',72,48]:id==='pump'?['restraint_covenant',72,50]:id==='heartstone'?['heartstone_socket',56,42]:id==='inscription'?['restraint_tablet',56,82]:['crown',92,88];if(!hvDraw8590(a[0],x-a[1]/2,y-a[2],a[1],a[2]))ashRegionalBottom8597('covenant',x,y,80);}else if(o.object==='heal'){if(!hvDraw8590('recovery',x-32,y-74,64,74))labBottom8557('04_Research_Equipment/healing_station_powered',x,y,64);}else{casualDraw8603(g,o,x,y,caveO843+hvX8590,caveO843+hvY8590);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+hvX8590)*48,(o.y+caveO843+hvY8590)*40-(casualRowan8618(o)?86:80),o.name,'#ffe1b0',12);}
+let flameStage=flameStage8605(),upperRite=flameStage>=0&&cy<15,focus=upperRite?flameActor8605(flameStage):null,list=hvActors8590(),near=upperRite?list.filter(o=>Math.hypot(o.x-(p.x-caveO843-hvX8590),o.y-(p.y-caveO843-hvY8590))<1.55).sort((a,b)=>Math.hypot(a.x-(p.x-caveO843-hvX8590),a.y-(p.y-caveO843-hvY8590))-Math.hypot(b.x-(p.x-caveO843-hvX8590),b.y-(p.y-caveO843-hvY8590)))[0]:null;if(upperRite)ignivarFloorDraw9117(g,t);let actors=hvProps8590.filter(v=>!upperRite||!(v[0]==='brazier'&&v[1]===20&&v[2]===4)).map(o=>({x:o[1],y:o[2],prop:o}));actors.push(...list);for(let o of hvWild8590)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-hvX8590,y:o.y-caveO843-hvY8590,wild:true});actors.push({x:p.x-caveO843-hvX8590,y:p.y-caveO843-hvY8590,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-hvX8590,y:pet.y-caveO843-hvY8590,pet:true});for(let o of actors.sort(actorDepth8601)){if(!visible(o.x,o.y))continue;let x=o.x*48,y=o.y*40;if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.prop){let [n,,,w]=o.prop;if(n==='brazier'){let im=hvImg8590('brazier_anim');if(im.complete&&im.naturalWidth){let f=Math.floor(Math.max(0,t)*(ashLowEffects8598()?2:4))%4;g.drawImage(im,f*40,0,40,68,x-w/2,y-68,w,68);}else emberDraw8527(g,emberFrame8527('lit_fire_brazier_f01.png',t),x-w/2,y-66,w,68);}else hvDraw8590(n,x-w/2,y-w+7,w,w);continue;}if(o.object==='cart')hvDraw8590('cart',x-36,y-65,72,72);else if(o.object==='exit')hvDraw8590('support',x-72,y-130,144,144);else if(o.object==='flameGuardian8605'){ignivarSanctumDraw9117(g,x,y,t);}else if(o.object==='flameSeal8605'){if(!questSealDraw859(g,'Flame',!!flameState8605().restored,x,y))ashRegionalBottom8597('covenant',x,y,80);}else if(o.object==='trialCreature'){let id=rosterTeam844([['Cinderhog',1]])[0]?.[0];if(id)monster(g,id,x,y,.78,1,t*2,false,false,0);}else if(floorControl8601(o)){let lit=o.trial8604?trialState8604()[o.step.id]:hvState8590()[o.step.id];if(!hvDraw8590(lit?'seal_active':'seal_inactive',x-24,y-20,48,40))ashRegionalDraw8597(lit?'rune_on':'rune',x-24,y-20,48,40);continue;}else if(o.object==='vent'){if(!hvDraw8590('regulator',x-24,y-78,48,78))ashRegionalBottom8597(hvState8590()[o.step.id]?'pressure_on':'pressure',x,y,48);}else if(['pump','gate'].includes(o.object))ashRegionalBottom8597(hvState8590()[o.step.id]?'pressure_on':'pressure',x,y,48);else if(o.object==='altar'){let id=o.step?.id,a=id==='key'?['warmth_covenant',72,48]:id==='pump'?['restraint_covenant',72,50]:id==='heartstone'?['heartstone_socket',56,42]:id==='inscription'?['restraint_tablet',56,82]:['crown',92,88];if(!hvDraw8590(a[0],x-a[1]/2,y-a[2],a[1],a[2]))ashRegionalBottom8597('covenant',x,y,80);}else if(o.object==='heal'){if(!hvDraw8590('recovery',x-32,y-74,64,74))labBottom8557('04_Research_Equipment/healing_station_powered',x,y,64);}else{casualDraw8603(g,o,x,y,caveO843+hvX8590,caveO843+hvY8590);}if(Math.hypot(o.x-cx,o.y-cy)<4.5&&(!upperRite||o===focus||o===near&&o.object==='heal')){const height=o===flameGuardian8605?142:casualRowan8618(o)?86:80;nameplate((o.x+caveO843+hvX8590)*48,(o.y+caveO843+hvY8590)*40-height,o.name,'#ffe1b0',upperRite?11:12);}}
 g.restore();g.save();g.fillStyle='rgba(115,38,15,.10)';g.fillRect(0,0,W,H);g.fillStyle='#f2a25e';g.globalAlpha=.35;for(let i=0;i<(ashLowEffects8598()?6:tvPerf?12:30);i++){let x=(rand(i,8590)*W+t*(3+i%4))%W,y=(H+rand(i,8590)*H-t*(4+i%3)%H)%H;g.fillRect(x,y,1.5,1.5);}g.restore();}
 skyRender8536=function(t,moving){return hvActive8590()?hvRender8590(t,moving):hvBase8590.render(t,moving);};
 function hvMap8590(q,w,h){let k=Math.min((w-12)/hvW8590,(h-22)/hvH8590),ox=(w-hvW8590*k)/2,oy=17;ashMapBase8598(q,'hv',w,h,Number(!!hvState8590().vent)+2*Number(!!hvState8590().gate),q=>{q.fillStyle='#211c23';q.fillRect(0,0,w,h);for(let y=0;y<hvH8590;y++)for(let x=0;x<hvW8590;x++){let c=hvRows8590[y][x];if(c==='.')continue;q.fillStyle=({r:'#4a393b',l:'#d95b30',t:'#ac8b70',u:'#ac8b70',j:'#ac8b70',f:'#80614e',a:hvState8590().vent?'#80614e':'#e0ab60',b:hvState8590().gate?'#80614e':'#e0ab60'})[c];q.fillRect(ox+x*k,oy+y*k,k+.15,k+.15);}});for(let o of hvHealers8590)E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,2,2,'#92e6aa');let o=hvTarget8590();if(o)E(q,ox+(o.x+.5)*k,oy+(o.y+.5)*k,4,4,'#ffe185');E(q,ox+(p.x-caveO843-hvX8590+.5)*k,oy+(p.y-caveO843-hvY8590+.5)*k,4,4,'#ff9a66');q.fillStyle='#ffe5bf';q.font='bold 11px system-ui';q.textAlign='center';q.fillText('ASHFALL · SANCTUARY',w/2,12);}
@@ -8312,8 +8315,8 @@ const flameGoals8605=['Speak to Rowan in the upper sanctuary','Confront Rift-aff
 function flameState8605(){return skyState8536().flame8605??={};}
 function flameStage8605(){if(trialStage8604()!==trialSteps8604.length)return -1;let s=flameState8605();return !s.brief?0:!s.victory?1:!s.restored?2:!s.rowan?3:!s.report?4:5;}
 const flameRowan8605=trialActors8604.find(o=>o.step.id==='report');
-const flameGuardian8605={id:'flame_guardian8605',name:'Rift-afflicted Ignivar',x:23,y:2,npc:true,object:'flameGuardian8605'};
-const flameSeal8605={id:'flame_seal8605',name:'Ancient Flame Seal',x:28,y:3,npc:true,object:'flameSeal8605'};
+const flameGuardian8605={id:'flame_guardian8605',name:'Rift-afflicted Ignivar',x:24.5,y:4.8,npc:true,object:'flameGuardian8605'};
+const flameSeal8605={id:'flame_seal8605',name:'Ancient Flame Seal',x:24.5,y:7.3,npc:true,object:'flameSeal8605'};
 const flameBase8605={actors:hvActors8590,interact,quest:rbQuest813,nav:questNavTarget,update,ashTarget:ashTarget8586,hvTarget:hvTarget8590,awTarget:awTarget8592,cdTarget:cdTarget8596,eaTarget:eaTarget8601,edTarget:edTarget8587,caTarget:caTarget8588,enemy:enemyTurn,menu:renderBattleMenu,info:updateBattleInfo,bars,win,art:drawBattleCreature,arena:drawArena};
 hvActors8590=function(){let a=flameBase8605.actors(),n=flameStage8605();if(!hvActive8590()||n<0)return a;flameGuardian8605.name=flameState8605().victory?'Ignivar':'Rift-afflicted Ignivar';return a.concat(n>=1&&n<=2?[flameGuardian8605]:[],n>=2?[flameSeal8605]:[]);};
 function flameActor8605(n){return n===0||n===3?flameRowan8605:n===1?flameGuardian8605:n===2?flameSeal8605:n===4?trialMara8604():null;}
@@ -19924,12 +19927,12 @@ function backupCheck929(raw){
 function backupPack929(n,copyRaw=null){
  const raw=copyRaw===null?localStorage.getItem(slotKey(n)):copyRaw;if(raw===null)throw Error('This slot is empty.');
  backupCheck929(raw);
- return JSON.stringify({format:backupFormat929,engine:'9.1.16',sourceSlot:n,checksum:backupHash929(raw),save:raw})
+ return JSON.stringify({format:backupFormat929,engine:'9.1.17',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
  if(typeof text!=='string'||text.length>2*backupLimit929+1024||backupSize929(text)>2*backupLimit929+1024)throw Error('Backup file is too large.');
  const b=JSON.parse(text);
- if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96','9.0.97','9.0.98','9.0.99','9.1.0','9.1.1','9.1.2','9.1.3','9.1.4','9.1.5','9.1.6','9.1.7','9.1.8','9.1.9','9.1.10','9.1.11','9.1.12','9.1.13','9.1.14','9.1.15','9.1.16'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
+ if(!backupObj929(b)||Object.keys(b).length!==5||b.format!==backupFormat929||!['9.0.29','9.0.30','9.0.31','9.0.32','9.0.33','9.0.34','9.0.40','9.0.41','9.0.42','9.0.43','9.0.44','9.0.45','9.0.46','9.0.47','9.0.48','9.0.49','9.0.50','9.0.51','9.0.52','9.0.53','9.0.54','9.0.55','9.0.56','9.0.57','9.0.58','9.0.59','9.0.60','9.0.61','9.0.62','9.0.63','9.0.64','9.0.65','9.0.66','9.0.67','9.0.68','9.0.69','9.0.70','9.0.71','9.0.72','9.0.73','9.0.74','9.0.75','9.0.76','9.0.77','9.0.78','9.0.79','9.0.80','9.0.81','9.0.82','9.0.83','9.0.84','9.0.85','9.0.86','9.0.87','9.0.88','9.0.89','9.0.90','9.0.91','9.0.92','9.0.93','9.0.94','9.0.95','9.0.96','9.0.97','9.0.98','9.0.99','9.1.0','9.1.1','9.1.2','9.1.3','9.1.4','9.1.5','9.1.6','9.1.7','9.1.8','9.1.9','9.1.10','9.1.11','9.1.12','9.1.13','9.1.14','9.1.15','9.1.16','9.1.17'].includes(b.engine)||!backupInt929(b.sourceSlot,1,3)||typeof b.save!=='string'||typeof b.checksum!=='string'||b.checksum!==backupHash929(b.save))throw Error('Backup format, version or integrity check failed.');
  const data=backupCheck929(b.save);return {raw:b.save,data,sourceSlot:b.sourceSlot}
 }
 const backupPage929=document.createElement('div');
@@ -20186,7 +20189,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.16';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.17';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -23216,4 +23219,66 @@ open=function(k){const r=trailOn894(),res=wildMapBase922(k);if(r&&k==='map'&&mod
  const btn=qButton($('overlayBody'),'Wildlife guide · '+wildByRegion922[r.d.i].length+' species',()=>wildlifeGuide922(r));btn.dataset.wildguide922='1';tvEnsure()
  }return res};
 
+// V9.1.17 — Flame Guardian sanctum presentation. Keep all objective/state IDs and combat rules.
+const hvActorsBefore9117=hvActors8590;
+hvActors8590=function(){
+ const actors=hvActorsBefore9117();if(!hvActive8590()||flameStage8605()<0)return actors;
+ // The Crown and Heartstone were already united, so their two temporary ritual
+ // props do not persist as separate blocking objects beside Ignivar.
+ return actors.filter(o=>!(o===hvStory8590.find(v=>v.step.id==='heartstone')||o===trialActors8604.find(v=>v.step.id==='crown')||o===hvStory8590.find(v=>v.step.id==='records')));
+};
+let ignivarFloor9117=null;
+function ignivarFloorDraw9117(q,t){
+ if(!ignivarFloor9117){
+  const c=document.createElement('canvas');c.width=244;c.height=132;
+  const a=c.getContext('2d'),cx=122,cy=66;a.imageSmoothingEnabled=false;
+  // Stone inlay with twelve cut basalt segments and a restrained gold ring.
+  a.beginPath();a.ellipse(cx,cy,114,50,0,0,Math.PI*2);a.fillStyle='#241d23';a.fill();
+  a.beginPath();a.ellipse(cx,cy-3,112,48,0,0,Math.PI*2);a.fillStyle='#4d3a3c';a.fill();
+  a.lineWidth=4;a.strokeStyle='#8e6247';a.stroke();
+  a.beginPath();a.ellipse(cx,cy-3,89,37,0,0,Math.PI*2);a.fillStyle='#503d3c';a.fill();a.lineWidth=2;a.strokeStyle='#d5964d';a.stroke();
+  for(let i=0;i<12;i++){let angle=i*Math.PI/6,px=cx+Math.cos(angle)*100,py=cy-3+Math.sin(angle)*43;a.fillStyle=i%3===0?'#dca45f':'#9b7453';a.fillRect(Math.round(px)-3,Math.round(py)-2,6,4)}
+  // A small flame emblem etched into the floor, not another solid prop.
+  a.fillStyle='#af6a3e';a.beginPath();a.moveTo(cx,cy-24);a.lineTo(cx+14,cy-6);a.lineTo(cx+21,cy+6);a.lineTo(cx+13,cy+16);a.lineTo(cx-13,cy+16);a.lineTo(cx-21,cy+6);a.lineTo(cx-5,cy-9);a.closePath();a.fill();
+  a.fillStyle='#dfae63';a.beginPath();a.moveTo(cx+1,cy-6);a.lineTo(cx+9,cy+6);a.lineTo(cx,cy+13);a.lineTo(cx-7,cy+7);a.closePath();a.fill();
+  ignivarFloor9117=c;
+ }
+ const x=flameGuardian8605.x*48,y=flameGuardian8605.y*40;
+ q.drawImage(ignivarFloor9117,x-122,y-49,244,132);
+ if(flameStage8605()!==1||reducedBattleFX()||ashLowEffects8598())return;
+ q.save();q.globalAlpha=.22+.12*Math.sin(t*2.1);q.strokeStyle='#e8a5ff';q.lineWidth=2;q.beginPath();q.ellipse(x,y+14,92,39,0,0,Math.PI*2);q.stroke();q.restore()
+}
+function ignivarSanctumDraw9117(q,x,y,t){
+ const clean=!!flameState8605().victory,im=guardianImage815('m0',clean?'normal':'rift');
+ if(!im?.complete||!im.naturalWidth)return owGuardian8653(q,'m0',clean?'normal':'rift',x,y,8,t,false);
+ // Use the detailed battle artwork on the ceremonial floor. Anchored foot
+ // position stays fixed while the chest subtly rises; no hovering or camera jump.
+ const breath=reducedBattleFX()||ashLowEffects8598()?0:.015*Math.sin(t*2.3),cap=168,hcap=140*(1+breath);
+ q.save();q.imageSmoothingEnabled=false;
+ const k=Math.min(cap/im.naturalWidth,hcap/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
+ if(!clean&&!ashLowEffects8598()&&!reducedBattleFX()){
+  q.globalAlpha=.45+.12*Math.sin(t*2.1);q.fillStyle='#bc7de7';
+  for(let i=0;i<6;i++){let a=i*Math.PI/3+t*.7,rx=Math.cos(a)*72,ry=Math.sin(a)*25;q.fillRect(Math.round(x+rx),Math.round(y+ry-8-(i%3)*8),3,3)}
+  q.globalAlpha=1;
+ }
+ q.drawImage(im,x-w/2,y-h,w,h);q.restore();return true;
+}
+// Stormwatch Coast uses its own environment-matched arena, independent of opponent element.
+// Retain two responsive images and use the existing single-draw arena compositor.
+suppliedBattleArt.StormCoastLandscape9117={src:'arena9117/stormwatch-landscape.webp',img:null};
+suppliedBattleArt.StormCoastPortrait9117={src:'arena9117/stormwatch-portrait.webp',img:null};
+const arenaKeyBefore9117=suppliedArenaKey;
+suppliedArenaKey=function(){
+ if(battle&&stActive8608()&&!battle.w?.air8537)return W>=H?'StormCoastLandscape9117':'StormCoastPortrait9117';
+ return arenaKeyBefore9117();
+};
+const flameCinemaBefore9117=flameCinema8605;
+flameCinema8605=function(kind,done){
+ const r=flameCinemaBefore9117(kind,()=>{
+  guOverlay814.classList.remove('ignivarCinema9117');delete guOverlay814.dataset.ignivarStage;
+  done();
+ });
+ if(r){guOverlay814.classList.add('ignivarCinema9117');guOverlay814.dataset.ignivarStage=kind;}
+ return r;
+};
 })();
