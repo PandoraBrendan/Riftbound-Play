@@ -1,0 +1,9 @@
+{
+  "draws": 13,
+  "instances": 143,
+  "triangles": 19898,
+  "postPasses": 3,
+  "error": 0,
+  "hash": 1566716176,
+  "renderer": "WebKit WebGL"
+}

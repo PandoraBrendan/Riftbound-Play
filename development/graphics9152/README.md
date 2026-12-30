@@ -1,0 +1,11 @@
+# Taurewild 9.1.52 rendering update
+
+The optional first-person renderer retains Canvas 2D as its production presentation layer. This release improves procedural geometry and material maps, caches world-space ambient occlusion and emissive lighting, adds per-region/time/weather colour grading, and draws bounded local bloom-like glows. Desktop HD/full, high-capability graphics settings also enable planar reflections of nearby static meshes, clipped to authored water. These are not full-screen GPU bloom or a complete GPU renderer. Native TV, touch and performance profiles do not use the reflection pass.
+
+Crossroads Rest and Briarfen receive baked ground art, weathered paving, more detailed cottages, and a calmer river. The Research Library has dedicated day/night artwork and a matching taller first-person model. Six additional side cells at x30/34, y7–9 are solid; all service/quest anchors are unchanged. Existing save position recovery safely relocates a player standing in a newly solid cell.
+
+Testing: 20 full-engine first-person scene/device cases (five location views per desktop HD, mobile landscape, mobile portrait, simulated native TV), zero game JS errors or missing HTTP assets. Separate 15 regional renderer fixtures; all 29 town/west quest and service locations reachable; 18/18 legacy-blocked-position recovery tests passed. These are browser tests, not physical handset/Fire TV performance guarantees. Guest-only accounts remain disabled.
+
+## Independent GPU prototype, not loaded by game
+
+`gpu-prototype.js` is a standalone WebGL2 proof accepting procedurally generated mesh-face groups. It demonstrates real `drawArraysInstanced`, reflection render-to-texture, thresholded separable blur and bloom composite, with the old CPU renderer unaffected. `gpu-results.json` records a software-WebGL test (143 instances across normal and reflected passes, 13 mesh draws, 19,898 triangles, 3 post-processing passes, zero GL errors). The displayed game still needs a new compatible depth/material/actor/terrain pipeline, GPU resource lifecycle, device profiling, and context-loss fallback before using this path for exploration. No claim of physical GPU speed or production fidelity is made.
