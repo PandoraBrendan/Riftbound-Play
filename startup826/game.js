@@ -20549,7 +20549,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.47';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.48';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -22443,8 +22443,106 @@ function fpTextures984(){
  // original palette fallback. No getImageData, no per-material GPU downloads.
  return fpMaterials983.map((m,i)=>{if(bytes)return bytes.subarray(i*1024,(i+1)*1024);const a=new Uint8Array(1024);for(let j=0;j<1024;j+=4){a[j]=m[2][0];a[j+1]=m[2][1];a[j+2]=m[2][2];a[j+3]=255}return a})
 }
+// 9.1.48 - tidewake first-person coastal vista. No overhead or save changes.
+// The sky, contact and key lighting are cached; all architecture uses the
+// existing map footprints and player physics. No image readbacks or WebGL requirement.
+const fpSkyCache9148=new Map(),fpLightingCache9148=new Map();
+function fpTide9148(){return !fpVerdant9101()}
+function fpMood9148(){return timeOfDay==='Night'?'night':weather==='Storm'||weather==='Rain'?'rain':weather==='Fog'?'mist':timeOfDay==='Dusk'||timeOfDay==='Evening'?'dusk':'day'}
+function fpSky9148(f,hor,proj,pal,t){
+ const q=f.q,w=f.c.width,h=hor+1,mood=fpMood9148(),key=mood;
+ let sky=fpSkyCache9148.get(key);
+ if(!sky){const im=new Image();im.decoding='async';im.src='firstperson9148/sky-'+mood+'.png';sky={c:im,sw:1024,sh:152};fpSkyCache9148.set(key,sky);if(fpSkyCache9148.size>3)fpSkyCache9148.delete(fpSkyCache9148.keys().next().value)}
+ const tau=Math.PI*2,fov=2*Math.atan(w/(2*proj)),view=sky.sw*fov/tau,center=((f.yaw%tau+tau)%tau)/tau*sky.sw,scroll=t*.28,offset=((center-view/2+scroll)%sky.sw+sky.sw)%sky.sw;
+ const span=Math.min(view,sky.sw-offset),cut=span/view*w;q.save();q.imageSmoothingEnabled=true;
+ // Decode performed asynchronously; use the original gradient until ready.
+ if(sky.c.complete&&sky.c.naturalWidth===sky.sw){q.drawImage(sky.c,offset,0,span,sky.sh,0,0,cut,h);if(span<view)q.drawImage(sky.c,0,0,view-span,sky.sh,cut-.5,0,w-cut+.5,h)}
+ // True heading-dependent distant coastline. Southern headings look out
+ // onto unobstructed sea. The mountains are beyond the traversable map.
+ const haze=mood==='night'?'#293b53':mood==='rain'?'#627787':mood==='dusk'?'#9f9a99':mood==='mist'?'#98aeb5':'#8eb0bf';
+ const near=mood==='night'?'#273b48':mood==='rain'?'#526b73':mood==='dusk'?'#7d888b':mood==='mist'?'#8da5a8':'#799baf';
+ for(let band=0;band<2;band++){
+  q.fillStyle=band?near:haze;q.beginPath();q.moveTo(0,h);
+  for(let x=0;x<=w+8;x+=Math.max(3,w/150)){const a=f.yaw+Math.atan((x-w/2)/proj),north=Math.max(0,-Math.sin(a)),ridge=.41+.24*Math.sin(a*7+band)+.16*Math.sin(a*17+band*1.9)+.08*Math.sin(a*35),ht=Math.max(0,north*(band?.20:.31)*h*ridge);q.lineTo(x,h-ht)}q.lineTo(w,h);q.closePath();q.fill();
+ }
+ // Distant sky islands establish the same fantastical horizon found in
+ // the opening artwork. They are decorative silhouettes, not new land.
+ for(const [angle,elev,sz] of [[5.5,.42,.047],[5.9,.51,.031],[.31,.39,.057]]){
+  const rel=Math.atan2(Math.sin(angle-f.yaw),Math.cos(angle-f.yaw));if(Math.abs(rel)>fov*.7)continue;
+  const x=w/2+Math.tan(rel)*proj,y=h*elev,r=h*sz;
+  const dark=mood==='day'?'#749ba9':mood==='night'?'#26394b':mood==='dusk'?'#9b94a0':'#849aa8';
+  q.fillStyle=dark;q.beginPath();q.moveTo(x-r*1.4,y);q.lineTo(x-r*.7,y-r*.26);q.lineTo(x+r*.5,y-r*.24);q.lineTo(x+r*1.38,y);q.lineTo(x+r*.69,y+r*.48);q.lineTo(x+r*.27,y+r*.94);q.lineTo(x-r*.17,y+r*.78);q.lineTo(x-r*.89,y+r*.35);q.closePath();q.fill();
+  q.fillStyle=mood==='day'?'#91b1aa':mood==='dusk'?'#b0a1a0':'#7b929b';q.beginPath();q.moveTo(x-r*1.34,y);q.lineTo(x-r*.70,y-r*.27);q.lineTo(x-r*.24,y-r*.43);q.lineTo(x+r*.38,y-r*.36);q.lineTo(x+r*1.4,y);q.lineTo(x+r*.32,y+r*.16);q.lineTo(x-r*.46,y+r*.12);q.closePath();q.fill();
+ }
+ // The sun and moon stay at a believable fixed world heading.
+ const light=mood==='night'?2.32:mood==='dusk'?3.05:5.2,rel=Math.atan2(Math.sin(light-f.yaw),Math.cos(light-f.yaw));
+ if(Math.abs(rel)<fov*.65&&(mood==='day'||mood==='dusk'||mood==='night')){const x=w/2+Math.tan(rel)*proj,y=h*(mood==='dusk'?.64:.22),r=h*(mood==='dusk'?.105:.080),glow=q.createRadialGradient(x,y,0,x,y,r*3.4);glow.addColorStop(0,mood==='night'?'#dce6fa55':'#ffdaa965');glow.addColorStop(1,'#ffffff00');q.fillStyle=glow;q.fillRect(x-r*3.4,y-r*3.4,r*6.8,r*6.8);q.fillStyle=mood==='night'?'#e2e9df':'#fff1c5';q.beginPath();q.arc(x,y,r,0,tau);q.fill()}
+ // A distant lighthouse sweeps the air only at dusk/night. This is
+ // background light, anchored to the actual lighthouse's position.
+ if(mood==='night'||mood==='dusk'||mood==='rain'){
+  const lx=7-p.x,ly=39-p.y,z=lx*Math.cos(f.yaw)+ly*Math.sin(f.yaw),lat=-lx*Math.sin(f.yaw)+ly*Math.cos(f.yaw);
+  if(z>1.5&&z<35){const x=w/2+lat*proj/z,y=h-(3.52-fpHeight983(p.y)-.94)*proj/z;if(x>-w*.2&&x<w*1.2&&y>0&&y<h){const angle=t*.5,dir=Math.cos(angle),beam=q.createLinearGradient(x,y,x+dir*w*.6,y);beam.addColorStop(0,'#ffdd9f6b');beam.addColorStop(1,'#ffdd9f00');q.fillStyle=beam;q.beginPath();q.moveTo(x,y-1);q.lineTo(x+dir*w*.64,y-h*.08);q.lineTo(x+dir*w*.64,y+h*.13);q.lineTo(x,y+1);q.fill()}}
+ }
+ q.restore();
+}
+// Coarse precomputed ground-light maps, 4 samples per tile. Always confined
+// to the 3D renderer; paths, collision and all authoritative state untouched.
+function fpGroundLight9148(){
+ const mood=fpMood9148();if(fpLightingCache9148.has(mood))return fpLightingCache9148.get(mood);
+ const w=192,h=184,shadow=new Uint8Array(w*h),lamp=new Uint8Array(w*h),night=mood==='night'||mood==='dusk'||mood==='rain';
+ const stamp=(arr,x,y,rx,ry,strength)=>{const cx=(x+.5)*4,cy=(y+.5)*4,ar=rx*4,br=ry*4;for(let j=Math.max(0,Math.floor(cy-br));j<Math.min(h,Math.ceil(cy+br));j++)for(let i=Math.max(0,Math.floor(cx-ar));i<Math.min(w,Math.ceil(cx+ar));i++){const d=((i+.5-cx)/ar)**2+((j+.5-cy)/br)**2;if(d<1){const v=Math.round(strength*(1-d)**.74);arr[i+j*w]=Math.max(arr[i+j*w],v)}}};
+ for(const o of tideVisual8){const a=o.asset||'';if(!o.solid&&!/tree|palm|bench|lantern|rock|fountain/.test(a))continue;if(o.x<0||o.x>=48||o.y<0||o.y>=46)continue;
+  const tree=/tree|palm|pine/.test(a),house=/^sett_(hall|healer|forge|shop|blue|red|cottage|farm)/.test(a),rad=house?o.w*.52:tree?Math.max(.68,o.w*.49):Math.max(.27,o.w*.44),dep=house?Math.max(.6,o.h*.38):rad*.66;
+  stamp(shadow,o.x,o.y,rad,dep,night?42:62);
+  if(mood==='day'||mood==='dusk'){const dist=house?1.3:tree?.9:0.36,sx=mood==='dusk'?dist*1.65:-dist*.58,sy=dist*.68;stamp(shadow,o.x+sx,o.y+sy,rad+Math.abs(sx)*.6,dep+sy*.6,night?24:40)}
+  if(night&&/lantern/.test(a))stamp(lamp,o.x,o.y,2.25,1.85,mood==='night'?78:48);
+  if(night&&house)stamp(lamp,o.x,o.y+.55,Math.max(.9,o.w*.50),1.4,mood==='night'?48:30);
+ }
+ const v={shadow,lamp,w,h};fpLightingCache9148.set(mood,v);if(fpLightingCache9148.size>3)fpLightingCache9148.delete(fpLightingCache9148.keys().next().value);return v;
+}
+function fpLightIndex9148(x,y){let ix=Math.floor((x+.5)*4),iy=Math.floor((y+.5)*4);return ix>=0&&ix<192&&iy>=0&&iy<184?ix+iy*192:-1}
+// Dedicated first-person wall/rock texture sheets. Each surface is drawn
+// from a stable world-aligned strip rather than stretching the overhead art.
+const fpMasonry9148=new Map();
+function fpWallMaterial9148(cliff){
+ const id=cliff?'cliff':'wall';if(fpMasonry9148.has(id))return fpMasonry9148.get(id);
+ const c=document.createElement('canvas');c.width=c.height=96;const q=c.getContext('2d'),im=q.createImageData(96,96),d=im.data;
+ for(let y=0;y<96;y++)for(let x=0;x<96;x++){
+  const row=Math.floor(y/16),j=(x+y*96)*4,n=fpNoise913(x,y,13),m=fpNoise913(x>>2,y>>2,12),cx=(x+(row%2)*24)%48,cy=y%16;
+  let base=cliff?[120,130,121]:[153,153,134],v=(n-.5)*13+(m-.5)*13;
+  if(cliff){const stratum=y+.11*x+3*Math.sin(x*.15),band=Math.floor(stratum/13),u=stratum%13;v+=(fpNoise913(Math.floor(x/24),band,5)-.5)*23+(u<1.5?-27:u>11?11:0);if(y<13&&m>.43){base=[91,123,79];v-=8}}
+  else{v+=(fpNoise913(Math.floor((x+(row%2)*24)/48),row,83)-.5)*19;if(cx<2||cy<2)v-=40;else if(cx<4||cy<4)v+=13;else if(cy>13)v-=12}
+  d[j]=base[0]+v;d[j+1]=base[1]+v;d[j+2]=base[2]+v;d[j+3]=255;
+ }
+ q.putImageData(im,0,0);fpMasonry9148.set(id,c);return c;
+}
+// Warm patterns in nearest-first order. This avoids 2D Canvas pattern
+// allocation being consumed by distant scenery before architecture.
+function fpWarmMaterials9148(f,list){
+ if(typeof DOMMatrix!=='function'||typeof f.q.createPattern!=='function')return;
+ const q=f.q;let cache=fpPatternContexts913.get(q);if(!cache){cache=new Map();fpPatternContexts913.set(q,cache)}
+ let num=0;for(const v of list){
+  if(!v.uv913||v.mat913==='flat')continue;
+  const hex=v.rgb913.map(i=>Math.max(0,Math.min(255,Math.round(i/10)*10))),key=v.mat913+':'+hex.join(',');if(cache.has(key))continue;if(num>=(tvNative?4:12))break;
+  try{const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d'),a=ctx.createImageData(64,64);a.data.set(fpRGBA913(v.mat913,hex));ctx.putImageData(a,0,0);const pat=q.createPattern(c,'repeat');if(!pat?.setTransform)continue;cache.set(key,pat);num++;if(cache.size>104)cache.delete(cache.keys().next().value)}catch(_){}
+ }
+ f.newPatterns913=num;
+}
+// Small, bounded droplets orbit along the exact fountain's water arches.
+function fpSpray9148(f,t,cx,cy,rx,ry,proj,hor,eye,pal,list){
+ const o=tideObjects8.find(v=>v.asset==='fountain824_0');if(!o)return;
+ const dx=o.x-p.x,dy=o.y-p.y,dist=dx*cx+dy*cy;if(dist<.38||dist>17)return;
+ const ground=fpHeight983(o.y),w=f.c.width,h=f.c.height;
+ for(let j=0;j<(tvNative?10:20);j++){
+  const theta=(j%4)*Math.PI/2+Math.PI/4,k=(t*.82+(j/4)*.23)%1,rad=.18+.76*k,x=o.x+Math.cos(theta)*rad*1.17,y=o.y-.60+Math.sin(theta)*rad*.7,z=ground+1.34+.38*Math.sin(Math.PI*k)-.95*k*k,d=(x-p.x)*cx+(y-p.y)*cy;
+  if(d<.3||d>pal.far)continue;const sx=w*.5+((x-p.x)*rx+(y-p.y)*ry)*proj/d,sy=hor-(z-eye)*proj/d,r=Math.max(1,Math.min(3.5,proj/d*.029));if(sx<0||sx>=w||sy<0||sy>=h)continue;
+  const col=Math.floor(sx/f.step);if(f.z[col]<d-.08&&f.top[col]<sy)continue;
+  list.push({kind:'fountain9148',z:d,sx,sy,r,alpha:.46+.34*Math.sin(Math.PI*k)});
+ }
+}
+
 function fpInit983(){
- const f=fp983,mw=tvNative?(f.quality?144:224):360,mh=tvNative?(f.quality?84:130):252,fac=Math.min(mw/Math.max(1,W),mh/Math.max(1,H)),w=Math.max(64,Math.min(mw,Math.round(W*fac))),h=Math.max(54,Math.min(mh,Math.round(H*fac)));
+ const f=fp983,tide=fpTide9148(),handheld=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches,mw=tvNative?(f.quality?144:224):tide?(f.quality?360:handheld?400:480):360,mh=tvNative?(f.quality?84:130):tide?(f.quality?252:handheld?252:300):252,fac=Math.min(mw/Math.max(1,W),mh/Math.max(1,H)),w=Math.max(64,Math.min(mw,Math.round(W*fac))),h=Math.max(54,Math.min(mh,Math.round(H*fac)));
  if(!f.c){f.c=document.createElement('canvas');f.c.width=w;f.c.height=h;f.q=fpContext984(f.c)}
  if(f.c.width!==w||f.c.height!==h||!f.z){
   if(f.c.width!==w)f.c.width=w;if(f.c.height!==h)f.c.height=h;f.q.imageSmoothingEnabled=false;f.buf=null;f.ready=false;
@@ -22471,7 +22569,10 @@ function fpShadeTile913(kind){
   noise=(x,y,k=0)=>fpNoise913((x+64)%64,(y+64)%64,seed+k),coarse=(x,y,scale=8)=>noise(Math.floor(x/scale),Math.floor(y/scale),3);
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   const i=x+y*n,r=noise(x,y),g=coarse(x,y,8),b=coarse(x,y,4);let v=0;
-  if(kind==='grass'){v=(g-.5)*19+(b-.5)*12+(r-.5)*12;const blade=noise(Math.floor(x/2),Math.floor(y/4),5);if(blade>.78&&(x+Math.floor(y/2))%3===0)v+=18;if(r<.045)v-=24}
+  if(kind==='cobble9148'){
+   const row=Math.floor(y/16),xx=(x+(row%2)*8)%64,col=Math.floor(xx/16),u=xx%16,t=y%16,edge=Math.min(u,15-u,t,15-t),curved=Math.abs(u-7.5)+Math.abs(t-7.5)>12.8;
+   v=(noise(col,row,9)-.5)*24+(g-.5)*10+(r-.5)*7;if(edge===0||curved)v-=31;else if(edge===1)v-=8;else if(t===2||u===2)v+=12;
+  }else if(kind==='grass'){v=(g-.5)*19+(b-.5)*12+(r-.5)*12;const blade=noise(Math.floor(x/2),Math.floor(y/4),5);if(blade>.78&&(x+Math.floor(y/2))%3===0)v+=18;if(r<.045)v-=24}
   else if(kind==='sand'){v=(g-.5)*7+(r-.5)*9+3.8*Math.sin((y/16+x/32)*Math.PI*2+Math.sin(x*Math.PI/16)*.65);if(r>.978)v+=13;if(r<.025)v-=14}
   else if(kind==='gravel'){const h=noise(Math.floor(x/3),Math.floor(y/3),4);v=(h-.5)*22+(g-.5)*9+(r-.5)*10;if(h>.68&&x%3!==0&&y%3!==2)v+=13;if(h<.13)v-=14}
   else if(kind==='stone'||kind==='roof'){const sh=kind==='roof'?8:16,sw=kind==='roof'?16:32,row=Math.floor(y/sh),xx=(x+(row%2?sw/2:0))%64,cell=Math.floor(xx/sw),u=xx%sw,t=y%sh;v=(noise(cell,row,9)-.5)*(kind==='roof'?16:21)+(r-.5)*9;if(t===sh-1||u===sw-1)v-=28;if(t===0||u===0)v+=15;if(kind==='roof'&&t===sh-2)v-=13;if(kind==='stone'&&r<.06)v-=10}
@@ -22490,8 +22591,8 @@ function fpShadeTile913(kind){
 function fpRGBA913(kind,rgb){const shade=fpShadeTile913(kind),data=new Uint8ClampedArray(64*64*4);for(let i=0;i<shade.length;i++){const n=shade[i],j=i*4,x=i%64,y=i>>6;let r=rgb[0]+n,g=rgb[1]+n,b=rgb[2]+n;if(kind==='mossstone'){const patch=fpNoise913(x>>3,y>>3,73);if(patch>.57){const k=(patch-.57)*.9;r=r*(1-k)+72*k;g=g*(1-k)+117*k;b=b*(1-k)+58*k}}else if(kind==='forestfloor'||kind==='flower_y'||kind==='flower_p'){const cell=fpNoise913(x>>2,y>>2,83);if(cell>.95&&x%4===1&&y%4<3){r=r*.55+62;g=g*.55+36;b=b*.55+16}if(kind!=='forestfloor'&&fpNoise913(x>>3,y>>3,89)>.79&&((x%8===4&&y%8>=3&&y%8<=5)||(y%8===4&&x%8>=3&&x%8<=5))){[r,g,b]=kind==='flower_y'?[208,185,77]:[155,114,170]}}data[j]=r;data[j+1]=g;data[j+2]=b;data[j+3]=255}return data}
 function fpGroundTiles913(region){
  if(region==='verdant'){const kinds=['forestfloor','forestfloor','foresttrail','mossstone','sand',null,null,null,'stone','mossstone','forestfloor','stone','flower_y','flower_p','forestfloor'],colors=[[93,139,68],[53,98,52],[170,143,98],[130,139,117],[216,185,128],null,null,null,[148,151,132],[104,119,97],[67,106,57],[139,139,123],[92,136,68],[88,133,65],[78,123,58]];return kinds.map((kind,i)=>kind?fpRGBA913(kind,colors[i]):null)}
- const kinds=['grass','grass','gravel','stone','sand',null,null,null,'wood','stone','grass','stone'],
- colors=[[103,150,70],[65,108,54],[190,169,120],[145,151,139],[225,195,133],null,null,null,[161,119,75],[113,120,112],[80,113,69],[154,151,134]];
+ const kinds=['grass','grass','cobble9148','stone','sand',null,null,null,'wood','stone','grass','stone'],
+ colors=[[101,148,74],[84,128,64],[174,162,141],[157,156,141],[225,195,133],null,null,null,[161,119,75],[113,120,112],[80,113,69],[154,151,134]];
  return kinds.map((kind,i)=>kind?fpRGBA913(kind,colors[i]):null)
 }
 function fpClass913(asset,rgb,detail){
@@ -22574,6 +22675,7 @@ function fpWaterLight915(f,ax,ay,ix,iy,phaseX,phaseY,glintX,glintY,depth){
 
 function fpFloor983(f,cx,cy,rx,ry,proj,hor,eye,pal,t){
  const w=f.c.width,h=f.c.height,d=f.buf.data,far=pal.far,sky=pal.sky,hz=pal.horizon,px=p.x,py=p.y,ground=fpHeight983(py),tex=f.tex,roles=f.roles,phaseX=Math.floor(t*1.6)&63,phaseY=Math.floor(t*.9)&63,glintX=Math.floor(t*.8)&63,glintY=Math.floor(t*1.4)&63;
+ const light=fpTide9148()?fpGroundLight9148():null;
  let k=0;for(let y=0;y<h;y++){
   if(y<=hor){const u=y/Math.max(1,hor),r=Math.round(sky[0]+(hz[0]-sky[0])*u),g=Math.round(sky[1]+(hz[1]-sky[1])*u),b=Math.round(sky[2]+(hz[2]-sky[2])*u);for(let x=0;x<w;x++){d[k++]=r;d[k++]=g;d[k++]=b;d[k++]=255}continue}
   const hdiff=y-hor,depth=(eye-ground)*proj/hdiff,fade0=Math.min(1,depth/far);
@@ -22587,10 +22689,10 @@ function fpFloor983(f,cx,cy,rx,ry,proj,hor,eye,pal,t){
    const ax=px+(wx-px)*ratio,ay=py+(wy-py)*ratio,ix=Math.floor(ax+.5),iy=Math.floor(ay+.5);
    const role=fpGroundRole9101(f,ix,iy),wet=fpWaterRole915(role)&&!!f.water913,detailed=wet?f.water913.tiles[role-5]:f.landTex913?.[role],res=detailed?64:16,img=detailed||tex[role];
    const tx=wet?(Math.floor((ax+.5)*32)+phaseX)&63:Math.floor((ax+.5-ix)*res)&(res-1),ty=wet?(Math.floor((ay+.5)*32)+phaseY)&63:Math.floor((ay+.5-iy)*res)&(res-1),idx=(tx+ty*res)*4,n=wet?fpWaterLight915(f,ax,ay,ix,iy,phaseX,phaseY,glintX,glintY,d2):0;
-   const mist=Math.min(.98,Math.max(0,d2/far-.12)*.74),shade=pal.mul*(1-Math.min(.21,d2/far*.20));
-   d[k++]=(img[idx]+n*.8)*shade*(1-mist)+hz[0]*mist;
-   d[k++]=(img[idx+1]+n)*shade*(1-mist)+hz[1]*mist;
-   d[k++]=(img[idx+2]+n*1.08)*shade*(1-mist)+hz[2]*mist;d[k++]=255
+   const mist=Math.min(.98,Math.max(0,d2/far-.12)*.74),li=light&&!wet?fpLightIndex9148(ax,ay):-1,occ=li>=0?light.shadow[li]/255:0,lamp=li>=0?light.lamp[li]:0,shade=pal.mul*(1-Math.min(.21,d2/far*.20))*(1-occ);
+   d[k++]=((img[idx]+n*.8)*shade+lamp*.86)*(1-mist)+hz[0]*mist;
+   d[k++]=((img[idx+1]+n)*shade+lamp*.60)*(1-mist)+hz[1]*mist;
+   d[k++]=((img[idx+2]+n*1.08)*shade+lamp*.24)*(1-mist)+hz[2]*mist;d[k++]=255
   }
  }
  f.q.putImageData(f.buf,0,0)
@@ -22636,8 +22738,11 @@ function fpWalls983(f,cx,cy,rx,ry,proj,hor,eye,pal){
   f.z[Math.floor(x/step)]=v.dist;f.top[Math.floor(x/step)]=y1;
   q.fillStyle=v.cliff?'#6a7473':'#747e7b';q.fillRect(x,y1,step,hh);
   const im=tideImages8[v.cliff?'cliff_straight':'tide_wall_face803'];
-  if(im?.naturalWidth){let u=Math.min(im.naturalWidth-1,Math.floor(v.u*im.naturalWidth));q.drawImage(im,u,0,1,im.naturalHeight,x,y1,step,hh)}
+  if(fpTide9148()){
+   let tex=fpWallMaterial9148(v.cliff),u=Math.min(tex.width-1,Math.floor(v.u*tex.width));q.drawImage(tex,u,0,1,tex.height,x,y1,step,hh)
+  }else if(im?.naturalWidth){let u=Math.min(im.naturalWidth-1,Math.floor(v.u*im.naturalWidth));q.drawImage(im,u,0,1,im.naturalHeight,x,y1,step,hh)}
   const fog=Math.min(.66,Math.max(0,v.dist/pal.far-.08)*.55);if(fog>.01){q.fillStyle='rgba('+pal.horizon.join(',')+','+fog+')';q.fillRect(x,y1,step,hh)}
+  if(fpTide9148()&&!v.cliff){const cap=Math.max(1,hh*.11),base=Math.max(1,hh*.095);q.fillStyle='#c2c4af';q.fillRect(x,y1,step,cap);q.fillStyle='#657577';q.fillRect(x,y2-base,step,base);if(hh>13){q.fillStyle='#505d5e62';for(let k=1;k<4;k++)q.fillRect(x,y1+cap+(hh-cap-base)*k/4,step,Math.max(.5,hh*.022));}}
   q.fillStyle='rgba(15,25,39,'+((v.side?.09:.17)+(1-pal.mul)*.5)+')';q.fillRect(x,y1,step,hh);f.draws++
  }
 }
@@ -22790,6 +22895,47 @@ function fpModel985(o){
   if(hall||forge){const cx=x+(r-l)*.29,cy=mid-.25;box(cx-.17,cx+.17,cy-.17,cy+.17,ht+.20,rz+.26,forge?'#86736b':'#a89b89','#5b5b59')}
   if(healer){front(x-.31,x+.31,1.30,1.60,'#f1eee0',.035);front(x-.06,x+.06,1.33,1.57,'#a84643',.042);front(x-.20,x+.20,1.40,1.50,'#a84643',.044)}
   if(hall){front(x-.58,x+.58,1.60,1.88,'#676c66',.018);front(x-.42,x+.42,1.67,1.81,'#d4bd75',.024)}
+  if(fpTide9148()){
+   // Real timber framing, projecting sills, panel recesses and a gold
+   // frieze; preserve doorway, wall footprint and walking routes.
+   const border=hall?'#4c5b69':wood,trim='#b5a18a',base='#77857d';
+   for(const face of [front,back,left,right]){const [u,v]=face===front||face===back?[l,r]:[n,s];
+    face(u,v,.23,.31,trim,.016,true);face(u,v,ht-.25,ht-.19,wood,.016,true);
+    if(v-u>1.7){for(const p of [u+(v-u)*.20,v-(v-u)*.20])face(p-.035,p+.035,.32,ht-.28,border,.013,true)}
+   }
+   for(const pos of (r-l>1.6?[x-(r-l)*.31,x+(r-l)*.31]:[])){
+    const ww=Math.min(.48,(r-l)*.20);
+    box(pos-ww*.61,pos+ww*.61,s-.025,s+.055,.62,.70,'#79604c','#c8b18e');
+    box(pos-ww*.63,pos+ww*.63,s-.02,s+.06,1.32,1.39,'#685343','#baa78f');
+    // Paired shutters and reflected mullions.
+    for(const side of [-1,1]){let u=pos+side*(ww*.50+.065);front(u-.046,u+.046,.72,1.27,roofTrim,.028,true)}
+   }
+   // A recessed doorstep in the existing collision margin, framed lintel.
+   box(x-dw*.61,x+dw*.61,s-.045,s+.09,.015,.09,base,'#b9baaa');
+   front(x-dw*.65,x+dw*.65,dh+.07,dh+.15,roofTrim,.035,true);
+   if(hall){
+    // Town landmark: a slate-roofed bell lantern and flying pennants,
+    // centred above the existing ridge, not an extra building.
+    const cw=.56,cn=mid-.46,cs=mid+.46,z0=rz-.21,z1=rz+.75;
+    box(x-cw,x+cw,cn,cs,z0,z1,'#ddc8a6','#b5a18a');
+    for(const side of [-1,1]){
+     const xx=x+side*(cw+.007),vv=[ [xx,mid-.24,z0+.39],[xx,mid+.24,z0+.39],[xx,mid+.24,z1-.10],[xx,mid-.24,z1-.10] ];
+     plane(vv,'#7199a9',true);plane(vv.slice().reverse(),'#7199a9',true);
+    }
+    for(const yy of [cn-.008,cs+.008]){const vv=[[x-.29,yy,z0+.41],[x+.29,yy,z0+.41],[x+.29,yy,z1-.10],[x-.29,yy,z1-.10]];plane(vv,'#7199a9',true);plane(vv.slice().reverse(),'#7199a9',true)}
+    const roofY=z1+.03,peak=z1+.81,pr=.68;
+    for(const q of [[[x-pr,cn-.12,roofY],[x+pr,cn-.12,roofY],[x,mid,peak]],[[x+pr,cn-.12,roofY],[x+pr,cs+.12,roofY],[x,mid,peak]],[[x+pr,cs+.12,roofY],[x-pr,cs+.12,roofY],[x,mid,peak]],[[x-pr,cs+.12,roofY],[x-pr,cn-.12,roofY],[x,mid,peak]]]){plane(q,'#537c9c');plane(q.slice().reverse(),'#537c9c')}
+    box(x-.035,x+.035,mid-.035,mid+.035,peak-.05,peak+.26,'#d4bd75','#ede0a4');
+    for(const side of [-1,1]){
+     const xx=x+side*(r-l)*.35,v=[[xx-.13,s+.035,ht-.17],[xx+.13,s+.035,ht-.17],[xx+.13,s+.035,ht-.63],[xx,s+.035,ht-.77],[xx-.13,s+.035,ht-.63]];
+     plane(v,'#3e6287',true);plane(v.slice().reverse(),'#3e6287',true);
+     front(xx-.09,xx+.09,ht-.43,ht-.39,'#d4bd75',.042,true);
+    }
+   }
+   // Chimneys on cottages/farms with an actual projecting coping.
+   if(!hall&&!forge&&a!=='farm_shed'){const xx=x+(r-l)*.26,yy=mid-.12;box(xx-.12,xx+.12,yy-.13,yy+.13,ht+.30,rz+.17,'#86736b','#a89b89');box(xx-.16,xx+.16,yy-.17,yy+.17,rz+.14,rz+.24,'#685343','#a8ada0')}
+   if(forge||shop||healer){front(x-dw*.52,x+dw*.52,dh+.24,dh+.39,forge?'#a84643':shop?'#4a8580':'#f1eee0',.047,true);}
+  }
  }
  return {o,faces,x,y,worldW:o.w,model:true};
 }
@@ -22844,13 +22990,14 @@ function fpProject985(model,push,f,cx,cy,rx,ry,proj,hor,eye,pal){
   const points=clipped.map(q=>[w*.5+q[0]*proj/q[2],hor-q[1]*proj/q[2]]),xs=points.map(q=>q[0]),ys=points.map(q=>q[1]),lo=Math.min(...xs),hi=Math.max(...xs),top=Math.min(...ys),bot=Math.max(...ys);
   if(hi<0||lo>w||bot<0||top>h||(hi-lo)*(bot-top)<(face.detail?1.5:.12))continue;
   const z=clipped.reduce((a,c)=>a+c[2],0)/clipped.length,near=Math.min(...clipped.map(q=>q[2]));if(z>pal.far+2)continue;
-  const shade=(.78+.22*Math.max(0,n[0]*-.4+n[1]*.40+n[2]*.82))*pal.mul,fog=Math.min(.68,Math.max(0,z/pal.far-.10)*.62),rgb=face.rgb.map((r,i)=>Math.round(r*shade*(1-fog)+pal.horizon[i]*fog));
+  const lit=fpTide9148()&&fpMood9148()!=='day'&&fpMood9148()!=='mist'&&((face.rgb[0]===113&&face.rgb[1]===153&&face.rgb[2]===169)||(face.rgb[0]===224&&face.rgb[1]===212&&face.rgb[2]===131)||(face.rgb[0]===237&&face.rgb[1]===201&&face.rgb[2]===128)),light=lit?[246,190,101]:face.rgb;
+  const shade=lit?1:(.78+.22*Math.max(0,n[0]*-.4+n[1]*.40+n[2]*.82))*pal.mul,fog=Math.min(.68,Math.max(0,z/pal.far-.10)*.62),rgb=light.map((r,i)=>Math.round(r*shade*(1-fog)+pal.horizon[i]*fog));
   push({kind:'mesh985',z:z-(face.detail?.008:0),near,detail:face.detail,points,lo,hi,top,bot,color:'rgb('+rgb.join(',')+')',mat913,rgb913:rgb,uv913:mat913!=='flat'&&z<18&&(hi-lo)*(bot-top)>28?clipped.map(q=>[q[3],q[4]]):null})
  }
 }
 function fpMeshPaint985(f,v){
  const q=f.q,w=f.c.width,h=f.c.height,l=Math.max(0,Math.floor(v.lo)),r=Math.min(w,Math.ceil(v.hi)),step=f.step;
- if(l>=r||f.meshDraws985>=(tvNative?350:720))return;
+ if(l>=r||f.meshDraws985>=(tvNative?350:fpTide9148()?(f.quality?720:1050):720))return;
  // Clip only if a foreground terrain wall actually intersects the face.
  // A single path of rectangles, not per-pixel canvas calls.
  let shadowed=false;for(let x=l;x<r;x+=step){let i=Math.floor(x/step);if(f.z[i]<v.near-.08&&f.top[i]<v.bot){shadowed=true;break}}
@@ -22888,11 +23035,17 @@ function fpScenery9101(o){
   }
   if(seed>.80){const cx=-.19,cy=-.07;for(let i=0;i<5;i++){const a=i*Math.PI*2/5,dx=Math.cos(a)*.10,dy=Math.sin(a)*.10;face([[cx,cy,.045],[cx+dx*.6-dy*.35,cy+dy*.6+dx*.35,.027],[cx+dx,cy+dy,.06],[cx+dx*.6+dy*.35,cy+dy*.6-dx*.35,.027]],'#d8c0b8',[cx,cy,-.1],true)}cone(cx,cy,.037,.037,.032,.069,'#e7c66c',5,.6,true)}
  }else if(/tree|palm|pine|willow|blossom/.test(a)){
-  let h=Math.min(4.1,Math.max(1.65,w*1.30)),r=Math.min(1.7,w*.44),pine=/pine/.test(a),palm=/palm/.test(a),c=/gold/.test(a)?['#b79b3c','#ccac48','#927c37']:/cherry|blossom/.test(a)?['#d6a0a0','#b77991','#e3beb8']:/dark/.test(a)?['#346846','#2b573a','#477d4c']:leaf;
+  let h=fpTide9148()?Math.min(4.8,Math.max(2.55,w*1.24)):Math.min(4.1,Math.max(1.65,w*1.30)),r=fpTide9148()?Math.min(1.8,Math.max(.84,w*.45)):Math.min(1.7,w*.44),pine=/pine/.test(a),palm=/palm/.test(a),c=/gold/.test(a)?['#b79b3c','#ccac48','#927c37']:/cherry|blossom/.test(a)?['#d6a0a0','#b77991','#e3beb8']:/dark/.test(a)?['#346846','#2b573a','#477d4c']:leaf;
   cone(0,0,Math.max(.10,r*.18),Math.max(.10,r*.18),0,h*.72,wood,5,.58);
   if(pine){for(let i=0;i<3;i++)cone(0,0,r*(1-i*.23),r*(1-i*.23),h*(.22+i*.20),h*(.76+i*.12),c,5,.05)}
   else if(palm){for(let i=0;i<6;i++){let theta=i*Math.PI/3,dx=Math.cos(theta)*r,dy=Math.sin(theta)*r;face([[0,0,h*.86],[dx*.61-dy*.22,dy*.61+dx*.22,h],[dx,dy,h*.68],[dx*.61+dy*.22,dy*.61-dx*.22,h]],c[i%3],[0,0,h*.5]);}cone(0,0,r*.18,r*.18,h*.68,h*.94,'#b29b60',5,.8)}
-  else{let lo=ring(0,0,r*.72,r*.71,h*.50,6),mid=ring(0,0,r,r*.90,h*.76,6),top=ring(0,0,r*.48,r*.49,h,6);shell(lo,mid,c,[0,0,h*.75]);shell(mid,top,c,[0,0,h*.75]);face(top,c[0],[0,0,h*.65]);}
+  else if(fpTide9148()){
+   // Broad, tiered silhouettes. Branch and crown cluster sizes reflect the
+   // original tree type; only canopy overhangs the existing blocked trunk.
+   const clusters=[[0,0,r*.80,h*.71],[r*.48,-r*.18,r*.62,h*.67],[-r*.43,r*.13,r*.60,h*.68],[r*.08,r*.35,r*.54,h*.84]];
+   for(const [xx,yy,rr,zz] of clusters){const lo=ring(xx,yy,rr*.68,rr*.65,zz-h*.16,7,.18+seed),mi=ring(xx,yy,rr,rr*.87,zz,7,.18+seed),hi=ring(xx,yy,rr*.52,rr*.48,Math.min(h*1.06,zz+h*.20),7,.18+seed);shell(lo,mi,c,[xx,yy,zz],xx!==0||yy!==0);shell(mi,hi,[c[0],c[2],c[1]],[xx,yy,zz],xx!==0||yy!==0);face(hi,c[2],[xx,yy,zz-.10],xx!==0||yy!==0)}
+   for(const k of [-1,1]){const v0=[k*r*.08,0,h*.34],v1=[k*r*.53,.07,h*.64];face([[v0[0]-.07,v0[1],v0[2]],[v0[0]+.07,v0[1],v0[2]],[v1[0]+.06,v1[1],v1[2]],[v1[0]-.06,v1[1],v1[2]]],wood,null,true);face([[v1[0]-.06,v1[1],v1[2]],[v1[0]+.06,v1[1],v1[2]],[v0[0]+.07,v0[1],v0[2]],[v0[0]-.07,v0[1],v0[2]]],wood,null,true)}
+  }else{let lo=ring(0,0,r*.72,r*.71,h*.50,6),mid=ring(0,0,r,r*.90,h*.76,6),top=ring(0,0,r*.48,r*.49,h,6);shell(lo,mid,c,[0,0,h*.75]);shell(mid,top,c,[0,0,h*.75]);face(top,c[0],[0,0,h*.65]);}
  }else if(/rock|boulder|cliff|mountain|ore_stack/.test(a)){
   let r=Math.min(2.35,w*.45),h=/mountain|cliff|rock_face/.test(a)?Math.max(1.4,w*.86):Math.max(.26,w*.38),c=/moss/.test(a)?moss:rock;boulder(0,0,r,r*.63,h,c);
   if(w>1.7&&!/cliff|mountain|rock_face/.test(a))boulder(r*.48,.12,r*.6,r*.47,h*.60,c);
@@ -22914,6 +23067,16 @@ function fpScenery9101(o){
   let r=w*.48;for(let xx of [-r,r])for(let yy of [-.40,.40])box(xx,yy,.055,.055,0,1.35,wood);let l=[[-r,-.47,1.18],[r,-.47,1.18],[r,.47,1.18],[-r,.47,1.18]],h=[[-r,0,1.75],[r,0,1.75]];face([l[0],l[1],h[1],h[0]],'#c6a36b',[0,0,.7]);face([h[0],h[1],l[2],l[3]],'#be9568',[0,0,.7]);if(/tent/.test(a)){face([l[0],h[0],l[3],[-r,.47,0],[-r,-.47,0]],'#a5895f',[0,0,.7]);face([l[1],h[1],l[2],[r,.47,0],[r,-.47,0]],'#d1ad77',[0,0,.7])}
  }else if(/boat|skiff/.test(a)){
   let r=w*.5,lower=[[-r*.62,-.25,.01],[r*.62,-.25,.01],[r*.74,0,.01],[r*.62,.25,.01],[-r*.62,.25,.01],[-r*.74,0,.01]],upper=[[-r*.85,-.38,.35],[r*.64,-.38,.35],[r,0,.38],[r*.64,.38,.35],[-r*.85,.38,.35],[-r,0,.38]];shell(lower,upper,wood,[0,0,.20]);face(lower,'#8a5d37',[0,0,-.1]);for(let xx of [-r*.45,r*.45])box(xx,0,.08,.36,.26,.33,'#ad8653','#c8a36c');
+  if(fpTide9148()&&a==='village_boat'){
+   // A proper multi-sail harbour vessel. Rigging and mast remain above
+   // the vessel footprint and never create a new blocker.
+   box(-.06,0,.06,.06,.12,2.8,'#815d3e','#c8a36c');box(.63,0,.035,.035,.20,1.68,'#594831','#b58b56');
+   for(const [cx,z,ww] of [[-.06,2.47,1.30],[.63,1.48,.68]]){
+    const sail=[[cx-ww*.6,-.13,z],[cx+ww*.4,-.13,z],[cx+ww*.48,.08,z-ww*.65],[cx-ww*.48,.08,z-ww*.65]],sail2=sail.slice().reverse();face(sail,'#e3d5b5',null);face(sail2,'#e3d5b5',null);
+    const band=[[cx-ww*.49,-.12,z-ww*.49],[cx+ww*.43,-.12,z-ww*.49],[cx+ww*.48,.08,z-ww*.65],[cx-ww*.48,.08,z-ww*.65]];face(band,'#537c9c',null,true);face(band.slice().reverse(),'#537c9c',null,true)
+   }
+   const flag=[[.00,.01,2.77],[.47,.01,2.68],[.00,.01,2.57]];face(flag,'#a94e42',null,true);face(flag.slice().reverse(),'#a94e42',null,true)
+  }
  }else if(/barrel/.test(a)){cone(0,0,w*.41,w*.36,0,.62,wood,6,.85);for(let z of [.12,.48])cone(0,0,w*.43,w*.38,z,z+.055,'#62655c',6,.99,true);}
  else if(/crate|anvil|rope|lantern_post/.test(a)){box(0,0,w*.38,w*.30,0,/rope/.test(a)?.14:.54,/anvil/.test(a)?'#686d68':wood,'#a98956')}
  else return null;
@@ -22927,9 +23090,9 @@ function fpProps9101(){
 function fpGetModel9101(o){if(fpSceneryCache9101.has(o))return fpSceneryCache9101.get(o);let m=!fpVerdant9101()?fpModel985(o):null;m=m||fpScenery9101(o);fpSceneryCache9101.set(o,m);if(fpSceneryCache9101.size>500)fpSceneryCache9101.delete(fpSceneryCache9101.keys().next().value);return m}
 
 function fpPaint984(t,moving,f){
- const q=f.q,w=f.c.width,h=f.c.height,proj=Math.min(h*.98,w*.85),hor=Math.round(h*.42),cx=Math.cos(f.yaw),cy=Math.sin(f.yaw),rx=-cy,ry=cx,eye=fpHeight983(p.y)+.94,pal=fpPalette983();f.draws=0;
+ const q=f.q,w=f.c.width,h=f.c.height,proj=Math.min(h*.98,w*.85),hor=Math.round(h*(fpTide9148()?.46:.42)),cx=Math.cos(f.yaw),cy=Math.sin(f.yaw),rx=-cy,ry=cx,eye=fpHeight983(p.y)+(fpTide9148()?1.08:.94),pal=fpPalette983();f.draws=0;
  nameplates=[];if(!f.primitive)try{fpFloor983(f,cx,cy,rx,ry,proj,hor,eye,pal,t)}catch(e){f.primitive=true;f.buf=null}
- if(f.primitive)fpFloorPrimitive984(f,cx,cy,rx,ry,proj,hor,eye,pal,t);fpWalls983(f,cx,cy,rx,ry,proj,hor,eye,pal);syncLewis8529();
+ if(f.primitive)fpFloorPrimitive984(f,cx,cy,rx,ry,proj,hor,eye,pal,t);if(fpTide9148())fpSky9148(f,hor,proj,pal,t);fpWalls983(f,cx,cy,rx,ry,proj,hor,eye,pal);syncLewis8529();
  let list=[],models=[],focal=w/(2*proj);f.meshDraws985=0;f.textured913=0;f.newPatterns913=0;
  const forest=fpVerdant9101();
  function add(o,kind,worldW,im){const dx=o.x-p.x,dy=o.y-p.y,z=dx*cx+dy*cy,lat=dx*rx+dy*ry;if(z<.32||z>pal.far||Math.abs(lat)>z*w/(2*proj)+worldW*.75)return;
@@ -22955,13 +23118,23 @@ function fpPaint984(t,moving,f){
  // Limit nearest visible props on lower-power TV; faraway silhouettes still
  // appear at the horizon when visible. No second overhead world render.
  list.sort((a,b)=>a.z-b.z);if(list.length>(tvNative?48:105))list.length=tvNative?48:105;
- models.sort((a,b)=>a.z-b.z);const faces=[];for(const m of models.slice(0,tvNative?28:56))fpProject985(m.model,v=>faces.push(v),f,cx,cy,rx,ry,proj,hor,eye,pal);
+ models.sort((a,b)=>a.z-b.z);const faces=[];for(const m of models.slice(0,tvNative?28:fpTide9148()?(f.quality?56:70):56))fpProject985(m.model,v=>faces.push(v),f,cx,cy,rx,ry,proj,hor,eye,pal);
  // Reserve opaque geometry before optional detail; the nearest coarse
  // surfaces always win the fixed budget, independent of painter order.
- faces.sort((a,b)=>Number(a.detail)-Number(b.detail)||a.near-b.near);
- list.push(...faces.slice(0,tvNative?350:720));
- list.sort((a,b)=>b.z-a.z);
+ if(fpTide9148()){
+  const budget=tvNative?350:(f.quality?720:960),detailCount=Math.floor(budget*.33);
+  const coarse=faces.filter(v=>!v.detail).sort((a,b)=>a.near-b.near),fine=faces.filter(v=>v.detail).sort((a,b)=>a.near-b.near),nd=Math.min(detailCount,fine.length),nc=Math.min(budget-nd,coarse.length);
+  const picked=coarse.slice(0,nc).concat(fine.slice(0,Math.min(budget-nc,fine.length)));
+  // Only nearest, useful material polygons consume texture/pattern budget;
+  // far silhouettes don't prevent near wood/stone from rendering.
+  const textured=picked.filter(v=>v.uv913).sort((a,b)=>a.near-b.near).slice(0,tvNative?60:150);
+  for(const v of textured)v.allowTexture9148=true;for(const v of picked)if(!v.allowTexture9148)v.uv913=null;fpWarmMaterials9148(f,textured);
+  list.push(...picked);
+ }else{faces.sort((a,b)=>Number(a.detail)-Number(b.detail)||a.near-b.near);list.push(...faces.slice(0,tvNative?350:720))}
+
+ if(fpTide9148())fpSpray9148(f,t,cx,cy,rx,ry,proj,hor,eye,pal,list);list.sort((a,b)=>b.z-a.z);
  for(const v of list){
+  if(v.kind==='fountain9148'){q.globalAlpha=v.alpha;q.fillStyle='#c8f7f1';q.fillRect(v.sx-v.r/2,v.sy-v.r,v.r,v.r*1.5);q.globalAlpha=1;continue}
   if(v.kind==='mesh985'){fpMeshPaint985(f,v);continue}
   const {o,kind,z,lat,worldW,worldH}=v,s=proj/z,screenX=w*.5+lat*s,foot=hor+(eye-fpHeight983(o.y))*s;
   let im=v.im,ww=worldW*s,hh=worldH*s;
@@ -22976,13 +23149,13 @@ function fpWorld983(t,moving){
  if(!f.ready||now>=f.next){
   const started=performance.now();fpPaint984(t,moving,f);const elapsed=performance.now()-started;
   if(elapsed>350)throw Error('First-person frame exceeded safe rendering budget');
-  if(tvNative){f.slow=elapsed>48?f.slow+1:Math.max(0,f.slow-1);if(f.slow>=3&&!f.quality){f.quality=1;f.primitive=true;f.buf=null;f.slow=0}}
+  if(tvNative){f.slow=elapsed>48?f.slow+1:Math.max(0,f.slow-1);if(f.slow>=3&&!f.quality){f.quality=1;f.primitive=true;f.buf=null;f.slow=0}}else if(fpTide9148()){f.slow=elapsed>57?f.slow+1:Math.max(0,f.slow-1);if(f.slow>=4&&!f.quality){f.quality=1;f.slow=0}}
   f.ready=true;f.next=performance.now()+(tvNative?72:32)
  }
  g.save();try{g.setTransform(D,0,0,D,0,0);g.imageSmoothingEnabled=false;g.drawImage(f.c,0,0,W,H);
  // Exploration compass only; nothing weapon-like. All actual interaction
  // prompts, quest HUD, map and mobile/controller controls remain unchanged.
- const angle=((f.yaw*180/Math.PI+90)%360+360)%360,dirs=['N','NE','E','SE','S','SW','W','NW'],txt='1ST PERSON VIEW · TESTING  ·  '+dirs[Math.round(angle/45)%8]+'  ·  '+Math.round(angle).toString().padStart(3,'0')+'°';
+ const angle=((f.yaw*180/Math.PI+90)%360+360)%360,dirs=['N','NE','E','SE','S','SW','W','NW'],txt=(fpTide9148()?'TIDEWAKE · FIRST PERSON TEST  ·  ':'1ST PERSON VIEW · TESTING  ·  ')+dirs[Math.round(angle/45)%8]+'  ·  '+Math.round(angle).toString().padStart(3,'0')+'°';
  g.font='bold '+Math.max(11,Math.min(15,W*.028))+'px system-ui';g.textAlign='center';let label=Math.min(W-20,g.measureText(txt).width+24),y=Math.min(H*.50,Math.max(108,H*.205));
  g.fillStyle='#101a28c9';g.fillRect(W/2-label/2,y-12,label,22);g.fillStyle='#ffe4a7';g.fillText(txt,W/2,y+4,label-8);
  g.font='11px system-ui';let hint=tvMode&&fpRightAvailable986?'L STICK move · R STICK turn':(joyPointer!==null||document.documentElement.classList.contains('rbTouch8618')?'LEFT PAD move · RIGHT drag turn':'↑ ↓ move     ← → turn');g.fillStyle='#101a28a8';const hintW=Math.min(W-20,Math.max(148,g.measureText(hint).width+18));g.fillRect(W/2-hintW/2,y+13,hintW,18);g.fillStyle='#e5edec';g.fillText(hint,W/2,y+26,hintW-8);
