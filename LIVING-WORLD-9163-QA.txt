@@ -1,0 +1,48 @@
+TAUREWILD 9.1.63 - LIVING WORLD VISUAL UPDATE
+30 December 2026
+
+Four integrated passes:
+1. Natural terrain: rounded, textured water/land transitions with continuous wet
+   shore materials; Saltwind grass/sand transition rebaked; faceted cliffs and
+   elevation on exposed mountain, snowy and sky trails. Lava banks preserve
+   basalt bridge. Existing water, map routes and collision remain intact.
+2. Living scenery: original rooted pixel grass, reed and seedhead sprites with
+   local wind and occasional leaves. Region-specific palettes; deterministic
+   valid ground anchors; no new physical obstacles.
+3. Regional architecture: 29 revised atlas crops across 24 building designs,
+   52 existing building placements, and 43 eligible existing street props
+   with regional materials. Eight settlements; unchanged footprints,
+   orientation, collision, doors, landmarks and quest props.
+4. Cinematic weather and lighting: warmer golden hour, cooler twilight,
+   moving feathered cloud shadows, local lantern and torch light, rain
+   puddles that dry in sunlight, extending down to Verdant, Riverlands and
+   Crossroads/Briarfen. Existing time and weather rules retained.
+
+Verification
+- Node syntax and git whitespace checks passed.
+- Exact original geometry comparison across all ten trail regions: 13,180
+  land cells, 542 deck cells, 2,255 solid cells and 539 safe deck cells
+  unchanged. Isolated architecture regression additionally matched 1,511
+  house/prop placements, 146 quest/NPC points, 6,677 path and 1,158 court cells.
+- Integrated Chromium renderer traversed all ten trails, Tidewake, Verdant,
+  Riverlands, Briarfen, Emberthorn, Ashfall, Stormwatch, Eastwatch and Duskshore.
+  All targeted scenes rendered with no browser JavaScript errors; the first
+  combined QA harness's out-of-scope warp call was corrected and remaining
+  scenes tested in a second run. No QA instrumentation shipped.
+- Mapped Stormwatch ponds active and Eastwatch direct-warp test; actual
+  renderer screenshots in 1280x720 and 430x932 portrait. Existing Verdant
+  bridge and Sky Bridge functions unchanged; bridge gate and collision
+  functions, save, base load/reset functions unchanged.
+- Synthetic rain at noon brought wetness to 1, then 100s sunny weather dried
+  it to 0 in Tidewake, Verdant, Riverlands and Crossroads/Briarfen. Puddle
+  placement catalogs: 10 Tidewake, 30 Verdant, 30 Riverlands, 32 Crossroads/Fen.
+- Full-quality scenery capped at 30 atlas blits and three local leaves.
+  Performance mode rendered zero additional foliage; reduced-motion case
+  fixed gust to zero. Regional shoreline raster cache limited to one active
+  region, cached small textures and no additional full-screen effect passes.
+- Asset replacements retain atlas dimensions and frames. All assets
+  successfully rendered from fresh local browser loads.
+
+Scope: browser renderer and isolated synthetic test profiles only. No
+production player save touched. Physical Android, iPhone and Fire TV FPS
+and full campaign playthrough are not certified by these tests.
