@@ -1,0 +1,32 @@
+TAUREWILD 9.1.61 — Regional bridge visual upgrade
+
+Scope: Riverlands' two raised spans; Briarfen lower and repairable northern
+crossing; all deck masks in Saltwind, Willowbank, Frostveil, Forgotten Isles
+and Blackwater (including adjoining south districts); the two Celestial
+ravine spans; Emberthorn's heat-unlocked root span; Rootbound's stone arch;
+Tidewake harbour approach. Main Skyreach suspended bridge and Verdant bridge
+assets/renderers are unchanged. Existing pier boarding edges remain open.
+
+Deck artwork is generated once from the existing immutable route geometry.
+Regional colors, plank grain, masonry, piles, braced beams and raised railings
+are split into ground and foreground layers; only visible raster portions draw.
+Saltwind's full-resolution static ground and mini atlas were rebaked. River
+ramp/foreground sprite dimensions and elevational math match the old assets.
+Briarfen's repaired crossing now reads as a straight span over the two
+staggered bridge rows; its corner land tiles were already walkable. The broken
+state keeps separated ends and open water. No movement or quest logic changed.
+
+QA on local Chromium browser build:
+- All ten expedition routes loaded, 542 existing deck cells checked in five
+  water/sky regions. Deck and solid sets identical before/after artwork creation.
+- Real scene screenshots of the five deck regions, both Riverlands spans,
+  Briarfen broken/repaired and lower bridges, Celestial locked/unlocked spans,
+  Emberthorn locked/unlocked, Tidewake, unchanged Verdant and Sky Bridge.
+- Briarfen upper, Celestial road/sanctum and Emberthorn gate passability
+  tested in both states; each blocked before unlock, walkable when unlocked.
+- Frostveil and Briarfen rendered at 430x932 portrait as well as 1280x720.
+- Zero uncaught page errors across both final local browser passes.
+- Rootbound atlas comparison restricted to its bridge rectangle.
+- No new land, save schema, collision, relay conditions, or per-frame generation.
+Physical Android/iPhone and Fire TV performance; optional experimental 3D
+view are not verified by these 2D renderer checks.
