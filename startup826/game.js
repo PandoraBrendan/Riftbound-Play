@@ -2472,11 +2472,11 @@ function storyState810(){return questState.__begin810||null;}
 function storyLocked810(){let s=storyState810();return !!s&&s.stage!=='complete'&&!tiActive809();}
 function unbonded810(){return storyState810()?.stage==='unbonded'&&!tiActive809();}
 const storyRivalMap810={'0-0':'2-0','1-0':'0-0','2-0':'1-0'};
-const storyScenes810=[["Cinematic_Opening_01_Grand_Gate.png","A living world","Across New Taured, life takes countless forms. Taurelings roam the forests, rivers, mountains and skies. Some are curious, others fierce, and the rarest hide far from the roads. Each has its own element, nature and strengths.",14],["Cinematic_Opening_01_Grand_Gate.png","The bonds of New Taured","For generations, people and Taurelings have lived together under the protection of the Ancients. We play, explore and learn from one another. The strongest adventurers do not command their companions; they earn their trust and travel beside them.",15],["Cinematic_Opening_01_Grand_Gate.png","A crystal and a promise","Adventurers carry capture crystals, shaped by elemental energy. A crystal allows a wild Taureling to join their journey. Train together, discover new abilities and choose your moves wisely. Every new bond is an opportunity to grow stronger, together.",15],["Village_Hall_Interior.png","The art of discovery","Our researchers study the mysteries of Taurelings. Some hatch from eggs, some change form as they grow, and a rare few shine with extraordinary Prismatic colours. Record every discovery, experiment with different elements and uncover what makes them unique.",15],["Cinematic_Opening_03_Tidewake_Sunset.png","A balance broken","Long ago, the Ancients kept the elements in harmony. Now their shrines are stirring, the crystals are fracturing, and a strange Rift is opening. The guardians have fallen silent. An uneasy power is awakening beneath the Molten Throne, and New Taured needs adventurers more than ever.",16],["Cinematic_Opening_02_Dawn_Harbor.png","A new beginning","Every expedition begins with a single bond. In the coastal village of Tidewake, Researcher Alison is waiting to welcome you. Choose your own companion, explore the island, protect those you meet and discover what lies beyond the Rift. Your story starts here.",15]];
+const storyScenes810=[["opening9147/rift-harbour.webp","The night the sky changed","The old shrines have gone quiet. Above Tidewake, a Rift is opening. No one knows what stirred it, or what waits beyond.",8],["opening9147/verdant-bond.webp","A world worth protecting","New Taured is alive with Taurelings. They travel beside us, play beside us, and share the power of the elements.",7],["opening9147/verdant-bond.webp","Every bond begins with trust","A Binding Crystal can bring a wild Taureling into your team. Grow together, and even the smallest companion can become extraordinary.",8],["opening9147/research-lab.webp","Beyond the familiar","Some hatch from eggs. Others evolve or shine in rare Prismatic colours. Researchers are searching for answers to the Rift.",7],["opening9147/molten-sanctuary.webp","The Ancients have fallen silent","For generations, the Ancients held New Taured in balance. Now their shrines are stirring, and something is waking beneath the Molten Throne.",8],["Cinematic_Opening_02_Dawn_Harbor.png","Your story begins in Tidewake","Alison is waiting at the Village Hall. Choose your first companion, find your own path, and discover what lies beyond the Rift.",7]];
 let storySlide810=0,storyTimer810=null;
 let introTrack810=new Audio();introTrack810.src='story/Intro.mp3';introTrack810.preload='none';introTrack810.loop=false;introTrack810._pending=false;introTrack810._ticket=0;introTrack810.muted=true;introTrack810.volume=0;musicTracks.intro810=introTrack810;musicNames.intro810='The Beginning';introTrack810.addEventListener('playing',()=>{if(!wantedTrack(introTrack810))stopTrack(introTrack810);else stopOtherTracks(introTrack810)});
 function storyIdentity810(){clearTimeout(storyTimer810);window.TaureStory9100?.stop();titlePage('titleSelect');tvEnsure();}
-function storyShow810(i){clearTimeout(storyTimer810);if(i>=storyScenes810.length){storyIdentity810();return;}storySlide810=i;let [asset,title,copy,seconds]=storyScenes810[i],bg=$('storyScene810');bg.style.backgroundImage='url("story/'+asset+'")';bg.style.animation='none';$('storyHeading810').textContent=title;$('storyText810').textContent=copy;$('storyText810').setAttribute('aria-label',copy);$('storyNext810').textContent=i===storyScenes810.length-1?'Meet Alison':'Continue';$('storyChapter9100').textContent='CHAPTER '+String(i+1).padStart(2,'0')+' / 06';titlePage('storyIntro810');const cinema=window.TaureStory9100;let animated=false;try{animated=!!cinema?.begin(i,copy,seconds,()=>{if(storySlide810===i&&!$('storyIntro810').hidden)storyShow810(i+1)})}catch(e){cinema?.stop();}if(!animated){bg.style.animation='';$('storyText810').textContent=copy;}$('storyAuto9100').hidden=!animated;$('storyProgress9100').hidden=!animated;tvEnsure();}
+function storyShow810(i){clearTimeout(storyTimer810);if(i>=storyScenes810.length){storyIdentity810();return;}storySlide810=i;let [asset,title,copy,seconds]=storyScenes810[i],bg=$('storyScene810');bg.style.backgroundImage='url("story/'+asset+'")';bg.style.animation='none';const narrative=window.TaureStory9100?.localize?.(i);if(narrative){title=narrative[0];copy=narrative[1];$('storyHeading810').setAttribute('data-no-translate','');$('storyText810').setAttribute('data-no-translate','')}else{$('storyHeading810').removeAttribute('data-no-translate');$('storyText810').removeAttribute('data-no-translate')}$('storyHeading810').textContent=title;$('storyText810').textContent=copy;$('storyText810').setAttribute('aria-label',copy);$('storyNext810').textContent=i===storyScenes810.length-1?'Meet Alison':'Continue';$('storyChapter9100').textContent='CHAPTER '+String(i+1).padStart(2,'0')+' / 06';titlePage('storyIntro810');const cinema=window.TaureStory9100;let animated=false;try{animated=!!cinema?.begin(i,copy,seconds,()=>{if(storySlide810===i&&!$('storyIntro810').hidden)storyShow810(i+1)})}catch(e){cinema?.stop();}if(!animated){bg.style.animation='';$('storyText810').textContent=copy;}$('storyAuto9100').hidden=!animated;$('storyProgress9100').hidden=!animated;tvEnsure();}
 const storyTitlePageBase810=titlePage;titlePage=function(id){storyTitlePageBase810(id);if(id!=='storyIntro810'){clearTimeout(storyTimer810);window.TaureStory9100?.stop();}if(id==='titleMain'&&musicScene==='intro810')setMusicScene('title');};
 const storyConfigureBase810=configureNew;configureNew=function(){storyConfigureBase810();window.TaureStory9100?.reset();try{introTrack810.currentTime=0}catch(e){}setMusicScene('intro810');startMusic();storyShow810(0);};
 $('storyNext810').onclick=()=>{if(window.TaureStory9100?.advance())return;storyShow810(storySlide810+1)};$('storySkip810').onclick=storyIdentity810;$('storyAuto9100').onclick=()=>window.TaureStory9100?.toggle();
@@ -18823,14 +18823,15 @@ function drawPortrait916(src,dst){
  const sh=h>w*1.15?w:h,scale=Math.min(64/w,64/sh),dw=Math.max(1,Math.round(w*scale)),dh=Math.max(1,Math.round(sh*scale));
  q.drawImage(src,0,0,w,sh,Math.round((64-dw)/2),64-dh,dw,dh);return true;
 }
+function originalAlison9147(img){const src=img.getAttribute('src')||img.currentSrc||img.src||'';const exact=/(?:^|\/)story\/Alison_9123_Portrait\.png(?:[?#]|$)/i.test(src);img.classList.toggle('portraitOriginal9147',exact);if(!exact)return false;const old=portraitViews916.get(img);if(old?.c.isConnected)old.c.remove();img.classList.remove('portraitSource916');return true;}
 function portraitView916(img,role){
- if(!img||img.tagName!=='IMG')return;
+ if(!img||img.tagName!=='IMG'||originalAlison9147(img))return;
  let v=portraitViews916.get(img);
  if(!v){
   const c=document.createElement('canvas');c.width=c.height=64;c.className=role==='dialogue'?'npcDialoguePortrait dialogueCast915 portraitPixels916':'portraitPixels916 portraitHud916';
   c.setAttribute('aria-hidden','true');if(role==='dialogue')c.dataset.portraitName=img.alt;
   v={c,src:null};portraitViews916.set(img,v);
-  const paint=()=>{if(!img.isConnected||!img.complete||!img.naturalWidth)return;try{
+  const paint=()=>{if(!img.isConnected||!img.complete||!img.naturalWidth||originalAlison9147(img))return;try{
    const src=img.currentSrc||img.src;if(v.src===src&&v.c.isConnected)return;
    if(drawPortrait916(img,c)){v.src=src;if(!c.isConnected)img.after(c);img.classList.add('portraitSource916');}
   }catch(_){}};
@@ -19788,19 +19789,11 @@ duskHaze908=function(q,t,cx,cy){
 // The Village Hall story, starter selection, inventory and save-slot routines remain the originals.
 let welcomeSession923=null,welcomeSerial923=0;
 const welcomeName923='Welcome to New Taured';
-const welcomePageCount923=5;
-const welcomeCopy923=(name)=>[
- ['A new expedition','Welcome to New Taured, '+name+'. I’m Alison, a researcher here in Tidewake. Across New Taured, people travel beside remarkable elemental beings known as Taurelings. Every expedition begins with a bond.'],
- ['Meet your companions','At the Village Hall, you’ll choose your first companion. In the wild, weaken Taurelings in battle, then use a Binding Crystal to invite them to join your team.'],
- ['Grow together','Experience gained in battle helps companions grow, learn moves and sometimes evolve. Explore, complete quests, and recover at healers. A varied elemental team can make all the difference.'],
- ['Remarkable discoveries','Some wild Taurelings appear in unusual colours. We call them Prismatics: rare variations, not stronger species. Record the Taurelings you meet in your Critterdex.'],
- ['The road ahead','The Rift has begun to disturb the old elemental currents. We don’t yet know why. Come to the Village Hall when you reach Tidewake. Your own story starts there.']
-];
-function welcomeDrawPortrait923(){
- const im=$('welcomeAlison923'),out=$('welcomePixels923');
- if(drawPortrait916(im,out)){out.hidden=false;im.hidden=true;}
-}
-$('welcomeAlison923').addEventListener('load',welcomeDrawPortrait923);
+const welcomePageCount923=2;
+const welcomeText9147={"en": {"h1": "An unusual tide", "h2": "Your first bond", "c1": "Welcome to Tidewake, {name}. I’m Alison. The Rift is stirring, and the Taurelings have grown restless. I’ve never seen anything like it. I’m glad you’re here.", "c2": "Meet me at the Village Hall in Tidewake. Three young Taurelings are waiting there. One will be your first companion. Let’s find out where that bond takes you.", "page": "PAGE", "role": "Field researcher · Tidewake", "alt": "Researcher Alison", "brand": "TAUREWILD · FIELD BRIEFING", "reveal": "Reveal text", "continue": "Continue", "begin": "Begin expedition", "skip": "Skip welcome", "edit": "Edit adventurer", "revealHint": "Confirm to reveal all text.", "nextHint": "Continue to the next page.", "beginHint": "Begin when you’re ready."}, "fr": {"h1": "Une marée inhabituelle", "h2": "Ton premier lien", "c1": "Bienvenue à Tidewake, {name}. Je suis Alison. Le Rift s’agite et les Taurelings deviennent nerveux. Je n’ai jamais vu ça. Je suis heureuse que tu sois là.", "c2": "Retrouve-moi à la salle du village de Tidewake. Trois jeunes Taurelings t’y attendent. L’un sera ton premier compagnon. Découvrons où ce lien te mènera.", "page": "PAGE", "role": "Chercheuse de terrain · Tidewake", "alt": "Chercheuse Alison", "brand": "TAUREWILD · BRIEFING DE TERRAIN", "reveal": "Afficher le texte", "continue": "Continuer", "begin": "Commencer l’expédition", "skip": "Passer l’introduction", "edit": "Modifier l’aventurier", "revealHint": "Confirme pour afficher tout le texte.", "nextHint": "Continue vers la page suivante.", "beginHint": "Commence quand tu es prêt."}, "es": {"h1": "Una marea inusual", "h2": "Tu primer vínculo", "c1": "Te doy la bienvenida a Tidewake, {name}. Soy Alison. El Rift está agitado y los Taurelings se han vuelto inquietos. Nunca había visto algo así. Me alegra que estés aquí.", "c2": "Ven a verme al salón del pueblo de Tidewake. Allí te esperan tres Taurelings jóvenes. Uno será tu primer compañero. Descubramos adónde te llevará ese vínculo.", "page": "PÁGINA", "role": "Investigadora de campo · Tidewake", "alt": "Investigadora Alison", "brand": "TAUREWILD · INFORME DE CAMPO", "reveal": "Mostrar texto", "continue": "Continuar", "begin": "Iniciar expedición", "skip": "Saltar introducción", "edit": "Editar aventurero", "revealHint": "Confirma para mostrar todo el texto.", "nextHint": "Continúa a la siguiente página.", "beginHint": "Empieza cuando quieras."}, "de": {"h1": "Eine ungewöhnliche Flut", "h2": "Deine erste Verbindung", "c1": "Willkommen in Tidewake, {name}. Ich bin Alison. Der Rift regt sich und die Taurelings sind unruhig geworden. So etwas habe ich noch nie erlebt. Ich bin froh, dass du da bist.", "c2": "Komm zu mir in die Dorfhalle von Tidewake. Dort warten drei junge Taurelings auf dich. Einer wird dein erster Begleiter. Finden wir heraus, wohin dich diese Verbindung führt.", "page": "SEITE", "role": "Feldforscherin · Tidewake", "alt": "Forscherin Alison", "brand": "TAUREWILD · FELDEINWEISUNG", "reveal": "Text anzeigen", "continue": "Weiter", "begin": "Expedition beginnen", "skip": "Einführung überspringen", "edit": "Figur bearbeiten", "revealHint": "Bestätige, um den gesamten Text anzuzeigen.", "nextHint": "Weiter zur nächsten Seite.", "beginHint": "Beginne, wenn du bereit bist."}, "it": {"h1": "Una marea insolita", "h2": "Il tuo primo legame", "c1": "Ti do il benvenuto a Tidewake, {name}. Sono Alison. Il Rift si agita e i Taurelings sono diventati inquieti. Non ho mai visto nulla di simile. Sono felice che tu sia qui.", "c2": "Raggiungimi nella sala del villaggio di Tidewake. Tre giovani Taurelings ti aspettano. Uno sarà il tuo primo compagno. Scopriamo dove ti porterà quel legame.", "page": "PAGINA", "role": "Ricercatrice sul campo · Tidewake", "alt": "Ricercatrice Alison", "brand": "TAUREWILD · BRIEFING SUL CAMPO", "reveal": "Mostra testo", "continue": "Continua", "begin": "Inizia spedizione", "skip": "Salta introduzione", "edit": "Modifica avventuriero", "revealHint": "Conferma per mostrare tutto il testo.", "nextHint": "Continua alla prossima pagina.", "beginHint": "Inizia quando vuoi."}} ;
+function welcomeLocale9147(){return welcomeText9147[window.TWLang9128?.language?.()]||welcomeText9147.en;}
+function welcomeCopy923(name){const t=welcomeLocale9147();return [[t.h1,t.c1.replace('{name}',()=>name)],[t.h2,t.c2]];}
+function welcomeLabels9147(t){$('welcomeRole9147').textContent=t.role;$('welcomeBrand9147').textContent=t.brand;$('welcomeAlison923').alt=t.alt;$('welcomeSkip923').textContent=t.skip;$('welcomeEdit923').textContent=t.edit;}
 function welcomeStopTyping923(s){
  if(s?.typingTimer){clearTimeout(s.typingTimer);s.typingTimer=0;}
 }
@@ -19808,8 +19801,8 @@ function welcomeReveal923(){
  const s=welcomeSession923;if(!s||s.committing)return;
  welcomeStopTyping923(s);s.shown=s.chars.length;
  $('welcomeWritten923').textContent=s.chars.join('');$('welcomeUnwritten923').textContent='';
- $('welcomeNext923').textContent=s.index===welcomePageCount923-1?'Begin expedition':'Continue';
- $('welcomeHint923').textContent=s.index===welcomePageCount923-1?'Begin when you’re ready.':'Continue to the next page.';
+ const t=welcomeLocale9147();$('welcomeNext923').textContent=s.index===welcomePageCount923-1?t.begin:t.continue;
+ $('welcomeHint923').textContent=s.index===welcomePageCount923-1?t.beginHint:t.nextHint;
 }
 function welcomeType923(s){
  if(welcomeSession923!==s||s.committing)return;
@@ -19821,14 +19814,14 @@ function welcomeType923(s){
 function welcomeShow923(index){
  const s=welcomeSession923;if(!s||s.committing||index<0||index>=welcomePageCount923)return;
  welcomeStopTyping923(s);s.index=index;
- const [heading,copyEnglish]=welcomeCopy923(s.name)[index];window.TWLang9128?.protect(s.name);const copy=window.TWLang9128?.translate(copyEnglish)??copyEnglish;s.chars=sliceGraphemes916(copy);s.shown=0;s.started=performance.now();
+ const t=welcomeLocale9147(),[heading,copy]=welcomeCopy923(s.name)[index];window.TWLang9128?.protect(s.name);welcomeLabels9147(t);s.chars=sliceGraphemes916(copy);s.shown=0;s.started=performance.now();
  $('welcomeHeading923').textContent=heading;
- $('welcomeCount923').textContent='PAGE '+(index+1)+' / '+welcomePageCount923;
+ $('welcomeCount923').textContent=t.page+' '+(index+1)+' / '+welcomePageCount923;
  $('welcomeProgress923').style.width=((index+1)*100/welcomePageCount923)+'%';
  $('welcomeSpoken923').setAttribute('aria-label',copy);
  $('welcomeWritten923').textContent='';$('welcomeUnwritten923').textContent=copy;
- $('welcomeNext923').textContent='Reveal text';
- $('welcomeHint923').textContent='Confirm to reveal all text.';
+ $('welcomeNext923').textContent=t.reveal;
+ $('welcomeHint923').textContent=t.revealHint;
  if(titleReducedMotion||uiPrefs919.dialogue==='instant')welcomeReveal923();else welcomeType923(s);
  tvFocus($('welcomeNext923'),false);
 }
@@ -19875,7 +19868,7 @@ function welcomeBegin923(expectedRaw936){
  if(mode!=='title'||$('titleSelect').hidden||welcomeSession923||boot826.stage!=='ready')return;
  const s=welcomeSession923={id:++welcomeSerial923,index:0,slot:activeSlot,key:saveKey,expectedRaw936,name:$('playerName').value.trim().slice(0,20)||'Explorer',gender:selectedGender,time:$('startTime').value,previousMusic:musicScene,track:null,audioRequested:false,audioFailed:false,committing:false};
  keys.clear();touch=[0,0];welcomeAudio923(s);
- titlePage('welcome923');welcomeDrawPortrait923();welcomeShow923(0);
+ titlePage('welcome923');welcomeShow923(0);
  setMusicScene('welcome923');startMusic();
 }
 function welcomeDispose923(s){
@@ -20556,7 +20549,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.46';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.47';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
