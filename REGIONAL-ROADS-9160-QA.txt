@@ -1,0 +1,25 @@
+TAUREWILD 9.1.60 — Regional paths and terrain readability
+Scope: the nine outdoor expedition maps and their adjoining southern districts.
+Whisperwood/Listening Orchard, Frostveil/Whitecap Shelf, Saltwind/Gullhook,
+Willowbank/Reedglass, Cinderfall/Kilnside, Forgotten Isles/Postmark Heights,
+Blackwater/Stormglass, Silent Quarter/Lantern End, Wyrmfall/Nesting Grounds.
+The Buried Kingdom retains its bespoke underground ground artwork; procedural
+fallback follows the same clearance rules.
+
+- Shorten unnecessary bends while retaining the existing route junctions.
+- Main roads and smaller footpaths use different widths, subtle pixel-textured
+  shoulders, biome-specific compacted dirt/sand/snow/gravel and short approaches.
+- New bridge-head/door links are visual on existing walkable land. No new crossing,
+  map expansion, doorway, quest coordinate, terrain collision or save schema.
+- Preserve deck/court raster, buildings, trainers, quest progression and wild tables.
+- One cached render per region; no new per-frame path paint. Saltwind is rebaked
+  as 1872x2480 WebP with matching 78x123 minimap.
+- Dynamic ground decoration respects existing and new visual road shoulders.
+
+QA: Chromium 158, local full browser engine, real world renderer. Loaded all ten
+expedition maps; visually captured Whisperwood/Frostveil before/after and every
+region after. Zero uncaught page exceptions. Tested 43,755 path centerline samples
+against actual land/solid cell data: zero blocked/water samples. Flood-fill from
+each entry confirms 146/146 existing interaction points reachable from adjacent
+walkable cell. Original buildTrail894, southPlan919, trailNear894 and arrive894
+source is identical to 9.1.59. No physical-phone or Fire TV validation yet.

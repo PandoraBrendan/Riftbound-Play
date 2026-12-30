@@ -15817,6 +15817,187 @@ function trailTransitions9133(q,r){
   }
  }
 }
+// 9.1.60 — crafted regional roads: original land, collision, NPC positions,
+// quest entrances, discovery caches and authored crossings remain authoritative.
+// The new geometry is visual only and is computed once with the cached ground.
+function trailRoadLayout9160(r){
+ if(r.roadLayout9160)return r.roadLayout9160;
+ const lines=r.roads.filter(a=>a.length>=4).map(a=>Array.from({length:a.length/2},(_,i)=>[a[2*i],a[2*i+1]])),out=[],roadCells=new Set();
+ const onland=(x,y)=>{let a=Math.round(x),b=Math.round(y);return a>=1&&a<=37&&b>=1&&b<=60&&r.land.has(a+40*b)&&r.walk(a,b)};
+ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ const distLine=(p,line)=>{let m=Infinity;for(let i=1;i<line.length;i++){let a=line[i-1],b=line[i],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;if(!l)continue;let f=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l));m=Math.min(m,Math.hypot(p[0]-a[0]-f*dx,p[1]-a[1]-f*dy))}return m};
+ // Use real ground clearance, not artwork colors. Tree roots, buildings and
+ // all interaction points are solid. Retain junctions and bridge approaches.
+ const nearest=(p,line)=>{if(onland(...p))return p.slice();let best=null,score=Infinity;for(let y=Math.max(1,Math.floor(p[1]-3));y<=Math.min(60,Math.ceil(p[1]+3));y++)for(let x=Math.max(1,Math.floor(p[0]-3));x<=Math.min(37,Math.ceil(p[0]+3));x++)if(onland(x,y)){let z=dist(p,[x,y])+.23*distLine([x,y],line)-(r.path.has(x+40*y)?.18:0);if(z<score){score=z;best=[x,y]}}return score<3.6?best:null};
+ const chord=(a,b,line,margin=.22)=>{let n=Math.max(1,Math.ceil(dist(a,b)*24)),dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;for(let i=0;i<=n;i++){let t=i/n,x=a[0]+dx*t,y=a[1]+dy*t;if(!onland(x,y)||distLine([x,y],line)>2.4)return false;if(i>1&&i<n-1&&margin&&(!onland(x-dy*margin/len,y+dx*margin/len)||!onland(x+dy*margin/len,y-dx*margin/len)))return false}return true};
+ function detour(a,b,line){
+  if(chord(a,b,line,0))return [a,b];
+  const start=a[0]+40*a[1],goal=b[0]+40*b[1],cost=new Map([[start,0]]),prev=new Map(),open=[[start,dist(a,b)]],closed=new Set();
+  let guard=0;while(open.length&&guard++<2600){
+   open.sort((a,b)=>b[1]-a[1]);let [k]=open.pop();if(closed.has(k))continue;closed.add(k);
+   if(k===goal){const route=[];while(k!==start){route.push([k%40,Math.floor(k/40)]);k=prev.get(k)}return [a,...route.reverse()]}
+   const x=k%40,y=Math.floor(k/40);
+   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
+    const u=x+dx,v=y+dy,n=u+40*v;if(closed.has(n)||!onland(u,v)||dx&&dy&&(!onland(u,y)||!onland(x,v)))continue;
+    const off=distLine([u,v],line);if(off>4.2)continue;
+    let z=cost.get(k)+Math.hypot(dx,dy)*(1+off*.14+(r.path.has(n)?0:.24));
+    // Prefer a little clearance around fixed structures.
+    if([[1,0],[-1,0],[0,1],[0,-1]].some(([s,t])=>!onland(u+s,v+t)))z+=.21;
+    if(z>=(cost.get(n)??Infinity))continue;cost.set(n,z);prev.set(n,k);open.push([n,z+Math.hypot(u-b[0],v-b[1])])
+   }
+  }
+  return null
+ }
+ for(let li=0;li<lines.length;li++){
+  const line=lines[li],points=[],locked=new Set();
+  // The original road junctions (including T-junctions located part way
+  // along a segment) must remain connected after shortcuts.
+  for(let i=0;i<line.length;i++){
+   const p=line[i];if(i){
+    let a=line[i-1],v=[p[0]-a[0],p[1]-a[1]],l=v[0]**2+v[1]**2;
+    const joins=[];if(l)for(let j=0;j<lines.length;j++)if(j!==li)for(const b of [lines[j][0],lines[j].at(-1)]){
+     const f=((b[0]-a[0])*v[0]+(b[1]-a[1])*v[1])/l;
+     if(f>.04&&f<.96&&Math.hypot(b[0]-a[0]-f*v[0],b[1]-a[1]-f*v[1])<.48)joins.push({f,b});
+    }
+    joins.sort((a,b)=>a.f-b.f);for(const j of joins){const q=nearest(j.b,line);if(q){locked.add(points.length);points.push(q)}}
+   }
+   const q=nearest(p,line);if(!q)continue;
+   if(i===0||i===line.length-1||lines.some((other,j)=>j!==li&&distLine(p,other)<.42)||[1,-1,40,-40].some(n=>r.deck.has(p[0]+40*p[1]+n)))locked.add(points.length);
+   points.push(q)
+  }
+  if(points.length<2)continue;locked.add(0);locked.add(points.length-1);
+  const ends=[...locked].sort((a,b)=>a-b);
+  let piece=[];
+  const flush=()=>{if(piece.length>1){
+    let len=0;for(let i=1;i<piece.length;i++)len+=dist(piece[i-1],piece[i]);
+    const main=li===0||len>17||li===rows896(districts896[r.d.i].roads).length;
+    const width=main?61+(li%3)*3:41+(li%3)*3;
+    out.push({points:piece,width,main,source:li});
+   }piece=[]};
+  for(let e=1;e<ends.length;e++){
+   const first=ends[e-1],last=ends[e];let path=[points[first]],i=first;
+   while(i<last){
+    let j=last;while(j>i+1&&!chord(points[i],points[j],line))j--;
+    let route=chord(points[i],points[j],line,0)?[points[i],points[j]]:detour(points[i],points[j],line);
+    if(!route){ // A detached island or inaccessible endpoint: no false road.
+     if(path.length>1){if(!piece.length)piece.push(...path);else piece.push(...path.slice(1));flush()}path=[points[j]];i=j;continue;
+    }
+    // Collapse the tiny lattice turns of an A* detour while maintaining
+    // a clear walkable center; limit the bevel to under half a world tile.
+    let k=0;while(k<route.length-1){let z=route.length-1;while(z>k+1&&!chord(route[k],route[z],line))z--;if(dist(path.at(-1),route[z])>.01)path.push(route[z]);k=z}i=j
+   }
+   if(path.length>1){if(piece.length&&dist(piece.at(-1),path[0])>.01)flush();if(!piece.length)piece.push(...path);else piece.push(...path.slice(1))}
+  }
+  flush()
+ }
+ // Connect entrances to the path network rather than ending the
+ // visible road short of a house or bridge. Keep these narrow, grounded
+ // approaches and never construct a new crossing or extend the land.
+ const nearestNetwork=(p,max)=>{
+  let best=null,dd=max;for(const o of out){
+   for(let i=1;i<o.points.length;i++){
+    const a=o.points[i-1],b=o.points[i],vx=b[0]-a[0],vy=b[1]-a[1],l=vx*vx+vy*vy;if(!l)continue;
+    const t=Math.max(0,Math.min(1,((p[0]-a[0])*vx+(p[1]-a[1])*vy)/l)),z=[a[0]+t*vx,a[1]+t*vy],d=dist(p,z);
+    if(d<dd&&onland(...z)){dd=d;best=z}
+   }
+  }
+  for(let y=Math.max(1,p[1]-Math.ceil(max));y<=Math.min(60,p[1]+Math.ceil(max));y++)for(let x=Math.max(1,p[0]-Math.ceil(max));x<=Math.min(37,p[0]+Math.ceil(max));x++){
+   const d=dist(p,[x,y]);if(r.court.has(x+40*y)&&onland(x,y)&&d<dd){dd=d;best=[x,y]}
+  }
+  return best?{p:best,d:dd}:null
+ };
+ function connector(p,limit,width,source){
+  const target=nearestNetwork(p,limit);if(!target||target.d<(source==='door'?1.15:.75))return;
+  const end=target.p;
+  if(chord(p,end,[p,end],.12)){out.push({points:[p,end],width,main:false,source});return}
+  // A direct approach may be blocked by a prop; a short grid route around
+  // it is preferable to painting a road through the obstacle.
+  const d=[Math.round(end[0]),Math.round(end[1])];if(!onland(...d))return;
+  const route=detour(p,d,[p,d]);if(!route||route.length>Math.ceil(limit*2)+1)return;
+  const path=[p];let i=0;while(i<route.length-1){let j=route.length-1;while(j>i+1&&!chord(route[i],route[j],[p,d]))j--;path.push(route[j]);i=j}
+  if(dist(path.at(-1),end)>.02&&chord(path.at(-1),end,[path.at(-1),end],0))path.push(end);
+  out.push({points:path,width,main:false,source})
+ }
+ // Group neighboring bridge-head cells; one approach per physical landing.
+ const heads=new Set();for(const k of r.deck)for(const n of [k-1,k+1,k-40,k+40])if(r.land.has(n)&&onland(n%40,Math.floor(n/40)))heads.add(n);
+ for(const start of [...heads]){
+  if(!heads.has(start))continue;const cluster=[start];heads.delete(start);
+  for(const k of cluster){
+   const a=[k%40,Math.floor(k/40)];
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+    if(!dx&&!dy||Math.hypot(dx,dy)>2.25)continue;
+    const b=[a[0]+dx,a[1]+dy],n=b[0]+40*b[1];
+    if(heads.has(n)&&chord(a,b,[a,b],0)){heads.delete(n);cluster.push(n)}
+   }
+  }
+  const options=cluster.map(k=>[k%40,Math.floor(k/40)]).map(p=>({p,t:nearestNetwork(p,5)})).filter(o=>o.t).sort((a,b)=>a.t.d-b.t.d);
+  if(options.length)connector(options[0].p,5,47,'bridge')
+ }
+ // Small front-door footpaths, not roads around the entire building.
+ for(const o of r.props.filter(o=>o.house)){
+  const p=[o.x,o.y+3];if(!onland(...p))continue;
+  if(r.points.some(v=>v.x===p[0]&&v.y===p[1]))continue;
+  connector(p,3.8,34,'door')
+ }
+ // A small road shoulder mask is used only to keep ground decorations off
+ // the new visuals; the original collision/path/deck sets are not changed.
+ for(const {points,width} of out)for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],n=Math.max(1,Math.ceil(dist(a,b)*6));
+  for(let j=0;j<=n;j++){const x=a[0]+(b[0]-a[0])*j/n,y=a[1]+(b[1]-a[1])*j/n;for(let v=Math.round(y)-1;v<=Math.round(y)+1;v++)for(let u=Math.round(x)-1;u<=Math.round(x)+1;u++)if(Math.hypot((u-x)*48,(v-y)*40)<width/2+23&&r.land.has(u+40*v))roadCells.add(u+40*v)}
+ }
+ r.roadCells9160=roadCells;return r.roadLayout9160=out
+}
+function trailRoadPaint9160(r,q){
+ const lines=trailRoadLayout9160(r),w=39*24,h=62*20;
+ const mask=ewCanvas8661(w,h),m=mask.getContext('2d',{willReadFrequently:true});
+ // Pixel-sized softened shoulders, naturally tapering smaller side trails,
+ // and modest, directly authored corners rather than giant Bézier loops.
+ function stroke(line,extra,color){
+  const {points:p,width}=line;if(p.length<2)return;
+  m.strokeStyle=color;m.lineWidth=width/2+extra;m.lineCap='round';m.lineJoin='round';m.beginPath();m.moveTo(p[0][0]*24+12,p[0][1]*20+10);
+  for(let j=1;j<p.length-1;j++){const [x,y]=p[j],a=p[j-1],b=p[j+1],f=Math.min(.35,.48/(dist9160(a,p[j])||1)),v=Math.min(.35,.48/(dist9160(b,p[j])||1));m.lineTo((x+(a[0]-x)*f)*24+12,(y+(a[1]-y)*f)*20+10);m.quadraticCurveTo(x*24+12,y*20+10,(x+(b[0]-x)*v)*24+12,(y+(b[1]-y)*v)*20+10)}
+  m.lineTo(p.at(-1)[0]*24+12,p.at(-1)[1]*20+10);m.stroke()
+ }
+ function dist9160(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
+ for(const l of lines)stroke(l,7,'#585858');
+ for(const l of lines)stroke(l,2,'#b0b0b0');
+ for(const l of lines)stroke(l,-3,'#ffffff');
+ const im=m.getImageData(0,0,w,h),a=im.data;
+ // Hand-tuned material palettes: compressed snow, sandy coast, weathered
+ // dirt, marsh gravel, basalt, pale sky paving and slate/gravel in rain.
+ const palette=[
+  [[191,163,109],[166,145,100],[223,200,151]], // Saltwind
+  [[170,145,92],[130,116,76],[192,172,116]], // Whisperwood
+  [[142,127,87],[108,112,76],[167,151,106]], // Willowbank
+  [[181,205,220],[160,187,204],[219,235,242]], // Frostveil
+  [[139,117,101],[105,89,87],[170,145,117]],
+  [[157,109,87],[114,85,76],[190,137,104]], // Cinderfall
+  [[189,177,143],[149,150,124],[218,207,178]], // Forgotten Isles
+  [[134,126,111],[99,106,103],[161,155,139]], // Blackwater
+  [[119,106,127],[79,76,91],[147,135,153]], // Silent Quarter
+  [[179,150,100],[138,125,82],[207,181,132]] // Wyrmfall
+ ][r.d.i];
+ function h9160(x,y,s){let z=Math.imul(x+1123,374761393)^Math.imul(y+739,668265263)^Math.imul(s+7,1442695041);z=Math.imul(z^(z>>>13),1274126177);return ((z^(z>>>16))>>>0)/4294967296}
+ const [body,edge,hilite]=palette;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4,k=Math.floor(x/24)+40*Math.floor(y/20),alpha=a[i+3],b=a[i];
+  if(!alpha||!r.land.has(k)||r.deck.has(k)||r.court.has(k)){a[i+3]=0;continue}
+  const salt=r.d.i*31,grain=h9160(x,y,salt),patch=h9160(x>>3,y>>3,salt+1),chips=h9160(x>>1,y>>1,salt+2),pebble=h9160(x>>2,y>>2,salt+3);
+  let mix=b<120?.32:b<220?.72:.98;
+  // Small chips vary the actual silhouette without noisy drawn outlines.
+  if(b<120&&grain<.31){a[i+3]=0;continue}
+  if(b<220&&chips<.13)mix*=.66;
+  const t=b<120?.60:b<220?.36:0,shade=(patch-.5)*12+(grain-.5)*8;
+  let chip=pebble>.965&&chips>.69? .44:pebble<.045&&chips>.55?-.19:0;
+  // Shallow ridged ice flecks, not a grey asphalt stripe.
+  if(r.d.i===3)chip*=.65;
+  for(let c=0;c<3;c++)a[i+c]=Math.max(0,Math.min(255,body[c]*(1-t)+edge[c]*t+shade+(chip>0?(hilite[c]-body[c])*chip:(body[c]-edge[c])*chip)));
+  a[i+3]=Math.round(alpha*mix)
+ }
+ m.putImageData(im,0,0);
+ q.save();q.imageSmoothingEnabled=false;q.drawImage(mask,0,0,w*2,h*2);q.restore();mask.width=mask.height=1;
+}
+
 function trailGround894(r){
  if(r.d.i===4&&buriedGround977?.naturalWidth===936&&buriedGround977?.naturalHeight===1240)return buriedGround977;
  if(r.ground)return r.ground;
@@ -15874,20 +16055,7 @@ function trailGround894(r){
  }
  if(d.i===1)orchardBackdrop927(r,q,true);
  trailTransitions9133(q,r);
- q.lineCap='round';q.lineJoin='round';
- for(const [width,col] of [[78,'#2d242637'],[70,snow?'#c0d7eb':vale?valeRoad924(q,r):d.i===8?quarterRoad973(q,r):d.path],[58,d.i===8?'#b7a4bb14':'#fff5ce23']]){
-  q.strokeStyle=col;q.lineWidth=width;q.beginPath();
-  for(const line of roads){
-   q.moveTo(line[0]*48+24,line[1]*40+20);
-   for(let j=2;j<line.length-2;j+=2){
-    const x=line[j],y=line[j+1],a=line[j-2]-x,b=line[j-1]-y,m=line[j+2]-x,n=line[j+3]-y;
-    const f=Math.min(.5,1.7/Math.hypot(a,b)),v=Math.min(.5,1.7/Math.hypot(m,n));
-    q.lineTo((x+a*f)*48+24,(y+b*f)*40+20);
-    q.quadraticCurveTo(x*48+24,y*40+20,(x+m*v)*48+24,(y+n*v)*40+20)
-   }
-   q.lineTo(line.at(-2)*48+24,line.at(-1)*40+20)
-  }q.stroke()
- }
+ trailRoadPaint9160(r,q);
  for(const k of vale?Array.from({length:39*62},(_,i)=>Math.floor(i/39)*40+i%39):land){
   const x=k%40*48,y=Math.floor(k/40)*40;
   for(let i=0;i<5;i++)rect(x+Math.floor(rand(k,i+3)*44),y+Math.floor(rand(k+23,i)*37),i%3+2,2,d.i===8?(i%2?'#a99bae24':'#1e182a44'):i%2?'#fff8bf44':'#34162622')
@@ -17920,7 +18088,7 @@ function regionEligible908(r,k){
  if(x<1||x>=38||y<1||y>=61||!r.land.has(k)||r.deck.has(k)||r.solid.has(k)||r.court.has(k))return false;
  // A curved road can extend beyond a marked path cell. Keep a complete
  // one-cell shoulder clear. Quest targets and existing buildings are excluded.
- for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(r.path.has(k+dx+40*dy)||r.deck.has(k+dx+40*dy))return false;
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(r.path.has(k+dx+40*dy)||r.roadCells9160?.has(k+dx+40*dy)||r.deck.has(k+dx+40*dy))return false;
  if(r.points.some(o=>Math.hypot(o.x-x,o.y-y)<2.1))return false;
  return !r.props.some(o=>Math.abs(o.x-x)<Math.max(.8,o.w/96)&&Math.abs(o.y-y)<1.4)
 }
@@ -20720,7 +20888,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.59';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.60';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -24724,8 +24892,8 @@ crossroadsPaving903=function(){
 };
 let saltBaked9128=null,saltMini9128=null;
 function prepareSalt9128(){
- saltMini9128??=renderImage9128('terrain9133/salt-mini.png');
- return saltBaked9128??=renderImage9128('terrain9133/salt-ground.webp')
+ saltMini9128??=renderImage9128('terrain9160/salt-mini.png');
+ return saltBaked9128??=renderImage9128('terrain9160/salt-ground.webp')
 }
 const saltGroundBase9128=trailGround894;
 trailGround894=function(r){
@@ -24735,7 +24903,7 @@ trailGround894=function(r){
  // interactions and every live marker still use the original renderer.
  if(im.complete&&im.naturalWidth===39*48&&im.naturalHeight===62*40){
   if(r.ground&&r.ground!==im){r.ground.width=0;r.ground.height=0;r.ground=null;r.mini=null}
-  return im;
+  trailRoadLayout9160(r);return im;
  }
  return saltGroundBase9128(r)
 };
@@ -26780,7 +26948,7 @@ drawWorld=function(t,moving){
 };
 
 
-// 9.1.59 — shared offline-style online battle commands and authoritative event playback.
+// 9.1.60 — shared offline-style online battle commands and authoritative event playback.
 const onlineStyle9155=document.createElement('style');
 onlineStyle9155.textContent=`
 #overlay.mpCinema8616{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;z-index:2147483645!important}
@@ -26890,7 +27058,7 @@ const twControlsOld9155=twControls;twControls=function(){const r=twRun;if(!r?.s)
  mpSetFocus9155(r.bar,prior);
 };
 
-// 9.1.59 — Celestial, Arcane and Venom wildlife families.
+// 9.1.60 — Celestial, Arcane and Venom wildlife families.
 // All species identities append-only; no changes to maps, quest actors or old saves.
 const elementFamilies9157=[{"f":338,"n":["Starwhisk","Astramole"],"type":"Celestial","secondary":"","kind":"mole","evo":78,"g":[1.11,1.06,1.15,0.9],"colors":["#e9dfbf","#45566c"],"lore":["Its star-shaped whiskers sense the faint warmth hidden beneath cold mountain paths. It traces the same constellation in the soil each night.","The markings on its velvet back light in the exact order of the stars. Its powerful claws uncover ancient crystals without disturbing their delicate formations."],"habitat":"Celestial Pilgrim Road · sheltered rocky verges and ancient memorials","route":6,"gate":62,"minlv":65,"aquatic":false,"signature":"Stellar Excavation"},{"f":339,"n":["Glidesol","Haloquill"],"type":"Celestial","secondary":"Air","kind":"colugo","evo":46,"g":[0.99,1.07,0.93,1.19],"colors":["#f6e4b0","#6c719b"],"lore":["It folds its soft gliding membrane around itself on cold evenings. At dusk the edge glows like a thin crescent moon.","Its vast glowing membrane carries it across the mountain winds. Pilgrims follow the patterns on its wings when the path disappears in mist."],"habitat":"Celestial Pilgrim Road · exposed cliff paths; Skyreach Landing · high winds","route":6,"gate":30,"minlv":34,"aquatic":false,"signature":"Corona Glide"},{"f":340,"n":["Gildmantis","Orrerymantis"],"type":"Celestial","secondary":"Metal","kind":"mantis","evo":79,"g":[1.03,1.13,1.14,0.91],"colors":["#fff0bd","#85798d"],"lore":["Its shining gold shell gleams among the old brass instruments. It remains perfectly still until the sunlight catches its crescent forearms.","There is a pattern of star-like rivets on each articulated plate. It pivots its forearms in slow, precise circles as if tracking the sky above."],"habitat":"Celestial Pilgrim Road · bronze monuments and ceremonial ruins","route":6,"gate":68,"minlv":69,"aquatic":false,"signature":"Helios Scythe"},{"f":341,"n":["Runeaye","Sigilaye"],"type":"Arcane","secondary":"","kind":"ayeaye","evo":38,"g":[0.97,1.18,0.93,1.15],"colors":["#b6a8ed","#4d396e"],"lore":["Nocturnal Runeaye traces tiny geometric glyphs in the bark of ancient trees with its elongated fingers. The patterns only glow when the moon is visible.","Sigilaye reads the memories trapped within old stones. Its curling tail weaves arcane seals that briefly reveal pathways hidden to ordinary eyes."],"habitat":"Hollowwood / Whisperwood woodland; rare at night.","route":1,"gate":15,"minlv":18,"aquatic":false,"signature":"Sigil Weave"},{"f":342,"n":["Whorlnib","Nautilarch"],"type":"Arcane","secondary":"Water","kind":"nautilus","evo":42,"g":[1.14,1.04,1.19,0.86],"colors":["#9be8e3","#665098"],"lore":["Whorlnib follows the barely visible spirals of magic in deep tidal pools. Every shell chamber preserves an echo of the sea's ancient songs.","Nautilarch's vast chambered shell bends the currents into luminous geometric forms. Its many tendrils decode ripples left by unseen Taurelings."],"habitat":"Blackwater Coast shoreline fishing and deep-water catches.","fish":true,"route":7,"gate":18,"minlv":20,"aquatic":true,"signature":"Spiral Hex"},{"f":343,"n":["Vellumite","Scriptoryx"],"type":"Arcane","secondary":"Stone","kind":"pangolin","evo":46,"g":[1.21,1.13,1.22,0.8],"colors":["#e4be85","#574478"],"lore":["Vellumite's curled mineral scales resemble fragments of an ancient manuscript. It scratches small symbols into sand to mark the burrows it remembers.","Scriptoryx guards the abandoned archives of the buried kingdom. Each thick rune-engraved plate records the shape of a forgotten passage."],"habitat":"Buried Kingdoms / Hollow Ridge cavern encounters.","route":4,"gate":28,"minlv":32,"aquatic":false,"signature":"Living Codex"},{"f":344,"n":["Mirepip","Miremaw"],"type":"Venom","secondary":"","kind":"frog","evo":29,"g":[1.14,1.05,1.12,0.91],"colors":["#b8d85e","#613c82"],"lore":["A tiny marsh amphibian whose colourful glands keep hungry Taurelings at bay. It chirps softly before the rain.","This broad guardian of the reed pools produces pungent defensive secretions. It knows each quiet channel in the mossy marsh."],"habitat":"Willowbank Marsh · rotating reed-pool wildlife","route":2,"encounter":"land","min":18,"gate":12,"minlv":18,"aquatic":false,"signature":"Mireburst"},{"f":345,"n":["Toxbill","Spurbank"],"type":"Venom","secondary":"Water","kind":"platypus","evo":35,"g":[1.12,1.08,1.04,1.02],"colors":["#90cede","#394d6d"],"lore":["Its shovel bill feels tiny ripples from beneath the water. The ankle spurs are used only if frightened.","This broad swimmer guards its riverbank burrow with iridescent spurs. When it dives, the turquoise stripes become almost invisible."],"habitat":"Willowbank Marsh · rotating waterways and banks","route":2,"encounter":"land","min":22,"gate":16,"minlv":22,"aquatic":false,"signature":"Spur Current"},{"f":346,"n":["Vespindle","Spinemill"],"type":"Venom","secondary":"Metal","kind":"centipede","evo":38,"g":[1.06,1.16,1.18,0.94],"colors":["#d5a878","#53617b"],"lore":["The linked plates of this many-legged Taureling make a tiny ringing sound when it crawls over ore.","Its interlocking armour protects powerful venom ducts. It patiently patrols the underground stone galleries."],"habitat":"The Buried Kingdom · rotating cavern wildlife","route":4,"encounter":"land","min":27,"gate":24,"minlv":27,"aquatic":false,"signature":"Venom Gearstorm"}];
 const elementSpecies9157=new Set(),elementWater9157=new Set();
@@ -26955,7 +27123,7 @@ wildlifeLevel922=function(v,d,slot){const level=elementLevelBase9157(v,d,slot),a
 Object.assign(owAtlasMeta8653,{"elementroster9157/starwhisk/walk.png":[192,384,4,8,[[34,23.5,44,[[11,10,25,34],[11,10,25,34],[11,10,25,34],[11,10,25,34]]],[34,24.0,44,[[7,12,34,32],[7,12,34,32],[7,12,34,32],[7,12,34,32]]],[34,24.0,44,[[7,26,34,18],[7,26,34,18],[7,26,34,18],[7,26,34,18]]],[34,24.0,44,[[7,12,34,32],[7,12,34,32],[7,12,34,32],[7,12,34,32]]],[34,23.5,44,[[12,10,23,34],[12,10,23,34],[12,10,23,34],[12,10,23,34]]],[34,24.0,44,[[7,11,34,33],[7,11,34,33],[7,11,34,33],[7,11,34,33]]],[34,24.0,44,[[7,26,34,18],[7,26,34,18],[7,26,34,18],[7,26,34,18]]],[34,24.0,44,[[7,10,34,34],[7,10,34,34],[7,10,34,34],[7,10,34,34]]]]],"elementroster9157/astramole/walk.png":[192,384,4,8,[[40,23.5,44,[[8,4,31,40],[8,4,31,40],[8,4,31,40],[8,4,31,40]]],[40,24.0,44,[[4,7,40,37],[4,7,40,37],[4,7,40,37],[4,7,40,37]]],[40,24.0,44,[[4,20,40,24],[4,20,40,24],[4,20,40,24],[4,20,40,24]]],[40,24.0,44,[[4,4,40,40],[4,4,40,40],[4,4,40,40],[4,4,40,40]]],[40,23.5,44,[[9,4,29,40],[9,4,29,40],[9,4,29,40],[9,4,29,40]]],[40,23.5,44,[[4,4,39,40],[4,4,39,40],[4,4,39,40],[4,4,39,40]]],[40,24.0,44,[[4,19,40,25],[4,19,40,25],[4,19,40,25],[4,19,40,25]]],[40,24.0,44,[[4,5,40,39],[4,5,40,39],[4,5,40,39],[4,5,40,39]]]]],"elementroster9157/glidesol/walk.png":[192,384,4,8,[[34,24.0,44,[[7,16,34,28],[7,16,34,28],[7,16,34,28],[7,16,34,28]]],[34,24.0,44,[[7,17,34,27],[7,17,34,27],[7,17,34,27],[7,17,34,27]]],[34,24.0,44,[[7,22,34,22],[7,22,34,22],[7,22,34,22],[7,22,34,22]]],[34,24.0,44,[[7,19,34,25],[7,19,34,25],[7,19,34,25],[7,19,34,25]]],[34,24.0,44,[[7,19,34,25],[7,19,34,25],[7,19,34,25],[7,19,34,25]]],[34,24.0,44,[[7,19,34,25],[7,19,34,25],[7,19,34,25],[7,19,34,25]]],[34,24.0,44,[[7,24,34,20],[7,24,34,20],[7,24,34,20],[7,24,34,20]]],[34,24.0,44,[[7,17,34,27],[7,17,34,27],[7,17,34,27],[7,17,34,27]]]]],"elementroster9157/haloquill/walk.png":[192,384,4,8,[[40,24.0,44,[[4,9,40,35],[4,9,40,35],[4,9,40,35],[4,9,40,35]]],[40,24.0,44,[[4,12,40,32],[4,12,40,32],[4,12,40,32],[4,12,40,32]]],[40,24.0,44,[[4,20,40,24],[4,20,40,24],[4,20,40,24],[4,20,40,24]]],[40,24.0,44,[[4,12,40,32],[4,12,40,32],[4,12,40,32],[4,12,40,32]]],[40,24.0,44,[[4,10,40,34],[4,10,40,34],[4,10,40,34],[4,10,40,34]]],[40,24.0,44,[[4,12,40,32],[4,12,40,32],[4,12,40,32],[4,12,40,32]]],[40,24.0,44,[[4,23,40,21],[4,23,40,21],[4,23,40,21],[4,23,40,21]]],[40,24.0,44,[[4,14,40,30],[4,14,40,30],[4,14,40,30],[4,14,40,30]]]]],"elementroster9157/gildmantis/walk.png":[192,384,4,8,[[34,23.5,44,[[12,10,23,34],[12,10,23,34],[12,10,23,34],[12,10,23,34]]],[34,24.0,44,[[10,10,28,34],[10,12,28,32],[10,10,28,34],[10,10,28,34]]],[34,24.0,44,[[8,10,32,34],[8,10,32,34],[8,10,32,34],[8,10,32,34]]],[34,23.5,44,[[11,10,25,34],[11,10,25,34],[11,10,25,34],[11,10,25,34]]],[34,24.0,44,[[14,10,20,34],[14,10,20,34],[14,10,20,34],[14,10,20,34]]],[34,23.5,44,[[11,10,25,34],[11,10,25,34],[11,10,25,34],[11,10,25,34]]],[34,24.0,44,[[9,10,30,34],[9,10,30,34],[9,10,30,34],[9,10,30,34]]],[34,24.0,44,[[11,10,26,34],[11,10,26,34],[11,10,26,34],[11,10,26,34]]]]],"elementroster9157/orrerymantis/walk.png":[192,384,4,8,[[40,24.0,44,[[11,4,26,40],[11,4,26,40],[11,4,26,40],[11,4,26,40]]],[40,23.5,44,[[6,4,35,40],[6,5,35,39],[6,4,35,40],[6,4,35,40]]],[40,23.5,44,[[4,4,39,40],[4,4,39,40],[4,4,39,40],[4,4,39,40]]],[40,23.5,44,[[7,4,33,40],[7,4,33,40],[7,4,33,40],[7,4,33,40]]],[40,23.5,44,[[11,4,25,40],[11,4,25,40],[11,4,25,40],[11,4,25,40]]],[40,23.5,44,[[8,4,31,40],[8,4,31,40],[8,4,31,40],[8,4,31,40]]],[40,24.0,44,[[6,4,36,40],[6,4,36,40],[6,4,36,40],[6,4,36,40]]],[40,24.0,44,[[7,4,34,40],[7,4,34,40],[7,4,34,40],[7,4,34,40]]]]],"elementroster9157/runeaye/walk.png":[192,384,4,8,[[34,24.0,44,[[13,10,22,34],[13,10,22,34],[13,10,22,34],[13,10,22,34]]],[34,23.5,44,[[7,10,33,34],[7,10,33,34],[7,10,33,34],[7,10,33,34]]],[34,24.0,44,[[7,18,34,26],[7,18,34,26],[7,18,34,26],[7,18,34,26]]],[34,23.5,44,[[8,10,31,34],[8,10,31,34],[8,10,31,34],[8,10,31,34]]],[34,23.5,44,[[13,10,21,34],[13,10,21,34],[13,10,21,34],[13,10,21,34]]],[34,24.0,44,[[9,10,30,34],[9,10,30,34],[9,10,30,34],[9,10,30,34]]],[34,24.0,44,[[7,19,34,25],[7,19,34,25],[7,19,34,25],[7,19,34,25]]],[34,24.0,44,[[11,10,26,34],[11,10,26,34],[11,10,26,34],[11,10,26,34]]]]],"elementroster9157/sigilaye/walk.png":[192,384,4,8,[[40,24.0,44,[[11,4,26,40],[11,4,26,40],[11,4,26,40],[11,4,26,40]]],[40,24.0,44,[[6,4,36,40],[6,4,36,40],[6,4,36,40],[6,4,36,40]]],[40,24.0,44,[[4,14,40,30],[4,14,40,30],[4,14,40,30],[4,14,40,30]]],[40,23.5,44,[[5,4,37,40],[5,4,37,40],[5,4,37,40],[5,4,37,40]]],[40,24.0,44,[[13,4,22,40],[13,4,22,40],[13,4,22,40],[13,4,22,40]]],[40,24.0,44,[[7,4,34,40],[7,4,34,40],[7,4,34,40],[7,4,34,40]]],[40,24.0,44,[[4,13,40,31],[4,13,40,31],[4,13,40,31],[4,13,40,31]]],[40,23.5,44,[[7,4,33,40],[7,4,33,40],[7,4,33,40],[7,4,33,40]]]]],"elementroster9157/whorlnib/walk.png":[192,384,4,8,[[34,23.5,44,[[11,10,25,34],[11,10,25,34],[11,10,25,34],[11,10,25,34]]],[34,24.0,44,[[9,10,30,34],[9,10,30,34],[9,10,30,34],[9,10,30,34]]],[34,24.0,44,[[7,16,34,28],[7,16,34,28],[7,16,34,28],[7,16,34,28]]],[34,24.0,44,[[7,11,34,33],[7,11,34,33],[7,11,34,33],[7,11,34,33]]],[34,24.0,44,[[12,10,24,34],[12,10,24,34],[12,10,24,34],[12,10,24,34]]],[34,23.5,44,[[8,10,31,34],[8,10,31,34],[8,10,31,34],[8,10,31,34]]],[34,24.0,44,[[7,16,34,28],[7,16,34,28],[7,16,34,28],[7,16,34,28]]],[34,23.5,44,[[7,10,33,34],[7,10,33,34],[7,10,33,34],[7,10,33,34]]]]],"elementroster9157/nautilarch/walk.png":[192,384,4,8,[[40,23.5,44,[[5,4,37,40],[5,4,37,40],[5,4,37,40],[5,4,37,40]]],[40,24.0,44,[[4,5,40,39],[4,5,40,39],[4,5,40,39],[4,5,40,39]]],[40,24.0,44,[[4,12,40,32],[4,12,40,32],[4,12,40,32],[4,12,40,32]]],[40,24.0,44,[[4,8,40,36],[4,8,40,36],[4,8,40,36],[4,8,40,36]]],[40,24.0,44,[[6,4,36,40],[6,4,36,40],[6,4,36,40],[6,4,36,40]]],[40,23.5,44,[[4,4,39,40],[4,4,39,40],[4,4,39,40],[4,4,39,40]]],[40,24.0,44,[[4,13,40,31],[4,13,40,31],[4,13,40,31],[4,13,40,31]]],[40,24.0,44,[[4,8,40,36],[4,8,40,36],[4,8,40,36],[4,8,40,36]]]]],"elementroster9157/vellumite/walk.png":[192,384,4,8,[[34,24.0,44,[[14,10,20,34],[14,10,20,34],[14,10,20,34],[14,10,20,34]]],[34,24.0,44,[[9,10,30,34],[9,10,30,34],[9,10,30,34],[9,10,30,34]]],[34,24.0,44,[[7,27,34,17],[7,27,34,17],[7,27,34,17],[7,27,34,17]]],[34,24.0,44,[[7,16,34,28],[7,16,34,28],[7,16,34,28],[7,16,34,28]]],[34,24.0,44,[[15,10,18,34],[15,10,18,34],[15,10,18,34],[15,10,18,34]]],[34,24.0,44,[[8,10,32,34],[8,10,32,34],[8,10,32,34],[8,10,32,34]]],[34,24.0,44,[[7,25,34,19],[7,25,34,19],[7,25,34,19],[7,25,34,19]]],[34,24.0,44,[[10,10,28,34],[10,10,28,34],[10,10,28,34],[10,10,28,34]]]]],"elementroster9157/scriptoryx/walk.png":[192,384,4,8,[[40,23.5,44,[[12,4,23,40],[12,4,23,40],[12,4,23,40],[12,4,23,40]]],[40,24.0,44,[[7,4,34,40],[7,4,34,40],[7,4,34,40],[7,4,34,40]]],[40,24.0,44,[[4,22,40,22],[4,22,40,22],[4,22,40,22],[4,22,40,22]]],[40,24.0,44,[[4,11,40,33],[4,11,40,33],[4,11,40,33],[4,11,40,33]]],[40,23.5,44,[[11,4,25,40],[11,4,25,40],[11,4,25,40],[11,4,25,40]]],[40,24.0,44,[[4,4,40,40],[4,4,40,40],[4,4,40,40],[4,4,40,40]]],[40,24.0,44,[[4,22,40,22],[4,22,40,22],[4,22,40,22],[4,22,40,22]]],[40,24.0,44,[[8,4,32,40],[8,4,32,40],[8,4,32,40],[8,4,32,40]]]]],"elementroster9157/mirepip/walk.png":[192,384,4,8,[[34,24.0,44,[[7,16,34,28],[7,16,34,28],[7,16,34,28],[7,16,34,28]]],[34,24.0,44,[[7,16,34,28],[7,16,34,28],[7,16,34,28],[7,16,34,28]]],[34,24.0,44,[[7,18,34,26],[7,18,34,26],[7,18,34,26],[7,18,34,26]]],[33,24.5,44,[[8,16,33,28],[8,16,33,28],[8,16,33,28],[8,16,33,28]]],[31,23.5,44,[[8,18,31,26],[8,18,31,26],[8,18,31,26],[8,18,31,26]]],[32,24.0,44,[[8,16,32,28],[8,16,32,28],[8,16,32,28],[8,16,32,28]]],[33,24.5,44,[[8,17,33,27],[8,17,33,27],[8,17,33,27],[8,17,33,27]]],[34,24.0,44,[[7,16,34,28],[7,16,34,28],[7,16,34,28],[7,16,34,28]]]]],"elementroster9157/miremaw/walk.png":[192,384,4,8,[[39,23.5,44,[[4,10,39,34],[4,10,39,34],[4,10,39,34],[4,10,39,34]]],[40,24.0,44,[[4,9,40,35],[4,9,40,35],[4,9,40,35],[4,9,40,35]]],[40,24.0,44,[[4,11,40,33],[4,11,40,33],[4,11,40,33],[4,11,40,33]]],[39,23.5,44,[[4,9,39,35],[4,9,39,35],[4,9,39,35],[4,9,39,35]]],[40,24.0,44,[[4,10,40,34],[4,10,40,34],[4,10,40,34],[4,10,40,34]]],[38,24.0,44,[[5,9,38,35],[5,9,38,35],[5,9,38,35],[5,9,38,35]]],[40,24.0,44,[[4,10,40,34],[4,10,40,34],[4,10,40,34],[4,10,40,34]]],[40,24.0,44,[[4,8,40,36],[4,8,40,36],[4,8,40,36],[4,8,40,36]]]]],"elementroster9157/toxbill/walk.png":[192,384,4,8,[[25,24.0,44,[[14,19,20,25],[14,19,20,25],[14,19,20,25],[14,19,20,25]]],[28,24.0,44,[[10,22,28,22],[10,22,28,22],[10,22,28,22],[10,22,28,22]]],[34,24.0,44,[[7,27,34,17],[7,27,34,17],[7,27,34,17],[7,27,34,17]]],[27,23.5,44,[[10,22,27,22],[10,22,27,22],[10,22,27,22],[10,22,27,22]]],[25,24.0,44,[[14,19,20,25],[14,19,20,25],[14,19,20,25],[14,19,20,25]]],[26,24.0,44,[[11,21,26,23],[11,21,26,23],[11,21,26,23],[11,21,26,23]]],[33,24.5,44,[[8,27,33,17],[8,27,33,17],[8,27,33,17],[8,27,33,17]]],[25,24.5,44,[[12,25,25,19],[12,25,25,19],[12,25,25,19],[12,25,25,19]]]]],"elementroster9157/spurbank/walk.png":[192,384,4,8,[[28,24.0,44,[[10,16,28,28],[10,16,28,28],[10,16,28,28],[10,16,28,28]]],[34,24.0,44,[[7,19,34,25],[7,19,34,25],[7,19,34,25],[7,19,34,25]]],[39,23.5,44,[[4,24,39,20],[4,24,39,20],[4,24,39,20],[4,24,39,20]]],[33,24.5,44,[[8,20,33,24],[8,20,33,24],[8,20,33,24],[8,20,33,24]]],[30,24.5,44,[[10,14,29,30],[10,14,29,30],[10,14,29,30],[10,14,29,30]]],[31,23.5,44,[[8,18,31,26],[8,18,31,26],[8,18,31,26],[8,18,31,26]]],[40,24.0,44,[[4,23,40,21],[4,23,40,21],[4,23,40,21],[4,23,40,21]]],[31,23.5,44,[[8,20,31,24],[8,20,31,24],[8,20,31,24],[8,20,31,24]]]]],"elementroster9157/vespindle/walk.png":[192,384,4,8,[[29,23.5,44,[[10,15,27,29],[10,15,27,29],[10,15,27,29],[10,15,27,29]]],[30,24.0,44,[[9,18,30,26],[9,18,30,26],[9,18,30,26],[9,18,30,26]]],[34,24.0,44,[[7,23,34,21],[7,23,34,21],[7,23,34,21],[7,23,34,21]]],[26,24.0,44,[[11,20,26,24],[11,20,26,24],[11,20,26,24],[11,20,26,24]]],[26,24.0,44,[[11,18,26,26],[11,18,26,26],[11,18,26,26],[11,18,26,26]]],[26,24.0,44,[[11,21,26,23],[11,21,26,23],[11,21,26,23],[11,21,26,23]]],[32,24.0,44,[[8,24,32,20],[8,24,32,20],[8,24,32,20],[8,24,32,20]]],[28,24.0,44,[[10,18,28,26],[10,18,28,26],[10,18,28,26],[10,18,28,26]]]]],"elementroster9157/spinemill/walk.png":[192,384,4,8,[[33,24.0,44,[[9,11,30,33],[9,11,30,33],[9,11,30,33],[9,11,30,33]]],[34,24.0,44,[[7,15,34,29],[7,15,34,29],[7,15,34,29],[7,15,34,29]]],[39,23.5,44,[[4,19,39,25],[4,19,39,25],[4,19,39,25],[4,19,39,25]]],[31,23.5,44,[[8,17,31,27],[8,17,31,27],[8,17,31,27],[8,17,31,27]]],[31,24.5,44,[[10,13,29,31],[10,13,29,31],[10,13,29,31],[10,13,29,31]]],[32,24.0,44,[[8,15,32,29],[8,15,32,29],[8,15,32,29],[8,15,32,29]]],[40,24.0,44,[[4,22,40,22],[4,22,40,22],[4,22,40,22],[4,22,40,22]]],[34,24.0,44,[[7,15,34,29],[7,15,34,29],[7,15,34,29],[7,15,34,29]]]]]});
 Object.assign(walkFeet930.walk,{"elementroster9157/starwhisk/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/astramole/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/glidesol/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/haloquill/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/gildmantis/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/orrerymantis/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/runeaye/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/sigilaye/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/whorlnib/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/nautilarch/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/vellumite/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/scriptoryx/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/mirepip/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/miremaw/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/toxbill/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/spurbank/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/vespindle/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44],"elementroster9157/spinemill/walk.png":[44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44]});
 
-// 9.1.59 — individual Taureling temperaments and the Heartbond companion system.
+// 9.1.60 — individual Taureling temperaments and the Heartbond companion system.
 // All data stays on the individual owned Taureling and travels through the normal
 // save, recovery, evolution and storage paths. No combat stats or encounter RNG change.
 const bondTraits9158=Object.freeze([
