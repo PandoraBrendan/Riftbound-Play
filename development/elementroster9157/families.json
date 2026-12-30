@@ -1,0 +1,288 @@
+[
+  {
+    "f": 338,
+    "n": [
+      "Starwhisk",
+      "Astramole"
+    ],
+    "type": "Celestial",
+    "secondary": "",
+    "kind": "mole",
+    "evo": 78,
+    "g": [
+      1.11,
+      1.06,
+      1.15,
+      0.9
+    ],
+    "colors": [
+      "#e9dfbf",
+      "#45566c"
+    ],
+    "lore": [
+      "Its star-shaped whiskers sense the faint warmth hidden beneath cold mountain paths. It traces the same constellation in the soil each night.",
+      "The markings on its velvet back light in the exact order of the stars. Its powerful claws uncover ancient crystals without disturbing their delicate formations."
+    ],
+    "habitat": "Celestial Pilgrim Road · sheltered rocky verges and ancient memorials",
+    "route": 6,
+    "gate": 62,
+    "minlv": 65,
+    "aquatic": false,
+    "signature": "Stellar Excavation"
+  },
+  {
+    "f": 339,
+    "n": [
+      "Glidesol",
+      "Haloquill"
+    ],
+    "type": "Celestial",
+    "secondary": "Air",
+    "kind": "colugo",
+    "evo": 46,
+    "g": [
+      0.99,
+      1.07,
+      0.93,
+      1.19
+    ],
+    "colors": [
+      "#f6e4b0",
+      "#6c719b"
+    ],
+    "lore": [
+      "It folds its soft gliding membrane around itself on cold evenings. At dusk the edge glows like a thin crescent moon.",
+      "Its vast glowing membrane carries it across the mountain winds. Pilgrims follow the patterns on its wings when the path disappears in mist."
+    ],
+    "habitat": "Celestial Pilgrim Road · exposed cliff paths; Skyreach Landing · high winds",
+    "route": 6,
+    "gate": 30,
+    "minlv": 34,
+    "aquatic": false,
+    "signature": "Corona Glide"
+  },
+  {
+    "f": 340,
+    "n": [
+      "Gildmantis",
+      "Orrerymantis"
+    ],
+    "type": "Celestial",
+    "secondary": "Metal",
+    "kind": "mantis",
+    "evo": 79,
+    "g": [
+      1.03,
+      1.13,
+      1.14,
+      0.91
+    ],
+    "colors": [
+      "#fff0bd",
+      "#85798d"
+    ],
+    "lore": [
+      "Its shining gold shell gleams among the old brass instruments. It remains perfectly still until the sunlight catches its crescent forearms.",
+      "There is a pattern of star-like rivets on each articulated plate. It pivots its forearms in slow, precise circles as if tracking the sky above."
+    ],
+    "habitat": "Celestial Pilgrim Road · bronze monuments and ceremonial ruins",
+    "route": 6,
+    "gate": 68,
+    "minlv": 69,
+    "aquatic": false,
+    "signature": "Helios Scythe"
+  },
+  {
+    "f": 341,
+    "n": [
+      "Runeaye",
+      "Sigilaye"
+    ],
+    "type": "Arcane",
+    "secondary": "",
+    "kind": "ayeaye",
+    "evo": 38,
+    "g": [
+      0.97,
+      1.18,
+      0.93,
+      1.15
+    ],
+    "colors": [
+      "#b6a8ed",
+      "#4d396e"
+    ],
+    "lore": [
+      "Nocturnal Runeaye traces tiny geometric glyphs in the bark of ancient trees with its elongated fingers. The patterns only glow when the moon is visible.",
+      "Sigilaye reads the memories trapped within old stones. Its curling tail weaves arcane seals that briefly reveal pathways hidden to ordinary eyes."
+    ],
+    "habitat": "Hollowwood / Whisperwood woodland; rare at night.",
+    "route": 1,
+    "gate": 15,
+    "minlv": 18,
+    "aquatic": false,
+    "signature": "Sigil Weave"
+  },
+  {
+    "f": 342,
+    "n": [
+      "Whorlnib",
+      "Nautilarch"
+    ],
+    "type": "Arcane",
+    "secondary": "Water",
+    "kind": "nautilus",
+    "evo": 42,
+    "g": [
+      1.14,
+      1.04,
+      1.19,
+      0.86
+    ],
+    "colors": [
+      "#9be8e3",
+      "#665098"
+    ],
+    "lore": [
+      "Whorlnib follows the barely visible spirals of magic in deep tidal pools. Every shell chamber preserves an echo of the sea's ancient songs.",
+      "Nautilarch's vast chambered shell bends the currents into luminous geometric forms. Its many tendrils decode ripples left by unseen Taurelings."
+    ],
+    "habitat": "Blackwater Coast shoreline fishing and deep-water catches.",
+    "fish": true,
+    "route": 7,
+    "gate": 18,
+    "minlv": 20,
+    "aquatic": true,
+    "signature": "Spiral Hex"
+  },
+  {
+    "f": 343,
+    "n": [
+      "Vellumite",
+      "Scriptoryx"
+    ],
+    "type": "Arcane",
+    "secondary": "Stone",
+    "kind": "pangolin",
+    "evo": 46,
+    "g": [
+      1.21,
+      1.13,
+      1.22,
+      0.8
+    ],
+    "colors": [
+      "#e4be85",
+      "#574478"
+    ],
+    "lore": [
+      "Vellumite's curled mineral scales resemble fragments of an ancient manuscript. It scratches small symbols into sand to mark the burrows it remembers.",
+      "Scriptoryx guards the abandoned archives of the buried kingdom. Each thick rune-engraved plate records the shape of a forgotten passage."
+    ],
+    "habitat": "Buried Kingdoms / Hollow Ridge cavern encounters.",
+    "route": 4,
+    "gate": 28,
+    "minlv": 32,
+    "aquatic": false,
+    "signature": "Living Codex"
+  },
+  {
+    "f": 344,
+    "n": [
+      "Mirepip",
+      "Miremaw"
+    ],
+    "type": "Venom",
+    "secondary": "",
+    "kind": "frog",
+    "evo": 29,
+    "g": [
+      1.14,
+      1.05,
+      1.12,
+      0.91
+    ],
+    "colors": [
+      "#b8d85e",
+      "#613c82"
+    ],
+    "lore": [
+      "A tiny marsh amphibian whose colourful glands keep hungry Taurelings at bay. It chirps softly before the rain.",
+      "This broad guardian of the reed pools produces pungent defensive secretions. It knows each quiet channel in the mossy marsh."
+    ],
+    "habitat": "Willowbank Marsh · rotating reed-pool wildlife",
+    "route": 2,
+    "encounter": "land",
+    "min": 18,
+    "gate": 12,
+    "minlv": 18,
+    "aquatic": false,
+    "signature": "Mireburst"
+  },
+  {
+    "f": 345,
+    "n": [
+      "Toxbill",
+      "Spurbank"
+    ],
+    "type": "Venom",
+    "secondary": "Water",
+    "kind": "platypus",
+    "evo": 35,
+    "g": [
+      1.12,
+      1.08,
+      1.04,
+      1.02
+    ],
+    "colors": [
+      "#90cede",
+      "#394d6d"
+    ],
+    "lore": [
+      "Its shovel bill feels tiny ripples from beneath the water. The ankle spurs are used only if frightened.",
+      "This broad swimmer guards its riverbank burrow with iridescent spurs. When it dives, the turquoise stripes become almost invisible."
+    ],
+    "habitat": "Willowbank Marsh · rotating waterways and banks",
+    "route": 2,
+    "encounter": "land",
+    "min": 22,
+    "gate": 16,
+    "minlv": 22,
+    "aquatic": false,
+    "signature": "Spur Current"
+  },
+  {
+    "f": 346,
+    "n": [
+      "Vespindle",
+      "Spinemill"
+    ],
+    "type": "Venom",
+    "secondary": "Metal",
+    "kind": "centipede",
+    "evo": 38,
+    "g": [
+      1.06,
+      1.16,
+      1.18,
+      0.94
+    ],
+    "colors": [
+      "#d5a878",
+      "#53617b"
+    ],
+    "lore": [
+      "The linked plates of this many-legged Taureling make a tiny ringing sound when it crawls over ore.",
+      "Its interlocking armour protects powerful venom ducts. It patiently patrols the underground stone galleries."
+    ],
+    "habitat": "The Buried Kingdom · rotating cavern wildlife",
+    "route": 4,
+    "encounter": "land",
+    "min": 27,
+    "gate": 24,
+    "minlv": 27,
+    "aquatic": false,
+    "signature": "Venom Gearstorm"
+  }
+]

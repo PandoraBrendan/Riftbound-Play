@@ -1,0 +1,19 @@
+Species ID,Name,Primary element,Secondary element,Evolves at level,Habitat,Encounter,Side route unlock level
+338-0,Starwhisk,Celestial,,78,The Forgotten Isles / Celestial Pilgrim Road,Rotating encounter,62
+338-1,Astramole,Celestial,,,The Forgotten Isles / Celestial Pilgrim Road,Rotating encounter,78
+339-0,Glidesol,Celestial,Air,46,The Forgotten Isles / Skyreach Landing,Rotating encounter,30
+339-1,Haloquill,Celestial,Air,,The Forgotten Isles / Celestial Pilgrim Road,Rotating encounter,46
+340-0,Gildmantis,Celestial,Metal,79,The Forgotten Isles / Celestial Pilgrim Road,Rotating encounter,68
+340-1,Orrerymantis,Celestial,Metal,,The Forgotten Isles / Celestial Pilgrim Road,Rotating encounter,79
+341-0,Runeaye,Arcane,,38,Whisperwood,Rotating encounter,15
+341-1,Sigilaye,Arcane,,,Whisperwood,Rotating encounter,38
+342-0,Whorlnib,Arcane,Water,42,Blackwater Coast,Fishing,18
+342-1,Nautilarch,Arcane,Water,,Blackwater Coast,Fishing,42
+343-0,Vellumite,Arcane,Stone,46,The Buried Kingdom,Rotating encounter,28
+343-1,Scriptoryx,Arcane,Stone,,The Buried Kingdom,Rotating encounter,46
+344-0,Mirepip,Venom,,29,Willowbank Marsh,Rotating encounter,12
+344-1,Miremaw,Venom,,,Willowbank Marsh,Rotating encounter,29
+345-0,Toxbill,Venom,Water,35,Willowbank Marsh,Rotating encounter,16
+345-1,Spurbank,Venom,Water,,Willowbank Marsh,Rotating encounter,35
+346-0,Vespindle,Venom,Metal,38,The Buried Kingdom,Rotating encounter,24
+346-1,Spinemill,Venom,Metal,,The Buried Kingdom,Rotating encounter,38
