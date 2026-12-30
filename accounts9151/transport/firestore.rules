@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function owner(uid) {
+   return request.auth != null && request.auth.uid == uid &&
+     request.auth.token.firebase.sign_in_provider in ['google.com','apple.com'];
+  }
+  function active(uid) {
+   return get(/databases/$(database)/documents/taurewildUsers/$(uid)).data.state == 'active';
+  }
+  function slotId(id) { return id in ['1','2','3']; }
+  function validSave() {
+   let d = request.resource.data;
+   return d.keys().hasAll(['schema','revision','raw','updatedAt']) &&
+     d.keys().hasOnly(['schema','revision','raw','updatedAt']) &&
+     d.schema is int && d.schema == 1 &&
+     d.revision is int && d.revision >= 1 && d.revision <= 9007199254740991 &&
+     (d.raw == null || (d.raw is string && d.raw.toUtf8().size() > 0 && d.raw.toUtf8().size() <= 262144)) &&
+     d.updatedAt is timestamp && d.updatedAt == request.time;
+  }
+  match /taurewildUsers/{uid} {
+   // All account metadata is server-owned. No client can create/reactivate a
+   // deleted account marker or substitute its own UID/identity.
+   allow get: if owner(uid) && resource.data.state == 'active';
+   allow list, create, update, delete: if false;
+   match /slots/{id} {
+    allow get: if owner(uid) && slotId(id) && active(uid);
+    allow list: if false;
+    allow create: if owner(uid) && slotId(id) && active(uid) && validSave() &&
+      request.resource.data.revision == 1;
+    allow update: if owner(uid) && slotId(id) && active(uid) && validSave() &&
+      request.resource.data.revision == resource.data.revision + 1;
+    // Explicit deletion is a revisioned null tombstone. A client can never
+    // delete the revision guard and resurrect stale data at revision zero.
+    allow delete: if false;
+   }
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}

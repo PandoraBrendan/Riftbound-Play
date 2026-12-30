@@ -20582,7 +20582,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.50';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.51';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -22478,7 +22478,7 @@ function fpTextures984(){
  // original palette fallback. No getImageData, no per-material GPU downloads.
  return fpMaterials983.map((m,i)=>{if(bytes)return bytes.subarray(i*1024,(i+1)*1024);const a=new Uint8Array(1024);for(let j=0;j<1024;j+=4){a[j]=m[2][0];a[j+1]=m[2][1];a[j+2]=m[2][2];a[j+3]=255}return a})
 }
-// 9.1.50 - tidewake first-person coastal vista. No overhead or save changes.
+// 9.1.51 - tidewake first-person coastal vista. No overhead or save changes.
 // The sky, contact and key lighting are cached; all architecture uses the
 // existing map footprints and player physics. No image readbacks or WebGL requirement.
 const fpSkyCache9148=new Map(),fpLightingCache9148=new Map();
@@ -23213,7 +23213,7 @@ function fpPaint984(t,moving,f){
   fpBillboard983(f,im,screenX,foot,ww,hh,z,pal,crop)
  }
 }
-// 9.1.50 — shared, optional first-person world adapter.
+// 9.1.51 — shared, optional first-person world adapter.
 // All positions and interactions continue to use the original 2D engine;
 // this is an alternate camera, never an alternate save or collision grid.
 const fpRegionalModels9149=new Map(),fpRegionMats9149=new Map();
@@ -25873,5 +25873,553 @@ update=function(){
  return result
 };
 for(const b of stormPonds9144)for(const id of b.ids)southHabitat919.set(id,'Stormwatch Coast · '+b.name+' or shore fishing');
+
+
+// Explicit release gate: no OAuth, SDK initialization or third-party calls.
+window.TWCloudFirebaseConfig=Object.freeze({enabled:false,backendReady:false,legalReady:false,appleDeletionReady:false,backendKind:'render'});
+/* Taurewild staged Firebase cloud-save transport.
+ * Not configured = no SDK loading, no network, no identity/state persistence.
+ * Public methods never expose Firebase user objects, credentials or email.
+ * The game remains the owner of local saves; this transport never modifies them.
+ */
+(function(scope){
+'use strict';
+const SDK='13.5.1', MAX_BYTES=262144, MAX_REV=Number.MAX_SAFE_INTEGER;
+const STRINGS={disabled:'Cloud accounts are not configured.',native:'Use supported native account sign-in once it is configured.',loading:'Cloud services are preparing.',offline:'Cloud services are unavailable; your local save is safe.',conflict:'Cloud save revision changed. Choose which save to keep.',auth:'Sign in before using cloud saves.',changed:'Account changed while the request was running.',invalid:'Invalid save or revision.',oversize:'Save exceeds the 256 KiB cloud limit.',corrupt:'Cloud save could not be verified.',cancelled:'Sign-in cancelled.',popup:'Sign-in window blocked. Try again in a full browser.',link:'Sign in with your original provider. Accounts will never be linked automatically.',confirm:'Confirm account deletion first.',deletion:'Cloud account deletion needs attention. Local data has not been changed.',denied:'Cloud service denied this request.',unsupported:'This sign-in method is not available.',unavailable:'Cloud services are unavailable.'};
+const ownErrors=new WeakSet();
+const err=code=>{const e=Object.assign(new Error(STRINGS[code]||STRINGS.unavailable),{code});ownErrors.add(e);return e};
+function errorFor(e){
+ const c=typeof e?.code==='string'?e.code:'';
+ if(e&&typeof e==='object'&&ownErrors.has(e))return err(c);
+ const detail=c.split('/').pop();
+ if(['popup-closed-by-user','cancelled-popup-request','user-cancelled'].includes(detail))return err('cancelled');
+ if(['popup-blocked','operation-not-supported-in-this-environment'].includes(detail))return err('popup');
+ if(detail==='account-exists-with-different-credential')return err('link');
+ if(['network-request-failed','unavailable','deadline-exceeded','aborted','resource-exhausted'].includes(detail))return err('offline');
+ if(['unauthenticated','user-token-expired','user-disabled','requires-recent-login'].includes(detail))return err('auth');
+ if(['permission-denied','failed-precondition','app-check-token-is-invalid'].includes(detail))return err('denied');
+ if(['operation-not-allowed','auth-domain-config-required','unauthorized-domain'].includes(detail))return err('unsupported');
+ return err('unavailable');
+}
+async function guarded(fn){try{return await fn()}catch(e){throw errorFor(e)}}
+function isNative(env){
+ const l=env.location||{},ua=env.navigator?.userAgent||'';
+ return !!env.RiftBoot826?.native||['file:','taurewild:','capacitor:','ionic:'].includes(l.protocol)||
+   l.hostname==='appassets.androidplatform.net'||/;\s*wv\)|Android.*Version\/4\.0.*Chrome\//i.test(ua)||
+   /FBAN|FBAV|Instagram|Electron/i.test(ua);
+}
+function validBackend(config){
+ if(config.backendKind!=='render')return false;
+ try { const u=new URL(config.backendOrigin);return u.protocol==='https:'&&u.origin===config.backendOrigin&&!u.username&&!u.password; }catch(_){return false;}
+}
+function disabledReason(config,env){
+ if(isNative(env))return 'native';
+ const l=env.location||{},f=config.firebase||{};
+ if(config.enabled!==true||config.backendReady!==true||config.legalReady!==true||l.protocol!=='https:'||
+   config.allowedOrigin!==l.origin||!validBackend(config)||typeof config.appCheckSiteKey!=='string'||!config.appCheckSiteKey.trim()||
+   !['apiKey','authDomain','projectId','appId'].every(k=>typeof f[k]==='string'&&f[k].trim()))return 'disabled';
+ return null;
+}
+async function loadOfficialSDK(){
+ const root='https://www.gstatic.com/firebasejs/'+SDK+'/';
+ const [app,auth,store,check]=await Promise.all(['app','auth','firestore','app-check'].map(k=>import(root+'firebase-'+k+'.js')));
+ return {app,auth,store,check};
+}
+function createTransport(config={},env=scope,loadSDK=loadOfficialSDK){
+ // Snapshot configuration. No later mutable global can turn it on or swap projects.
+ config={...config,firebase:{...config.firebase}};
+ let sdk=null,app=null,auth=null,db=null,appCheck=null,unsubAuth=null,ready=false,opening=null,uidSeen=null,epoch=0,provisioned=null,provisioning=null,blockedUid=null,busyAuth=false;
+ const listeners=new Set();
+ let enc=null;
+ function uidNow(){const u=auth?.currentUser?.uid||null;return u&&u!==blockedUid?u:null;}
+ function status(){const reason=disabledReason(config,env);return Object.freeze({enabled:!reason,authenticated:!reason&&!!uidNow(),uid:reason?null:uidNow(),ready:!reason&&ready,appleAvailable:!reason&&config.appleDeletionReady===true,reason:reason||null});}
+ function publish(){const uid=uidNow();if(uid!==uidSeen){uidSeen=uid;epoch++;provisioned=null;provisioning=null;}for(const cb of listeners){try{cb(status())}catch(_){}}}
+ function subscribeAuth(cb){if(typeof cb!=='function')throw err('invalid');listeners.add(cb);try{cb(status())}catch(_){}return ()=>listeners.delete(cb);}
+ function verifyEnabled(){const reason=disabledReason(config,env);if(reason)throw err(reason);}
+ async function prepare(){
+  verifyEnabled();if(busyAuth)throw err('loading');if(ready)return status();if(opening)return opening;
+  opening=guarded(async()=>{
+   // Only a configured, explicitly opted-in website enters this path.
+   sdk=await loadSDK();verifyEnabled();
+   app=sdk.app.initializeApp({apiKey:config.firebase.apiKey,authDomain:config.firebase.authDomain,projectId:config.firebase.projectId,appId:config.firebase.appId},'taurewild-cloud-saves');
+   appCheck=sdk.check.initializeAppCheck(app,{provider:new sdk.check.ReCaptchaEnterpriseProvider(config.appCheckSiteKey),isTokenAutoRefreshEnabled:true});
+   auth=sdk.auth.initializeAuth(app,{persistence:sdk.auth.inMemoryPersistence,popupRedirectResolver:sdk.auth.browserPopupRedirectResolver});
+   db=sdk.store.initializeFirestore(app,{localCache:sdk.store.memoryLocalCache()});
+   await auth.authStateReady();verifyEnabled();
+   ready=true;unsubAuth=sdk.auth.onAuthStateChanged(auth,()=>publish());publish();return status();
+  }).catch(async e=>{
+   // Safe retry on a failed partial initialization. Do not leak identity or raw SDK errors.
+   await teardown();throw e;
+  }).finally(()=>{opening=null;});
+  return opening;
+ }
+ function slot(n){if(!Number.isInteger(n)||n<1||n>3)throw err('invalid');return String(n);}
+ function revision(v){if(!Number.isSafeInteger(v)||v<0||v>=MAX_REV)throw err('invalid');return v;}
+ function checkRaw(raw){
+  if(typeof raw!=='string'||!raw.length)throw err('invalid');
+  // Only an enabled browser ever reaches data encoding. Old guest WebViews
+  // need not provide TextEncoder to load the game.
+  if(typeof TextEncoder!=='function')throw err('unsupported');
+  enc??=new TextEncoder();if(enc.encode(raw).length>MAX_BYTES)throw err('oversize');
+  let obj;try{obj=JSON.parse(raw)}catch(_){throw err('invalid')}
+  if(!obj||typeof obj!=='object'||Array.isArray(obj))throw err('invalid');
+  return raw;
+ }
+ function session(){verifyEnabled();if(!ready||busyAuth)throw err('loading');const uid=uidNow();if(!uid)throw err('auth');return {uid,epoch};}
+ function ensureSame(s){verifyEnabled();if(uidNow()!==s.uid||epoch!==s.epoch)throw err('changed');}
+ const accountRef=s=>sdk.store.doc(db,'taurewildUsers',s.uid);
+ const slotRef=(s,n)=>sdk.store.doc(db,'taurewildUsers',s.uid,'slots',n);
+ async function callable(name,data){
+  const user=auth?.currentUser,activeCheck=appCheck;
+  if(!user||!activeCheck)throw err('auth');
+  const route=name==='taurewildProvisionCloud'?'/v1/cloud/provision':name==='taurewildDeleteCloudAccount'?'/v1/cloud/delete':null;
+  if(!route)throw err('unsupported');
+  const [token,check]=await Promise.all([user.getIdToken(),sdk.check.getToken(activeCheck)]);
+  if(auth?.currentUser?.uid!==user.uid||appCheck!==activeCheck)throw err('changed');
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
+  try{
+   const response=await env.fetch(config.backendOrigin+route,{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,'X-Firebase-AppCheck':check.token},body:JSON.stringify(data)});
+   if(!response.ok){if(response.status===401)throw err('auth');if(response.status===403)throw err('denied');if(response.status===400)throw err('invalid');throw err('offline');}
+   const value=await response.json();if(!value||typeof value!=='object')throw err('unavailable');return value;
+  }catch(e){if(ownErrors.has(e))throw e;throw err('offline');}finally{clearTimeout(timer);}
+ }
+ async function teardown(){
+  // Immediate fencing; stop future token refresh, release in-memory Firestore, delete SDK app.
+  ready=false;epoch++;provisioned=provisioning=null;const old={sdk,app,db,appCheck,auth,unsubAuth};
+  sdk=app=auth=db=appCheck=unsubAuth=null;publish();
+  try{old.unsubAuth?.()}catch(_){}
+  try{if(old.appCheck)old.sdk.check.setTokenAutoRefreshEnabled(old.appCheck,false)}catch(_){}
+  try{if(old.auth)await old.sdk.auth.signOut(old.auth)}catch(_){}
+  try{if(old.db)await old.sdk.store.terminate(old.db)}catch(_){}
+  try{if(old.app)await old.sdk.app.deleteApp(old.app)}catch(_){}
+ }
+ async function provision(s){
+  ensureSame(s);
+  if(provisioned===s.epoch)return;
+  if(provisioning?.epoch===s.epoch)return provisioning.job;
+  const job=guarded(async()=>{
+   const result=await callable('taurewildProvisionCloud',{});ensureSame(s);
+   if(result?.active!==true)throw err('denied');
+   provisioned=s.epoch;
+  }).finally(()=>{if(provisioning?.job===job)provisioning=null;});
+  provisioning={epoch:s.epoch,job};return job;
+ }
+ function decode(snapshot){
+  if(!snapshot.exists())return {revision:0,raw:null};
+  const d=snapshot.data();
+  if(d?.schema!==1||!Number.isSafeInteger(d.revision)||d.revision<1||d.revision>MAX_REV||!(d.raw===null||typeof d.raw==='string'))throw err('corrupt');
+  if(d.raw!==null){try{checkRaw(d.raw)}catch(_){throw err('corrupt')}}
+  const stamp=d.updatedAt?.toMillis?.();if(!Number.isFinite(stamp)||stamp<0)throw err('corrupt');
+  return {revision:d.revision,raw:d.raw,updatedAt:stamp};
+ }
+ async function readOne(s,n){
+  ensureSame(s);const doc=await sdk.store.getDocFromServer(slotRef(s,n));ensureSame(s);return decode(doc);
+ }
+ async function readSlot(n){return guarded(async ()=>{const id=slot(n),s=session();await provision(s);return readOne(s,id);});}
+ async function readAll(){return guarded(async ()=>{const s=session();await provision(s);const all=await Promise.all([1,2,3].map(n=>readOne(s,String(n))));ensureSame(s);return {1:all[0],2:all[1],3:all[2]};});}
+ async function commit(n,raw,expectedRevision){
+  return guarded(async()=>{
+   const id=slot(n),expected=revision(expectedRevision);
+   if(raw!==null)checkRaw(raw);
+   const s=session();await provision(s);ensureSame(s);
+   // No offline queue. A transaction reads account + exact slot before writing.
+   const version={revision:expected+1,raw},ref=slotRef(s,id);
+   await sdk.store.runTransaction(db,async tx=>{
+    ensureSame(s);
+    const account=await tx.get(accountRef(s));ensureSame(s);
+    if(!account.exists()||account.data().state!=='active')throw err('denied');
+    const prev=decode(await tx.get(ref));ensureSame(s);
+    if(prev.revision!==expected)throw err('conflict');
+    tx.set(ref,{schema:1,revision:version.revision,raw,updatedAt:sdk.store.serverTimestamp()});
+   },{maxAttempts:5});
+   ensureSame(s);
+   // A later racing writer must not raise the caller's local revision. Return only
+   // the revision we know we committed. Timestamp is optional if the read races.
+   try{const post=await readOne(s,id);if(post.revision===version.revision&&post.raw===raw)version.updatedAt=post.updatedAt;}catch(e){ensureSame(s)}
+   return version;
+  });
+ }
+ function writeSlot(n,raw,expectedRevision){
+  if(raw===null)return Promise.reject(err('invalid'));return commit(n,raw,expectedRevision);
+ }
+ function deleteSlot(n,expectedRevision){return commit(n,null,expectedRevision);}
+ function provider(id){return id==='google.com'?new sdk.auth.GoogleAuthProvider():new sdk.auth.OAuthProvider('apple.com');}
+ async function signIn(id){
+  // A popup must be initiated by an ordinary user gesture, not a later retry.
+  return guarded(async()=>{
+   verifyEnabled();if(!ready)throw err('loading');if(id==='apple.com'&&config.appleDeletionReady!==true)throw err('unsupported');if(busyAuth)throw err('loading');if(uidNow())throw err('changed');
+   busyAuth=true;
+   try{
+    await sdk.auth.signInWithPopup(auth,provider(id));blockedUid=null;publish();return status();
+   }finally{busyAuth=false;}
+  });
+ }
+ async function signOut(){return guarded(async()=>{
+  verifyEnabled();if(busyAuth)throw err('loading');busyAuth=true;
+  try{if(opening)try{await opening}catch(_){} await teardown();return status();}finally{busyAuth=false;}
+ });}
+ async function deleteAccount(options={}){
+  return guarded(async()=>{
+   if(options.confirmed!==true)throw err('confirm');const s=session();busyAuth=true;s.epoch=++epoch;provisioned=provisioning=null;
+   try{
+    const user=auth.currentUser;
+    // Apple linked credentials must be revoked, not silently bypassed by Google.
+    const apple=user.providerData?.some(p=>p.providerId==='apple.com')===true;
+    const google=user.providerData?.some(p=>p.providerId==='google.com')===true;
+    if(!apple&&!google)throw err('unsupported');
+    const p=provider(apple?'apple.com':'google.com');
+    const result=await sdk.auth.reauthenticateWithPopup(user,p);ensureSame(s);
+    // The server, not an untrusted client assertion, verifies Apple revocation.
+    // This token is held transiently during the authenticated deletion call,
+    // never placed in local storage, status, logs, saves or Firestore.
+    let appleAccessToken;
+    if(apple){
+     if(config.appleDeletionReady!==true)throw err('unsupported');
+     appleAccessToken=sdk.auth.OAuthProvider.credentialFromResult(result)?.accessToken;
+     if(typeof appleAccessToken!=='string'||!appleAccessToken||appleAccessToken.length>8192)throw err('deletion');
+    }
+    await user.getIdToken(true);ensureSame(s);
+    const response=await callable('taurewildDeleteCloudAccount',apple?{confirm:'DELETE',appleAccessToken}:{confirm:'DELETE'});
+    // Auth invalidation may reach the SDK before the successful callable reply.
+    // The server-confirmed deletion still counts. Never sign out a different UID.
+    if(response?.deleted!==true)throw err('deletion');
+    if(auth.currentUser?.uid&&auth.currentUser.uid!==s.uid)return {deleted:true,accountChanged:true};
+    // Server has confirmed Auth deletion and cloud content removal. No local
+    // save is touched here. Invalidate even if an SDK sign-out is interrupted.
+    blockedUid=s.uid;epoch++;provisioned=provisioning=null;publish();
+    await teardown();return {deleted:true};
+   }finally{busyAuth=false;}
+  });
+ }
+ const api=Object.freeze({status,subscribeAuth,prepare,signInGoogle:()=>signIn('google.com'),signInApple:()=>signIn('apple.com'),signOut,readSlot,readAll,writeSlot,deleteSlot,deleteAccount,MAX_BYTES});
+ // No SDK or App Check requests even when configured until the player
+ // explicitly opts in and UI calls prepare(). Guest startup stays offline.
+ return api;
+}
+if(typeof module==='object'&&module.exports)module.exports={createTransport,disabledReason,MAX_BYTES};
+else scope.TWCloudTransport=createTransport(scope.TWCloudFirebaseConfig||{});
+})(typeof window!=='undefined'?window:globalThis);
+
+// Account-local cloud save coordinator. No SDK or network access is initialized here.
+// Secrets, provider credentials and identity attributes are never persisted by this code.
+function createTWCloudSync9151(deps){
+ const SLOTS=[1,2,3],busy=new Set(),timers=new Map(),problems=new Map(),lastTry=new Map();
+ const delay=deps.autoDelay??120000;let epoch=0,closed=false;
+ const invalid=(message,code='validation')=>Object.assign(new Error(message),{code});
+ const slot=n=>{if(!SLOTS.includes(n))throw invalid('Choose save slot 1, 2 or 3.');return n};
+ const getStatus=()=>{try{return deps.transport.status()||{enabled:false}}catch(_){return {enabled:false}}};
+ const state=()=>{try{const d=deps.readMeta();return d&&d.v===1&&d.slots&&typeof d.slots==='object'?d:{v:1,slots:{}}}catch(_){return {v:1,slots:{}}}};
+ const validLink=l=>l&&typeof l.owner==='string'&&/^[a-f0-9]{64}$/.test(l.owner)&&Number.isSafeInteger(l.revision)&&l.revision>0&&typeof l.digest==='string'&&/^[a-f0-9]{64}$/.test(l.digest)&&typeof l.lineage==='string'&&l.lineage.length>0&&l.lineage.length<100;
+ const getLink=n=>{let l=state().slots[n];return validLink(l)?l:null};
+ function updateLink(n,link){
+  let m=state();if(link)m.slots[n]=link;else delete m.slots[n];
+  deps.writeMeta(m);
+  let after=getLink(n);
+  if(link?JSON.stringify(after)!==JSON.stringify(link):after!==null)throw invalid('Cloud link could not be saved on this device. Your expedition was kept.','storage');
+ }
+ function setProblem(n,e){problems.set(n,e?.code||'network')}
+ function clearProblem(n){problems.delete(n)}
+ function clearTimer(n){let t=timers.get(n);if(t!==undefined){deps.cancel(t);timers.delete(n)}}
+ function cancelAll(){for(const n of SLOTS)clearTimer(n);epoch++;problems.clear();lastTry.clear()}
+ let seenUid=getStatus().uid??null;const unsub=deps.transport.subscribeAuth?.(next=>{const uid=(next||getStatus()).uid??null;if(uid!==seenUid){seenUid=uid;cancelAll()}});
+ async function context(){
+  if(closed)throw invalid('Cloud synchronization is closed.','disabled');
+  const t=getStatus();if(!t.enabled||!t.authenticated||!t.uid)throw invalid('Sign in to use cloud saves.','auth');
+  const e=epoch,owner=await deps.digest(String(t.uid));const c={uid:t.uid,owner,epoch:e};check(c);return c
+ }
+ function check(c){let t=getStatus();if(closed||epoch!==c.epoch||!t.enabled||!t.authenticated||t.uid!==c.uid)throw invalid('The signed-in account changed. Nothing else was synchronized.','auth')}
+ async function local(n){
+  const v=deps.local.read(slot(n));if(v.state!=='ready')return {state:v.state,raw:v.raw??null};
+  const data=deps.validate(v.raw),lineage=deps.lineage(data);if(typeof lineage!=='string'||!lineage||lineage.length>=100)throw invalid('Open this expedition and save once before linking it.');
+  return {state:'ready',raw:v.raw,data,lineage,digest:await deps.digest(v.raw)}
+ }
+ async function remote(v){
+  if(!v||!Number.isSafeInteger(v.revision)||v.revision<0||v.raw!==null&&typeof v.raw!=='string'||v.revision===0&&v.raw!==null)throw invalid('Cloud save could not be verified.','remote');
+  if(v.raw===null)return {revision:v.revision,raw:null,updatedAt:v.updatedAt??null};
+  const data=deps.validate(v.raw),lineage=deps.lineage(data);if(!lineage)throw invalid('Cloud save has no stable expedition identity.','remote');
+  return {revision:v.revision,raw:v.raw,data,lineage,digest:await deps.digest(v.raw),updatedAt:v.updatedAt??null}
+ }
+ async function readRemote(n,c){let r=await remote(await deps.transport.readSlot(n));check(c);return r}
+ function assertTitle(){if(!deps.local.safe())throw invalid('Return to the title before changing cloud links.','busy')}
+ function assertOwner(n,c){let l=getLink(n);if(l&&l.owner!==c.owner)throw invalid('This slot is linked to a different account. Disconnect it locally before any new cloud backup.','owner');return l}
+ function verifyLocal(n,raw){if(deps.local.read(n).raw!==raw)throw invalid('The local slot changed. Review both saves before trying again.','conflict')}
+ function linked(n,c,revision,digest,lineage){check(c);updateLink(n,{owner:c.owner,revision,digest,lineage})}
+ async function locked(n,fn){slot(n);if(busy.has(n))throw invalid('This slot is already syncing. Try again shortly.','busy');busy.add(n);try{return await fn()}finally{busy.delete(n)}}
+ async function view(){
+  let c=await context();const from=await deps.transport.readAll();check(c);let result={};
+  for(const n of SLOTS){
+   const l=getLink(n);let a,b,localError=null,cloudError=null;
+   try{a=await local(n)}catch(e){a={state:'blocked',raw:null};localError=e.message}
+   try{b=await remote(from[n]??from[String(n)]??{revision:0,raw:null})}catch(e){b={revision:null,raw:null};cloudError=e.message}
+   check(c);result[n]={local:a,cloud:b,link:l&&l.owner===c.owner?l:null,otherAccount:!!l&&l.owner!==c.owner,problem:problems.get(n)||null,localError,cloudError}
+  }
+  return result
+ }
+ // Explicit opt-in only. Two different saves are never overwritten by linking.
+ async function link(n){return locked(n,async()=>{
+  assertTitle();const c=await context();assertOwner(n,c);
+  let a=await local(n);if(a.state!=='ready')throw invalid('Only a valid local save can be linked.');let b=await readRemote(n,c);verifyLocal(n,a.raw);check(c);
+  if(b.raw!==null&&b.digest!==a.digest)throw invalid('Both devices have different progress. Review the versions before choosing.','conflict');
+  if(b.raw===null){const v=await remote(await deps.transport.writeSlot(n,a.raw,b.revision));check(c);if(v.raw!==a.raw||v.revision!==b.revision+1)throw invalid('Cloud write could not be confirmed.','remote');b=v}
+  verifyLocal(n,a.raw);linked(n,c,b.revision,a.digest,a.lineage);clearProblem(n);return b
+ })}
+ // Pull into an empty slot only. Copying to another slot preserves a divergent
+ // version as a local-only adventure; it never silently links another cloud slot.
+ async function restore(n,target=n){return locked(n,async()=>{
+  assertTitle();slot(target);const c=await context();if(target===n)assertOwner(n,c);
+  const b=await readRemote(n,c);if(b.raw===null)throw invalid('No cloud adventure in this slot.');
+  if(deps.local.read(target).state!=='empty'||getLink(target))throw invalid('Choose an empty, unlinked local slot. Nothing was overwritten.','conflict');
+  check(c);assertTitle();deps.local.writeEmpty(target,b.raw);verifyLocal(target,b.raw);
+  if(target===n)linked(n,c,b.revision,b.digest,b.lineage);clearProblem(n);return b
+ })}
+ // Explicit pull of a newer cloud revision when local bytes are still exactly
+ // the previously synced checkpoint. No spare slot needed: local adapter must
+ // preserve and verify rolling recovery before replacing the saved primary.
+ async function pull(n){return locked(n,async()=>{
+  assertTitle();const c=await context(),l=assertOwner(n,c);if(!l)throw invalid('Link this slot first.','conflict');
+  const a=await local(n),b=await readRemote(n,c);
+  if(a.state!=='ready'||a.digest!==l.digest||a.lineage!==l.lineage||b.raw===null||b.lineage!==l.lineage||b.revision<=l.revision)throw invalid('The local and cloud versions need review. Nothing was overwritten.','conflict');
+  const fresh=await readRemote(n,c);if(fresh.revision!==b.revision||fresh.digest!==b.digest)throw invalid('Cloud progress changed again. Nothing was overwritten.','conflict');
+  check(c);assertTitle();verifyLocal(n,a.raw);deps.local.replace(n,a.raw,b.raw);verifyLocal(n,b.raw);linked(n,c,b.revision,b.digest,b.lineage);clearProblem(n);return b
+ })}
+ // Both copies are retained on this device before the player intentionally
+ // resolves a conflict. If all three are occupied there is no replacement.
+ async function resolve(n,keep,spare){return locked(n,async()=>{
+  assertTitle();slot(spare);if(spare===n||!['local','cloud'].includes(keep))throw invalid('Choose a spare slot and the version to keep.');
+  const c=await context();assertOwner(n,c);
+  const a=await local(n),b=await readRemote(n,c);
+  if(a.state!=='ready'||b.raw===null||a.digest===b.digest)throw invalid('No differing pair of valid saves to resolve.');
+  if(deps.local.read(spare).state!=='empty'||getLink(spare))throw invalid('An unused slot is needed to preserve the other version. Nothing was overwritten.','conflict');
+  check(c);assertTitle();verifyLocal(n,a.raw);
+  const retained=keep==='local'?b.raw:a.raw;deps.local.writeEmpty(spare,retained);verifyLocal(spare,retained);
+  if(keep==='local'){
+   check(c);verifyLocal(n,a.raw);
+   const saved=await remote(await deps.transport.writeSlot(n,a.raw,b.revision));check(c);
+   if(saved.raw!==a.raw||saved.revision!==b.revision+1)throw invalid('Cloud replacement could not be confirmed. Both local versions are kept.','remote');
+   verifyLocal(n,a.raw);linked(n,c,saved.revision,a.digest,a.lineage);
+  }else{
+   // Re-read remote before replacing local; if it has changed, leave both local copies.
+   const fresh=await readRemote(n,c);if(fresh.revision!==b.revision||fresh.digest!==b.digest)throw invalid('Cloud progress changed again. Both local versions remain.','conflict');
+   check(c);assertTitle();verifyLocal(n,a.raw);deps.local.replace(n,a.raw,b.raw);verifyLocal(n,b.raw);linked(n,c,b.revision,b.digest,b.lineage)
+  }
+  clearProblem(n);return true
+ })}
+ // Automatic upload only for a previously explicitly linked expedition.
+ async function sync(n){return locked(n,async()=>{
+  const c=await context(),l=getLink(n);if(!l||l.owner!==c.owner)return {state:'local'};
+  const a=await local(n);if(a.state!=='ready'||a.lineage!==l.lineage){clearTimer(n);return {state:'local'}}
+  check(c);verifyLocal(n,a.raw);if(a.digest===l.digest){clearProblem(n);return {state:'current'}}
+  lastTry.set(n,deps.now());
+  try{
+   const b=await remote(await deps.transport.writeSlot(n,a.raw,l.revision));check(c);
+   if(b.raw!==a.raw||b.revision!==l.revision+1)throw invalid('The cloud did not confirm this exact save.','remote');
+   // The user can keep playing while an upload is in flight. Track exactly
+   // what was acknowledged, not any later local bytes.
+   const after=deps.local.read(n),cur=getLink(n);
+   if(cur?.owner!==c.owner||cur?.revision!==l.revision||cur?.lineage!==l.lineage)return {state:'changed'};
+   if(after.state==='ready'){
+    let newer;try{newer=deps.lineage(deps.validate(after.raw))}catch(_){}
+    if(newer===l.lineage){linked(n,c,b.revision,a.digest,a.lineage);clearProblem(n);if(after.raw!==a.raw)schedule(n)}
+   }
+   return {state:'synced'}
+  }catch(e){setProblem(n,e);throw e}
+ })}
+ function schedule(n){
+  const t=getStatus();if(closed||!t.enabled||!t.authenticated||timers.has(n)||problems.get(n)==='conflict')return;
+  const l=getLink(n);if(!l)return;
+  // Never restart the timer per movement/autosave and never run at frame rate.
+  const wait=Math.max(delay,delay-(deps.now()-(lastTry.get(n)||0)));
+  timers.set(n,deps.schedule(()=>{timers.delete(n);sync(n).catch(e=>setProblem(n,e))},wait))
+ }
+ function afterSave(n,{replaced=false}={}){
+  if(!SLOTS.includes(n))return;
+  if(replaced){clearTimer(n);try{if(getLink(n))updateLink(n,null)}catch(_){setProblem(n,{code:'storage'})}return}
+  schedule(n)
+ }
+ async function disconnect(n){assertTitle();slot(n);const c=await context();assertOwner(n,c);check(c);clearTimer(n);updateLink(n,null);clearProblem(n)}
+ async function signOut(){cancelAll();await deps.transport.signOut()}
+ async function deleteAccount(confirmed){
+  if(confirmed!==true)throw invalid('Account deletion must be explicitly confirmed.');
+  assertTitle();const c=await context();cancelAll();await deps.transport.deleteAccount({confirmed:true});
+  for(const n of SLOTS){if(getLink(n)?.owner===c.owner)try{updateLink(n,null)}catch(_){}}
+ }
+ function flushOnline(){for(const n of SLOTS)schedule(n)}
+ function dispose(){closed=true;cancelAll();if(typeof unsub==='function')unsub()}
+ return {status:getStatus,view,link,restore,pull,resolve,sync,afterSave,disconnect,signOut,deleteAccount,flushOnline,dispose,problems};
+}
+if(typeof module==='object'&&module.exports)module.exports={createTWCloudSync9151};
+
+const backupLimit9151=262144;
+const backupTop9151=['layout','roster','xpCurve831','statGrowth835','trackedQuestId','companionOn','creatureNotes','trainerWins','discoveredAncients','questState','picked','profile','party','storage','lead','coins','bag','caught','bosses','p','worldTime','weather','weatherTimer','timeOfDay','solarSeconds830'];
+const backupObj9151=v=>typeof v==='object'&&v!==null&&!Array.isArray(v);
+const backupNum9151=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+const backupInt9151=(v,min,max)=>Number.isInteger(v)&&backupNum9151(v,min,max);
+const backupSize9151=s=>new TextEncoder().encode(s).length;
+function backupHash9151(s){
+ let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16).padStart(8,'0')
+}
+function cloudCheck9151(raw){
+ if(typeof raw!=='string'||!raw.length||raw.length>backupLimit9151||backupSize9151(raw)>backupLimit9151)throw Error('Save is larger than the current 256 KiB cloud limit. Your local save is unchanged.');
+ const v=JSON.parse(raw);
+ const fail=()=>{throw Error('This is not a supported Taurewild save. Open and save your original game in the current version first.')};
+ let count=0;
+ function tree(x,d=0){
+  if(++count>100000||d>24)fail();
+  if(x===null||typeof x==='boolean')return;
+  if(typeof x==='string'){if(x.length>8000||/[<>\u0000]/.test(x))fail();return}
+  if(typeof x==='number'){if(!Number.isFinite(x)||Math.abs(x)>Number.MAX_SAFE_INTEGER)fail();return}
+  if(typeof x!=='object')fail();
+  if(Array.isArray(x)){if(x.length>20000)fail();for(const a of x)tree(a,d+1);return}
+  for(const [k,a] of Object.entries(x)){if(['__proto__','prototype','constructor'].includes(k)||k.length>256||/[<>\u0000]/.test(k))fail();tree(a,d+1)}
+ }
+ tree(v);
+ if(!backupObj9151(v)||Object.keys(v).length!==backupTop9151.length||backupTop9151.some(k=>!Object.prototype.hasOwnProperty.call(v,k)))fail();
+ if(v.layout!==73||v.roster!==9||v.xpCurve831!==1||v.statGrowth835!==1||typeof v.companionOn!=='boolean'||(v.trackedQuestId!==null&&typeof v.trackedQuestId!=='string'))fail();
+ if(!backupObj9151(v.profile)||typeof v.profile.name!=='string'||!v.profile.name.length||v.profile.name.length>20||!['male','female'].includes(v.profile.gender))fail();
+ if(!backupObj9151(v.questState)||!backupObj9151(v.creatureNotes)||!backupObj9151(v.bag)||!backupObj9151(v.p))fail();
+ // Pending network trade receipts are not portable: finish the transaction and save first.
+ if(v.questState.__lanTrade8615)throw Error('Finish the pending multiplayer trade before transferring this save.');
+ if(!backupNum9151(v.p.x,-100000,100000)||!backupNum9151(v.p.y,-100000,100000)||!backupInt9151(v.coins,0,Number.MAX_SAFE_INTEGER))fail();
+ if(!backupNum9151(v.worldTime,0,Number.MAX_SAFE_INTEGER)||!backupNum9151(v.weatherTimer,-100000,Number.MAX_SAFE_INTEGER)||!backupNum9151(v.solarSeconds830,0,Number.MAX_SAFE_INTEGER)||!['Day','Evening','Night'].includes(v.timeOfDay)||typeof v.weather!=='string')fail();
+ for(const c of Object.values(v.bag))if(!backupInt9151(c,0,Number.MAX_SAFE_INTEGER))fail();
+ for(const k of ['trainerWins','discoveredAncients','picked','caught','bosses'])if(!Array.isArray(v[k])||v[k].some(x=>typeof x!=='string'))fail();
+ if(v.caught.some(ashtonOnly964)||Object.keys(v.creatureNotes).some(ashtonOnly964)||Object.keys(v.questState.__critterdex831||{}).some(ashtonOnly964))fail();
+ if(!Array.isArray(v.party)||v.party.length<1||v.party.length>6||!Array.isArray(v.storage)||!backupInt9151(v.lead,0,v.party.length-1))fail();
+ function creature(c){
+  if(!backupObj9151(c)||!playerSpecies964(c.id)||!backupInt9151(c.lv,1,1000)||!backupNum9151(c.hp,0,1000000)||!backupNum9151(c.xp,0,Number.MAX_SAFE_INTEGER)||!Array.isArray(c.pp)||c.pp.length>4||c.pp.some(x=>!backupInt9151(x,0,10000)))fail();
+  if(c.prismatic!==undefined&&typeof c.prismatic!=='boolean')fail();
+  for(const k of ['moves852','moveHistory852','pendingMoves852'])if(c[k]!==undefined&&(!Array.isArray(c[k])||c[k].some(x=>typeof x!=='string'||!Object.prototype.hasOwnProperty.call(moveDB852,x))||(k==='moves852'&&c[k].length>4)))fail();
+ }
+ for(const c of [...v.party,...v.storage])creature(c);
+ if(v.questState.__lodge904?.creature)creature(v.questState.__lodge904.creature);
+ // Protect the nested fields with highest impact on load / location restoration.
+ const q=v.questState;
+ if(!clockValid994(q.__clock994))throw Error('Open and save this expedition on the current game before linking to cloud.');
+ for(const k of ['__position8558','__verdant806','__crossroadsPosition816','__riverlandsPosition820','__healer8547','__healerReturn8547','__skyPosition8552']){
+  const a=q[k];if(a!==undefined&&a!==null&&(!backupObj9151(a)||!backupNum9151(a.x,-100000,100000)||!backupNum9151(a.y,-100000,100000)))fail();
+ }
+ if(q.__dexVariantHistory920!==undefined&&(!backupObj9151(q.__dexVariantHistory920)||Object.entries(q.__dexVariantHistory920).some(([id,n])=>!playerSpecies964(id)||!backupInt9151(n,1,3))))fail();
+ return v
+}
+
+// V9.1.51 — cloud-save foundation (launch gate off until privacy/security review).
+// The offline game stays fully playable; no sign-in SDK is loaded by the guest path.
+const cloudMetaKey9151='taurewild-cloud-link-v1';
+const cloudTransport9151=window.TWCloudTransport;
+const cloudMetaRead9151=()=>{const raw=localStorage.getItem(cloudMetaKey9151);return raw?JSON.parse(raw):{v:1,slots:{}}};
+const cloudMetaWrite9151=v=>{const raw=JSON.stringify(v);localStorage.setItem(cloudMetaKey9151,raw);if(localStorage.getItem(cloudMetaKey9151)!==raw)throw Error('Unable to store cloud link.')};
+const cloudDigest9151=async value=>{if(!window.crypto?.subtle)throw Error('Secure browser connection required.');const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')};
+const cloudOriginalCommit9151=saveCommit921;
+function cloudLocalWrite9151(n,expected,raw,empty){
+ if(mode!=='title')throw Error('Return to title before restoring anything.');
+ const snap=slotSnapshot936(n);if(snap.raw!==expected||snap.state!==(empty?'empty':'ready'))throw Error('Slot changed. Nothing was overwritten.');
+ cloudCheck9151(raw);if(!empty)cloudCheck9151(expected);
+ const key=slotKey(n);
+ // Guard against cross-tab changes, preserve the same recovery mechanism.
+ if(localStorage.getItem(key)!==expected)throw Error('Slot changed.');
+ if(!empty&&(!recoverySeed921(key,expected)||!recoveryCopies921(key).some(c=>c.raw===expected)))throw Error('Unable to preserve the previous local checkpoint. Nothing was overwritten.');
+ saveKnown921.set(key,expected);
+ cloudOriginalCommit9151(key,raw);
+ if(localStorage.getItem(key)!==raw)throw Error('Save could not be verified.');
+}
+const cloudSync9151=createTWCloudSync9151({
+ transport:cloudTransport9151,
+ readMeta:cloudMetaRead9151,writeMeta:cloudMetaWrite9151,digest:cloudDigest9151,
+ validate:cloudCheck9151,lineage:d=>{const c=d?.questState?.__clock994;return clockValid994(c)?c.id:null},
+ local:{read:slotSnapshot936,safe:()=>mode==='title'&&!cloudPage9151.hidden&&!worldHandoff8519&&!restoring8558,
+  writeEmpty:(n,raw)=>cloudLocalWrite9151(n,null,raw,true),
+  replace:(n,prior,raw)=>cloudLocalWrite9151(n,prior,raw,false)},
+ now:()=>Date.now(),schedule:(f,ms)=>setTimeout(f,ms),cancel:t=>clearTimeout(t),autoDelay:120000,
+});
+saveCommit921=function(key,raw){
+ const replacing=saveReplace921?.key===key;
+ const ok=cloudOriginalCommit9151(key,raw);
+ if(ok){try{const n=[1,2,3].find(n=>slotKey(n)===key);if(n)cloudSync9151.afterSave(n,{replaced:replacing})}catch(_){/* local save always takes priority */}}
+ return ok
+};
+window.addEventListener('online',()=>cloudSync9151.flushOnline());
+const cloudPage9151=document.createElement('section');cloudPage9151.id='titleCloud9151';cloudPage9151.className='titlePage';cloudPage9151.hidden=true;
+cloudPage9151.innerHTML='<h2>Taurewild account</h2><p id="cloudNotice9151" class="titleNote"></p><div id="cloudLocal9151" style="display:grid;gap:8px"></div><div id="cloudActions9151" style="display:grid;gap:8px"></div><p id="cloudStatus9151" class="titleNote" role="status" aria-live="polite"></p><button id="cloudBack9151">BACK</button>';
+$('titleScreen').append(cloudPage9151);
+const cloudEntry9151=document.createElement('button');cloudEntry9151.id='cloudEntry9151';cloudEntry9151.textContent='Account & cloud saves';
+$('titleOptions').insertBefore(cloudEntry9151,$('titleOptions').querySelector('.titleBack'));
+let cloudPageBusy9151=false,cloudPreview9151=null,cloudAgeEligible9151=false,cloudOptIn9151=false,cloudUiEpoch9151=0;
+function cloudText9151(text){$('cloudStatus9151').textContent=String(text||'')}
+function cloudButton9151(host,label,fn,disabled=false){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled||cloudPageBusy9151;b.onclick=fn;host.append(b);return b}
+function cloudLabel9151(data){if(!data)return 'Empty';const lv=Math.max(0,...(data.party||[]).map(x=>Number(x.lv)||0));return String(data.profile?.name||'Explorer').slice(0,20)+' · Lv '+lv}
+function cloudSpare9151(except){return [1,2,3].find(n=>n!==except&&slotSnapshot936(n).state==='empty'&&!cloudMetaReadSafe9151(n))}
+function cloudMetaReadSafe9151(n){try{return cloudMetaRead9151().slots?.[n]||null}catch(_){return null}}
+async function cloudRun9151(job,{refresh=true}={}){
+ if(cloudPageBusy9151||cloudPage9151.hidden)return;
+ const token=cloudUiEpoch9151;cloudPageBusy9151=true;cloudRender9151();cloudText9151('Working… your local saves remain available.');
+ try{
+  await job();
+  if(token!==cloudUiEpoch9151){if(cloudSync9151.status().ready)await cloudSync9151.signOut().catch(()=>{});return;}
+  cloudText9151('Done. Local saves are protected.');
+  if(refresh&&cloudSync9151.status().authenticated)cloudPreview9151=await cloudSync9151.view();
+ }catch(e){if(token===cloudUiEpoch9151)cloudText9151(e.message||'Cloud sync unavailable. Local saves were kept.')}
+ finally{cloudPageBusy9151=false;if(!cloudPage9151.hidden){cloudRender9151();tvEnsure()}}
+}
+function cloudRender9151(){
+ if(cloudPage9151.hidden)return;
+ const status=cloudSync9151.status(),host=$('cloudActions9151'),localHost=$('cloudLocal9151');
+ host.replaceChildren();localHost.replaceChildren();
+ $('cloudNotice9151').textContent=status.enabled?'Play as a guest or choose cloud backup. No cloud copy is created until you explicitly link a save. Save progress can include your character name and gameplay; sign out or disconnect sync at any time.':'Cloud accounts are not enabled in this build. Guest adventures and all three local save slots work normally. Google and Apple sign-in will be available only once security and privacy checks are complete.';
+ for(let n=1;n<=3;n++){
+  let d=slotSnapshot936(n),row=document.createElement('div');row.className='titleNote';row.style.cssText='padding:9px;background:#122e3a99;border:1px solid #668b86;text-align:left';
+  row.textContent='Slot '+n+' · '+(d.state==='ready'?cloudLabel9151(d.data):d.state==='empty'?'Empty':d.state==='recoverable'?'Local recovery available':'Local '+d.state);
+  localHost.append(row)
+ }
+ if(!status.enabled){
+  if(!tvNative&&typeof backupPage929!=='undefined')cloudButton9151(host,'Manage local save backups',()=>{titlePage('titleOptions');$('backupEntry929')?.click()});
+  return
+ }
+ if(!status.authenticated){
+  if(!cloudAgeEligible9151){
+   const p=document.createElement('p');p.className='titleNote';p.textContent='Select your age group. During the initial account trial, only adults can opt in to cloud accounts. Age is not saved or uploaded.';host.append(p);
+   for(const label of ['Under 13','13–15','16–17','18 or older'])cloudButton9151(host,label,()=>{if(label==='18 or older'){cloudAgeEligible9151=true;cloudRender9151();tvEnsure()}else{cloudText9151('Guest play is still available. Cloud accounts are not available for this age group yet.');titlePage('titleMain')}});
+  }else if(!cloudOptIn9151||!status.ready){
+   cloudButton9151(host,'Continue to account setup',()=>{cloudOptIn9151=true;cloudRun9151(()=>cloudTransport9151.prepare(),{refresh:false})});
+  }else{
+   cloudButton9151(host,'Sign in with Google',()=>cloudRun9151(()=>cloudTransport9151.signInGoogle()));
+   if(status.appleAvailable)cloudButton9151(host,'Sign in with Apple',()=>cloudRun9151(()=>cloudTransport9151.signInApple()));
+  }
+  cloudButton9151(host,'Continue as guest',()=>{if(status.ready)cloudRun9151(async()=>{await cloudSync9151.signOut();titlePage('titleMain')},{refresh:false});else titlePage('titleMain')});return
+ }
+ cloudButton9151(host,'Refresh cloud saves',()=>cloudRun9151(async()=>{},{}));
+ if(!cloudPreview9151){const t=document.createElement('p');t.textContent='Refresh to view the online copies.';t.className='titleNote';host.append(t)}
+ if(cloudPreview9151)for(let n=1;n<=3;n++){
+  const v=cloudPreview9151[n],r=document.createElement('div');r.style.cssText='display:grid;gap:6px;padding:8px;background:#132c39c9;border:1px solid #90b0a2';host.append(r);
+  const label=document.createElement('p');label.className='titleNote';label.textContent='Cloud slot '+n+' · '+(v.cloudError?'Could not verify':cloudLabel9151(v.cloud.data))+(v.link?' · linked':'')+(v.problem?' · sync needs review':'');r.append(label);
+  if(v.localError||v.cloudError){const e=document.createElement('p');e.className='titleNote';e.textContent=v.localError||v.cloudError;r.append(e);continue}
+  if(v.otherAccount){const p=document.createElement('p');p.className='titleNote';p.textContent='Linked to a different account. Sign in with the original provider to change this connection. Local play is unaffected.';r.append(p);continue}
+  const a=v.local,b=v.cloud,spare=cloudSpare9151(n),same=a.state==='ready'&&a.digest===b.digest;
+  const pendingLocal=!!v.link&&a.state==='ready'&&a.lineage===v.link.lineage&&b.raw!==null&&b.revision===v.link.revision&&b.digest===v.link.digest&&!same;
+  const remoteNewer=!!v.link&&a.state==='ready'&&a.digest===v.link.digest&&a.lineage===v.link.lineage&&b.raw!==null&&b.lineage===v.link.lineage&&b.revision>v.link.revision&&!same;
+  if(pendingLocal)cloudButton9151(r,'Sync pending local progress',()=>cloudRun9151(()=>cloudSync9151.sync(n)));
+  if(remoteNewer)cloudButton9151(r,'Update from latest cloud save',()=>{if(confirm('Restore the newer cloud checkpoint? The current local checkpoint will be kept in recovery.'))cloudRun9151(()=>cloudSync9151.pull(n))});
+  if(a.state==='ready'&&(b.raw===null||same))cloudButton9151(r,v.link?'Sync this slot':'Link this slot',()=>cloudRun9151(()=>v.link&&same?cloudSync9151.sync(n):cloudSync9151.link(n)));
+  if(a.state==='empty'&&b.raw!==null)cloudButton9151(r,'Restore cloud save into slot '+n,()=>cloudRun9151(()=>cloudSync9151.restore(n)));
+  if(a.state==='ready'&&b.raw!==null&&!same&&!pendingLocal&&!remoteNewer){
+   const warning=document.createElement('p');warning.className='titleNote';warning.textContent='Different progress. Neither copy will be overwritten automatically.';r.append(warning);
+   if(spare){
+    cloudButton9151(r,'Keep local · preserve cloud in slot '+spare,()=>{if(confirm('Copy the current cloud version into unused local slot '+spare+', then update cloud slot '+n+' from this device?'))cloudRun9151(()=>cloudSync9151.resolve(n,'local',spare))});
+    cloudButton9151(r,'Keep cloud · preserve local in slot '+spare,()=>{if(confirm('Copy this device’s version into unused local slot '+spare+', then restore cloud slot '+n+' locally?'))cloudRun9151(()=>cloudSync9151.resolve(n,'cloud',spare))});
+   }else {const p=document.createElement('p');p.className='titleNote';p.textContent='An unused slot is required to keep both copies. Nothing has been replaced.';r.append(p)}
+  }
+  if(v.link)cloudButton9151(r,'Disconnect sync for slot '+n,()=>{if(confirm('Stop auto-syncing this slot? Both your local and cloud adventures will be kept.'))cloudRun9151(()=>cloudSync9151.disconnect(n))})
+ }
+ cloudButton9151(host,'Sign out · keep local saves',()=>cloudRun9151(async()=>{await cloudSync9151.signOut();cloudPreview9151=null;cloudAgeEligible9151=false;cloudOptIn9151=false},{refresh:false}));
+ cloudButton9151(host,'Delete cloud account and online saves',()=>{
+  if(!confirm('Permanently delete your Taurewild cloud account and ALL online save slots? Local copies on this device will remain.'))return;
+  cloudRun9151(async()=>{await cloudSync9151.deleteAccount(true);cloudPreview9151=null;cloudAgeEligible9151=false;cloudOptIn9151=false},{refresh:false})
+ });
+}
+const cloudOldTitlePage9151=titlePage;
+titlePage=function(id){let result=cloudOldTitlePage9151(id);cloudPage9151.hidden=id!=='titleCloud9151';if(id!=='titleCloud9151'){cloudUiEpoch9151++;cloudPreview9151=null;if(cloudOptIn9151&&!cloudPageBusy9151&&cloudSync9151.status().ready&&!cloudSync9151.status().authenticated){cloudOptIn9151=false;cloudAgeEligible9151=false;cloudSync9151.signOut().catch(()=>{})}}return result};
+cloudEntry9151.onclick=()=>{titlePage('titleCloud9151');cloudText9151('');cloudRender9151();if(cloudSync9151.status().authenticated)cloudRun9151(async()=>{});tvEnsure()};
+$('cloudBack9151').onclick=()=>{titlePage('titleOptions');tvEnsure()};
+
+let cloudUiUid9151=null;cloudTransport9151.subscribeAuth(s=>{if(s.uid!==cloudUiUid9151){cloudUiUid9151=s.uid;cloudPreview9151=null;if(!cloudPage9151.hidden)cloudRender9151()}});
 
 })();

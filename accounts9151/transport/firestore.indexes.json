@@ -1,0 +1,1 @@
+{"indexes":[],"fieldOverrides":[{"collectionGroup":"slots","fieldPath":"raw","indexes":[]},{"collectionGroup":"slots","fieldPath":"updatedAt","indexes":[]},{"collectionGroup":"slots","fieldPath":"revision","indexes":[]},{"collectionGroup":"slots","fieldPath":"schema","indexes":[]}]}

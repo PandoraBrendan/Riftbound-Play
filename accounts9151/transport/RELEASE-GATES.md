@@ -1,0 +1,48 @@
+# Cloud save transport stage — disabled until approved setup
+
+Nothing in this folder creates a cloud project, payment arrangement, OAuth identity or deployed server. Do not enable the production switch until the owner has approved the service, cost and privacy/disclosure changes and completed the test gates below.
+
+## Local-only default and opt-in
+Browser loads `startup826/cloud-transport.js` as ordinary script (no CDN network before the player's explicit Connect opt-in). `window.TWCloudTransport` exists but is disabled without valid public configuration. Even a configured deployment must call `await TWCloudTransport.prepare()` only after an adult (18+ initial trial, age self-attestation without storing age) chooses optional online saves, after legal review; guests continue offline automatically. Show a fresh sign-in button after initialization for real OAuth user activation. Do not prompt sign-in on loading, save, battle or unrelated actions. Guest 13+ gameplay is unchanged. This client eligibility gate is not verified age assurance; legal review must decide required protections before activation.
+
+Example configuration (placeholders are not credentials):
+```js
+window.TWCloudFirebaseConfig={
+ enabled:false,
+ backendReady:false,
+ legalReady:false,
+ appleDeletionReady:false,
+ allowedOrigin:'https://YOUR-APP-ORIGIN',
+ firebase:{apiKey:'PUBLIC_WEB_API_KEY',authDomain:'YOUR_AUTH_DOMAIN',projectId:'YOUR_PROJECT_ID',appId:'YOUR_WEB_APP_ID'},
+ region:'europe-west2',appCheckSiteKey:'PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY'
+};
+```
+Do not place Apple secrets, OAuth client secrets, Admin service account keys, access tokens or user emails in public game files. Firebase public configuration is not a secret, but security is enforced by deployed rules and backend. SDK version is pinned to **13.5.1**, as listed in the official Firebase CDN modular SDK documentation; review version/CSP and self-host a verified bundle if desired before publishing. No analytics loaded. Auth is memory-only (sign-in again on reload), Firestore memory cache only; no offline promises or queued writes. SDK/App Check may internally manage authentication/attestation metadata after the player's opt-in, and provider login may receive email/profile data; the game adapter never stores or exposes those fields. Configure appropriate privacy disclosures and consent/age handling. Do not log save text, provider tokens, or UID.
+
+The default transport will reject local paths, known native WebViews, embedded UA, and origin mismatch. Android/Fire TV/iOS native sign-in is a separate later integration with an approved **system browser/native credentials bridge**, not Google OAuth inside a WebView. Apple/Google credentials must be exchanged with Firebase Auth using supported native SDK methods, not copied into gameplay JS as passwords or tokens. Do not bypass the native guard. PWA browser popup success requires actual device testing; offer full browser sign-in if unavailable, not embedded OAuth. No automatic linking of Google and Apple based on email. Use the originally chosen provider until an explicit, consented account-linking UI has been built and verified.
+
+## Contract
+`status()` -> {enabled,ready,authenticated,uid,reason}; subject identifier is in memory only. `subscribeAuth(cb)` returns unsubscribe. `prepare()` has to be user-initiated; `signInGoogle/Apple()` use real popup gesture, then report sanitized status. `signOut()` invalidates in-flight session results. `readSlot(n)` and `readAll()` return fresh server versions, not cache: missing revision 0/raw null; a deleted slot is a nonzero revision/null. `readAll()` keyed 1, 2, 3. `writeSlot(n,raw,expectedRevision)` requires JSON object string, ≤256 KiB UTF-8. `deleteSlot(n,expectedRevision)` increments revision and clears cloud payload (never physically deletes the revision guard). Caller must resolve conflicts explicitly and never silently overwrite local saves if offline/oversize/conflict. On successful CAS the returned revision is only that commit, not a later racer. Timestamp is optional if a post-read races.
+
+## Backend deployment / deletion
+Use an isolated approved Firebase project. Define only supported provider sign-in methods; restrict authorized domains and OAuth redirect URLs. Deploy owner-only rules and index exemptions; set server environment gates TAUREWILD_CLOUD_ENABLED=true and TAUREWILD_CLOUD_LEGAL_READY=true only after approval. Keep TAUREWILD_APPLE_REVOCATION_READY false until validated; configure TAUREWILD_APPLE_REVOCATION_API_KEY for the matching approved Identity Platform project with approved API restrictions and least-privilege ADC. enable App Check enforcement for Firestore and callable endpoints (the callable declarations already enforce it). Do not deploy unauthenticated or broad rules. The supplied Cloud Functions source is staged, expects service-side Admin SDK and Functions SDK installed under a reviewed pinned dependency lock, with a least-privilege service account. Region must match client config; review actual residency terms for all provider services. Managed Cloud Functions deployment requires Firebase Blaze billing; App Check/Firestore/scheduler may incur costs, so obtain explicit owner approval before linking billing or deploying anything and configure monitoring/budget alerts first. Test with local emulator before production; do not enable remote provider by default.
+
+`taurewildProvisionCloud` verifies a fresh Firebase bearer token with revocation checking and creates a server-owned active marker. All content is in three per-user documents. `taurewildDeleteCloudAccount` accepts a recently re-authenticated owner only, atomically fences marker/deletes all three save payloads, then deletes Firebase Auth identity using Admin SDK. Apple remains disabled unless `appleDeletionReady:true` is explicitly approved only after a real deletion+revocation test. The client reauthenticates via Apple and passes the fresh access token transiently to the authenticated/App-Checked deletion callable. The server invokes the official Identity Platform accounts:revokeToken REST endpoint with the user's verified Firebase token plus server-configured project API key/ADC credential; it proceeds only on successful revocation. No client boolean is trusted. No provider token is stored or logged. This staged REST path is not live-tested: verify supported project setup, service account permission, API key restrictions, App Check, fresh Apple reauth and success/error responses before enabling Apple. Disable request-body logging for deletion. A scheduled retry handles backend interruptions after fencing. Enable Firestore TTL for `taurewildUsers.expiresAt` before production. Deleted marker contains no content/profile/email, expires after 24h (TTL eventual); it prevents still-valid tokens and pre-deletion transactions resurrecting the old UID. Disclose temporary marker retention and actual backup retention. Monitor interrupted deletions; do not reopen a fenced account. Account deletion must be available in-app and via separately approved public deletion request route as required by platform policies. UI should explain what deleting cloud account does, what happens to local saves, and require an explicit irreversible confirmation. Adapter `deleteAccount({confirmed:true})` deletes cloud data only and returns confirmed success only after backend success; local slot deletion remains separate. Do not claim legal compliance solely from this source; verify store requirements and privacy policy before enabling.
+
+## Mandatory public-release preflight
+- Run Firebase Firestore emulator tests using `@firebase/rules-unit-testing`: forged UID, unauthenticated, wrong provider, missing/deleting marker, invalid slot, collection list, extra keys, non-server timestamp, malformed field types, oversize ASCII and multibyte, rev replay/skip, physical delete, exact 3-slot create/update/tombstone policy. 
+- Run actual two-browser/account tests: independent account contents, same-slot concurrent commits one conflicts, delete vs stale writer, sign out/change account during reads and writes, disconnect/reconnect without queued uploads, invalid cloud saves never replace local, all existing local slots/guest play untouched.
+- Run real Google and Apple sign-in in approved browser, popup blocked/closed, denied consent, private relay email, provider mismatch, Android/Fire TV native disabled, supported PWA and phone orientations. Verify no Firebase/recaptcha requests before explicit Connect using browser network tools. Confirm account deletion fresh reauth, Apple revocation succeeds, all three documents physically removed, Auth user removed, marker denies old token, retry after simulated function interruption, TTL expiry and actual privacy documentation.
+- Run official emulator/deployment rules compilation; this local suite tests the exact client adapter with injected mock SDK and inspects rule text, **not actual Firebase rules evaluation or provider account use**.
+
+Official references:
+- https://firebase.google.com/docs/web/learn-more
+- https://firebase.google.com/docs/firestore/manage-data/transactions
+- https://firebase.google.com/docs/firestore/security/rules-fields
+- https://firebase.google.com/docs/reference/rules/rules.String.html#toutf8
+- https://firebase.google.com/docs/auth/web/auth-state-persistence
+- https://firebase.google.com/docs/auth/web/google-signin
+- https://firebase.google.com/docs/auth/web/apple#token-revocation
+- https://docs.cloud.google.com/identity-platform/docs/reference/rest/v2/accounts/revokeToken
+- https://firebase.google.com/docs/app-check/web/recaptcha-enterprise-provider
+- https://developers.google.com/identity/protocols/oauth2/resources/best-practices
