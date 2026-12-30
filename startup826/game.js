@@ -838,13 +838,18 @@ function stopOtherTracks(active){for(const track of Object.values(musicTracks))i
 for(const track of Object.values(musicTracks)){track._ticket=0;track.muted=true;track.addEventListener('playing',()=>{if(!wantedTrack(track))stopTrack(track);else stopOtherTracks(track)})}
 function musicGain(){if(mode==='battle'&&battle?.anim?.cap8520&&!battle.anim.cap8520.waiting&&battle.anim.elapsed>=1.35)return musicVolume*.42;if(mode==='evolution')return musicVolume;if(mode==='battle'&&battle?.results825&&battle.anim?.kind==='victory')return musicVolume*.22;return musicVolume*((musicScene==='world'||musicScene.startsWith('region'))?.38:musicScene==='luna'&&mode==='lunaIntro'?.48:1)}
 function playTrack(track){if(!wantedTrack(track))return;stopOtherTracks(track);track.muted=musicVolume===0;try{track.volume=musicGain()}catch(e){}if(!track.paused||track._pending)return;let ticket=++track._ticket;track._pending=true;const reject=()=>{if(track._ticket!==ticket)return;track._pending=false;if(wantedTrack(track)){if(track===musicTracks.evolution&&evolutionScene){evolutionScene.audioFailed=true;stopTrack(track);showAudio()}else{musicStarted=false;stopOtherTracks(null);showAudio()}}};try{let attempt=track.play();if(attempt&&attempt.then)attempt.then(()=>{if(track._ticket!==ticket){if(!wantedTrack(track))stopTrack(track);return}track._pending=false;if(!wantedTrack(track))stopTrack(track);else stopOtherTracks(track)}).catch(reject);else track._pending=false}catch(e){reject()}}
-function showAudio(){$('musicToggle').textContent='Music: '+(musicOn?'on':'off');$('musicToggle').setAttribute('aria-pressed',String(musicOn));$('sound').textContent='SFX: '+(sound?'on':'off');$('sound').setAttribute('aria-pressed',String(sound));$('musicVolume').value=Math.round(musicVolume*100);$('effectsVolume').value=Math.round(effectsVolume*100);$('musicPercent').textContent=Math.round(musicVolume*100)+'%';$('effectsPercent').textContent=Math.round(effectsVolume*100)+'%';$('trackStatus').textContent=!musicOn?'♪ Music muted':!musicStarted?'♪ Click or press a key to start music':mode==='evolution'?'♪ Evolution theme':'♪ '+musicNames[musicScene]+' theme'}
+function showAudio(){$('musicToggle').textContent='Music: '+(musicOn?'on':'off');$('musicToggle').setAttribute('aria-pressed',String(musicOn));$('sound').textContent='SFX: '+(sound?'on':'off');$('sound').setAttribute('aria-pressed',String(sound));$('musicVolume').value=Math.round(musicVolume*100);$('effectsVolume').value=Math.round(effectsVolume*100);$('musicPercent').textContent=Math.round(musicVolume*100)+'%';$('effectsPercent').textContent=Math.round(effectsVolume*100)+'%';$('trackStatus').textContent=!musicOn?'♪ Music muted':!musicStarted?'♪ Music begins with your next action':mode==='evolution'?'♪ Evolution theme':'♪ '+musicNames[musicScene]+' theme'}
 function startMusic(){if(!musicOn)return;musicStarted=true;let a=activeMusic85();if(a)playTrack(a);showAudio()}
 function setMusicScene(scene){if(scene==='ashton965'&&ashtonMusicFailed965)scene='boss';if(scene==='boss'&&!granithorTrackFailed880&&battle?.w?.id==='m8'&&(battle.w.stone8535||battle.w.pgEncounter))scene='granithor880';if(scene==='world')scene=worldMusicKey();if(musicScene===scene){stopOtherTracks(musicTracks[scene]);return}musicScene=scene;let track=musicTracks[scene];stopOtherTracks(track);if(scene==='battle'||scene==='boss'||scene==='finalboss'||scene==='luna'||scene==='granithor880'||scene==='champion884'||scene==='ashton965'){try{track.currentTime=0}catch(e){}}if(musicStarted)playTrack(track);showAudio()}
 function updateMusic(dt){let active=musicOn&&musicStarted?activeMusic85():null;stopOtherTracks(active);if(active){active.muted=musicVolume===0;let target=musicGain();try{if(Math.abs(active.volume-target)>.001)active.volume=target}catch(e){}if(active.paused&&!active.ended)playTrack(active)}}
 $('musicToggle').onclick=()=>{musicOn=!musicOn;if(musicOn)startMusic();else stopOtherTracks(null);showAudio();saveAudio()};
 $('musicVolume').oninput=e=>{musicVolume=Number(e.target.value)/100;showAudio();saveAudio()};$('effectsVolume').oninput=e=>{effectsVolume=Number(e.target.value)/100;showAudio();saveAudio()};
-root.addEventListener('pointerdown',e=>{if(e.target.id!=='musicToggle'&&!musicStarted)startMusic()});window.addEventListener('keydown',e=>{if(!musicStarted&&e.target.tagName!=='INPUT')startMusic()});showAudio();
+function normalMusicGesture9150(e){
+ if(!e.isTrusted||!musicOn||musicVolume<=0||musicStarted||!activeMusic85()||e.target?.closest?.('#musicToggle,#titleMusicMute')||e.type==='keydown'&&['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return;
+ startMusic();
+}
+for(const type of ['pointerdown','pointerup','touchend','click'])root.addEventListener(type,normalMusicGesture9150,{capture:true,passive:true});
+window.addEventListener('keydown',normalMusicGesture9150,true);showAudio();
 function unlock(){if(!sound)return;try{if(!audio){let A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A()}if(audio&&audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){}}
 function tone(f,to,dur,vol=.045,type='sine',delay=0){if(!sound||!audio||audio.state!=='running'||effectsVolume<=0)return;vol*=effectsVolume;try{let t=audio.currentTime+delay,o=audio.createOscillator(),a=audio.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+dur);a.gain.setValueAtTime(.001,t);a.gain.exponentialRampToValueAtTime(vol,t+.012);a.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(a);a.connect(audio.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
 function evolutionSound(){unlock();[261.63,329.63,392,523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,f*1.025,.31,.045,'sine',i*.215));tone(110,660,1.42,.033,'triangle',.18);[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,f,1.05,.045,'sine',1.80+i*.085));tone(1046.5,1567.98,.65,.027,'sine',2.1)}
@@ -1450,7 +1455,7 @@ function drawTitle(t){
 }
 function titlePage(id){cinematicTitle.classList.toggle('cinematicMain',id==='titleMain');if(id!=='titleMain')finishTitleIntro();for(let a of ['titleMain','titleSelect','titleOptions','titleCreditPage','titleSlots','storyIntro810','welcome923'])$(a).hidden=a!==id;syncTitle()}
 function syncTitle(){ $('titleContinue').disabled=![1,2,3].some(n=>['ready','recoverable'].includes(slotSnapshot936(n).state))&&!loaded;$('titleContinue').classList.toggle('primary',!$('titleContinue').disabled);$('titleNew').classList.toggle('primary',$('titleContinue').disabled);const summaries936=[1,2,3].map(slotSnapshot936),unreadable936=summaries936.filter(d=>d.state==='damaged').length,recoverable921=summaries936.filter(d=>d.state==='recoverable').length;
- $('saveHint').textContent=summaries936.some(d=>d.state==='unavailable')?'Save storage unavailable — please retry':summaries936.filter(d=>d.state!=='empty').length+' / 3 save slots used'+(unreadable936?' · '+unreadable936+' unreadable':'')+(recoverable921?' · '+recoverable921+' recoverable':'');$('titleAudio').textContent=!musicOn?'♪ Music muted':musicStarted?'♪ Soundtrack enabled':'♪ Enable soundtrack';$('titleMusicVol').value=Math.round(musicVolume*100);$('titleSfxVol').value=Math.round(effectsVolume*100);$('titleMusicMute').textContent='Music: '+(musicOn?'on':'off');$('titleSfxMute').textContent='SFX: '+(sound?'on':'off');$('maleChoice').setAttribute('aria-pressed',String(selectedGender==='male'));$('femaleChoice').setAttribute('aria-pressed',String(selectedGender==='female'));}
+ $('saveHint').textContent=summaries936.some(d=>d.state==='unavailable')?'Save storage unavailable — please retry':summaries936.filter(d=>d.state!=='empty').length+' / 3 save slots used'+(unreadable936?' · '+unreadable936+' unreadable':'')+(recoverable921?' · '+recoverable921+' recoverable':'');$('titleMusicVol').value=Math.round(musicVolume*100);$('titleSfxVol').value=Math.round(effectsVolume*100);$('titleMusicMute').textContent='Music: '+(musicOn?'on':'off');$('titleSfxMute').textContent='SFX: '+(sound?'on':'off');$('maleChoice').setAttribute('aria-pressed',String(selectedGender==='male'));$('femaleChoice').setAttribute('aria-pressed',String(selectedGender==='female'));}
 function beginWorld(){ignoredEncounter=null;escapeAnchor9134=null;encounterGrace=.5;if(blocked(p.x,p.y)){let ox=p.x,oy=p.y,isl=islandOf(ox,oy),found=null;outer:for(let r=.5;r<=8;r+=.5)for(let i=0;i<24;i++){let x=ox+r*Math.cos(i*Math.PI/12),y=oy+r*Math.sin(i*Math.PI/12);if(islandOf(x,y)===isl&&!blocked(x,y)){found={x,y};break outer}}Object.assign(p,found||{x:24,y:21});Object.assign(pet,{x:p.x-.5,y:p.y+.5});Object.assign(cam,{x:p.x,y:p.y})}mode='world';modal='';battle=null;keys.clear();touch=[0,0];$('overlay').hidden=true;$('titleScreen').hidden=true;showBattle(false);setMusicScene('world');startMusic();update();drawMap(mg,180,145);cv.focus()}
 function resetGame(){dungeonActive91=null;storage=[];trackedQuestId=null;companionOn=true;creatureNotes={};companionFx=null;evolutionQueue.length=0;evolutionScene=null;footprints.length=0;stepDistance=0;profile={gender:selectedGender,name:$('playerName').value.trim().slice(0,20)||'Explorer'};party=[create('0-0',5)];lead=0;companionOn=false;coins=100;bag={basic:0,great:0,ancient:0,potion:2,revive:0,charm:0,lure:0,treat:0};caught=new Set();bosses=new Set();trainerWins=new Set();questState={__begin810:{stage:'unbonded',starter:null,rival:null,result:null,beyond811:{step:'intro',fresh:true}}};picked=new Set();discoveredAncients=new Set();Object.assign(p,{x:24,y:21,phase:0,face:1});Object.assign(pet,{x:23.5,y:21.5,face:1,phase:0});Object.assign(cam,{x:24,y:21});playerDir=0;worldTime=0;questState.__clock994=clockCreate994(clockChosen994());clockLast994=null;clockLastData994=null;clockMinute994=-1;clockUi994=-1;clockCheckpoint994=0;clockSolar994();weather='Clear';weatherTimer=0;wild.forEach(o=>{o.removed=false;o.respawn=0;if(!o.myth){o.index=(o.index+(timeOfDay==='Night'?2:0))%o.pool.length;assignEncounter(o)}o.x=o.tx=o.hx;o.y=o.ty=o.hy;o.wait=0});loaded=save(true);if(!loaded){mode='title';titlePage('titleSelect');setMusicScene('title');$('newWarning').textContent=saveProblem921.get(saveKey)||'The new expedition could not be saved. Free storage and try again. Your previous slot has been kept.';return}say('Welcome to Tidewake, '+profile.name+'! Visit Alison at the Village Hall to choose your first companion.');beginWorld()}
 function configureNew(){startMusic();selectedGender='male';$('playerName').value='';clockStartSelect994();const status936=slotSnapshot936(activeSlot).state;
@@ -1460,7 +1465,7 @@ function configureNew(){startMusic();selectedGender='male';$('playerName').value
  if(['damaged','recoverable'].includes(selected936.state)&&!window.confirm('Slot '+activeSlot+' contains an unreadable save. Permanently replace only this slot? Choose Cancel to keep it.'))return;
  if(selected936.state==='ready'&&!window.confirm('Replace only save slot '+activeSlot+'?'))return;
  welcomeBegin923(selected936.raw)
- };$('titleContinue').onclick=()=>showSlots(false);$('titleNew').onclick=()=>showSlots(true);$('titleSettings').onclick=()=>{startMusic();titlePage('titleOptions')};$('titleCredits').onclick=()=>{startMusic();titlePage('titleCreditPage')};document.querySelectorAll('.titleBack').forEach(b=>b.onclick=()=>titlePage('titleMain'));$('titleAudio').onclick=()=>{musicOn=true;startMusic();saveAudio();syncTitle()};$('titleMusicVol').oninput=e=>{musicVolume=+e.target.value/100;showAudio();saveAudio()};$('titleSfxVol').oninput=e=>{effectsVolume=+e.target.value/100;showAudio();saveAudio()};$('titleMusicMute').onclick=()=>{musicOn=!musicOn;if(musicOn)startMusic();else stopOtherTracks(null);showAudio();saveAudio();syncTitle()};$('titleSfxMute').onclick=()=>{sound=!sound;showAudio();saveAudio();syncTitle()};$('toTitle').onclick=()=>{if(mode!=='world'||modal){say('Close the menu or finish the encounter before returning to title.');return}if(!save(true)){say(saveProblem921.get(saveKey)||'Cannot save in this browser.');if(!window.confirm((saveProblem921.get(saveKey)||'Browser storage unavailable.')+' Return to title without saving this session’s unsaved changes?'))return}loaded=true;mode='title';keys.clear();touch=[0,0];$('titleScreen').hidden=false;titlePage('titleMain');setMusicScene('title');startMusic()};
+ };$('titleContinue').onclick=()=>showSlots(false);$('titleNew').onclick=()=>showSlots(true);$('titleSettings').onclick=()=>{startMusic();titlePage('titleOptions')};$('titleCredits').onclick=()=>{startMusic();titlePage('titleCreditPage')};document.querySelectorAll('.titleBack').forEach(b=>b.onclick=()=>titlePage('titleMain'));$('titleMusicVol').oninput=e=>{musicVolume=+e.target.value/100;showAudio();saveAudio()};$('titleSfxVol').oninput=e=>{effectsVolume=+e.target.value/100;showAudio();saveAudio()};$('titleMusicMute').onclick=()=>{musicOn=!musicOn;if(musicOn)startMusic();else stopOtherTracks(null);showAudio();saveAudio();syncTitle()};$('titleSfxMute').onclick=()=>{sound=!sound;showAudio();saveAudio();syncTitle()};$('toTitle').onclick=()=>{if(mode!=='world'||modal){say('Close the menu or finish the encounter before returning to title.');return}if(!save(true)){say(saveProblem921.get(saveKey)||'Cannot save in this browser.');if(!window.confirm((saveProblem921.get(saveKey)||'Browser storage unavailable.')+' Return to title without saving this session’s unsaved changes?'))return}loaded=true;mode='title';keys.clear();touch=[0,0];$('titleScreen').hidden=false;titlePage('titleMain');setMusicScene('title');startMusic()};
 creatureAtlas.addEventListener('load',()=>{Array.from($('starterPreviews').children).forEach((c,i)=>{let q=c.getContext('2d');q.clearRect(0,0,c.width,c.height);monster(q,['0-0','1-0','2-0'][i],48,72,.45,1,0)})});
 for(let id of ['0-0','1-0','2-0']){let c=document.createElement('canvas');c.width=96;c.height=78;c.style.cssText='width:64px;height:52px;image-rendering:pixelated;cursor:pointer';monster(c.getContext('2d'),id,48,72,.45,1,0);c.onclick=()=>{$('starterChoice').value=id};$('starterPreviews').append(c)}
 const slotPage=document.createElement('div');slotPage.id='titleSlots';slotPage.className='titlePage';slotPage.hidden=true;slotPage.innerHTML='<h2 id="slotHeading">Choose a save slot</h2><p>Three independent expeditions · Separate Tidewake test saves · Previous editions unaffected.</p><div id="slotCards" style="display:grid;gap:9px"></div><button id="slotBack">Back</button>';$('titleScreen').append(slotPage);$('slotBack').onclick=()=>titlePage('titleMain');
@@ -2966,8 +2971,7 @@ devVideo989.style.cssText='position:absolute;inset:0;width:100%;height:100%;obje
 devSplash820.append(devVideo989);
 const devControlStyle989='position:absolute;z-index:2;padding:9px 14px;color:#f5e5bd;background:#101722db;border:1px solid #c5aa66;border-radius:7px;font:600 clamp(12px,1.4vw,16px) system-ui,sans-serif;touch-action:manipulation;';
 const devSkip820=document.createElement('button');devSkip820.type='button';devSkip820.textContent='Skip intro';devSkip820.style.cssText=devControlStyle989+'right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));';
-const devSound989=document.createElement('button');devSound989.type='button';devSound989.textContent='Tap for sound';devSound989.style.cssText=devControlStyle989+'right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));';devSound989.hidden=true;
-devSplash820.append(devSkip820,devSound989);document.body.append(devSplash820);
+devSplash820.append(devSkip820);document.body.append(devSplash820);
 let devActive820=true,devStarted826=false,devSuspended820=false,devPlayTicket989=0,devVideoStarted989=false,devHardTimer989=0,devStallTimer989=0,devDeadline989=0,devMutedRetry989=false,devFinishReason989='';
 // iOS installed web apps occasionally suppress HTML video autoplay entirely.
 const devApple990=!tvNative&&(/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
@@ -2986,11 +2990,14 @@ tvAction=function(a){
 };
 const devBaseElements820=tvElements;tvElements=()=>window.TWLang9128?.isOpen()?devBaseElements820():(boot826.stage!=='ready'||devActive820?[]:devBaseElements820());
 function devClearProgress990(){clearTimeout(devProgressTimer990);devProgressTimer990=0}
+let devFrameAudioTicket9150=0;
 function devFrameAudio990(){
- if(!devFrameSound990||devFrameMuted990||!sound||effectsVolume<=0||devSuspended820||document.hidden||!devFrameReady990)return;
- try{devFrameSound990.currentTime=Math.min(5.95,devFrameTime990/1000);devFrameSound990.volume=Math.max(0,Math.min(1,effectsVolume));let p=devFrameSound990.play();if(p&&p.catch)p.catch(()=>{if(devActive820&&devFrames990){devFrameMuted990=true;devSoundLabel989()}})}catch(_){}
+ if(!devFrameSound990||devFrameMuted990||!devIntroAllowed9150()||devSuspended820||document.hidden||!devFrameReady990)return;
+ const ticket=++devFrameAudioTicket9150;
+ const denied=()=>{if(devActive820&&devFrames990&&ticket===devFrameAudioTicket9150)devFrameMuted990=true};
+ try{devFrameSound990.currentTime=Math.min(5.95,devFrameTime990/1000);devFrameSound990.volume=devIntroGain9150();const p=devFrameSound990.play();if(p&&p.catch)p.catch(denied)}catch(_){denied()}
 }
-function devFramePause990(){cancelAnimationFrame(devFrameRequest990);devFrameRequest990=0;devFrameLast990=0;try{devFrameSound990?.pause()}catch(_){}}
+function devFramePause990(){++devFrameAudioTicket9150;cancelAnimationFrame(devFrameRequest990);devFrameRequest990=0;devFrameLast990=0;try{devFrameSound990?.pause()}catch(_){}}
 function devFrameTick990(t){
  if(!devActive820||!devFrames990||!devFrameReady990||devSuspended820||document.hidden){devFrameLast990=0;devFrameRequest990=0;return}
  if(devFrameLast990)devFrameTime990+=Math.min(t-devFrameLast990,150);devFrameLast990=t;
@@ -3005,7 +3012,7 @@ function devFrameResume990(){
 }
 function devStartFrames990(reason){
  if(!devActive820||devFrames990)return;
- devFrames990=true;devFrameMuted990=devVideo989.muted;devClearProgress990();devClearStall989();++devPlayTicket989;
+ devFrames990=true;devFrameMuted990=!devIntroAllowed9150();devClearProgress990();devClearStall989();++devPlayTicket989;
  try{devVideo989.pause();devVideo989.removeAttribute('src');devVideo989.load()}catch(_){}
  devVideo989.style.display='none';devFallback989.style.visibility='visible';
  devFrameCanvas990=document.createElement('canvas');devFrameCanvas990.width=480;devFrameCanvas990.height=270;
@@ -3018,32 +3025,35 @@ function devStartFrames990(reason){
  const loads=[1,2,3].map(i=>new Promise((resolve,reject)=>{let img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src='intro9145/frames-'+i+'.jpg';devFrameImages990.push(img)}));
  Promise.all(loads).then(()=>{
   if(!devActive820||!devFrames990)return;clearTimeout(devFrameLoadTimer990);
-  devFrameReady990=true;devFrameCanvas990.style.display='block';devFallback989.style.visibility='hidden';devSoundLabel989();devFrameResume990()
+  devFrameReady990=true;devFrameCanvas990.style.display='block';devFallback989.style.visibility='hidden';devFrameResume990()
  }).catch(()=>{if(devActive820)devFinish820('frame assets unavailable')});
- devSoundLabel989()
 }
 function devUnavailable990(reason){if(devApple990&&!devFrames990)devStartFrames990(reason);else if(!devFrames990)devFinish820(reason)}
 function devClearStall989(){if(devStallTimer989){clearTimeout(devStallTimer989);devStallTimer989=0}}
 function devWatch989(){if(devStallTimer989||devSuspended820||document.hidden||!devActive820)return;devStallTimer989=setTimeout(()=>{devStallTimer989=0;if(devActive820&&!document.hidden&&!devSuspended820)devUnavailable990('video stalled')},devVideoStarted989?2800:4000)}
-function devSoundLabel989(){
- const allowed=!!sound&&effectsVolume>0&&(!devReduced820||devMotionOverride990);
- devSound989.hidden=!allowed;
- const muted=devFrames990?devFrameMuted990:devVideo989.muted;
- devSound989.textContent=muted?'Tap for sound':'Mute intro';
- devSound989.setAttribute('aria-pressed',String(!muted));
+// Audible playback is attempted first whenever both saved audio controls permit it.
+// If browser policy blocks it, continue silently and resume on a normal gesture.
+function devIntroAllowed9150(){return !!musicOn&&!!sound&&musicVolume>0&&effectsVolume>0&&(!devReduced820||devMotionOverride990);}
+function devIntroGain9150(){return Math.max(0,Math.min(1,musicVolume,effectsVolume));}
+function devVideoMute9150(muted){devVideo989.defaultMuted=muted;if(muted)devVideo989.setAttribute('muted','');else devVideo989.removeAttribute('muted');devVideo989.muted=muted;}
+function devIntroGesture9150(e){
+ if(e&&!e.isTrusted||e?.target===devSkip820||!devActive820||!devStarted826||devSuspended820||document.hidden||!devIntroAllowed9150())return;
+ if(devFrames990){if(devFrameMuted990){devFrameMuted990=false;devFrameAudio990()}return;}
+ if(devVideo989.muted){devMutedRetry989=false;devVideoMute9150(false);devPlay820()}
 }
+for(const type of ['pointerup','touchend','click'])devSplash820.addEventListener(type,devIntroGesture9150,{capture:true,passive:true});
 function devPlay820(){
  if(!devActive820||!devStarted826||devSuspended820||document.hidden||(devReduced820&&!devMotionOverride990))return;
  if(devFrames990){devFrameResume990();return}
  if(Date.now()>=devDeadline989){devFinish820('intro deadline');return}
- if(!sound||effectsVolume<=0)devVideo989.muted=true;
- try{devVideo989.volume=Math.max(0,Math.min(1,effectsVolume))}catch(_){}
- devSoundLabel989();if(!devVideoStarted989||devVideo989.paused||devVideo989.readyState<3)devWatch989();
+ if(!devIntroAllowed9150())devVideoMute9150(true);
+ try{devVideo989.volume=devIntroGain9150()}catch(_){}
+ if(!devVideoStarted989||devVideo989.paused||devVideo989.readyState<3)devWatch989();
  const ticket=++devPlayTicket989;
  const failed=err=>{
   if(!devActive820||ticket!==devPlayTicket989||devSuspended820||document.hidden)return;
   // Safari/Chromium may reject audible autoplay but allow muted playback.
-  if(!devVideo989.muted&&!devMutedRetry989){devMutedRetry989=true;devVideo989.muted=true;devSoundLabel989();devPlay820();return}
+  if(!devVideo989.muted&&!devMutedRetry989){devMutedRetry989=true;devVideoMute9150(true);devPlay820();return}
   devUnavailable990('video unavailable')
  };
  try{const attempt=devVideo989.play();if(attempt&&typeof attempt.catch==='function')attempt.catch(failed)}catch(e){failed(e)}
@@ -3056,22 +3066,15 @@ function devVisibility820(){if(document.hidden)devPause820();else devPlay820()}
 document.addEventListener('visibilitychange',devVisibility820);
 function devKey820(e){
  if(!devActive820||!devStarted826||window.TWLang9128?.isOpen())return;
- if(e.key==='Tab')return; // accessible keyboard traversal of Skip/Sound
+ if(e.key==='Tab')return; // accessible keyboard traversal of Skip
  const k=e.key.toLowerCase();
- if((k==='enter'||k===' ')&&(e.target===devSound989||e.target===devSkip820))return; // native button activation
+ if((k==='enter'||k===' ')&&e.target===devSkip820)return; // native button activation
+ if(!e.repeat&&!['enter',' ','escape','backspace','z','x','gamepada'].includes(k))devIntroGesture9150(e);
  e.preventDefault();e.stopImmediatePropagation();
  if(!e.repeat&&['enter',' ','escape','backspace','z','x','gamepada'].includes(k))devFinish820('keyboard skip')
 }
 window.addEventListener('keydown',devKey820,true);
 devSkip820.onclick=e=>{e.stopPropagation();devFinish820('touch skip')};
-devSound989.onclick=e=>{
- e.stopPropagation();
- if(!devActive820||!sound||effectsVolume<=0)return;
- if(devFrames990){devFrameMuted990=!devFrameMuted990;if(devFrameMuted990){try{devFrameSound990?.pause()}catch(_){}}else {devFrameAudio990()}devSoundLabel989();return}
- devVideo989.muted=!devVideo989.muted;devMutedRetry989=false;
- try{devVideo989.volume=Math.max(0,Math.min(1,effectsVolume))}catch(_){}
- devSoundLabel989();devPlay820()
-};
 devVideo989.addEventListener('playing',()=>{if(!devActive820||devFrames990)return;devVideoStarted989=true;devClearStall989();devVideo989.style.opacity='1';devFallback989.style.visibility='hidden';
  if(devApple990){devClearProgress990();devProgress990=devVideo989.currentTime;devProgressTimer990=setTimeout(()=>{if(devActive820&&!devFrames990&&!document.hidden&&!devSuspended820&&devVideo989.currentTime<devProgress990+.1)devStartFrames990('no decoded video progress')},1400)}
 });
@@ -3088,14 +3091,11 @@ function devStart989(){
   return
  }
  devHardTimer989=setTimeout(()=>devFinish820('intro deadline'),11500);
- // Native WebView can autoplay with audio. A browser with a prior user
- // gesture may too; otherwise begin muted and offer one deliberate sound
- // tap. Audible permission rejection retries once muted.
- devVideo989.muted=!sound||effectsVolume<=0||(!tvNative&&!navigator.userActivation?.hasBeenActive);
+ // Try audible startup first; media policy rejection falls back to muted visuals.
+ devMutedRetry989=false;devVideoMute9150(!devIntroAllowed9150());
  if(devStandalone990){devStartFrames990('installed iOS app');return}
- devSoundLabel989();
  // Visible inline element and baseline 720p30 for Safari, original native and desktop video retained.
- if(devApple990){devVideo989.defaultMuted=true;devVideo989.setAttribute('muted','');devVideo989.autoplay=true;devVideo989.poster='intro9145/poster.jpg';devVideo989.style.opacity='1';devVideo989.src='intro9145/coin-mobile.mp4'}
+ if(devApple990){devVideo989.autoplay=true;devVideo989.poster='intro9145/poster.jpg';devVideo989.style.opacity='1';devVideo989.src='intro9145/coin-mobile.mp4'}
  else devVideo989.src='intro9145/coin-intro.mp4';
  try{devVideo989.load()}catch(_){}
  devPlay820()
@@ -3150,7 +3150,7 @@ function rlSpawn820(){if(rlWild820.length)return;for(let z of rlZones820){let ba
 function rlImage820(k){return rlImages820[k];}
 function rlDraw820(q,k,x,y,w,h){let im=rlImage820(k);if(im?.complete&&im.naturalWidth){q.drawImage(im,x,y,w,h);return true;}return false;}
 function rlWater820(q,x,y,f){let im=rlImages820['water823_'+((f-1)%6)];if(im?.naturalWidth)q.drawImage(im,(x%2)*FX94,(y%2)*FY94,FX94,FY94,(x-.5)*FX94,(y-.5)*FY94,FX94,FY94);}
-function rlGroundBuild820(){let c=document.createElement('canvas');c.width=rlW820*FX94;c.height=rlH820*FY94;let q=c.getContext('2d');q.imageSmoothingEnabled=false;rlDraw820(q,'ground822',0,0,c.width,c.height);rlDraw820(q,'lodgePath904',45*FX94,11*FY94,17*FX94,14*FY94);for(const [a,b] of rlData820.stairs){let x=a*FX94,y=b*FY94;q.save();for(const [i,[lo,hi]] of [[26,32],[42,48],[58,64],[72,79],[87,94],[103,110]].entries()){q.fillStyle='rgba(37,29,47,.20)';q.fillRect(x+32,y+lo,80,hi-lo+1);q.fillStyle='rgba(238,223,193,.20)';q.fillRect(x+35,y+lo-2,74,1);let j=x+48+(i*17)%42;q.fillStyle='rgba(48,39,54,.24)';q.fillRect(j,y+lo+1,1,hi-lo-1);q.fillStyle='rgba(224,212,185,.12)';q.fillRect(j+1,y+lo+1,1,hi-lo-1);}q.fillStyle='rgba(36,31,47,.24)';q.fillRect(x+32,y+15,3,96);q.fillRect(x+109,y+15,3,96);q.restore();}return c;}
+function rlGroundBuild820(){let c=document.createElement('canvas');c.width=rlW820*FX94;c.height=rlH820*FY94;let q=c.getContext('2d');q.imageSmoothingEnabled=false;rlDraw820(q,'ground822',0,0,c.width,c.height);return c;}
 function rlWaterDecor821(q,l,r,u,v){for(let [x,y,k] of rlData820.waterDecor821){if(x*FX94<l||x*FX94>r||y*FY94<u||y*FY94>v)continue;if(!riverLilies903(q,x,y,k))rlDraw820(q,k,(x-.5)*FX94,(y-.5)*FY94,FX94,FY94);}}
 function rlLoad820(){if(rlLoading820)return rlLoading820;rlLoading820=(async()=>{let entries=Object.entries(rlData820.assets);for(let i=0;i<entries.length;i+=10)await Promise.all(entries.slice(i,i+10).map(([k,path])=>new Promise((res,rej)=>{let im=new Image();rlImages820[k]=im;im.onload=res;im.onerror=()=>rej(Error(path));im.src=path;})));rlGround820=rlGroundBuild820();rlReady820=true;lastPaint=-Infinity;})().catch(e=>{rlLoading820=null;throw e;});return rlLoading820;}
 function rlEnter820(x=1,y=28,persist=true){if(!rlAllowed820())return false;vfSwitch806('riverlands',x+rlO820,y+rlO820,false);rlSpawn820();wild.splice(0,wild.length,...rlWild820);services.splice(0,services.length,...rlServices820);rlState820().arrived=true;setMusicScene('world');if(persist)save(true);update();drawMap(mg,180,145);say('Riverlands · Follow the river to Willowbank Fishing Camp.');rlLoad820().catch(()=>say('Riverlands artwork failed to load. Use the western exit to return.'));return true;}
@@ -3209,9 +3209,9 @@ questNavTarget=()=>{if(!rlAllowed820()||rbFloor813||tiActive809()||dungeonActive
 // Bridge rendering separates deck and foreground rails. Collision is only the central lane.
 function rlBridgeDraw820(q,b,foreground=false){let [a,c,d,e,axis]=b,n=d-a+1;rlDraw820(q,`bridge847_${n}_${foreground?'front':'base'}`,(a-.5)*FX94,(c-1)*FY94,n*FX94,2*FY94);}
 function rlStairsDraw820(q){/* elevation faces and aligned staircase are baked into the terrain cache, not drawn over the player */}
-function rlProp820(q,o){if(o.asset==='stall'&&Math.abs(o.x-41)<.01&&Math.abs(o.y-20)<.01&&questServiceDraw8512(q,'Merchant_Supply_Stand',o.x*FX94,(o.y+.35)*FY94,96))return;let w=o.w*FX94,h=o.h*FY94;if(q===g&&riverVariant903(q,o))return;rlDraw820(q,o.asset,o.x*FX94-w/2,(o.y+.35)*FY94-h,w,h);}
-function rlFog820(t,x0,y0,w,h){let [cx,cy]=project(cam.x,cam.y),left=W/2+(x0*FX94-cx)*Z,right=W/2+((x0+w)*FX94-cx)*Z,top=H*.55+(y0*FY94-cy)*Z,bottom=H*.55+((y0+h)*FY94-cy)*Z;let thick=(rlActive820()?240:140)*Z;g.save();g.imageSmoothingEnabled=true;let rgb=timeOfDay==='Night'?'85,111,133':'174,200,207';function band(a,b,vertical,reverse){let start=reverse?b:a,end=reverse?a:b;if(end===start)return;let gr=vertical?g.createLinearGradient(start,0,end,0):g.createLinearGradient(0,start,0,end);gr.addColorStop(0,`rgba(${rgb},.78)`);gr.addColorStop(.52,`rgba(${rgb},.40)`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;if(vertical)g.fillRect(Math.max(0,Math.min(a,b)),0,Math.abs(b-a),H);else g.fillRect(0,Math.max(0,Math.min(a,b)),W,Math.abs(b-a));}if(true){function edge(x1,y1,x2,y2,x,y,w,h){if(w<=0||h<=0)return;let gr=g.createLinearGradient(x1,y1,x2,y2);gr.addColorStop(0,`rgba(${rgb},.96)`);gr.addColorStop(.45,`rgba(${rgb},.48)`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;g.fillRect(x,y,w,h);}if(left+thick>0)edge(left,0,left+thick,0,0,0,Math.min(W,left+thick),H);if(right-thick<W)edge(right,0,right-thick,0,Math.max(0,right-thick),0,W-Math.max(0,right-thick),H);if(top+thick>0)edge(0,top,0,top+thick,0,0,W,Math.min(H,top+thick));if(bottom-thick<H)edge(0,bottom,0,bottom-thick,0,Math.max(0,bottom-thick),W,H-Math.max(0,bottom-thick));}else{if(left+thick>0)band(0,Math.min(W,left+thick),true,false);if(right-thick<W)band(Math.max(0,right-thick),W,true,true);if(top+thick>0)band(0,Math.min(H,top+thick),false,false);if(bottom-thick<H)band(Math.max(0,bottom-thick),H,false,true);}let im=tideFog805.wisp_b;if(im?.naturalWidth){g.globalAlpha=.32;for(let i=0;i<4;i++){let drift=Math.sin(t*.13+i*1.8)*35;if(top+thick>0)g.drawImage(im,i*W/3-100+drift,Math.min(top+8,H*.2)-60,330,110);if(bottom-thick<H)g.drawImage(im,i*W/3-100+drift,Math.max(bottom-70,H*.72),330,110);if(left+thick>0)g.drawImage(im,left-130+drift,i*H/3-50,230,120);if(right-thick<W)g.drawImage(im,right-100+drift,i*H/3-50,230,120);}}g.restore();}
-function rlRender820(t,moving){nameplates=[];g.fillStyle='#315b66';g.fillRect(0,0,W,H);if(!rlReady820){g.fillStyle='#e4f3d7';g.font='bold 18px system-ui';g.textAlign='center';g.fillText('Loading Riverlands…',W/2,H/2);return;}let [cx,cy]=project(cam.x-rlO820,cam.y-rlO820),l=cx-W/Z/2-180,r=cx+W/Z/2+180,u=cy-H*.55/Z-180,v=cy+H*.45/Z+180;g.save();g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let f=1+Math.floor(t*1000/140)%6;for(let by=Math.floor(u/FY94)-1;by<=Math.ceil(v/FY94)+1;by++)for(let bx=Math.floor(l/FX94)-1;bx<=Math.ceil(r/FX94)+1;bx++)if(bx<0||by<0||bx>=rlW820||by>=rlH820)rlDraw820(g,'deepgrass',(bx-.5)*FX94,(by-.5)*FY94,FX94,FY94);riverWater919(g,l,r,u,v,f,t);visibleRaster919(g,rlGround820,-FX94/2,-FY94/2,rlGround820.width,rlGround820.height,cx,cy);visibleRaster919(g,rlImage820('shore822'),-FX94/2,-FY94/2,rlW820*FX94,rlH820*FY94,cx,cy);livingPaintGround900(g,'river',rlW820,rlH820,FX94,FY94,'river',(x,y)=>riverGrass903(x,y,1),cx,cy);drawBankGround903(g,cx,cy);rlWaterDecor821(g,l,r,u,v);rlStairsDraw820(g);for(let [x,y] of rlData820.falls)if(x*FX94+125>=l&&x*FX94-125<=r&&y*FY94+65>=u&&y*FY94-280<=v)drawRiverFall848(g,x,y,t);for(let b of rlData820.bridges){rlBridgeDraw820(g,b);riverBridge903(g,b);}lightRaster931(g,'river',cx,cy);wildlingsPaint909(g,t,'river');let near=(x,y)=>x*FX94>=l&&x*FX94<=r&&y*FY94>=u&&y*FY94<=v;for(let o of rlData820.props)if(near(o.x,o.y)&&groundProp8558(o))rlProp820(g,o);let items=rlData820.props.filter(o=>near(o.x,o.y)&&!groundProp8558(o)).map(o=>({...o,k:'prop'}));for(let b of rlData820.bridges)items.push({k:'rail821',b,x:b[0],y:b[3]+.48});for(let o of rlServices820.filter(o=>['camp','merchant','lodge904'].includes(o.id)))items.push({...o,x:o.x-rlO820,y:o.y-rlO820,k:'npc'});let roadActors=roadRenderActors843().filter(o=>near(o.x,o.y));for(let o of roadActors)if(o.k==='roadPoint843'&&o.kind==='sluice')roadActor843(g,o,o.x*FX94,o.y*FY94,t);items.push(...roadActors.filter(o=>!(o.k==='roadPoint843'&&o.kind==='sluice')),...treasureActors848('river').map(o=>({...o,x:o.x-rlO820,y:o.y-rlO820})).filter(o=>near(o.x,o.y)));for(let o of wild)if(available(o)&&near(o.x-rlO820,o.y-rlO820))items.push({...o,x:o.x-rlO820,y:o.y-rlO820,k:'wild'});items.push({...p,x:p.x-rlO820,y:p.y-rlO820,k:'hero'});if(companionOn||companionFx)items.push({...pet,x:pet.x-rlO820,y:pet.y-rlO820,k:'pet'});items.sort((a,b)=>a.y-b.y||a.x-b.x);for(let o of items){let x=o.x*FX94,y=o.y*FY94;if(o.k==='treasure848')drawTreasure848(g,o,x,y,t);else if(o.k==='rail821')rlBridgeDraw820(g,o.b,true);else if(o.k==='prop'){if(o.asset==='chest'){let id=o.y<10?'heights':'reeds',opened=!!rlState820().loot[id];if(!questChestDraw8511(g,'Silver_Banded_Chest','river_'+id,opened,x,y))rlProp820(g,{...o,asset:opened?'chest_open':'chest'});}else rlProp820(g,o);}else if(o.k==='roadNPC843'||o.k==='roadPoint843')roadActor843(g,o,x,y,t);else if(o.k==='hero')hero(g,x,y,moving);else if(o.k==='pet')paintCompanion84(g,pet,x,y);else if(o.k==='wild')monster(g,o.id,x,y-bridgeLift847(o.x+rlO820,o.y+rlO820),.65,o.face,o.phase,o.moving,false,testDirection(o));else{if(o.k==='npc'&&o.id==='camp')questServiceDraw8512(g,'Expedition_Campsite_Marker',x+34,y,42);drawNPCArt(g,{...o,id:'rl_person_'+o.id},x-25,y-59,50,60,serviceFacing8602(o,rlO820,rlO820),0);}}
+function rlProp820(q,o){if(['hut','tent','wagon','stall','fishrack','barrels','lantern','temple'].includes(o.asset)){let w=o.w*FX94,h=o.h*FY94;if(rlDraw820(q,o.asset,o.x*FX94-w/2,(o.y+.35)*FY94-h,w,h))return;}if(o.asset==='stall'&&Math.abs(o.x-41)<.01&&Math.abs(o.y-20)<.01&&questServiceDraw8512(q,'Merchant_Supply_Stand',o.x*FX94,(o.y+.35)*FY94,96))return;let w=o.w*FX94,h=o.h*FY94;if(q===g&&riverVariant903(q,o))return;rlDraw820(q,o.asset,o.x*FX94-w/2,(o.y+.35)*FY94-h,w,h);}
+function rlFog820(t,x0,y0,w,h){let [cx,cy]=project(cam.x,cam.y),left=W/2+(x0*FX94-cx)*Z,right=W/2+((x0+w)*FX94-cx)*Z,top=H*.55+(y0*FY94-cy)*Z,bottom=H*.55+((y0+h)*FY94-cy)*Z;let thick=(rlActive820()?168:140)*Z;g.save();g.imageSmoothingEnabled=true;let rgb=timeOfDay==='Night'?'85,111,133':'174,200,207';function band(a,b,vertical,reverse){let start=reverse?b:a,end=reverse?a:b;if(end===start)return;let gr=vertical?g.createLinearGradient(start,0,end,0):g.createLinearGradient(0,start,0,end);gr.addColorStop(0,`rgba(${rgb},.78)`);gr.addColorStop(.52,`rgba(${rgb},.40)`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;if(vertical)g.fillRect(Math.max(0,Math.min(a,b)),0,Math.abs(b-a),H);else g.fillRect(0,Math.max(0,Math.min(a,b)),W,Math.abs(b-a));}if(true){function edge(x1,y1,x2,y2,x,y,w,h){if(w<=0||h<=0)return;let gr=g.createLinearGradient(x1,y1,x2,y2);gr.addColorStop(0,`rgba(${rgb},.96)`);gr.addColorStop(.45,`rgba(${rgb},.48)`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;g.fillRect(x,y,w,h);}if(left+thick>0)edge(left,0,left+thick,0,0,0,Math.min(W,left+thick),H);if(right-thick<W)edge(right,0,right-thick,0,Math.max(0,right-thick),0,W-Math.max(0,right-thick),H);if(top+thick>0)edge(0,top,0,top+thick,0,0,W,Math.min(H,top+thick));if(bottom-thick<H)edge(0,bottom,0,bottom-thick,0,Math.max(0,bottom-thick),W,H-Math.max(0,bottom-thick));}else{if(left+thick>0)band(0,Math.min(W,left+thick),true,false);if(right-thick<W)band(Math.max(0,right-thick),W,true,true);if(top+thick>0)band(0,Math.min(H,top+thick),false,false);if(bottom-thick<H)band(Math.max(0,bottom-thick),H,false,true);}let im=tideFog805.wisp_b;if(im?.naturalWidth){g.globalAlpha=.32;for(let i=0;i<4;i++){let drift=Math.sin(t*.13+i*1.8)*35;if(top+thick>0)g.drawImage(im,i*W/3-100+drift,Math.min(top+8,H*.2)-60,330,110);if(bottom-thick<H)g.drawImage(im,i*W/3-100+drift,Math.max(bottom-70,H*.72),330,110);if(left+thick>0)g.drawImage(im,left-130+drift,i*H/3-50,230,120);if(right-thick<W)g.drawImage(im,right-100+drift,i*H/3-50,230,120);}}g.restore();}
+function rlRender820(t,moving){nameplates=[];g.fillStyle='#315b66';g.fillRect(0,0,W,H);if(!rlReady820){g.fillStyle='#e4f3d7';g.font='bold 18px system-ui';g.textAlign='center';g.fillText('Loading Riverlands…',W/2,H/2);return;}let [cx,cy]=project(cam.x-rlO820,cam.y-rlO820),l=cx-W/Z/2-180,r=cx+W/Z/2+180,u=cy-H*.55/Z-180,v=cy+H*.45/Z+180;g.save();g.translate(W/2-cx*Z,H*.55-cy*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let f=1+Math.floor(t*1000/140)%6;for(let by=Math.floor(u/FY94)-1;by<=Math.ceil(v/FY94)+1;by++)for(let bx=Math.floor(l/FX94)-1;bx<=Math.ceil(r/FX94)+1;bx++)if(bx<0||by<0||bx>=rlW820||by>=rlH820)rlDraw820(g,'deepgrass',(bx-.5)*FX94,(by-.5)*FY94,FX94,FY94);riverWater919(g,l,r,u,v,f,t);visibleRaster919(g,rlGround820,-FX94/2,-FY94/2,rlGround820.width,rlGround820.height,cx,cy);visibleRaster919(g,rlImage820('shore822'),-FX94/2,-FY94/2,rlW820*FX94,rlH820*FY94,cx,cy);livingPaintGround900(g,'river',rlW820,rlH820,FX94,FY94,'river',(x,y)=>riverGrass903(x,y,1),cx,cy);drawBankGround903(g,cx,cy);rlWaterDecor821(g,l,r,u,v);rlStairsDraw820(g);for(let [x,y] of rlData820.falls)if(x*FX94+125>=l&&x*FX94-125<=r&&y*FY94+65>=u&&y*FY94-280<=v)drawRiverFall848(g,x,y,t);for(let b of rlData820.bridges){rlBridgeDraw820(g,b);}lightRaster931(g,'river',cx,cy);wildlingsPaint909(g,t,'river');let near=(x,y)=>x*FX94>=l&&x*FX94<=r&&y*FY94>=u&&y*FY94<=v;for(let o of rlData820.props)if(near(o.x,o.y)&&groundProp8558(o))rlProp820(g,o);let items=rlData820.props.filter(o=>near(o.x,o.y)&&!groundProp8558(o)).map(o=>({...o,k:'prop'}));for(let b of rlData820.bridges)items.push({k:'rail821',b,x:b[0],y:b[3]+.48});for(let o of rlServices820.filter(o=>['camp','merchant','lodge904'].includes(o.id)))items.push({...o,x:o.x-rlO820,y:o.y-rlO820,k:'npc'});let roadActors=roadRenderActors843().filter(o=>near(o.x,o.y));for(let o of roadActors)if(o.k==='roadPoint843'&&o.kind==='sluice')roadActor843(g,o,o.x*FX94,o.y*FY94,t);items.push(...roadActors.filter(o=>!(o.k==='roadPoint843'&&o.kind==='sluice')),...treasureActors848('river').map(o=>({...o,x:o.x-rlO820,y:o.y-rlO820})).filter(o=>near(o.x,o.y)));for(let o of wild)if(available(o)&&near(o.x-rlO820,o.y-rlO820))items.push({...o,x:o.x-rlO820,y:o.y-rlO820,k:'wild'});items.push({...p,x:p.x-rlO820,y:p.y-rlO820,k:'hero'});if(companionOn||companionFx)items.push({...pet,x:pet.x-rlO820,y:pet.y-rlO820,k:'pet'});items.sort((a,b)=>a.y-b.y||a.x-b.x);for(let o of items){let x=o.x*FX94,y=o.y*FY94;if(o.k==='treasure848')drawTreasure848(g,o,x,y,t);else if(o.k==='rail821')rlBridgeDraw820(g,o.b,true);else if(o.k==='prop'){if(o.asset==='chest'){let id=o.y<10?'heights':'reeds',opened=!!rlState820().loot[id];if(!questChestDraw8511(g,'Silver_Banded_Chest','river_'+id,opened,x,y))rlProp820(g,{...o,asset:opened?'chest_open':'chest'});}else rlProp820(g,o);}else if(o.k==='roadNPC843'||o.k==='roadPoint843')roadActor843(g,o,x,y,t);else if(o.k==='hero')hero(g,x,y,moving);else if(o.k==='pet')paintCompanion84(g,pet,x,y);else if(o.k==='wild')monster(g,o.id,x,y-bridgeLift847(o.x+rlO820,o.y+rlO820),.65,o.face,o.phase,o.moving,false,testDirection(o));else{if(o.k==='npc'&&o.id==='camp')questServiceDraw8512(g,'Expedition_Campsite_Marker',x+34,y,42);drawNPCArt(g,{...o,id:'rl_person_'+o.id},x-25,y-59,50,60,serviceFacing8602(o,rlO820,rlO820),0);}}
  g.restore();for(let o of rlServices820)if(Math.hypot(o.x-p.x,o.y-p.y)<4.2)nameplate(o.x*FX94,o.y*FY94-55,o.name,'#ffe8b5',12);drawCloudCoverage813(g,t,cx,cy);tideGrade804(g,t);rlFog820(t,rlO820,rlO820,rlW820,rlH820);}
 drawWorld=(t,moving)=>{if(rlActive820())return rlRender820(t,moving);rlBase820.drawWorld(t,moving);if(vfActive806()&&!rbFloor813){rlFog820(t,0,0,56,44);}else if(crActive816())rlFog820(t,crOffset816-fenO885,crOffset816,crData816.width+fenO885,36);else if(tiActive809())rlFog820(t,0,0,41,43);else if(vfRegion806==='tidewake'&&!rbFloor813&&!dungeonActive91){const e=ferryFogExtent978();rlFog820(t,-e.west,-5,48+e.west,51+e.south);}};
 function rlMap820(q,w,h,full=false){q.fillStyle='#132f39';q.fillRect(0,0,w,h);let s=Math.min((w-12)/rlW820,(h-24)/rlH820),x=(w-rlW820*s)/2,y=(h-rlH820*s)/2+6;if(!rlMini820){let c=document.createElement('canvas');c.width=rlW820;c.height=rlH820;let a=c.getContext('2d');for(let j=0;j<rlH820;j++)for(let i=0;i<rlW820;i++){a.fillStyle=rlData820.deck[j][i]?'#c59b62':rlData820.land[j][i]?(rlData820.mountain822[j][i]?'#857d6b':rlData820.forest822[j][i]?'#31593a':rlData820.paths[`${i},${j}`]?'#d2b880':'#5a944e'):'#286b91';a.fillRect(i,j,1,1);}rlMini820=c;}q.imageSmoothingEnabled=false;q.drawImage(rlMini820,x,y,rlW820*s,rlH820*s);q.fillStyle='#ffefc9';q.textAlign='center';q.font='bold '+(full?15:10)+'px system-ui';q.fillText('RIVERLANDS ROAD',w/2,full?18:12);for(let o of rlServices820){let xx=x+(o.x-rlO820+.5)*s,yy=y+(o.y-rlO820+.5)*s;E(q,xx,yy,full?3:2,full?3:2,'#ffe08c');if(full){q.font='bold 11px system-ui';q.fillStyle='#fff2cd';q.fillText(o.name.split(' · ')[0],xx,yy-7);}}for(let o of roadSurfaceObjects843.filter(roadObjectVisible843)){let xx=x+(o.x-rlO820+.5)*s,yy=y+(o.y-rlO820+.5)*s;E(q,xx,yy,full?3:1.5,full?3:1.5,roadNPC843.includes(o)?'#93dacf':'#d4a9ff');if(full&&roadNPC843.includes(o)){q.font='bold 10px system-ui';q.fillStyle='#d7f7e7';q.fillText(o.name,xx,yy+12);}}E(q,x+(p.x-rlO820+.5)*s,y+(p.y-rlO820+.5)*s,full?5:3,full?5:3,'#ff7c58');}
@@ -4140,7 +4140,7 @@ function windowPaint850(q,o,x,y,w,h){let a=paneImages850[paneAssets850[o.asset]]
 // Draw the light masks at the same depth as their building; do not alter collision or original sprites.
 const oldTideProp850=tideProp8;tideProp8=function(q,o){oldTideProp850(q,o);let im=tideImages8[o.asset];if(!paneAssets850[o.asset]||!im?.naturalWidth)return;let w=(o.w||1)*TX8,h=w*im.naturalHeight/im.naturalWidth;windowPaint850(q,o,(o.x+.5)*TX8-w/2,(o.y+1)*TY8-h,w,h);};
 const oldCrossProp850=crProp816;crProp816=function(q,o){oldCrossProp850(q,o);let im=tideImages8[o.asset];if(!paneAssets850[o.asset]||!im?.naturalWidth)return;let w=o.w*FX94,h=w*im.naturalHeight/im.naturalWidth;windowPaint850(q,o,(o.x+crOffset816)*FX94-w/2,(o.y+crOffset816)*FY94-h,w,h);};
-const oldRiverProp850=rlProp820;rlProp820=function(q,o){oldRiverProp850(q,o);if(o.asset!=='hut')return;let w=o.w*FX94,h=o.h*FY94;windowPaint850(q,o,o.x*FX94-w/2,(o.y+.35)*FY94-h,w,h);};
+const oldRiverProp850=rlProp820;rlProp820=function(q,o){oldRiverProp850(q,o);};
 const oldGrade850=tideGrade804;tideGrade804=function(q,t){solarDraw830(q);if(windowQueue850.length){q.save();q.globalCompositeOperation='screen';q.imageSmoothingEnabled=false;for(let a of windowQueue850){ // Avoid emissive masks on foreground actors.
  let hit=o=>{let [x,y]=project(o.x,o.y);return x+28>a.worldX&&x-28<a.worldX+a.w&&y>a.worldY&&y-70<a.worldY+a.h;};
  let obscured=hit(p)||(companionOn&&hit(pet))||(crActive816()?crServices816.some(o=>o.person&&hit(o)):rlActive820()?roadNPC843.some(hit):quests.some(hit));if(!obscured){q.globalAlpha=a.light*.57;q.drawImage(a.img,a.sx,a.sy,a.ww,a.hh);} // Soft glow below the facade; never a full-screen wash.
@@ -17158,10 +17158,11 @@ function banksSprite903(q,id,x,foot,w,h){
  const im=banksLoad903(),r=banksRects903[id];if(!r||!im.complete||!im.naturalWidth)return false;
  q.drawImage(im,...r,Math.round(x-w/2),Math.round(foot-h),Math.round(w),Math.round(h));return true
 }
+function riverVisualPath9150(x,y){return (y===50&&x>=14&&x<=19)||(x===9&&y===49)||(x===19&&y===49)||(x===61&&y===45)||(x===20&&y===9)||(x===60&&y===49)}
 function riverProtected903(x,y,pad=0){
  for(let dy=-pad;dy<=pad;dy++)for(let dx=-pad;dx<=pad;dx++){
   const a=x+dx,b=y+dy;
-  if(rlData820.paths[a+','+b]||rlData820.deck[b]?.[a]||rlData820.stairs.some(s=>a>=s[0]-1&&a<=s[2]+1&&b>=s[1]-1&&b<=s[3]+1))return true;
+  if(rlData820.paths[a+','+b]||riverVisualPath9150(a,b)||rlData820.deck[b]?.[a]||rlData820.stairs.some(s=>a>=s[0]-1&&a<=s[2]+1&&b>=s[1]-1&&b<=s[3]+1))return true;
  }
  return false
 }
@@ -17301,7 +17302,7 @@ const lodgePath904={"45,24":"esw","46,24":"ew","47,24":"ew","48,24":"ew","49,24"
 Object.assign(rlData820.paths,lodgePath904);
 rlData820.assets.lodge904='training904/lodge.png';
 rlData820.assets.waterfall943='riverlands943/waterfall.png';
-rlData820.assets.lodgePath904='terrain9133/lodge-path.webp';
+Object.assign(rlData820.assets,{"ground822":"river9150/ground.webp","shore822":"river9150/shore.png","hut":"river9150/hut.png","tent":"river9150/tent.png","wagon":"river9150/wagon.png","stall":"river9150/stall.png","barrels":"river9150/barrels.png","fishrack":"river9150/fishrack.png","lantern":"river9150/lantern.png","reeds":"river9150/reeds.png","temple":"river9150/temple.png","bridge847_5_base":"river9150/bridge_ew_5_base.png","bridge847_5_front":"river9150/bridge_ew_5_front.png","bridge847_7_base":"river9150/bridge_ew_7_base.png","bridge847_7_front":"river9150/bridge_ew_7_front.png"});
 // No authored tree or low decoration is permitted to intrude onto the new path.
 for(const o of rlData820.props){
  if(o.asset==='willow'&&o.x===51&&o.y===20){
@@ -20581,7 +20582,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.49';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.50';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -22477,7 +22478,7 @@ function fpTextures984(){
  // original palette fallback. No getImageData, no per-material GPU downloads.
  return fpMaterials983.map((m,i)=>{if(bytes)return bytes.subarray(i*1024,(i+1)*1024);const a=new Uint8Array(1024);for(let j=0;j<1024;j+=4){a[j]=m[2][0];a[j+1]=m[2][1];a[j+2]=m[2][2];a[j+3]=255}return a})
 }
-// 9.1.49 - tidewake first-person coastal vista. No overhead or save changes.
+// 9.1.50 - tidewake first-person coastal vista. No overhead or save changes.
 // The sky, contact and key lighting are cached; all architecture uses the
 // existing map footprints and player physics. No image readbacks or WebGL requirement.
 const fpSkyCache9148=new Map(),fpLightingCache9148=new Map();
@@ -23212,7 +23213,7 @@ function fpPaint984(t,moving,f){
   fpBillboard983(f,im,screenX,foot,ww,hh,z,pal,crop)
  }
 }
-// 9.1.49 — shared, optional first-person world adapter.
+// 9.1.50 — shared, optional first-person world adapter.
 // All positions and interactions continue to use the original 2D engine;
 // this is an alternate camera, never an alternate save or collision grid.
 const fpRegionalModels9149=new Map(),fpRegionMats9149=new Map();
