@@ -41,7 +41,14 @@
     de:{'Overworld quality':'Weltgrafik','Battle quality':'Kampfgrafik','Battle effects':'Kampfeffekte','Sound effects':'Soundeffekte','SFX':'Sounds','Auto':'Auto','Auto (adaptive)':'Auto (adaptiv)','Reduced':'Reduziert','Performance':'Leistung','Full':'Vollständig','On':'An','Off':'Aus','on':'an','off':'aus','Skip welcome':'Einführung überspringen','Reveal text':'Text anzeigen','Enable soundtrack':'Musik einschalten','Soundtrack enabled':'Musik eingeschaltet','FIELD BRIEFING':'FELDEINWEISUNG','Field researcher':'Feldforscherin','BATTLE EFFECTS':'KAMPFEFFEKTE','BATTLE RESULTS':'KAMPFERGEBNISSE','saveSlots':'$1 / 3 Speicherplätze belegt'},
     it:{'Overworld quality':'Qualità del mondo','Battle quality':'Qualità delle battaglie','Battle effects':'Effetti di battaglia','Sound effects':'Effetti sonori','SFX':'Suoni','Auto':'Auto','Auto (adaptive)':'Auto (adattiva)','Reduced':'Ridotti','Performance':'Prestazioni','Full':'Completi','On':'Attivi','Off':'Disattivi','on':'attivo','off':'disattivo','Skip welcome':'Salta l’introduzione','Reveal text':'Mostra il testo','Enable soundtrack':'Attiva la musica','Soundtrack enabled':'Musica attivata','FIELD BRIEFING':'BRIEFING SUL CAMPO','Field researcher':'Ricercatrice sul campo','BATTLE EFFECTS':'EFFETTI DI BATTAGLIA','BATTLE RESULTS':'RISULTATI DELLA BATTAGLIA','saveSlots':'$1 / 3 slot utilizzati'}
   };
-  const lookup=s=>settingsWords[language]?.[s]??manual[language]?.[s]??tables[language]?.[s];
+  // The heat relay now summons a non-combustible volcanic stone span.
+  const emberBasalt9162={
+    fr:{'The receiver will raise the basalt bridge when all three relays are aligned.':'Le récepteur fera surgir le pont de basalte lorsque les trois relais seront alignés.','The receiver ignites. A basalt bridge rises from the lava.':'Le récepteur s’illumine. Un pont de basalte surgit de la lave.'},
+    es:{'The receiver will raise the basalt bridge when all three relays are aligned.':'El receptor elevará el puente de basalto cuando los tres relés estén alineados.','The receiver ignites. A basalt bridge rises from the lava.':'El receptor se enciende. Un puente de basalto emerge de la lava.'},
+    de:{'The receiver will raise the basalt bridge when all three relays are aligned.':'Der Empfänger hebt die Basaltbrücke an, wenn alle drei Relais ausgerichtet sind.','The receiver ignites. A basalt bridge rises from the lava.':'Der Empfänger leuchtet auf. Eine Basaltbrücke erhebt sich aus der Lava.'},
+    it:{'The receiver will raise the basalt bridge when all three relays are aligned.':'Il ricevitore solleverà il ponte di basalto quando tutti e tre i relè saranno allineati.','The receiver ignites. A basalt bridge rises from the lava.':'Il ricevitore si illumina. Un ponte di basalto emerge dalla lava.'}
+  };
+  const lookup=s=>emberBasalt9162[language]?.[s]??settingsWords[language]?.[s]??manual[language]?.[s]??tables[language]?.[s];
   const matches=(x)=>protectedNames.has(x)||protectedNames.has(x[0]?.toUpperCase()+x.slice(1));
   function translate(value){
     if(language==='en'||typeof value!=='string'||value.length<2)return value;

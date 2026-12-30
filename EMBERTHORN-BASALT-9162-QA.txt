@@ -1,0 +1,9 @@
+9.1.62: the Emberthorn heat receiver now raises a basalt masonry bridge
+rather than a wooden/root deck. Volcanic stone slabs, fitted abutments,
+raised basalt parapets and heat-reflecting mineral accents. Identical
+192x120 deck and 192x144 foreground anchors; no puzzle/collision changes.
+Updated the two quest texts and their French/Spanish/German/Italian equivalents.
+
+Local Chromium: locked gate remained non-walkable and the bridge absent;
+heat-unlocked gate became walkable and both new artwork layers visible.
+Landscape and portrait screenshots, zero uncaught JS exceptions.
