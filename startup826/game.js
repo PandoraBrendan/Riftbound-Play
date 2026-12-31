@@ -1479,6 +1479,7 @@ const titleReducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').m
 let tideTitleFrame898=-Infinity;
 const tideTitleDust898=Array.from({length:12},(_,i)=>({x:rand(i,701)*210+220,y:rand(i,702)*96+28,vx:2+rand(i,703)*4,a:rand(i,706)*6.28}));
 function drawTitle(t){
+ if(cinematicTitle.classList.contains('titlePremiere9173'))return;
  if(titleReducedMotion||document.hidden||!cinematicTitle.classList.contains('cinematicMain')||t-tideTitleFrame898<.083)return;
  tideTitleFrame898=t;tt.clearRect(0,0,480,270);
  const p=.5+.5*Math.sin(t*1.35),px=343,py=72;
@@ -1627,7 +1628,7 @@ let last=performance.now(),ui=0,autosave=0,aiElapsed=0,questElapsed=0;
 let questNavLast=-Infinity;
 function trackedQuest(){syncLewis8529();return trackedQuestId?quests.find(q=>q.id===trackedQuestId):null}
 function questNavTarget(){let q=trackedQuest();if(!q)return null;let here=islandOf(p.x,p.y),there=islandOf(q.x,q.y);if(here===there)return {x:q.x,y:q.y,name:q.name,quest:q,transfer:false};let ports=[null,travelPoints,flights,subPoints],port=here===0?ports[there][0]:ports[here][1];return {x:port.x,y:port.y,name:port.k==='boat'?'Ferry':port.k==='flight'?'Skyship':'Submarine',quest:q,transfer:true,destination:here===0?atlasNames[there]:atlasNames[0]}}
-function questCompassUpdate(now=performance.now(),force=false){if(!force&&now-questNavLast<100)return;questNavLast=now;let el=$('questCompass');if(mode!=='world'||modal||lewisScene8658){if(!el.hidden)el.hidden=true;return;}let n=questNavTarget(),q=n?.quest||trackedQuest();if(el.hidden!==!n)el.hidden=!n;if(el.hidden)return;let d=Math.hypot(p.x-n.x,p.y-n.y),at=n.orderWaypoint8662?false:n.orderObjective8662?!!n.orderReady8662:d<(n.transfer?1.55:1.8),dx=(n.x-p.x)*FX94,dy=(n.y-p.y)*FY94,angle=Math.atan2(dx,-dy)*180/Math.PI;let a919=$('questArrow'),style919='rotate('+angle+'deg)';if(a919.style.transform!==style919)a919.style.transform=style919;el.classList.toggle('arrived',at);const orderStatus=n.orderWaypoint8662?n.orderHint8662+' · '+Math.max(1,Math.ceil(d))+' map units':n.orderObjective8662?(at?'Interact with '+n.name:d<1.8?'Approach '+n.name:Math.ceil(d)+' map units · '+n.name):null;setText919('questNavName',n.transfer?n.name+' · '+n.destination:q.name);setText919('questNavDistance',orderStatus|| (at?(n.transfer?'Interact to travel':'Destination reached · Interact'):(n.transfer?'Via '+n.name+' · ':'')+Math.ceil(d)+' map units · '+(n.transfer?q.name:q.title)));el.classList.toggle('mainNav8657',!!orderStatus||!trackedQuestId&&!n.transfer);setText919('questNavShort8657',orderStatus||(at?(n.transfer?'Interact to travel':'Destination reached · Interact'):(n.transfer?'Via '+n.name+' · ':'')+Math.ceil(d)+' map units'));}
+function questCompassUpdate(now=performance.now(),force=false){if(!force&&now-questNavLast<100)return;questNavLast=now;let el=$('questCompass');if(mode!=='world'||modal||lewisScene8658){if(!el.hidden)el.hidden=true;return;}let n=questNavTarget(),q=n?.quest||trackedQuest();if(el.hidden!==!n)el.hidden=!n;if(el.hidden)return;let d=Math.hypot(p.x-n.x,p.y-n.y),at=n.orderWaypoint8662?false:n.orderObjective8662?!!n.orderReady8662:d<(n.transfer?1.55:1.8),dx=(n.x-p.x)*FX94,dy=(n.y-p.y)*FY94,angle=Math.atan2(dx,-dy)*180/Math.PI;let a919=$('questArrow'),style919='rotate('+angle+'deg)';if(a919.style.transform!==style919)a919.style.transform=style919;el.classList.toggle('arrived',at);const orderStatus=n.orderWaypoint8662?n.orderHint8662+' · '+Math.max(1,Math.ceil(d))+' map units':n.orderObjective8662?(at?'Interact with '+n.name:d<1.8?'Approach '+n.name:Math.ceil(d)+' map units · '+n.name):null;setText919('questNavName',n.transfer?(n.destination?n.name+' · '+n.destination:n.name):q.name);setText919('questNavDistance',orderStatus|| (at?(n.transfer?'Interact to travel':'Destination reached · Interact'):(n.transfer?'Via '+n.name+' · ':'')+Math.ceil(d)+' map units · '+(n.transfer?q.name:q.title)));el.classList.toggle('mainNav8657',!!orderStatus||!trackedQuestId&&!n.transfer);setText919('questNavShort8657',orderStatus||(at?(n.transfer?'Interact to travel':'Destination reached · Interact'):(n.transfer?'Via '+n.name+' · ':'')+Math.ceil(d)+' map units'));}
 function setQuestTrack(q){trackedQuestId=q?.id||null;save(true);questCompassUpdate(performance.now(),true)}
 // Ground quest beacons removed globally; the compass, map and quest interactions remain independent.
 function refreshMovePreview(){if(!battle||!party[lead])return;let c=party[lead],preview=$('movePreview');preview.innerHTML=moveDefs(c).map((m,i)=>`<div><span style="color:${C[m.type]||'#fff'}">${battleSymbols[m.type]||'◆'}</span> <strong>${m.name}</strong><small>${c.pp[i]}/${m.max}</small></div>`).join('');}
@@ -8869,9 +8870,9 @@ const stormImages8609={};function stormImg8609(n){if(!stormImages8609[n]){let im
 const stormNight8609=new Set(["small_coastal_house", "harbourmasters_office", "creature_healing_centre", "medium_coastal_house","weather_observatory9141"]);for(let n of ["coastal_trees_2", "terrain", "harbourmasters_office", "small_coastal_house_night", "windswept_trees_2", "medium_coastal_house", "storm_conductors", "market_stalls", "harbourmasters_office_night", "creature_healing_centre", "storm_conductors_powered", "coastal_trees_1", "windswept_trees_3", "floor_pressure_plates_active", "beacon_repair_terminals_inactive", "floor_pressure_plates_inactive", "small_coastal_house", "airship_landing_platforms", "windswept_trees_1", "creature_healing_centre_night", "medium_coastal_house_night", "beacon_repair_terminals_active"])stormImg8609(n);
 let stTerrain8608=null;
 function stTerrainBuild8608(){let supplied=stormImg8609("terrain");if(stormReady8609(supplied))return supplied;if(stTerrain8608)return stTerrain8608;let c=document.createElement('canvas');c.width=stW8608*48;c.height=stH8608*40;let q=c.getContext('2d');for(let y=0;y<stH8608;y++)for(let x=0;x<stW8608;x++){let k=stRows8608[y][x],a=x*48,b=y*40,r=rand(x+y*stW8608,8608);q.fillStyle=k==='w'?'#344f65':k==='r'?'#59646c':k==='p'?'#96968b':r>.5?'#657e68':'#6c826e';q.fillRect(a,b,48,40);for(let i=0;i<14;i++){let dx=rand(x*173+y*193+i,8609)*44,dy=rand(x*173+y*193+i,8610)*36;q.fillStyle=k==='w'?'#486578':k==='r'?(i%2?'#76828a':'#424e57'):k==='p'?(i%2?'#a4a599':'#777e77'):(i%2?'#81937a':'#4e6b55');q.fillRect(a+dx,b+dy,k==='w'?11:3,k==='w'?1:2);}if(k==='r'){q.fillStyle='#414d57';q.fillRect(a,b+28,48,12);q.fillStyle='#879098';q.fillRect(a+4,b+5,40,3);}if(k==='g'&&r>.90){q.fillStyle='#b6bda2';q.fillRect(a+20,b+20,5,3);q.fillRect(a+23,b+16,2,10);}}return stTerrain8608=c;}
-function stRender8608(t,moving){nameplates=[];g.fillStyle='#344f65';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-stX8608,cy=cam.y-caveO843-stY8608;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let im=stTerrainBuild8608();regionalRaster926(g,im,-24,-20,cx*48,cy*40);let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+4&&Math.abs(y-cy)<H/Z/80+4;stormNaturalEdge9163(g,cx,cy);stormPondDraw9144(g,t,visible);depthRegional9153(g,'st',cx,cy,stW8608,stH8608,stProps8608,(x,y)=>depthRowsLand9153(stRows8608,x,y));let actors=stProps8608.map(a=>({x:a[1],y:a[2],prop:a})).concat(stList8608());for(let o of stWild8608)if(o.respawn<=0&&stormWatchRareVisible9141(o))actors.push({...o,x:o.x-caveO843-stX8608,y:o.y-caveO843-stY8608,wild:true});actors.push({x:p.x-caveO843-stX8608,y:p.y-caveO843-stY8608,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-stX8608,y:pet.y-caveO843-stY8608,pet:true});for(let o of actors.filter(o=>o.object==='floorPlate'&&visible(o.x,o.y))){let x=o.x*48,y=o.y*40;if(!stormDraw8609(g,'floor_pressure_plates_'+(stState8608().earth?'active':'inactive'),x-21,y-15,42,30))floorControlDraw8601(o,!!stState8608().earth,x,y);}actors.push(...stormPowerActors967('coast',cx,cy),...settlementPopulation9171('st',t,visible));for(let o of actors.filter(o=>o.object!=='floorPlate'&&(o.powerWire967||visible(o.x,o.y))).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.settlement9171){settlementDraw9171(g,o,x,y,t);continue;}if(o.powerWire967||o.powerPylon967){stormPowerDraw967(g,o,t);continue;}if(o.prop){let [n,,,w,h]=o.prop;let night=stormNight8609.has(n)&&solarLamp830()>.45;if(!stormDraw8609(g,night?n+'_night':n,x-w/2,y-h,w,h)&&night)stormDraw8609(g,n,x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.object==='exit'){exitVisual8618(g,o,x,y);continue;}if(o.object==='floorPlate'){floorControlDraw8601(o,!!stState8608().earth,x,y);continue;}if(o.object==='stormRelay9141'){stormDraw8609(g,'beacon_repair_terminals_'+(stormWatchRelayOn9141(o)?'active':'inactive'),x-15,y-34,30,34);}else if(o.object==='console'){stormDraw8609(g,'storm_conductors'+(stState8608().signal?'_powered':''),x-32,y-100,64,100);stormDraw8609(g,'beacon_repair_terminals_'+(stState8608().signal?'active':'inactive'),x-15,y-34,30,34);}else{casualDraw8603(g,o,x,y,caveO843+stX8608,caveO843+stY8608);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+stX8608)*48,(o.y+caveO843+stY8608)*40-(casualRowan8618(o)?86:72),o.name,'#d9e8f2',12);}g.restore();g.save();g.fillStyle=stormWatchStorm9141()?'rgba(36,52,82,.18)':'rgba(42,60,88,.12)';g.fillRect(0,0,W,H);stormWeather966(g,"rain",t*(stormWatchStorm9141()?1.25:.9));g.restore();}
+function stRender8608(t,moving){nameplates=[];g.fillStyle='#344f65';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-stX8608,cy=cam.y-caveO843-stY8608;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;stormCoastGround9173(g,t,cx,cy);let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+4&&Math.abs(y-cy)<H/Z/80+4;stormNaturalEdge9163(g,cx,cy);stormPondDraw9144(g,t,visible);depthRegional9153(g,'st',cx,cy,stW8608,stH8608,stProps8608,(x,y)=>depthRowsLand9153(stRows8608,x,y));let actors=stProps8608.map(a=>({x:a[1],y:a[2],prop:a})).concat(stList8608());for(let o of stWild8608)if(o.respawn<=0&&stormWatchRareVisible9141(o))actors.push({...o,x:o.x-caveO843-stX8608,y:o.y-caveO843-stY8608,wild:true});actors.push({x:p.x-caveO843-stX8608,y:p.y-caveO843-stY8608,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-stX8608,y:pet.y-caveO843-stY8608,pet:true});for(let o of actors.filter(o=>o.object==='floorPlate'&&visible(o.x,o.y))){let x=o.x*48,y=o.y*40;if(!stormDraw8609(g,'floor_pressure_plates_'+(stState8608().earth?'active':'inactive'),x-21,y-15,42,30))floorControlDraw8601(o,!!stState8608().earth,x,y);}actors.push(...stormPowerActors967('coast',cx,cy),...settlementPopulation9171('st',t,visible));for(let o of actors.filter(o=>o.object!=='floorPlate'&&(o.powerWire967||visible(o.x,o.y))).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.settlement9171){settlementDraw9171(g,o,x,y,t);continue;}if(o.powerWire967||o.powerPylon967){stormPowerDraw967(g,o,t);continue;}if(o.prop){let [n,,,w,h]=o.prop;let night=stormNight8609.has(n)&&solarLamp830()>.45;if(!stormDraw8609(g,night?n+'_night':n,x-w/2,y-h,w,h)&&night)stormDraw8609(g,n,x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.object==='exit'){exitVisual8618(g,o,x,y);continue;}if(o.object==='floorPlate'){floorControlDraw8601(o,!!stState8608().earth,x,y);continue;}if(o.object==='stormRelay9141'){stormDraw8609(g,'beacon_repair_terminals_'+(stormWatchRelayOn9141(o)?'active':'inactive'),x-15,y-34,30,34);}else if(o.object==='console'){stormDraw8609(g,'storm_conductors'+(stState8608().signal?'_powered':''),x-32,y-100,64,100);stormDraw8609(g,'beacon_repair_terminals_'+(stState8608().signal?'active':'inactive'),x-15,y-34,30,34);}else{casualDraw8603(g,o,x,y,caveO843+stX8608,caveO843+stY8608);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+stX8608)*48,(o.y+caveO843+stY8608)*40-(casualRowan8618(o)?86:72),o.name,'#d9e8f2',12);}g.restore();g.save();g.fillStyle=stormWatchStorm9141()?'rgba(36,52,82,.18)':'rgba(42,60,88,.12)';g.fillRect(0,0,W,H);stormWeather966(g,"rain",t*(stormWatchStorm9141()?1.25:.9));g.restore();}
 skyRender8536=(t,moving)=>stActive8608()?stRender8608(t,moving):stBase8608.render(t,moving);
-function stMap8608(q,w,h){q.fillStyle='#344f65';q.fillRect(0,0,w,h);let k=Math.min((w-12)/stW8608,(h-22)/stH8608),ox=(w-stW8608*k)/2,oy=17;q.drawImage(stTerrainBuild8608(),ox,oy,stW8608*k,stH8608*k);let a=stTarget8608();if(a)E(q,ox+(a.x+.5)*k,oy+(a.y+.5)*k,4,4,'#ffe185');stormWatchMap9141(q,w,k,ox,oy);E(q,ox+(p.x-caveO843-stX8608+.5)*k,oy+(p.y-caveO843-stY8608+.5)*k,4,4,'#ff9a66');q.fillStyle='#e4effb';q.font='bold 11px system-ui';q.textAlign='center';q.fillText('STORMWATCH COAST',w/2,12);}
+function stMap8608(q,w,h){q.fillStyle='#344f65';q.fillRect(0,0,w,h);let k=Math.min((w-12)/stW8608,(h-22)/stH8608),ox=(w-stW8608*k)/2,oy=17;q.drawImage(stormCoastMapTerrain9173(),ox,oy,stW8608*k,stH8608*k);let a=stTarget8608();if(a)E(q,ox+(a.x+.5)*k,oy+(a.y+.5)*k,4,4,'#ffe185');stormWatchMap9141(q,w,k,ox,oy);E(q,ox+(p.x-caveO843-stX8608+.5)*k,oy+(p.y-caveO843-stY8608+.5)*k,4,4,'#ff9a66');q.fillStyle='#e4effb';q.font='bold 11px system-ui';q.textAlign='center';q.fillText('STORMWATCH COAST',w/2,12);}
 skyMap8536=(q,w,h)=>stActive8608()?stMap8608(q,w,h):stBase8608.map(q,w,h);
 open=function(k){if(k==='map'&&stActive8608()){let el=questPanel('Stormwatch Coast','Harbour · Observatory · Ponds · Signal tower'),c=document.createElement('canvas');c.width=660;c.height=520;c.style.cssText='width:min(100%,660px);height:auto;display:block;margin:auto';stMap8608(c.getContext('2d'),660,520);el.append(c);qButton(el,'Close',close);tvEnsure();return;}return stBase8608.open(k);};
 questNavTarget=function(){let n=stStage8608();if(n<0||n>=stSteps8608.length||trackedQuestId||!skyActive8536())return stBase8608.nav();let o=null,x=0,y=0;if(stActive8608()){o=stTarget8608();x=stX8608;y=stY8608;}else if(ashActive8586()){o=trialMara8604();x=ashX8586;y=ashY8586;}else if(!hvActive8590()&&!eaActive8601()&&!edActive8587()&&!awActive8592()&&!cdActive8596()&&!caActive8588()){o=skyEvents8536.find(a=>a.id==='cairn');}return o?{...o,x:o.x+caveO843+x,y:o.y+caveO843+y,quest:{title:stTitle8608,name:'Main quest'},transfer:false}:null;};
@@ -21389,7 +21390,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.72';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.73';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -29743,6 +29744,127 @@ update=function(...args){
   if(current&&$('zone').textContent!==current[1])$('zone').textContent=current[1]
  }
  return r
+};
+
+// Stormwatch Coast — an uninterrupted maritime storm surface. The original
+// land, cliff, pond and pier pixels are preserved verbatim in a transparent
+// foreground raster; only exterior ocean pixels were separated offline.
+// One cached patterned fill + land blit at low quality, two drift layers
+// at normal quality, and at most one distant, gently ramped water reflection.
+const stormSea9173={images:null,base:null,swell:null,ray:null,map:null,lastSeen:0,metrics:{base:0,swell:0,reflections:0}};
+function stormSeaImages9173(){
+ if(stormSea9173.images)return stormSea9173.images;
+ const out={};for(const k of ['land','sea','swell']){
+  const im=out[k]=new Image();im.decoding='async';
+  im.onload=()=>{if(stActive8608())lastPaint=-Infinity};
+  im.src='stormcoast9173/'+k+'.png'
+ }
+ return stormSea9173.images=out
+}
+function stormSeaReady9173(im){return !!(im?.complete&&im.naturalWidth)}
+function stormSeaLow9173(){
+ return tvPerf||tvNative||worldQuality==='performance'||worldQuality==='auto'&&worldTier===0||weatherReduced829.matches||uiMotion919.matches
+}
+function stormSeaPattern9173(q,im,key,l,u,r,b,dx,dy){
+ let stored=stormSea9173[key];
+ if(!stored||stored.im!==im||stored.ctx!==q){
+  stored={im,ctx:q,pattern:q.createPattern(im,'repeat')};stormSea9173[key]=stored
+ }
+ if(!stored.pattern)return false;
+ q.save();q.translate(dx,dy);q.scale(2,2);q.imageSmoothingEnabled=false;
+ q.fillStyle=stored.pattern;q.fillRect(Math.floor((l-dx)/2),Math.floor((u-dy)/2),
+  Math.ceil((r-l)/2)+2,Math.ceil((b-u)/2)+2);q.restore();return true
+}
+function stormSeaReflection9173(){
+ if(stormSea9173.ray)return stormSea9173.ray;
+ const c=document.createElement('canvas');c.width=96;c.height=112;const q=c.getContext('2d');
+ // Long soft reflection of distant electrical activity, already scattered
+ // by the water surface: disconnected tapering horizontal pixel ripples.
+ // Never an on-screen flash or a bright lightning bolt through an actor.
+ // A small, recognisably electrical fork sits above its reflected trail.
+ // Pixel-stepped contours, subtle violet halo, narrow ice-blue core.
+ function line(x0,y0,x1,y1,size){
+  let dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;
+  for(;;){q.fillRect(x0-(size>>1),y0-(size>>1),size,size);if(x0===x1&&y0===y1)break;
+   const e=err*2;if(e>=dy){err+=dy;x0+=sx}if(e<=dx){err+=dx;y0+=sy}
+  }
+ }
+ const forks=[[[49,2],[43,9],[50,11],[42,19],[48,20],[45,25]],[[43,9],[35,12],[31,19]],[[42,19],[56,17],[62,21]]];
+ for(const [size,color,a] of [[5,'#51699b',.23],[3,'#8796d5',.44],[1,'#c3def6',.8]]){
+  q.fillStyle=color;q.globalAlpha=a;
+  for(const f of forks)for(let i=1;i<f.length;i++)line(...f[i-1],...f[i],size)
+ }
+ // Long gentle reflection fragmented by horizontal wavelets.
+ for(let i=0;i<24;i++){
+  const h=i/24,a=Math.sin(h*Math.PI)**1.4,
+   x=48+Math.sin(i*.93)*5+Math.sin(i*.27)*8,
+   len=7+Math.floor(a*35*livingHash900(i,2,9173)),y=28+i*3;
+  q.globalAlpha=.13*a;q.fillStyle='#8e9fe9';
+  q.fillRect(x-len/2-5,y,len+10,3);
+  q.globalAlpha=.32*a;q.fillStyle='#9faee9';q.fillRect(x-len/2-2,y+1,len+4,2);
+  if(i%3!==1){q.globalAlpha=.44*a;q.fillStyle='#b0d5eb';q.fillRect(x-len/3,y+1,len*.66,1)}
+ }
+ q.globalAlpha=1;return stormSea9173.ray=c
+}
+function stormSeaGlint9173(q,t,l,u,r,b){
+ if(!stormWatchStorm9141())return;
+ const sites=[[-45,1080],[300,1420],[1890,835],[740,-130]],cycle=Math.floor(t/18),
+   which=((cycle%sites.length)+sites.length)%sites.length,
+   phase=t-cycle*18;
+ if(phase<2||phase>5.5)return;
+ const [x,y]=sites[which],w=96,h=112;
+ if(x+w<l||x>r||y+h<u||y>b)return;
+ const a=Math.sin((phase-2)/3.5*Math.PI)**2;
+ if(a<.02)return;
+ q.save();q.globalAlpha*=a*.68;q.imageSmoothingEnabled=false;
+ q.drawImage(stormSeaReflection9173(),x+Math.round(Math.sin(t*.8)*2),y,w,h);
+ q.restore();stormSea9173.metrics.reflections=1
+}
+function stormCoastGround9173(q,t,cx,cy){
+ const m=stormSea9173.metrics;m.base=m.swell=m.reflections=0;stormSea9173.lastSeen=performance.now();
+ const im=stormSeaImages9173(),land=stormSeaReady9173(im.land),sea=stormSeaReady9173(im.sea);
+ // Keep the original terrain visible during the short lazy image decode.
+ if(!land||!sea){regionalRaster926(q,stTerrainBuild8608(),-24,-20,cx*48,cy*40);return}
+ const l=cx*48-W/(Z*2)-8,r=cx*48+W/(Z*2)+8,
+   u=cy*40-H*.55/Z-8,b=cy*40+H*.45/Z+8,
+   still=stormSeaLow9173()||!Number.isFinite(t),tt=still?0:t;
+ // Exact coast/world transform, no screen anchoring, no tile-edge seam.
+ // Slow independent drifts make broad water motion rather than rapid
+ // repetitive grid flicker. Low/reduced-motion still receives new artwork.
+ const dx=-(tt*2.4%1536),dy=tt*.65%1024;
+ if(stormSeaPattern9173(q,im.sea,'base',l,u,r,b,dx,dy))m.base=1;
+ else{q.fillStyle='#244553';q.fillRect(l,u,r-l,b-u)}
+ if(!still&&stormSeaReady9173(im.swell)){
+  if(stormSeaPattern9173(q,im.swell,'swell',l,u,r,b,tt*1.65%1536,-tt*.85%1024))m.swell=1;
+  stormSeaGlint9173(q,t,l,u,r,b)
+ }
+ // Draw all original non-ocean art and the feathered damp rock shoreline.
+ // This also naturally conceals any underwater reflection behind dry land.
+ if(tvPerf)regionalRaster926(q,im.land,-24,-20,cx*48,cy*40);
+ else visibleRaster919(q,im.land,-24,-20,1920,1360,cx*48,cy*40,8)
+}
+function stormCoastMapTerrain9173(){
+ const a=stormSeaImages9173();
+ if(!stormSeaReady9173(a.sea)||!stormSeaReady9173(a.land))return stTerrainBuild8608();
+ if(stormSea9173.map)return stormSea9173.map;
+ const c=document.createElement('canvas');c.width=960;c.height=680;
+ const q=c.getContext('2d');q.imageSmoothingEnabled=false;
+ q.fillStyle=q.createPattern(a.sea,'repeat');q.fillRect(0,0,c.width,c.height);
+ q.drawImage(a.land,0,0,c.width,c.height);
+ return stormSea9173.map=c
+}
+
+// The new region-only decode and pattern references are kept briefly when
+// leaving the coast, then released so later maps cannot accumulate caches.
+const stormSeaDrawBase9173=drawWorld;
+drawWorld=function(t,moving){
+ if(stormSea9173.images&&!stActive8608()&&performance.now()-stormSea9173.lastSeen>15000){
+  for(const im of Object.values(stormSea9173.images))im.onload=null;
+  if(stormSea9173.map)stormSea9173.map.width=1;
+  if(stormSea9173.ray)stormSea9173.ray.width=1;
+  stormSea9173.images=stormSea9173.base=stormSea9173.swell=stormSea9173.map=stormSea9173.ray=null
+ }
+ return stormSeaDrawBase9173(t,moving)
 };
 
 })();

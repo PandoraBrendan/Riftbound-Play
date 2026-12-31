@@ -1,0 +1,41 @@
+TAUREWILD 9.1.73 — Rift Premiere / Stormwatch Ocean
+Baseline 9.1.72, e36dc8ef020754a4ba826d99a4ad25589ad3974f.
+
+TITLE: Two new original cinematic pixel-art title vistas (1672x941,
+941x1672), responsive picture selection so only the appropriate optimized
+WebP is decoded; genuine grounded hero and Lumiflare cameos, original gold
+logo/tagline, dramatically lit Tidewake and floating islands/Rift, restrained
+CSS beacon, Rift, sparkle and wave movement. Legacy title canvas loop disabled
+for this screen. Portrait/landscape and compact screen layouts; retain
+Continue, New Game, Options, Credits, back controls, three independent save
+slots, opening ident, story and welcome, language selection, keyboard and
+controller navigation. Existing reduced-motion preference disables motion.
+Both WebPs together approximately 917 KiB.
+Title-specific tests: 390x844, 932x430, 320x568 reduced motion, 1280x720;
+correct picture/aspect, visible menu and footer, no clipping, actual New Game
+slot 1 and Continue slot 3, Options/Credits/Back, no page errors.
+
+STORMWATCH: Split exterior connected ocean from existing authored terrain,
+removing precisely 640,416 repetitive water-pattern pixels; all 1,970,784
+non-ocean cliff, land, pond and pier pixels remain byte-identical. Seamless
+layered storm-water motion extends to the true viewport edge; gentle damp
+shoreline, occasional blue/violet offshore electrical fork with reflected
+wavelets during passing squalls. No screen flashes, no player effect or new
+collision/habitat/path changes. Normal mode capped at one base fill, one
+swell fill and a tiny cached reflection; performance/reduced motion base
+fill and cropped original land only. Cache releases when away from coast.
+Three PNGs together approx 1.05 MB. World map uses matching new coastline.
+Actual 390x844/932x430 and reduced motion tests passed; map accessible,
+existing exterior seawater blocked, pulse and performance caps verified.
+
+INTEGRATION: Final 9.1.73 actual menus and world restoration tested in portrait
+and landscape. Empty New Game slots, Options, Credits, three valid saves,
+Continue slot 2 restored correctly, slots 1 and 3 byte-unchanged, west/south
+coast & performance mode rendered, zero browser page errors. Additional
+portrait storm test confirmed active temporary electrical reflection,
+base/swell=1 and reflection=1, walkable player cell and blocked exterior sea.
+Removed literal undefined from quest compass transfer caption when there is
+no destination suffix (verified Thunderstep Moor trail caption).
+No changes to save formats, story, combat, physical gameplay or explorable
+land. Fixture-only save copies/warps do not ship. Physical phone/TV FPS and
+native packages separate. Node syntax and Git diff checks passed.
