@@ -1,0 +1,41 @@
+TAUREWILD 9.1.84 — Release story, world and movement pass
+
+The obsolete Tidewake Harbour Ashfall-rebuild message was reachable. It now
+gives the genuine Daniel / Silent Beacon / Eastwatch ferry route and describes
+Ashfall's current airship route. Active/completed Eastwatch UI keeps the real
+sailing action; its secondary information action no longer calls the legacy
+interact branch. Tidewake and Crossroads fallback dialogue, flight directions,
+and Wyrmfall gate guidance now describe the released world.
+
+The legacy Guardian dungeons panel was still attached to the party menu.
+Replaced it with seven actual story sanctuaries and, after the Guild Expedition
+starts, seven catchable Guardian sanctuaries plus Hall of Ascendants. Each
+route opens the existing atlas. Missing postgame clues/runes/origin fields
+are initialized without overwriting valid saved state.
+
+Atlas status now matches actual chapter travel authorisation (14 briefing-based
+entry gates), Cloud Meadow's walkable bridge before flight training, Rootbound's
+unlock even when viewed away from Verdant, and Briarfen, archive, temple,
+Tidal Sanctuary, Emberthorn, Galeveil and Blackwind access gates. No gate,
+world layout, quest condition, species ID, inventory or reward is changed.
+
+49 newest eight-direction walking atlases normalized to established 34/40px
+stage scale; all four frames per heading have recalculated bounds and planted
+feet. Original species designs retained. Ripplekit, Rivermask and Tiderogue
+active rear battle artwork flipped to face the opponent; fronts unchanged.
+
+Verification:
+- 73 directory records: valid parents, root-connected routes, guidance and
+  valid statuses; 56 gate-stage assertions; locked/open Wyrmfall, Eastwatch,
+  Cloud Meadow, Rootbound and incomplete postgame save fixtures.
+- 54 event anchors in eight authored regions checked for walkable adjacency;
+  24 finale steps checked using actual collision flood-fill.
+- Actual engine functions: 392 direction mappings, 1,568 correctly cropped
+  and grounded sprite draws; six Ripplekit family battle asset selections.
+- 1,920 torch regression render calls; syntax and diff checks passed.
+- Chromium 1280x720 and 390x844 inspected an isolated world fixture's actual
+  Interact and atlas buttons; locked/active/completed ferry states, route
+  information and Guardian route menu opened without uncaught exceptions
+  or HTTP failures. Screenshots of the combined fixture were produced locally.
+- This is not a full uninterrupted story playthrough or hardware test.
+  Amazon submitted 9.1.82, Google and Vega native packages are unchanged.
