@@ -1,0 +1,54 @@
+TAUREWILD 9.1.79-TV — 300 Taurelings / rendering-only optimization
+================================================================
+Based on 9.1.78. Native package com.riftbound.tv versionCode 575,
+versionName 9.1.79-tv. All 300 Dex entries, 298 catchable, map data,
+quests, collisions, sprites, battle rules, save keys and lighting preserved.
+Automatic native world output holds 960x540 at 1920x1080 display; explicit
+Performance, HD and Full HD settings remain. Scene-specific 30/60 Hz
+governor excludes cold transitions and no longer drops 360p due to a
+transient slow sample. Native rendering still adapts cadence only.
+No guarantee of physical-device framerate: older Fire TVs may need the
+explicit Performance option. No physical Fire TV was attached.
+
+Headless Chromium, actual game entry, native controller bridge simulated,
+1920x1080; warm samples at same 960x540 world output, 16 draws per scene:
+  Scene          baseline mean ms     optimized mean ms
+  Tidewake             20.33               17.09
+  Verdant              13.14               15.76
+  Riverlands           26.19               19.41
+  Ashfall              12.56               10.86
+  Emberdeep             5.39                2.39
+  Stormwatch           11.52                9.08
+  Thunderstep           4.02                0.48
+  Duskshore             0.74                0.78
+Results are short CPU samples, sensitive to scheduling and image decode.
+They are NOT physical framerate measurements; not every scene improved.
+Native Auto stayed at 960x540 through eight scenes and battle return.
+Riverlands repeated outside-terrain work was replaced with 1-2 pattern fills
+versus 338-1889 repeated tile submits in five boundary/camera fixtures.
+Identical source bitmap/phase, small raster edge rounding discrepancies:
+0-2755/518400 differing pixels in isolated exterior terrain, mean channel
+error <=0.158 (0-255) including transparent-edge rounding. Existing playable
+terrain and all foreground objects unchanged. Only entirely offscreen
+sprites/mist or empty water masks are skipped. World and battle scene
+art resources retained; original 30 native pre-rendered cloud PNGs restored
+in shared source. Covered battle exit detaches arena/material buffers and
+releases one canvas per animation frame.
+
+Actual normal Verdant Marabit Lv6 Prismatic encounter; native battle
+1280x720, normal capture equipment/Ancient Crystal UI; simulated actual
+battle ticks completed capture and victory; real transition returned to
+world at 960x540; arena cache detached and disposal queue drained. Save
+and reload retained exact captured ID, Lv6, variant and lead. Native
+controller axis moved character from x24 to x25.43, no page errors.
+300/298 roster verified, all 30 native cloud images decoded successfully.
+No production test hooks.
+
+Cumulative Windows Fire TV package from 9.1.45 or newer: all 1,429
+declared runtime hashes verified against final source, 366 payload
+asset entries, all remaining entries exactly match prior cumulative
+manifest. ZIP integrity and every payload hash verified, original
+MainActivity byte-identical. Installer verifies before/after compilation,
+uses existing local Gradle signing identity + ADB install -r, never
+uninstalls or clears save data. Actual Windows Gradle compilation and
+physical install must run on owner's PC; simulated native startup passed.
