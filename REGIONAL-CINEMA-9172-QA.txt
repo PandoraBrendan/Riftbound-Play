@@ -1,0 +1,40 @@
+TAUREWILD 9.1.72 — Regional cinematic continuity
+Baseline: 9.1.71 (248f26a12a5ef53cb40bc7c98e635a866e711cb6).
+
+Extended the existing cached ground-depth treatment to the volcanic routes
+(Ashfall, Emberdeep, Caldera, Flame Sanctuary, Ashen Wastes, Crimson Depths,
+Ember Ascendant, Emberthorn); the Stormlands coast, moor, city and three
+sanctum/road areas; Lightning Conductor and Blackwind-related rooms; Hollow
+Ridge, Cairnstone, Crystalheart, Riftwater, the three Drowned Temple floors,
+Rootbound Ruins, Buried Kingdom, the finale and postgame Guardian courts.
+Real authored ground masks keep material and cast shading off water/lava/
+void; existing floor mechanisms, bridges and sprites are retained. The
+existing quarter-resolution one-active-area contact cache now incorporates
+subtle wall/floor shadows, natural edge pigmentation and local light around
+actual fixed emitters. Stormwatch/Moor use samples of their own terrain
+palette at the original path perimeter; no grass objects on paths. Dry,
+snow, volcanic and shadow trail themes share the existing verge treatment.
+
+Performance: cinematic tree masking now rejects non-tree sprites before
+consulting the canvas transform; six volcanic scene renderers cull actors
+before sorting. Storm rain/wind use a seamless cached drifting texture with
+one fill per weather pass rather than discrete jumping frames; low effects
+reduce density and reduced motion disables motion. Static scene shading has
+no new per-frame tile loop and uses the same existing viewport-cropped layer.
+The main lab active predicate now has its actual upper bounds, and specialist
+zone captions reflect the actual region rather than an unrelated story stage.
+No new terrain, asset downloads, combat mechanics, storage format or quest
+progress changes. Existing browser saves remain compatible.
+
+QA: Chromium 156, 932x430 scene sweep of 41 actual render locations, including
+Emberdeep, every specialist Stormlands/volcanic region, caves and laboratory
+rooms, Guardian courts, finale, three trails, Duskshore and Tidewake/Verdant/
+Riverlands/Skyreach benchmarks. No uncaught errors. The final visual refinements
+were retested through nine selected actual regions in 932x430 and 390x844,
+including all three benchmarks, Emberdeep, Stormwatch and Thunderstep,
+Ashfall, Stormhold and Rootbound. No uncaught errors, performance-mode
+Emberdeep/Stormwatch/Thunderstep also passed. Samples of warmed browser draw
+calls were collected to catch obvious rendering regressions; these are
+headless CPU timings, not physical phone/TV frame-rate evidence.
+Fixture-only warp/quest setup never ships. Native packages and physical-device
+performance remain separate. Node syntax and git diff checks passed.
