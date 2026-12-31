@@ -2852,7 +2852,7 @@ function dexPicture831(parent,a,large=false,selectedVariant){
 function dexMatch831(a){let state=dexState831(a.id);return (dexFilter831==='All'||(dexFilter831==='Guardians'?guardianSeal815(a.id):dexFilter831==='Legendaries'?a.myth&&!guardianSeal815(a.id):(a.type===dexFilter831||a.secondary===dexFilter831||(dexFilter831==='Dragon'&&a.kind==='dragon'))))&&(dexStatus831==='All'||state===dexStatus831);}
 function dexHeader831(){let seen=dexRoster831.filter(a=>dexState831(a.id)!=='Unseen').length,owned=catchableRegistered922(),total=catchableCount922();let el=questPanel('Critterdex',`${seen} encountered · ${owned} registered · ${total} catchable · ${dexRoster831.length} known species${tiActive809()?' · Temporary testing records':''}`,'menu');modal='critterdex831';$('overlay').style.background='#102b32';let panel=dexEl831(el,'div','dexPanel831');let top=dexEl831(panel,'div','dexTop831');let h=dexEl831(top,'div','dexBrand831','CRITTERDEX');dexEl831(h,'small','','NEW TAURED • FIELD RESEARCH');let stat=dexEl831(top,'div','dexStats831',`${owned} / ${total} registered`);let track=dexEl831(stat,'div','dexTrack831');let fill=dexEl831(track,'i');fill.style.width=100*owned/total+'%';return panel;}
 function dexList831(){if(mode!=='world'||unbonded810())return;dexDetail831=null;let panel=dexHeader831(),tools=dexEl831(panel,'div','dexTools831');for(let type of ['All',...types836,'Guardians','Legendaries'])dexButton831(tools,type,()=>{dexFilter831=type;dexPage831=0;dexList831();},dexFilter831===type);dexButton831(tools,'Type guide',typeGuide836);let status=dexEl831(panel,'div','dexTools831');for(let s of ['All','Unseen','Seen','Registered'])dexButton831(status,s==='All'?'All records':s,()=>{dexStatus831=s;dexPage831=0;dexList831();},dexStatus831===s);let matches=dexRoster831.filter(dexMatch831),size=8,pages=Math.max(1,Math.ceil(matches.length/size));dexPage831=Math.min(dexPage831,pages-1);let grid=dexEl831(panel,'div','dexGrid831');for(let a of matches.slice(dexPage831*size,(dexPage831+1)*size)){let state=dexState831(a.id),known=state!=='Unseen',b=dexEl831(grid,'button','dexTile831 '+(known?'':'dexUnknown831'));b.type='button';if(known)b.style.setProperty('--dexType',C[a.type]||'#c2bb9a');let prism=!!(dexVariantBits920(a.id)&2);dexEl831(b,'span','dexId831',dexNumber831(a.id)+' · '+state+(prism?' · ✦':''));if(known)dexPicture831(b,a,false,prism);else dexEl831(b,'span','dexQuestion831','?');dexEl831(b,'strong','',known?(prism?'✦ ':'')+a.name:'Undiscovered');dexEl831(b,'small','',known?typeText836(a):'Unknown species');b.onclick=()=>{dexDetail831=a.id;dexProfile831(a);};}if(!matches.length)dexEl831(grid,'p','','No matching entries. Try a different filter.');let foot=dexEl831(panel,'div','dexTools831 dexFoot831');let prev=dexButton831(foot,'◀ Previous',()=>{dexPage831--;dexList831();});prev.disabled=dexPage831===0;dexEl831(foot,'span','',`Page ${dexPage831+1} / ${pages}`);let next=dexButton831(foot,'Next ▶',()=>{dexPage831++;dexList831();});next.disabled=dexPage831===pages-1;dexButton831(foot,'Close',close);panel.insertBefore(foot,grid);tvEnsure();}
-function dexProfile831(a){let panel=dexHeader831(),state=dexState831(a.id),known=state!=='Unseen',registered=state==='Registered',row=dexEl831(panel,'div','dexProfile831'),art=dexEl831(row,'div','dexArt831'),info=dexEl831(row,'div','dexInfo831');const variantTitle920=dexEl831(info,'h2','',known?a.name:'Undiscovered Taureling');dexVariantArt920(art,a,state,variantTitle920);if(southHabitat919.has(a.id))dexEl831(info,'p','','Wild habitat · '+southHabitat919.get(a.id));if(!known){dexEl831(info,'p','','Encounter this species in battle to unlock its identity. Register it by obtaining it.');}else{dexEl831(info,'b','',a.type+(a.secondary?' / '+a.secondary:'')+' · '+(a.myth?'Guardian / Legendary':(a.standalone||a.id==='237-0')?'Standalone':'Evolution stage '+(a.s+1)));let note=dexRecords831()[a.id],entry=creatureNotes[a.id];if(note)dexEl831(info,'p','',`First encounter: Lv. ${note.level} · ${note.area} · ${note.method}`);else dexEl831(info,'p','','Encounter details not recorded in this save.');if(guardianSeal815(a.id)){let restored=!!riftState812()?.seals?.[a.type];dexEl831(info,'p','','Elemental seal: '+(restored?'Restored':'Not restored'));dexEl831(info,'p','','Signature attack: '+a.move);let forms=dexEl831(info,'div','dexGuardianForms815');for(let f of ['normal','rift']){let col=dexEl831(forms,'div','');let im=dexEl831(col,'img','');im.src='guardians815/'+a.name.toLowerCase()+'_'+f+'.png';im.alt=f+' '+a.name;dexEl831(col,'small','',f==='normal'?'Natural form':'Rift form');}}if(registered){dexEl831(info,'p','',entry?`First registered: ${entry.method} · Lv. ${entry.level}`:'Registered in an earlier expedition.');dexEl831(info,'p','',`In party: ${party.filter(c=>c.id===a.id).length} · Stored: ${storage.filter(c=>c.id===a.id).length}`);if(a.lore)dexEl831(info,'p','',a.lore);let evo=a.myth||a.standalone||a.id==='237-0'?'No evolution':a.s<a.lv.length?'Next evolution: '+a.names[a.s+1]+' at Lv. '+a.lv[a.s]:'Fully evolved';dexEl831(info,'p','',evo);dexEl831(info,'p','','Level-up moves: '+(learnDB852[a.id]||[]).map(([lv,k])=>'Lv '+lv+' '+moveDB852[k].name).join(' · '));}else dexEl831(info,'p','','Register this species to unlock its evolution, moves and full field record.');}let foot=dexEl831(panel,'div','dexTools831 dexFoot831');if(known)dexButton831(foot,'♪ Hear cry',()=>cryRequest8636(a.id,{preview:true,volume:.68,valid:()=>modal==='critterdex831'&&dexDetail831===a.id}));dexButton831(foot,'◀ Back to index',dexList831);dexButton831(foot,'Close',close);tvEnsure();}
+function dexProfile831(a){let panel=dexHeader831(),state=dexState831(a.id),known=state!=='Unseen',registered=state==='Registered',row=dexEl831(panel,'div','dexProfile831'),art=dexEl831(row,'div','dexArt831'),info=dexEl831(row,'div','dexInfo831');const variantTitle920=dexEl831(info,'h2','',known?a.name:'Undiscovered Taureling');dexVariantArt920(art,a,state,variantTitle920);if(!known){dexEl831(info,'p','','Encounter this species in battle to unlock its identity. Register it by obtaining it.');}else{dexEl831(info,'b','',a.type+(a.secondary?' / '+a.secondary:'')+' · '+(a.myth?'Guardian / Legendary':(a.standalone||a.id==='237-0')?'Standalone':'Evolution stage '+(a.s+1)));let note=dexRecords831()[a.id],entry=creatureNotes[a.id];if(note)dexEl831(info,'p','',`First encounter: Lv. ${note.level} · ${note.area} · ${note.method}`);else dexEl831(info,'p','','Encounter details not recorded in this save.');if(guardianSeal815(a.id)){let restored=!!riftState812()?.seals?.[a.type];dexEl831(info,'p','','Elemental seal: '+(restored?'Restored':'Not restored'));dexEl831(info,'p','','Signature attack: '+a.move);let forms=dexEl831(info,'div','dexGuardianForms815');for(let f of ['normal','rift']){let col=dexEl831(forms,'div','');let im=dexEl831(col,'img','');im.src='guardians815/'+a.name.toLowerCase()+'_'+f+'.png';im.alt=f+' '+a.name;dexEl831(col,'small','',f==='normal'?'Natural form':'Rift form');}}if(registered){dexEl831(info,'p','',entry?`First registered: ${entry.method} · Lv. ${entry.level}`:'Registered in an earlier expedition.');dexEl831(info,'p','',`In party: ${party.filter(c=>c.id===a.id).length} · Stored: ${storage.filter(c=>c.id===a.id).length}`);if(a.lore)dexEl831(info,'p','',a.lore);let evo=a.myth||a.standalone||a.id==='237-0'?'No evolution':a.s<a.lv.length?'Next evolution: '+a.names[a.s+1]+' at Lv. '+a.lv[a.s]:'Fully evolved';dexEl831(info,'p','',evo);dexEl831(info,'p','','Level-up moves: '+(learnDB852[a.id]||[]).map(([lv,k])=>'Lv '+lv+' '+moveDB852[k].name).join(' · '));}else dexEl831(info,'p','','Register this species to unlock its evolution, moves and full field record.');}let foot=dexEl831(panel,'div','dexTools831 dexFoot831');if(known)dexButton831(foot,'♪ Hear cry',()=>cryRequest8636(a.id,{preview:true,volume:.68,valid:()=>modal==='critterdex831'&&dexDetail831===a.id}));dexButton831(foot,'◀ Back to index',dexList831);dexButton831(foot,'Close',close);tvEnsure();}
 openPedia84=function(){if(unbonded810()){say('The Critterdex becomes available after receiving your companion.');return;}if(mode!=='world')return;dexFilter831='All';dexStatus831='All';dexPage831=0;dexList831();};$('pedia').onclick=()=>openPedia84();$('pedia').textContent='Critterdex';
 const dexClose831=close;close=function(){if(modal==='critterdex831')$('overlay').style.background='';return dexClose831();};$('close').onclick=close;
 const dexTv831=tvAction;tvAction=function(a){if(mode==='world'&&modal==='critterdex831'&&a==='back'&&dexDetail831){dexList831();return;}return dexTv831(a);};
@@ -21378,7 +21378,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.69';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.70';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -22734,7 +22734,7 @@ function trackLocalPin978(canvas,g,here){
  case 'inner':valid=grid(sfW8620,sfH8620,caveO843+sfX8620,caveO843+sfY8620,10,22,15);break;
  case 'sky':case 'meadow':case 'whisper':case 'zephyr':case 'gale':case 'outpost':valid=grid(skyData8536.width,skyData8536.height,caveO843,caveO843,12,24,16);break;
  }
- if(valid)trackDrawPin978(canvas.getContext('2d'),w,h,X,Y,g.trail?n.name:g.name)
+ if(valid)(g.personal9170?expDrawPin9170:trackDrawPin978)(canvas.getContext('2d'),w,h,X,Y,g.trail?n.name:g.name)
 }
 const trackOldOpen978=open;
 open=function(k){const v=trackOldOpen978(k);if(k==='map'&&mode==='world'&&!$('overlay').hidden&&!atlasState){const g=trackGoal978();trackLocalPin978($('overlayBody').querySelector('canvas'),g,guideHere972())}return v};
@@ -28645,4 +28645,209 @@ bagRefresh8522=function(...a){
  }
  return r
 };
+
+// 9.1.70 — Expedition field guide, personal waypoints and practical directions.
+// Read the live encounter tables; no encounter odds, quest gates or world edits.
+const expStyle9170=document.createElement('style');expStyle9170.textContent=`
+.expCard9170{background:linear-gradient(135deg,#243b41,#152a35);border:1px solid #668c89;border-radius:10px;padding:12px;margin:8px 0;color:#f0eddb;box-sizing:border-box}
+.expCard9170 h3{margin:0 0 6px;color:#d3f4dd;font-size:16px}.expCard9170 p{margin:5px 0;font-size:13px;line-height:1.45}.expRow9170{border-top:1px solid #52696d;padding:8px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.expRow9170 strong{color:#f7e6b9;display:block}.expRow9170 small{display:block;color:#bad2ce;line-height:1.35}.expCard9170 button{min-height:44px;white-space:normal;margin:3px!important}.expCard9170 .expPinBtn9170{background:#174e52;color:#d9f9ef;border-color:#79d3c5}.expRow9170>span{flex:1 1 145px}.expPinBadge9170{border:1px solid #93f0da;border-radius:50%;color:#b6ffe9;background:#173a43;font:bold 13px system-ui;padding:1px 4px;position:absolute;top:-8px;right:-9px;pointer-events:none}.expGuideBtn9170{margin:8px 0!important;min-height:44px;display:block;width:100%}.expQuest9170{color:#ffe6ab!important}.expField9170{color:#c3f1e6!important}
+@media(max-width:650px){.expCard9170{padding:10px}.expRow9170{gap:4px}.expRow9170 button{flex:1 0 auto}.expCard9170 p{font-size:13px}}
+`;document.head.append(expStyle9170);
+const expPinKey9170='__expeditionPins9170',expKinds9170=['Revisit','Rare sighting','Resource','Scenic spot'];
+function expScope9170(){
+ if(mode!=='world'||unbonded810()||mapLocked811()||tiActive809()||guReplay814||homeActive8567()||area840||worldHandoff8519||restoring8558||flight8537||transport84||mount838)return null;
+ const d=guideHere972();return d&&guidePlaces972.has(d.id)?d:null
+}
+function expPins9170(){
+ const v=questState[expPinKey9170];if(!Array.isArray(v))return [];
+ return v.filter(a=>a&&typeof a.id==='string'&&a.id.length<120&&guidePlaces972.has(a.place)&&Number.isFinite(a.x)&&Number.isFinite(a.y)&&Math.abs(a.x)<10000&&Math.abs(a.y)<10000&&Number.isInteger(a.floor)&&a.floor>=0&&a.floor<=20&&expKinds9170.includes(a.kind)).slice(0,12)
+}
+function expFloor9170(){return rbFloor813||dungeonActive91?.floor||0}
+function expPinHere9170(a,here){
+ if(!a||!here)return false;
+ const same=a.place===here.id||((a.place==='crossroads'||a.place==='briarfen')&&(here.id==='crossroads'||here.id==='briarfen'))||(/^(trail|south):/.test(a.place)&&/^(trail|south):/.test(here.id)&&a.place.split(':')[1]===here.id.split(':')[1]);
+ return same&&a.floor===expFloor9170()
+}
+function expCommitPins9170(next){
+ const prev=questState[expPinKey9170];questState[expPinKey9170]=next;
+ if(save(true))return true;if(prev===undefined)delete questState[expPinKey9170];else questState[expPinKey9170]=prev;return false
+}
+function expAddPin9170(kind){
+ const d=expScope9170();if(!d||!expKinds9170.includes(kind))return false;
+ let pins=expPins9170(),x=Math.round(p.x*10)/10,y=Math.round(p.y*10)/10,floor=expFloor9170();
+ if(pins.length>=12||pins.some(a=>a.place===d.id&&a.floor===floor&&Math.hypot(a.x-x,a.y-y)<.9&&a.kind===kind))return false;
+ const id=d.id+':'+floor+':'+x+':'+y+':'+kind;
+ return expCommitPins9170([...pins,{id,place:d.id,x,y,floor,kind}])
+}
+function expRemovePin9170(id){const pins=expPins9170();return pins.some(a=>a.id===id)&&expScope9170()&&expCommitPins9170(pins.filter(a=>a.id!==id))}
+function expBtn9170(el,text,fn){const b=qButton(el,text,fn);b.classList.add('expPinBtn9170');return b}
+function expPinsPanel9170(parent,selected=null,local=false){
+ const here=guideHere972(),scope=expScope9170(),pins=expPins9170(),card=guideElement972(parent,'section','expCard9170');
+ guideElement972(card,'h3','','Personal map pins · '+pins.length+' / 12');
+ guideElement972(card,'p','','Save your current spot. Pins stay with this expedition and never replace the gold quest marker.');
+ if(scope&&pins.length<12){
+  const selector=guideElement972(card,'div','expRow9170');const near=pins.filter(a=>expPinHere9170(a,scope)&&Math.hypot(a.x-p.x,a.y-p.y)<.9);
+  for(const kind of expKinds9170){const b=expBtn9170(selector,'＋ '+kind,()=>{if(expAddPin9170(kind)){if(local)open('map');else guideOpen972(selected||scope.id)}else b.textContent='Unable to save pin'});b.disabled=near.some(a=>a.kind===kind)}
+ }
+ const sorted=pins.slice().sort((a,b)=>Number(expPinHere9170(b,here))-Number(expPinHere9170(a,here))||Number(b.place===selected)-Number(a.place===selected));
+ if(!sorted.length)guideElement972(card,'p','expField9170','No saved spots yet.');
+ for(const a of sorted){
+  const d=guidePlaces972.get(a.place);if(!d||!guideKnown972(d,here))continue;
+  const row=guideElement972(card,'div','expRow9170'),copy=guideElement972(row,'span');
+  guideElement972(copy,'strong','','◆ '+a.kind+' · '+d.name);
+  guideElement972(copy,'small','',expPinHere9170(a,here)?guideDirection972(a.x,a.y):(dirRoute979(here,d)||d.name)+(a.place===here?.id&&!expPinHere9170(a,here)?' · Different floor':''));
+  if(!expPinHere9170(a,here))expBtn9170(row,'Show region',()=>guideOpen972(d.id));
+  if(scope)expBtn9170(row,'Remove',()=>{if(expRemovePin9170(a.id)){if(local)open('map');else guideOpen972(selected||scope.id)}});
+ }
+ return card
+}
+function expDrawPin9170(q,w,h,x,y,label){
+ if(!Number.isFinite(x)||!Number.isFinite(y)||x<6||y<6||x>w-6||y>h-6)return;
+ q.save();q.fillStyle='#9bf3dc';q.strokeStyle='#15343d';q.lineWidth=2.5;q.beginPath();q.moveTo(x,y+7);q.lineTo(x-6,y-1);q.arc(x,y-3,6,Math.PI,0);q.closePath();q.stroke();q.fill();q.fillStyle='#164653';q.beginPath();q.arc(x,y-3,2,0,Math.PI*2);q.fill();q.restore()
+}
+// Only use the same projection as the existing local-map quest marker.
+function expLocalPins9170(canvas,here){
+ if(!canvas||!here)return;
+ let pins=expPins9170().filter(a=>expPinHere9170(a,here));const w=canvas.width,h=canvas.height,q=canvas.getContext('2d'),r=trailOn894();
+ for(const a of pins){
+  if(r){const z=Math.min((w-12)/39,(h-22)/62);expDrawPin9170(q,w,h,(w-39*z)/2+(a.x-trailO894+.5)*z,16+(a.y-trailO894+.5)*z,a.kind);continue}
+  if(['ash','mines','caldera','flame','wastes','crimson','ascendant'].includes(here.id))continue; // handled by authored map painter
+  if(here.id==='crossroads'||here.id==='briarfen'){
+   if(!fenGround885.complete||!fenGround885.naturalWidth||!crGround816.complete||!crGround816.naturalWidth)continue;
+   const mw=(crData816.width+fenO885)*FX94,mh=crData816.height*FY94,k=Math.min((w-16)/mw,(h-27)/mh);
+   expDrawPin9170(q,w,h,(w-mw*k)/2+(a.x-crOffset816+fenO885+.5)*FX94*k,(h-mh*k)/2+6+(a.y-crOffset816+.5)*FY94*k,a.kind);continue
+  }
+  if(here.id==='root'){const f=rbLayout813(),k=Math.min((w-12)/f.width,(h-24)/f.height);expDrawPin9170(q,w,h,(w-f.width*k)/2+(a.x-rbOffset813+.5)*k,20+(a.y-rbOffset813+.5)*k,a.kind);continue}
+  const special={
+   lab:[labW8556,labH8556,labX8556,labY8556],hc:[hcW8560,hcH8560,hcX8560,hcY8560],fallen:[fiW8566,fiH8566,fiX8566,fiY8566],windward:[wsW8572,wsH8572,wsX8572,wsY8572],skytemple:[tpW8574,tpH8574,tpX8574,tpY8574]
+  }[here.id];
+  if(special){const [ww,hh,x,y]=special,k=Math.min((w-12)/ww,(h-22)/hh);expDrawPin9170(q,w,h,(w-ww*k)/2+(a.x-caveO843-x+.5)*k,17+(a.y-caveO843-y+.5)*k,a.kind);continue}
+  if(/^final[0-9]+$/.test(here.id)&&finOn()){const n=finArea(),f=finAreas[n],o=finOffset(n),k=Math.min((w-14)/f.w,(h-24)/f.h);expDrawPin9170(q,w,h,(w-f.w*k)/2+(a.x-o+.5)*k,17+(a.y-o+.5)*k,a.kind);continue}
+  trackLocalPin978(canvas,{destination:here,nav:{x:a.x,y:a.y,name:a.kind},name:a.kind,personal9170:true},here)
+ }
+}
+const expMapPaint9170=guidePaintMap972;
+guidePaintMap972=function(q,w,h,cfg){
+ const ok=expMapPaint9170(q,w,h,cfg);if(!ok)return ok;
+ const here=guideHere972(),k=Math.min((w-22)/cfg.w,(h-34)/cfg.h),ox=(w-cfg.w*k)/2;
+ for(const a of expPins9170().filter(a=>expPinHere9170(a,here)))expDrawPin9170(q,w,h,ox+(a.x-caveO843-cfg.x+.5)*k,24+(a.y-caveO843-cfg.y+.5)*k,a.kind);
+ return ok
+};
+// Encounter tables are queried only when an explorer opens a field guide.
+function expHabitats9170(id){
+ const rows=new Map(),a=byId[id];if(!a||exclusive922(id))return [];
+ const add=(place,method,detail='',gate=0)=>{
+  if(!guidePlaces972.has(place))return;
+  const key=place+'|'+method,old=rows.get(key);
+  if(!old||gate<old.gate)rows.set(key,{place,method,detail,gate})
+ };
+ for(const v of wildPlan922)if(v.id===id){const d=trails894[v.route];if(d)add('trail:'+d.id,v.kind==='fish'?'Shore fishing':'Roaming wildlife','Rotating encounters',v.gate||0)}
+ const poolHas=pool=>Array.isArray(pool)&&pool.some(v=>(typeof v==='string'?v:v?.id)===id);
+ for(const [place,actors] of [['tide',vfTideWild806],['verdant',vfWild806],['ascent',ascentWild8525],['ridge',ridgeWild8524],['ember',emberWild8527],['ash',ashWild8586],['mines',edWild8587],['caldera',caWild8588],['flame',hvWild8590],['wastes',awWild8592],['crimson',cdWild8596],['stormwatch',stWild8608],['moor',moWild8613],['pilgrim',csWild8617],['dusk',dsWild]]){
+  if(actors.some(o=>!o.stormWatchRare9141&&poolHas(o.pool)))add(place,'Roaming wildlife');
+  if(place==='stormwatch'&&actors.some(o=>o.stormWatchRare9141&&poolHas(o.pool)))add(place,'Rare thunderstorm encounter','Restore the observatory relay first')
+ }
+ for(const z of rlZones820)if(z.spawns?.length&&poolHas(riverPool8521(z)))add('river','Roaming wildlife');
+ if(skyPool8536.includes(id))add('sky','Roaming wildlife');
+ for(const [water,place] of Object.entries({coast:'tide',fen:'briarfen',verdant:'verdant',riverlands:'river',temple:'temple',archive:'archive',sanctuary:'tidal'})){
+  if(poolHas(waterPool8534(water,true)))add(place,'Fishing');
+  if(poolHas(waterPool8534(water,false)))add(place,'Swimming encounters')
+ }
+ if(stormFish9142.some(v=>v.id===id))add('stormwatch','Shore fishing');
+ for(const b of stormPonds9144)if(b.ids.includes(id))add('stormwatch','Pond fishing',b.name);
+ for(const d of trails894){
+  if(poolHas(d.pool))add('trail:'+d.id,'Roaming wildlife');
+  if(poolHas(south919[d.i]?.pool))add('south:'+d.id,'Roaming wildlife')
+ }
+ // Mythic and special one-time events are intentionally not indexed by location.
+ return a.myth||a.id==='s-dameguardo'?[]:[...rows.values()]
+}
+function expHabitatOpen9170(a){
+ if(!a||dexState831(a.id)==='Unseen'||mode!=='world')return;
+ dexDetail831=a.id;
+ $('overlay').style.background='';
+ const here=guideHere972(),rows=expHabitats9170(a.id),known=rows.filter(r=>guideKnown972(guidePlaces972.get(r.place),here)),el=questPanel(a.name+' · Habitat finder','Field research · Discovered regions only','menu');modal='expHabitat9170';
+ const card=guideElement972(el,'section','expCard9170');guideElement972(card,'h3','','Documented habitats');
+ if(exclusive922(a.id))guideElement972(card,'p','','This Taureling is exclusive and cannot be caught in the wild.');
+ else if(a.myth||a.id==='s-dameguardo')guideElement972(card,'p','','Exceptional encounter. Follow the story and field research; its secret location is not revealed here.');
+ else if(!known.length)guideElement972(card,'p','','No confirmed habitat in your discovered areas yet. Explore further or evolve a registered earlier form.');
+ for(const r of known.sort((a,b)=>Number(b.place===here?.id)-Number(a.place===here?.id)||guidePlaces972.get(a.place).name.localeCompare(guidePlaces972.get(b.place).name))){
+  const d=guidePlaces972.get(r.place),row=guideElement972(card,'div','expRow9170'),copy=guideElement972(row,'span');
+  guideElement972(copy,'strong','',d.name);guideElement972(copy,'small','',r.method+(r.detail?' · '+r.detail:'')+(r.gate&&!wildUnlocked922(r)?' · Requires Lv. '+r.gate+' companion':'')+(dirStatus979(d,here)==='Locked'?' · Route locked':''));
+  const locate=expBtn9170(row,'Locate',()=>guideOpen972(d.id));locate.disabled=mapLocked811()
+ }
+ if(mapLocked811())guideElement972(card,'p','','Receive the regional map from the Village Hall to locate habitats.');
+ if(rows.some(r=>!guideKnown972(guidePlaces972.get(r.place),here)))guideElement972(card,'p','expField9170','Other possible habitats are still undiscovered.');
+ if(!a.myth&&a.s>0&&a.lv?.[a.s-1]){const prev=byId[a.f+'-'+(a.s-1)];if(prev&&dexState831(prev.id)!=='Unseen')guideElement972(card,'p','','Evolution: '+prev.name+' at Lv. '+a.lv[a.s-1]+'.')}
+ expBtn9170(el,'‹ Back to field record',()=>dexProfile831(a));qButton(el,'Close',close);tvEnsure();tvFocus(el.querySelector('button'),false)
+}
+function expDexButton9170(a){if(!a||dexState831(a.id)==='Unseen')return;const el=$('overlayBody');if(!el||el.querySelector('.expGuideBtn9170'))return;const b=expBtn9170(el,'⌖ Habitat finder',()=>expHabitatOpen9170(a));b.classList.add('expGuideBtn9170');tvEnsure()}
+const expHabitatTv9170=tvAction;tvAction=function(action){if(modal==='expHabitat9170'&&action==='back'&&byId[dexDetail831]){dexProfile831(byId[dexDetail831]);return}return expHabitatTv9170(action)};
+const expDexProfile9170=dexProfile831;dexProfile831=function(a){const r=expDexProfile9170(a);expDexButton9170(a);return r};
+const expPortrait9170=pDexProfile8663;pDexProfile8663=function(a){const r=expPortrait9170(a);expDexButton9170(a);return r};
+// Next real exit: never manufacture a shortcut or claim a directional hint is a path.
+function expQuestStep9170(here,g){
+ if(!here||!g?.destination)return null;
+ if(g.nav&&!g.nav.transfer&&g.destination.id===here.id&&Number.isFinite(g.nav.x)&&Number.isFinite(g.nav.y)&&Math.hypot(g.nav.x-p.x,g.nav.y-p.y)<150)return {name:g.nav.name||g.name||g.goal,x:g.nav.x,y:g.nav.y,local:true};
+ if(g.trail&&g.destination.parent===here.id){const o=trailGate894(g.trail);return {...o,locked:!fieldOpen928(fieldBy928[g.trail.id])}}
+ const path=guidePath972(here.id,g.destination.id),next=guidePlaces972.get(path[1]);if(!next)return null;
+ const exits=exitRoutes8618(),matched=exits.find(o=>guideFind972(o.name)?.id===next.id);
+ return matched?{...matched,locked:matched.open===false}:null
+}
+const expStatus9170=guideMapStatus972;
+guideMapStatus972=function(parent,here,g){
+ const card=expStatus9170(parent,here,g),step=expQuestStep9170(here,g);
+ if(step)guideElement972(card,'p','guideAccent972 expQuest9170',(step.locked?'Locked route: ':'Next '+(step.local?'objective: ':'exit: '))+step.name+' · '+guideDirection972(step.x,step.y));
+ else if(g?.destination&&here&&g.destination.id!==here.id)guideElement972(card,'p','guideAccent972 expQuest9170','Next route · '+dirRoute979(here,g.destination));
+ return card
+}
+function expDiscovery9170(parent,here){
+ if(!here||!guidePlaces972.has(here.id)||!expScope9170())return;
+ const card=guideElement972(parent,'section','expCard9170');guideElement972(card,'h3','','Field discoveries');
+ const region=trailOn894()?.d,places=region?new Set(['trail:'+region.id,'south:'+region.id]):new Set([here.id]);
+ const eggs=wildEggSites987.filter(e=>places.has(e.region)),left=eggs.filter(e=>!eggClaimed987(e)).length;
+ guideElement972(card,'p','expField9170',eggs.length?(left?'Unexplored signs of nesting remain in this area.':'You have found the local wild nests.'):'No nesting clues recorded here.');
+ if(here.id==='stormwatch'&&stormWatchDone9141())guideElement972(card,'p','expField9170',stormWatchStorm9141()?'Rare wildlife may appear during the current thunderstorm.':'The restored observatory reports rare wildlife during passing thunderstorms.');
+ if(region){
+  const roster=wildByRegion922[region.i],unseen=roster.filter(v=>dexState831(v.id)==='Unseen').length,seen=roster.filter(v=>dexState831(v.id)==='Seen').length;
+  guideElement972(card,'p','',unseen?'Unidentified wildlife has been reported along this trail.':seen?'Some known local Taurelings still need registering.':'Local rotating wildlife records are complete.');
+  if(roster.some(v=>v.gate&&!wildUnlocked922(v)))guideElement972(card,'p','','More wildlife may emerge as your party grows stronger.');
+  const rec=discoveryRecord911(region);if(!rec.cache)guideElement972(card,'p','expField9170','Local traces suggest a hidden cache. Look for an unusual landmark.');
+ }
+ const exits=exitRoutes8618().filter(o=>o.open!==false&&guideFind972(o.name)&&!guideKnown972(guideFind972(o.name),here));
+ if(exits.length)guideElement972(card,'p','',exits.length+' unexplored route'+(exits.length===1?'':'s')+' available from this area.');
+}
+const expWildGuide9170=wildlifeGuide922;
+wildlifeGuide922=function(r){
+ if(!r?.d)return expWildGuide9170(r);
+ const el=questPanel(r.d.name+' · Wildlife guide','Field research · Encounter names revealed as you discover them','menu'),card=guideElement972(el,'section','expCard9170');
+ for(const kind of ['land','fish']){
+  const group=wildByRegion922[r.d.i].filter(v=>v.kind===kind);if(!group.length)continue;
+  guideElement972(card,'h3','',kind==='fish'?'Shore fishing':'Roaming wildlife');
+  let unseen=0;for(const v of group){const a=byId[v.id];if(dexState831(v.id)==='Unseen'){unseen++;continue}const row=guideElement972(card,'div','expRow9170'),copy=guideElement972(row,'span');guideElement972(copy,'strong','',a.name);guideElement972(copy,'small','',dexState831(v.id)+(wildUnlocked922(v)?'':' · Unlocks at Lv. '+v.gate));expBtn9170(row,'Habitat',()=>expHabitatOpen9170(a))}
+  if(unseen)guideElement972(card,'p','expField9170',unseen+' unidentified field records.');
+ }
+ qButton(el,'Back to local map',()=>open('map'));qButton(el,'Close',close);tvEnsure()
+};
+const expOpen9170=open;
+open=function(k){const result=expOpen9170(k);
+ if(k!=='map'||mode!=='world'||$('overlay').hidden||!modal)return result;
+ const el=$('overlayBody'),here=guideHere972();if(!el.querySelector('canvas')||el.querySelector('.expLocal9170'))return result;
+ if(!expScope9170())return result;
+ const extra=guideElement972(el,'div','expLocal9170');expDiscovery9170(extra,here);const card=expPinsPanel9170(extra,null,true);if(card)expLocalPins9170(el.querySelector('canvas'),here);
+ const legend=el.querySelector('.guideLegend972');if(legend)legend.textContent+=' · Mint pin: your saved spot';
+ tvEnsure();return result
+};
+const expAtlasVisual9170=guideAtlasVisual972;
+guideAtlasVisual972=function(parent,known,here,dest,g){
+ const result=expAtlasVisual9170(parent,known,here,dest,g),map=result.querySelector('.guideVisualMap972');
+ const anchors=new Map();for(const a of expPins9170()){const d=guidePlaces972.get(a.place),xy=guideAtlasPin972(d);if(xy&&guideKnown972(d,here))anchors.set(xy.anchor,(anchors.get(xy.anchor)||0)+1)}
+ if(map)for(const b of map.querySelectorAll('.guideVisualPin972')){const n=anchors.get(b.dataset.guideAnchor);if(n){guideElement972(b,'span','expPinBadge9170',String(n));b.title+=' · '+n+' personal pin'+(n===1?'':'s')}}
+ return result
+};
+const expAtlas9170=guideOpen972;
+guideOpen972=function(selected=null){const r=expAtlas9170(selected),el=$('overlayBody'),root=el?.querySelector('.guideAtlasBody972');if(root&&!root.querySelector('.expAtlasPins9170')){
+ const card=expPinsPanel9170(root,selected,false);card.classList.add('expAtlasPins9170');const foot=root.querySelector('.guideFooter972');if(foot)root.insertBefore(card,foot);tvEnsure()
+ }return r};
 })();

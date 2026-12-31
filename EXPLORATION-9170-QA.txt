@@ -1,0 +1,9 @@
+TAUREWILD 9.1.70 — Expedition field guide
+Source: main 2dd418aa41b056520fe3bebf66170abef9415df5 (9.1.69)
+- Habitat finder for encountered species; reads authored wild rotations, existing regional pools, fishing/swimming tables, and Stormwatch pond/rare-weather rules. 251 Dex entries traversed: 240 ordinary species with habitat rows, exception/guardian records deliberately hide secret encounters. Only discovered areas displayed; no names/locations on unseen species fields. Removed previous hidden-species habitat leak.
+- Personal pins: current spot, 4 categories, 12 per existing save, persistent coordinates and floor, duplicate prevention and rollback on save failure. Existing gold quest marker retained. Local map marks on mapped projections plus atlas region badge, and location/direction list.
+- Field-discovery hints reference real unclaimed nests, trail caches, unidentified roaming wildlife, available routes and weather-gated encounter conditions. Quest map uses actual local target/exit and direction/distance; no travel unlock.
+- No new runtime assets, maps, encounter probabilities, collision edits, or changed save format beyond optional bounded questState pin records.
+QA: Chromium 156 headless, file origin, 390x844 and 932x430.
+Both: unseen species omits habitat finder and old Wild habitat text; seen record opens field guide, Locate opens existing Atlas; 251 entries evaluate without error; map locked gate preserved by disabled Locate; local map add via real button, duplicate reject, atlas badge appears; save/reload retains pin; removal persists across save/reload; objective direction helper uses actual coordinate input. No browser page errors on either viewport. Existing old saves do not require pin migration.
+Physical Android/iOS/Fire TV tests and full campaign playthrough remain separate; some map locations use region badge/directional list if no verified local projection.
