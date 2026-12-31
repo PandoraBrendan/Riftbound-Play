@@ -21373,7 +21373,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.67';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.68';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -28510,4 +28510,134 @@ resetGame=function(...args){reactReset9167();react9167.door=0;return reactResetB
 const reactLoadBase9167=load;
 load=function(...args){reactReset9167();react9167.door=0;return reactLoadBase9167(...args)};
 
+// 9.1.68 — Expedition field kit: original crisp SVG icons, meaningful stock
+// information and a recovery shortcut. All purchases/use remain in existing handlers.
+const kitColors9168={
+ basic:'#7cdbcf',great:'#9fb3ff',ancient:'#ecc86c',potion:'#83cfa0',vital:'#8ad4e5',royal:'#c69eec',aurora:'#ffd68d',
+ revive:'#e6bc71',phoenix:'#ef9d66',charge:'#80c6f5',chargefull:'#d5b1fa',frostbalm:'#a2dbe7',venomleaf:'#9fce8c',clearbell:'#f4cc8c',purity:'#eac5ed',
+ charm:'#f4c978',lure:'#7eb8ed',treat:'#dba677',echo:'#b5a2ed',regionMap8564:'#e7c79d',labRecord8564:'#acd4ce',labKey8564:'#e1c994',
+ '@HP recovery':'#83cfa0','@Revival':'#efbc6f','@PP recovery':'#91c5ef','@Status cures':'#c9a9e8'
+};
+function kitIcon9168(k){
+ const c=kitColors9168[k]||'#e8c17d',d='#142b3a',h='#fff3cc';
+ let shape='';
+ if(['basic','great','ancient','echo','labKey8564'].includes(k)||k?.startsWith('pgPatch')){
+  shape='<path fill="'+c+'" d="M12 2 20 9 20 18 12 22 4 18 4 9Z"/><path fill="#ffffff" opacity=".45" d="M12 2 12 14 4 9Z"/><path fill="#132c40" opacity=".38" d="M12 14 20 9 20 18 12 22Z"/><path fill="'+h+'" d="M11 5h2v5h-2zM8 8h2v2H8z"/>';
+ }else if(['revive','phoenix','purity','@Revival','venomleaf','frostbalm'].includes(k)){
+  shape='<path fill="'+c+'" d="M10 13 4 12 3 5 11 7 12 3 17 3 20 8 16 13 13 15 13 21 10 21Z"/><path fill="'+h+'" d="M5 7h3v2H5zM14 5h3v2h-3zM11 12h2v6h-2z"/><path fill="#28684e" d="M8 18h3v3H8zM13 16h5v3h-5z"/>';
+ }else if(['regionMap8564','labRecord8564','pgLedger8630'].includes(k)){
+  shape='<path fill="'+c+'" d="M3 4 9 2 15 4 21 2V20L15 22 9 20 3 22Z"/><path stroke="#846945" stroke-width="1.5" fill="none" d="M9 3v17M15 4v17M5 15l4-5 5 4 5-6"/><path fill="#b45248" d="M17 6h3v3h-3z"/>';
+ }else if(k==='charm'||k==='pgChampion8630'||k==='pgResonator8630'){
+  shape='<path stroke="'+c+'" stroke-width="2" fill="none" d="M12 2 21 8 19 18 12 22 5 18 3 8Z"/><path fill="'+c+'" d="M12 4 15 9 21 12 15 15 12 21 9 15 3 12 9 9Z"/><path fill="'+h+'" d="M11 9h2v6h-2z"/>';
+ }else if(k==='lure'){
+  shape='<path fill="'+c+'" d="M3 12 6 8 10 8 12 4 17 4 20 8 22 12 20 16 5 16 2 14Z"/><path fill="'+h+'" d="M6 10h5v2H6z"/><path fill="#ecd185" d="M12 14h5l-3 4h3l-7 5 2-5H9Z"/>';
+ }else if(k==='treat'){
+  shape='<path fill="'+c+'" d="M5 4h4l3 3 3-3h4l3 4-4 4 4 4-3 4h-4l-3-3-3 3H5l-3-4 4-4-4-4Z"/><path fill="#fff0bc" d="M5 7h4v2H5zM15 15h4v2h-4z"/>';
+ }else{
+  shape='<path fill="#b9a17a" d="M8 2h8v4H8z"/><path fill="#b8e1dc" d="M9 6h6v3l4 3v8l-2 2H7l-2-2v-8l4-3Z"/><path fill="'+c+'" d="M7 14h10v6H7Z"/><path fill="#eaffed" opacity=".7" d="M7 12h2v6H7z"/><path fill="#fff2cb" d="M11 14h2v5h-2zM9 16h6v1H9z"/>';
+ }
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path fill="'+d+'" d="M2 0h20v2h2v20h-2v2H2v-2H0V2h2Z"/>'+shape+'</svg>';
+}
+function kitPaint9168(e,k){
+ if(!e||!k||e.dataset.kit9168===k&&e.querySelector('svg'))return;
+ e.dataset.kit9168=k;e.classList.add('kitIcon9168');e.innerHTML=kitIcon9168(k);e.setAttribute('aria-hidden','true');
+}
+function kitReady9168(){
+ // Only already owned, eligible consumables. Prefer a revive, then the
+ // smallest available HP restorative, then PP; never automatically spend.
+ return Object.keys(recovery8563).sort((a,b)=>{
+  const rank=k=>recovery8563[k].revive?0:recovery8563[k].hp?1:recovery8563[k].pp?2:3;
+  return rank(a)-rank(b)||recovery8563[a].price-recovery8563[b].price;
+ }).find(k=>bagCount8522(k)>0&&party.some(c=>recoveryEligible8563(k,c)))||null;
+}
+const kitCopy9168={
+ en:['Quick recovery','No recovery needed / available','Open an available restorative. You choose the Taureling.'],
+ fr:['Soin rapide','Aucun soin disponible ou nécessaire','Choisissez le Taureling à soigner.'],
+ es:['Curación rápida','Sin curación disponible o necesaria','Elige el Taureling que quieres curar.'],
+ de:['Schnellheilung','Keine Heilung nötig oder verfügbar','Wähle den zu heilenden Taureling.'],
+ it:['Cura rapida','Nessuna cura necessaria o disponibile','Scegli il Taureling da curare.']
+};
+function kitRecovery9168(){
+ const k=kitReady9168();if(!k||mode!=='world'||modal!=='supplies'||!bagPanel8522)return;
+ bagCategory8522='Medicine';bagGroup8564=recovery8563[k].category;bagKey8522=k;bagRows8522();
+ const row=bagPanel8522?.rows.find(r=>r.k===k);if(row){tvFocus(row.b,true);bagSelect8522(k)}
+}
+const kitBagRefreshBase9168=bagRefresh8522;
+bagRefresh8522=function(...a){
+ const r=kitBagRefreshBase9168.apply(this,a),m=bagPanel8522;if(!m)return r;
+ for(const row of m.rows){
+  kitPaint9168(row.b.querySelector('.bagItemIcon8522'),row.k);
+  if(!bagGroupKey8564(row.k))row.b.classList.toggle('kitAvailable9168',bagCount8522(row.k)>0);
+ }
+ // Retain dedicated guardian relic and patch artwork where available.
+ if(m.icon.style.backgroundImage&&m.icon.style.backgroundImage!=='none'){
+  m.icon.classList.remove('kitIcon9168');delete m.icon.dataset.kit9168;
+ }else if(bagKey8522)kitPaint9168(m.icon,bagKey8522);
+ if(m.quick9168){
+  const k=kitReady9168(),copy=kitCopy9168[window.TWLang9128?.language?.()]||kitCopy9168.en;
+  m.quick9168.disabled=!k;m.quick9168.textContent=copy[0];m.quick9168.title=k?copy[2]:copy[1];m.quick9168.setAttribute('aria-label',k?copy[0]+': '+bagInfo8522[k][0]:copy[1]);
+ }
+ return r;
+};
+const kitBagBuildBase9168=bagBuild8522;
+bagBuild8522=function(...a){
+ const r=kitBagBuildBase9168.apply(this,a),m=bagPanel8522;if(!m||modal!=='supplies')return r;
+ const quick=bagButton8522(m.pouchArt.parentElement,'kitQuick9168','',kitRecovery9168);m.quick9168=quick;
+ bagRefresh8522();return r;
+};
+// Give the shortcut an explicit controller route: Up from the first row;
+// Down returns to the selected item. Ordinary pouch navigation is unchanged.
+const kitNavBase9168=tvNav;
+tvNav=function(dir){
+ const m=bagPanel8522;if(mode==='world'&&modal==='supplies'&&m?.quick9168&&!m.quick9168.disabled){
+  if(tvSelected===m.quick9168){
+   if(dir==='up'||dir==='down'){const row=m.rows.find(r=>r.k===bagKey8522&&!r.b.hidden)||m.rows.find(r=>!r.b.hidden);if(row)tvFocus(row.b,true);return}
+  }else if(dir==='up'&&tvSelected===m.rows.find(r=>!r.b.hidden)?.b){tvFocus(m.quick9168,false);return}
+ }
+ return kitNavBase9168(dir)
+};
+const kitMarketBase9168=marketBuild8521;
+marketBuild8521=function(...a){const r=kitMarketBase9168.apply(this,a);for(const row of market8521?.rows||[])kitPaint9168(row.b.querySelector('.marketIcon8521'),row.k);return r};
+// Short menu-only reveal, one event per construction. No battle/cutscene animation.
+const kitPanelBase9168=questPanel;
+questPanel=function(...a){
+ const el=kitPanelBase9168.apply(this,a);
+ if(el?.animate&&!tvNative&&!tvPerf&&!uiMotion919.matches&&worldQuality!=='performance'){
+  Promise.resolve().then(()=>{
+   if(!el.isConnected||mode!=='world'||!['pause811','journal','supplies','bagTarget8522','critterdex831','market','questJournal8593'].includes(modal))return;
+   if($('overlay').matches('.storyOverlay811,.dialogue8588,.cinematicDialogue915,.cinematicHall915,.atlasOverlay,.flyOverlay8607'))return;
+   el.getAnimations().filter(x=>x.id==='kitMenu9168').forEach(x=>x.cancel());
+   let anim=el.animate([{opacity:.86},{opacity:1}],{duration:135,easing:'ease-out'});anim.id='kitMenu9168';
+  });
+ }
+ return el
+};
+
+const kitPauseBase9168=pausePanel811;
+pausePanel811=function(page,...a){
+ const el=kitPauseBase9168.call(this,page,...a);
+ if(page!=='main'||!el)return el;
+ const head=el.querySelector('.pauseHeading811'),name=head?.querySelector('b');
+ if(head&&name){
+  name.textContent=profile.name||'Explorer';
+  const area=document.createElement('small');area.className='kitLocation9168';area.textContent=dexArea831();name.after(area);
+ }
+ const values=[catchableRegistered922()+' / '+catchableCount922(),party.length+' / 6',null,coins.toLocaleString()+' G',null,null];
+ for(const [i,btn] of [...el.querySelectorAll('.pauseList811[data-pause-page9135=main] .pauseItem811')].entries()){
+  if(!values[i])continue;
+  const label=btn.querySelector('.pauseLabel8550');if(!label)continue;
+  const wrap=document.createElement('span');wrap.className='kitLabel9168';label.before(wrap);wrap.append(label);
+  const meta=document.createElement('small');meta.className='kitMeta9168';meta.textContent=values[i];wrap.append(meta);
+ }
+ return el;
+};
+// On touch, the selected item's hero graphic previously disappeared entirely.
+const kitDetailBase9168=bagRefresh8522;
+bagRefresh8522=function(...a){
+ const r=kitDetailBase9168.apply(this,a),m=bagPanel8522,k=bagKey8522;
+ if(m&&k&&!m.icon.style.backgroundImage){
+  const icon=document.createElement('span');icon.className='kitInline9168';kitPaint9168(icon,k);m.name.prepend(icon)
+ }
+ return r
+};
 })();

@@ -1,0 +1,23 @@
+TAUREWILD 9.1.68 — Expedition field kit
+Baseline 9.1.67, 44162c7f935e9afd0af0ea81b64dc65df49003e7.
+Pause dashboard shows player name, current area, registered/catchable Dex,
+party occupancy and gold, without changing menu order or optional 3D access.
+Original 24x24 crisp SVG inventory and in-world merchant icons, differentiated
+capture crystals, restoratives, charms, maps, records and supplies. Existing
+bespoke champion/guardian detail art kept. Stock badge and action styling,
+short opacity-only transition (not on performance/TV/reduced motion).
+Quick recovery selects an owned eligible restorative in the normal Medicine
+pouch; it never spends a consumable. Existing choose-companion and apply
+handlers unchanged. Prioritizes revival, then least-priced HP, then PP.
+Up from first visible bag row focuses shortcut; Down returns to row.
+Portrait shop now keeps selected item and transaction controls in view,
+with independently scrollable item list. 44px touch controls.
+No new resources, canvas work, per-frame UI loop, save schema or balance changes.
+Chromium isolated runtime tests at 320x568, 390x844, 568x320, 932x430,
+1280x720: pause order, real bag click, custom icons, eligible quick selection,
+no inventory change until existing item apply, one item consumed and health
+restored; no-need disabled; controller navigation via existing handler;
+merchant icons, actual buy/sell one crystal at both compact viewport sizes,
+Dex opening, no uncaught errors. Screenshots inspected for portrait and landscape.
+Fixture initializes test save and sets HP/stock; fixture not shipped.
+Native Android/Fire TV and physical devices not tested or updated.
