@@ -15382,7 +15382,7 @@ function settlementHouseKey912(d,asset,slot,last=false){
 const quarterFrames973={"black_conifer":[4,4,92,111],"crooked_dead_tree":[100,4,92,92],"mossy_dead_tree":[196,4,92,93],"dead_thorn_bush":[292,4,44,33],"thorny_brambles":[340,4,44,32],"purple_mushrooms":[388,4,44,36],"exposed_roots":[436,4,54,44],"boarded_cottage":[494,4,140,139],"ruined_cottage":[4,147,140,117],"gothic_chapel":[148,147,138,144],"violet_lantern":[290,147,44,70],"ruined_well":[338,147,87,92],"old_signpost":[429,147,31,44],"iron_cemetery_gate":[464,147,92,81],"fallen_stone_pillar":[560,147,55,44],"broken_gravestone":[619,147,44,39],"violet_crystal_growth":[667,147,44,34],"dead_grass":[715,147,48,40],"dead_grass_variant_1":[4,295,48,40],"dead_grass_variant_2":[56,295,48,40],"dead_grass_variant_3":[108,295,48,40],"forest_litter":[160,295,48,40],"forest_litter_variant_1":[212,295,48,40],"forest_litter_variant_2":[264,295,48,40],"forest_litter_variant_3":[316,295,48,40],"dark_pavers":[368,295,48,40],"old_cobblestone":[420,295,48,40],"worn_bench976":[4,339,96,48],"broken_bench976":[104,339,96,48]};
 // Buried Kingdom visual-only plate and sprite resolver. The authored map,
 // collision and quest object identities remain the original 894 route.
-const buriedFrames977={"hall":[4,4,214,146],"forge":[226,4,198,149],"ruin":[432,4,198,130],"gate":[4,161,190,149],"tablet":[202,161,128,104],"bell":[338,161,156,117],"gate_closed":[502,161,190,149],"hall_closed":[4,318,214,146],"torch0":[226,318,42,84],"torch1":[276,318,38,84],"torch2":[322,318,38,84],"torch3":[368,318,38,84],"rock":[414,318,108,70],"ore":[530,318,108,68]};
+const buriedFrames977={"hall":[4,4,214,146],"forge":[226,4,198,149],"ruin":[432,4,198,130],"gate":[4,161,190,149],"tablet":[202,161,128,104],"bell":[338,161,156,117],"gate_closed":[502,161,190,149],"hall_closed":[4,318,214,146],"torch0":[226,318,42,84],"torch1":[274,318,42,84],"torch2":[320,318,42,84],"torch3":[366,318,42,84],"rock":[414,318,108,70],"ore":[530,318,108,68]};
 let buriedAtlas977=null,buriedGround977=null;
 const buriedTorches977=new Set([16+34*40,22+38*40,9+39*40,34+41*40,21+43*40,5+51*40,10+55*40,13+58*40]);
 function buriedLoad977(d){
@@ -15409,10 +15409,19 @@ function buriedKey977(r,o,s,t){
  if(o.asset.startsWith('boundary_rock'))return 'rock';
  return null;
 }
+function buriedTorchSize977(o){const w=Math.min(46,o.w*.66);return {w,h:w*2}}
 function buriedPaint977(q,r,o,s,x,y,t){
  const key=buriedKey977(r,o,s,t),f=buriedFrames977[key];
  if(!f||!buriedAtlas977?.naturalWidth)return false;
- const ww=key.startsWith('torch')?Math.min(46,o.w*.66):key==='rock'?dryRockWidth914(o.asset,o.w)*1.02:key==='ore'?o.w*.70:o.w*.94,hh=ww*f[3]/f[2];
+ if(key.startsWith('torch')){
+  // Every animation frame shares the same 42×84 anchor and scale. Keep
+  // the stone pedestal completely stationary; only the flame/bowl flickers.
+  const {w,h}=buriedTorchSize977(o),sx=x-w/2,sy=y-h,flameH=h*40/84;
+  q.drawImage(buriedAtlas977,f[0],f[1],42,40,sx,sy,w,flameH);
+  q.drawImage(buriedAtlas977,buriedFrames977.torch0[0],buriedFrames977.torch0[1]+40,42,44,sx,sy+flameH,w,h-flameH);
+  return true;
+ }
+ const ww=key==='rock'?dryRockWidth914(o.asset,o.w)*1.02:key==='ore'?o.w*.70:o.w*.94,hh=ww*f[3]/f[2];
  q.drawImage(buriedAtlas977,...f,x-ww/2,y-hh,ww,hh);return true;
 }
 
@@ -21501,7 +21510,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.82';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.83';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -28308,7 +28317,7 @@ drawWorld=function(t,moving){
  buriedPaint977=function(q,r,o,s,x,y,t){
   const painted=buriedPaintBase9163(q,r,o,s,x,y,t);
   if(painted&&!reduced9163()&&buriedKey977(r,o,s,t)?.startsWith('torch')){
-   const key=buriedKey977(r,o,s,t),f=buriedFrames977[key],w=Math.min(46,o.w*.66),h=w*f[3]/f[2],radius=33;
+   const {h}=buriedTorchSize977(o),radius=33;
    q.save();q.globalCompositeOperation='screen';q.globalAlpha=.31+.055*Math.sin(t*3+x*.02);
    q.drawImage(lampGlow87(true),x-radius,y-h+6-radius,radius*2,radius*2);q.restore();
   }
