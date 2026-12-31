@@ -21501,7 +21501,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.81';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.82';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -31213,10 +31213,80 @@ function tideGpuDiagnostic9181(){
  const a=tideGpu9181;
  if(!a.enabled)return 'GPU terrain: Off'+(a.cpuBase?' · Canvas '+a.cpuBase.toFixed(1)+' ms':'');
  if(a.status==='unavailable')return 'GPU terrain: fallback · '+a.reason;
- if(!a.renderer||!tideGpuEligible9181())return 'GPU terrain: standby (Tidewake only)';
+ if(!a.renderer||!tideGpuEligible9181())return 'Specialized terrain: Tidewake only';
  return 'GPU terrain: '+a.status+' · WebGL '+a.renderer.metrics.webgl+' · '+a.cpuGpu.toFixed(1)+' ms · 1 draw'+(a.cpuBase?' · Canvas '+a.cpuBase.toFixed(1)+' ms':'')
 }
 
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&tideGpu9181.renderer)tideGpuRelease9181()});
+
+// 9.1.82 — shared GPU image batching. Same ordering and source art everywhere.
+// The original Tidewake terrain shader remains a specialized extra pass.
+function worldGpuSet9182(){return tideGpu9181.enabled?'GPU rendering (world + battles): On':'GPU rendering (world + battles): Off'}
+const spritesGpu9182={renderer:null,bridge:null,failed:'',last:0,world:0,battle:0,calibrations:new Map(),current:null};
+// These particular procedural sources are authored once per cache entry.
+// No mutable ground, frame, video, canvas effects or current framebuffer.
+const gpuMark9182=im=>window.SpriteGPU9182?.mark(im)||im;
+const gpuPine9182=pine896;pine896=(...a)=>gpuMark9182(gpuPine9182(...a));
+const gpuDuskProp9182=dsSprite;dsSprite=(...a)=>gpuMark9182(gpuDuskProp9182(...a));
+const gpuDuskSlices9182=duskBatches924;duskBatches924=(...a)=>{const list=gpuDuskSlices9182(...a);for(const o of list)if(o.duskSlice924?.canvas)gpuMark9182(o.duskSlice924.canvas);return list};
+const gpuCloud9182=arenaCloud9140;arenaCloud9140=(...a)=>gpuMark9182(gpuCloud9182(...a));
+
+function spriteGpuRelease9182(){const a=spritesGpu9182;if(a.bridge){a.bridge.detach();a.bridge=null}if(a.renderer){a.renderer.dispose();a.renderer=null}}
+function spriteGpuProfile9182(kind){
+ const a=spritesGpu9182,key=kind+'|'+tvRegion9179()+'|'+cv.width+'x'+cv.height;
+ let c=a.calibrations.get(key);
+ if(!c){c={phase:'GPU trial',count:0,gpu:[],cpu:[],gaps:[],baseGaps:[],last:0,sprites:0,decision:'',skipUntil:0};a.calibrations.set(key,c);if(a.calibrations.size>48)a.calibrations.delete(a.calibrations.keys().next().value)}
+ a.current=c;return c
+}
+function spriteGpuObserve9182(c,gpu,ms,now,sprites){
+ if(!c||c.decision)return;
+ const gap=c.last?now-c.last:0;c.last=now;
+ if(++c.count>8){(gpu?c.gpu:c.cpu).push(ms);if(gap>0&&gap<250)(gpu?c.gaps:c.baseGaps).push(gap);if(gpu)c.sprites+=sprites}
+ if(c.count<32)return;
+ if(gpu){if(c.sprites===0){c.decision='Canvas (no eligible batch)';c.skipUntil=now+12000;return}c.phase='Canvas comparison';c.count=0;c.last=0;return}
+ const q=(v,p)=>{const a=v.slice().sort((a,b)=>a-b);return a[Math.floor((a.length-1)*p)]||0},gc=q(c.gpu,.75),bc=q(c.cpu,.75),gg=q(c.gaps,.9),bg=q(c.baseGaps,.9);
+ // Do not sacrifice cadence to chase a lower JS submission time.
+ const ifSlower=(gc>bc*1.3+3)||(gg>bg*1.18+5);
+ c.decision=ifSlower?'Canvas (faster here)':'GPU selected';c.skipUntil=now+45000;
+}
+function spriteGpuDraw9182(fn,args,kind){
+ const a=spritesGpu9182;
+ if(!tideGpu9181.enabled||a.failed||fp983.on)return fn(...args);
+ // On TVs the shared renderer compares against the native Canvas path at
+ // the same scene resolution. The specialized Tidewake shader remains on.
+ const now=performance.now();let c=null;
+ if(tvNative&&(mode==='world'||mode==='battle')&&!modal&&!area840){
+  c=spriteGpuProfile9182(kind);
+  if(c.decision?.startsWith('Canvas')&&now>c.skipUntil){c.phase='GPU trial';c.count=0;c.gpu=[];c.cpu=[];c.gaps=[];c.baseGaps=[];c.last=0;c.sprites=0;c.decision=''}
+  if(c.phase==='Canvas comparison'&&!c.decision||c.decision?.startsWith('Canvas')){
+   if(a.renderer&&now-a.last>15000)spriteGpuRelease9182();
+   const result=fn(...args);spriteGpuObserve9182(c,false,performance.now()-now,now,0);return result
+  }
+ }
+ if(!a.renderer){
+  try{a.renderer=window.SpriteGPU9182.create();a.bridge=window.SpriteGPU9182.attach(g,a.renderer,{minimum:6,onFailure:e=>{a.failed=String(e?.message||e).slice(0,100)}})}
+  catch(e){a.failed=String(e?.message||e).slice(0,100);spriteGpuRelease9182();return fn(...args)}
+ }
+ const active=a.bridge.begin();let result;
+ try{result=fn(...args)}finally{if(active)a.bridge.end();if(a.failed)spriteGpuRelease9182()}
+ if(active){a[kind]++;a.last=performance.now();spriteGpuObserve9182(c,true,a.last-now,now,a.renderer?.metrics.frameSprites||0)}return result
+}
+const allWorldBase9182=drawWorld,allBattleBase9182=drawBattle;
+drawWorld=function(...args){return spriteGpuDraw9182(allWorldBase9182,args,'world')};
+drawBattle=function(...args){return spriteGpuDraw9182(allBattleBase9182,args,'battle')};
+const prevToggle9182=tideGpuToggle9181;
+tideGpuToggle9181=function(){const v=prevToggle9182();if(!tideGpu9181.enabled){spriteGpuRelease9182();spritesGpu9182.failed=''}else spritesGpu9182.failed='';spritesGpu9182.calibrations.clear();spritesGpu9182.current=null;return worldGpuSet9182()};
+tideGpuSetting9181=worldGpuSet9182;
+const priorGpuDiag9182=tideGpuDiagnostic9181;
+tideGpuDiagnostic9181=function(){
+ const a=spritesGpu9182,m=a.renderer?.metrics;
+ if(!tideGpu9181.enabled)return 'GPU rendering: off';
+ if(a.failed)return 'GPU sprites: fallback · '+a.failed+'\n'+priorGpuDiag9182();
+ if(!m)return 'GPU sprites: standby\n'+priorGpuDiag9182();
+ if(a.current?.decision?.startsWith('Canvas')||a.current?.phase==='Canvas comparison'&&!a.current.decision)return 'GPU sprites: '+(a.current.decision||a.current.phase)+'\n'+priorGpuDiag9182();
+ return 'GPU sprites: WebGL '+m.webgl+' · '+m.frameSprites+' sprites / '+m.frameBatches+' batches · '+(m.memory/1048576).toFixed(1)+' MB\n'+priorGpuDiag9182()
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)spriteGpuRelease9182()});
+setInterval(()=>{if(spritesGpu9182.renderer&&performance.now()-spritesGpu9182.last>15000)spriteGpuRelease9182()},15000);
 })();
