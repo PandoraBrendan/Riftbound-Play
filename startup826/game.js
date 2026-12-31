@@ -79,18 +79,18 @@ function queueLearn852(c,oldId,oldLv){if(!learnDB852[c.id])return;let unlocked=a
 let storage=[];let party=[create('0-0',5)],lead=0,coins=100,bag={basic:10,great:0,ancient:0,potion:2,revive:0,charm:0,lure:0,treat:0},caught=new Set(['0-0']),bosses=new Set(),p={x:24,y:21,face:1,phase:0},pet={x:23.5,y:21.5,face:1,phase:0},cam={x:24,y:21},worldTime=0,weather='Clear',weatherTimer=0,mode='world',battle=null,transition=0,modal='',sound=true,audio=null;
 // V8.5.63: expedition medicine. All legacy item IDs are preserved.
 const recovery8563={
- potion:{name:'Healing Tonic',category:'HP recovery',price:35,hp:45,desc:'Restores up to 45 HP to a living companion.'},
- vital:{name:'Vital Elixir',category:'HP recovery',price:90,hp:100,desc:'Restores up to 100 HP to a living companion.'},
- royal:{name:'Royal Elixir',category:'HP recovery',price:180,hp:220,desc:'Restores up to 220 HP to a living companion.'},
- aurora:{name:'Aurora Remedy',category:'HP recovery',price:350,hp:Infinity,cure:'all',desc:'Fully restores HP and cures all active ailments. Does not revive or restore PP.'},
- revive:{name:'Dawnroot',category:'Revival',price:75,revive:.5,desc:'Revives a fainted companion to half of its maximum HP.'},
- phoenix:{name:'Phoenix Bloom',category:'Revival',price:250,revive:1,desc:'Revives a fainted companion with full HP.'},
- charge:{name:'Essence Drop',category:'PP recovery',price:100,pp:5,desc:'Restores up to 5 PP to each of a living companion’s equipped moves.'},
- chargefull:{name:'Resonance Nectar',category:'PP recovery',price:260,pp:Infinity,desc:'Fully restores PP to every equipped move of a living companion.'},
- frostbalm:{name:'Frostleaf Balm',category:'Status cures',price:30,cure:'Burn',desc:'Cures Burn during battle.'},
- venomleaf:{name:'Silverleaf Extract',category:'Status cures',price:30,cure:'Poisoned',desc:'Cures Poisoned during battle.'},
- clearbell:{name:'Clearbell Essence',category:'Status cures',price:30,cure:'Dizzy',desc:'Cures Dizzy during battle.'},
- purity:{name:'Purity Bloom',category:'Status cures',price:85,cure:'all',desc:'Cures any active battle ailment.'}
+ potion:{name:'Healing Tonic',category:'HP recovery',price:50,hp:45,desc:'Restores up to 45 HP to a living companion.'},
+ vital:{name:'Vital Elixir',category:'HP recovery',price:150,hp:100,desc:'Restores up to 100 HP to a living companion.'},
+ royal:{name:'Royal Elixir',category:'HP recovery',price:350,hp:220,desc:'Restores up to 220 HP to a living companion.'},
+ aurora:{name:'Aurora Remedy',category:'HP recovery',price:750,hp:Infinity,cure:'all',desc:'Fully restores HP and cures all active ailments. Does not revive or restore PP.'},
+ revive:{name:'Dawnroot',category:'Revival',price:150,revive:.5,desc:'Revives a fainted companion to half of its maximum HP.'},
+ phoenix:{name:'Phoenix Bloom',category:'Revival',price:600,revive:1,desc:'Revives a fainted companion with full HP.'},
+ charge:{name:'Essence Drop',category:'PP recovery',price:170,pp:5,desc:'Restores up to 5 PP to each of a living companion’s equipped moves.'},
+ chargefull:{name:'Resonance Nectar',category:'PP recovery',price:500,pp:Infinity,desc:'Fully restores PP to every equipped move of a living companion.'},
+ frostbalm:{name:'Frostleaf Balm',category:'Status cures',price:45,cure:'Burn',desc:'Cures Burn during battle.'},
+ venomleaf:{name:'Silverleaf Extract',category:'Status cures',price:45,cure:'Poisoned',desc:'Cures Poisoned during battle.'},
+ clearbell:{name:'Clearbell Essence',category:'Status cures',price:45,cure:'Dizzy',desc:'Cures Dizzy during battle.'},
+ purity:{name:'Purity Bloom',category:'Status cures',price:140,cure:'all',desc:'Cures any active battle ailment.'}
 };
 const recoveryGroups8563=['HP recovery','Revival','PP recovery','Status cures'];
 function recoveryKeys8563(group){return Object.keys(recovery8563).filter(k=>recovery8563[k].category===group);}
@@ -100,7 +100,7 @@ function recoveryEligible8563(k,c){let r=recovery8563[k];if(!r||!c)return false;
 function recoveryEffect8563(k,c){let r=recovery8563[k],hp=c.hp,pp=recoveryMissingPP8563(c),cured=recoveryStatus8563(k,c);if(r.revive){c.hp=Math.ceil(statsFor(c).hp*r.revive);battle?.status848?.delete(c);}else{if(r.hp)c.hp=Math.min(statsFor(c).hp,c.hp+r.hp);if(r.pp)c.pp=moveDefs(c).map((m,i)=>Math.min(m.max,(c.pp[i]??m.max)+r.pp));if(cured)battle?.status848?.delete(c);}let msg=[];if(r.revive)msg.push('was revived');else if(c.hp>hp)msg.push('recovered '+(c.hp-hp)+' HP');let restored=pp-recoveryMissingPP8563(c);if(restored>0)msg.push('restored '+restored+' PP');if(cured)msg.push('cleared its ailment');return species(c).name+' '+msg.join(' · ')+'.';}
 function recoveryReason8563(k,c){let r=recovery8563[k];if(!bagCount8522(k))return 'None remaining.';if(!c)return party.some(v=>recoveryEligible8563(k,v))?'':r.revive?'No fainted companions.':r.pp?'No living companions with missing PP.':r.hp?'No eligible wounded or afflicted companions.':'No matching active ailment (ailments expire after battle).';if(recoveryEligible8563(k,c))return '';if(r.revive)return 'This companion has not fainted.';if(c.hp<=0)return 'This companion has fainted.';if(r.pp)return 'All equipped moves have full PP.';if(r.cure&&!r.hp)return 'No matching active ailment.';return r.cure?'Already at full HP with no active ailment.':'Already at full HP.';}
 function recoveryTargetTag8563(k,c){let r=recovery8563[k],bits=[];if(r?.pp)bits.push(recoveryMissingPP8563(c)+' PP missing');let st=statusLabel848(c);if(st)bits.push(st);return bits.join(' · ');}
-const prices={basic:20,great:60,ancient:140,potion:35,revive:75,charm:90,lure:50,treat:15};const labels={basic:'Binding crystal',great:'Greater crystal',ancient:'Ancient crystal',potion:'Healing tonic',revive:'Revive herb',charm:'Training charm',lure:'Weather lure',treat:'Luna treat'};
+const prices={basic:20,great:90,ancient:350,potion:50,revive:150,charm:300,lure:100,treat:15};const labels={basic:'Binding crystal',great:'Greater crystal',ancient:'Ancient crystal',potion:'Healing tonic',revive:'Revive herb',charm:'Training charm',lure:'Weather lure',treat:'Luna treat'};
 let trainerWins=new Set();let questState={},picked=new Set(),discoveredAncients=new Set();let timeOfDay='Day',solarSeconds830=9*3600,solarMinute830=-1;let profile={gender:'male',name:'Explorer'},playerDir=0,playerRunning=false;const legacySaveKey='riftbound-v800-tidewake-foundation';let activeSlot=1,saveKey=legacySaveKey;const slotKey=n=>n===1?legacySaveKey:legacySaveKey+'-slot-'+n;// Do not mistake an existing unreadable save for an empty slot.
 // V9.1.11: local rolling recovery snapshots; primary format/key stays unchanged.
 const saveKnown921=new Map(),saveProblem921=new Map(),saveMirrorProblem921=new Set();
@@ -4718,7 +4718,12 @@ const marketInfo8521={basic:['Capture Crystal','Crystals','Standard crystal for 
 for(const [k,r] of Object.entries(recovery8563)){prices[k]=r.price;labels[k]=r.name;marketInfo8521[k]=[r.name,'Medicine',r.desc,r.pp?'✦':r.revive?'❖':r.cure&&!r.hp?'✧':'✚'];}
 const shopOrder8563=['basic','great','ancient',...Object.keys(recovery8563),'charm','lure','treat'];
 let market8521=null;
-function marketPrice8521(k,side){return side==='sell'?Math.floor(prices[k]/2):prices[k]}
+// 9.1.69: premium field supplies cost more as progression advances.
+// Resale stays at half price, capped at the previous purchase price for
+// repriced items to avoid granting a cash profit on pre-update stock.
+// Existing gold, inventory, free healers, quest and trainer rewards unchanged.
+const marketLegacyBuy9169=Object.freeze({basic:20,great:60,ancient:140,potion:35,vital:90,royal:180,aurora:350,revive:75,phoenix:250,charge:100,chargefull:260,frostbalm:30,venomleaf:30,clearbell:30,purity:85,charm:90,lure:50,treat:15});
+function marketPrice8521(k,side){return side==='sell'?Math.min(Math.floor(prices[k]/2),marketLegacyBuy9169[k]??Infinity):prices[k]}
 function marketLimit8521(k,side){if(!Object.prototype.hasOwnProperty.call(prices,k))return 0;return Math.max(0,Math.min(99,Math.floor(side==='sell'?(Number(bag[k])||0):coins/marketPrice8521(k,side))));}
 function marketTrade8521(k,side,n){if(!['buy','sell'].includes(side)||!Number.isInteger(n)||n<1||n>marketLimit8521(k,side))return false;let total=n*marketPrice8521(k,side),before=coins,old=bag[k];coins+=side==='sell'?total:-total;bag[k]=(Number(old)||0)+(side==='sell'?-n:n);if(!save(true)){coins=before;bag[k]=old;return false;}return true;}
 function marketBuild8521(el){
@@ -21373,7 +21378,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.68';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.69';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,

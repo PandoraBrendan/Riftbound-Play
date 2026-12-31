@@ -1,0 +1,35 @@
+TAUREWILD 9.1.69 — Expedition Gold economy
+Baseline: 9.1.68 (467de17d6d8ac7c46bd8a67fe8b4843077cf3697).
+Item | old buy | new buy | new sell
+Capture Crystal | 20 | 20 | 10
+Greater Capture Crystal | 60 | 90 | 45
+Ancient Capture Crystal | 140 | 350 | 140
+Healing Tonic | 35 | 50 | 25
+Vital Elixir | 90 | 150 | 75
+Royal Elixir | 180 | 350 | 175
+Aurora Remedy | 350 | 750 | 350
+Dawnroot | 75 | 150 | 75
+Phoenix Bloom | 250 | 600 | 250
+Essence Drop | 100 | 170 | 85
+Resonance Nectar | 260 | 500 | 250
+Frostleaf Balm | 30 | 45 | 22
+Silverleaf Extract | 30 | 45 | 22
+Clearbell Essence | 30 | 45 | 22
+Purity Bloom | 85 | 140 | 70
+Training Charm | 90 | 300 | 90
+Weather Lure | 50 | 100 | 50
+Luna Treat | 15 | 15 | 7
+
+Starting gold remains 100 with two tonics and starter capture crystals
+granted through story. Basic crystals 20 G unchanged; first Lv5 ordinary
+trainer yields ~105 G and Lv5 wild victory yields 35 G. More advanced
+quest rewards increase; no reward nerfs or item effect/capture odds changes.
+Free healers, quest item rewards, all saved gold and inventory preserved.
+Half-price resale capped at old purchase price (no old-stock flip profit).
+Only fictional earned Gold, not real-money cosmetics or supporter purchases.
+Verified all 18 buy/sell prices and 36 purchase/resale operations per
+viewport, real UI purchase of tonic and ancient crystal, rejection when
+unaffordable, ancient resale, save/reload and original Lv5 trainer reward.
+390x844 and 932x430 touch browser tests passed with zero uncaught errors.
+Actual physical device and native package not tested. Full campaign economy
+playtesting remains advisable; this is an initial targeted balance pass.
