@@ -8866,11 +8866,11 @@ interact=function(){if(mode==='world'&&!modal&&!area840&&!flight8537&&(stActive8
 const stWild8608=[[8,13],[16,11],[24,10],[26,23],[32,21],[18,5]].map(([x,y],slot)=>({x:caveO843+stX8608+x,y:caveO843+stY8608+y,lo:63,hi:67,slot,pool:rosterTeam844([1,4].includes(slot)?[['Glimmerbug',63],['Lanternyx',63],['Prismcarapace',63],['Petalwing',63],['Auroraven',63]]:[['Volthog',63],['Thundrusk',63],['Voltitan',63],['Petalwing',63],['Auroraven',63]]).map(v=>v[0]),index:slot,respawn:0,myth:false,riverMax8521:67})).filter(o=>o.pool.length);for(let o of stWild8608){ridgeRoll8524(o);roamInfo8528(o);}
 skyTick8536=function(dt){if(!stActive8608())return stBase8608.tick(dt);return roamTick8528(stWild8608,dt,o=>o.respawn<=0&&stormWatchRareVisible9141(o)&&stWalk8608(o.x-caveO843-stX8608,o.y-caveO843-stY8608),o=>{let ok=skyBattle8536(o);if(ok&&battle)battle._arenaArt='Storm';return ok;},true);};
 casualMap8603=function(){if(!stActive8608())return stBase8608.casual();return {actors:stAmbient8608,ox:caveO843+stX8608,oy:caveO843+stY8608,wild:stWild8608.filter(stormWatchRareVisible9141),walk:stWalk8608};};
-const stormImages8609={};function stormImg8609(n){if(!stormImages8609[n]){let im=new Image();im.onload=()=>{if(stActive8608())lastPaint=-Infinity};im.src=n==='terrain'?'stormpond9144/terrain.png':n==='weather_observatory9141'?'stormwatch9141/observatory.png':n==='weather_observatory9141_night'?'stormwatch9141/observatory_night.png':n==='coast_bench9141'?'detailed825/props/wood_bench.png':n==='coast_lamp9141'?'detailed825/utility_props/lantern_post.png':treePath9132('stormlands8609/'+n+'.png');stormImages8609[n]=im;}return stormImages8609[n];}function stormReady8609(im){return im&&im.complete&&im.naturalWidth>0;}function stormDraw8609(q,n,x,y,w,h){let im=stormImg8609(n);if(stormReady8609(im)){stormPropFrame966(q,"stormlands8609",n,im,x,y,w,h);return true;}return false;}
-const stormNight8609=new Set(["small_coastal_house", "harbourmasters_office", "creature_healing_centre", "medium_coastal_house","weather_observatory9141"]);for(let n of ["coastal_trees_2", "terrain", "harbourmasters_office", "small_coastal_house_night", "windswept_trees_2", "medium_coastal_house", "storm_conductors", "market_stalls", "harbourmasters_office_night", "creature_healing_centre", "storm_conductors_powered", "coastal_trees_1", "windswept_trees_3", "floor_pressure_plates_active", "beacon_repair_terminals_inactive", "floor_pressure_plates_inactive", "small_coastal_house", "airship_landing_platforms", "windswept_trees_1", "creature_healing_centre_night", "medium_coastal_house_night", "beacon_repair_terminals_active"])stormImg8609(n);
+const stormImages8609={};function stormImg8609(n){if(!stormImages8609[n]){let im=new Image();im.onload=()=>{if(stActive8608())lastPaint=-Infinity};im.src=n==='market_stalls'?'stormcoast9175/market.png':n==='market_stalls_night'?'stormcoast9175/market_night.png':n==='terrain'?'stormpond9144/terrain.png':n==='weather_observatory9141'?'stormwatch9141/observatory.png':n==='weather_observatory9141_night'?'stormwatch9141/observatory_night.png':n==='coast_bench9141'?'detailed825/props/wood_bench.png':n==='coast_lamp9141'?'detailed825/utility_props/lantern_post.png':treePath9132('stormlands8609/'+n+'.png');stormImages8609[n]=im;}return stormImages8609[n];}function stormReady8609(im){return im&&im.complete&&im.naturalWidth>0;}function stormDraw8609(q,n,x,y,w,h){let im=stormImg8609(n);if(stormReady8609(im)){stormPropFrame966(q,"stormlands8609",n,im,x,y,w,h);return true;}return false;}
+const stormNight8609=new Set(["small_coastal_house", "harbourmasters_office", "creature_healing_centre", "medium_coastal_house","weather_observatory9141","market_stalls"]);for(let n of ["coastal_trees_2", "terrain", "harbourmasters_office", "small_coastal_house_night", "windswept_trees_2", "medium_coastal_house", "storm_conductors", "market_stalls", "harbourmasters_office_night", "creature_healing_centre", "storm_conductors_powered", "coastal_trees_1", "windswept_trees_3", "floor_pressure_plates_active", "beacon_repair_terminals_inactive", "floor_pressure_plates_inactive", "small_coastal_house", "airship_landing_platforms", "windswept_trees_1", "creature_healing_centre_night", "medium_coastal_house_night", "beacon_repair_terminals_active"])stormImg8609(n);
 let stTerrain8608=null;
 function stTerrainBuild8608(){let supplied=stormImg8609("terrain");if(stormReady8609(supplied))return supplied;if(stTerrain8608)return stTerrain8608;let c=document.createElement('canvas');c.width=stW8608*48;c.height=stH8608*40;let q=c.getContext('2d');for(let y=0;y<stH8608;y++)for(let x=0;x<stW8608;x++){let k=stRows8608[y][x],a=x*48,b=y*40,r=rand(x+y*stW8608,8608);q.fillStyle=k==='w'?'#344f65':k==='r'?'#59646c':k==='p'?'#96968b':r>.5?'#657e68':'#6c826e';q.fillRect(a,b,48,40);for(let i=0;i<14;i++){let dx=rand(x*173+y*193+i,8609)*44,dy=rand(x*173+y*193+i,8610)*36;q.fillStyle=k==='w'?'#486578':k==='r'?(i%2?'#76828a':'#424e57'):k==='p'?(i%2?'#a4a599':'#777e77'):(i%2?'#81937a':'#4e6b55');q.fillRect(a+dx,b+dy,k==='w'?11:3,k==='w'?1:2);}if(k==='r'){q.fillStyle='#414d57';q.fillRect(a,b+28,48,12);q.fillStyle='#879098';q.fillRect(a+4,b+5,40,3);}if(k==='g'&&r>.90){q.fillStyle='#b6bda2';q.fillRect(a+20,b+20,5,3);q.fillRect(a+23,b+16,2,10);}}return stTerrain8608=c;}
-function stRender8608(t,moving){nameplates=[];g.fillStyle='#344f65';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-stX8608,cy=cam.y-caveO843-stY8608;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;stormCoastGround9173(g,t,cx,cy);let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+4&&Math.abs(y-cy)<H/Z/80+4;stormNaturalEdge9163(g,cx,cy);stormPondDraw9144(g,t,visible);depthRegional9153(g,'st',cx,cy,stW8608,stH8608,stProps8608,(x,y)=>depthRowsLand9153(stRows8608,x,y));let actors=stProps8608.map(a=>({x:a[1],y:a[2],prop:a})).concat(stList8608());for(let o of stWild8608)if(o.respawn<=0&&stormWatchRareVisible9141(o))actors.push({...o,x:o.x-caveO843-stX8608,y:o.y-caveO843-stY8608,wild:true});actors.push({x:p.x-caveO843-stX8608,y:p.y-caveO843-stY8608,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-stX8608,y:pet.y-caveO843-stY8608,pet:true});for(let o of actors.filter(o=>o.object==='floorPlate'&&visible(o.x,o.y))){let x=o.x*48,y=o.y*40;if(!stormDraw8609(g,'floor_pressure_plates_'+(stState8608().earth?'active':'inactive'),x-21,y-15,42,30))floorControlDraw8601(o,!!stState8608().earth,x,y);}actors.push(...stormPowerActors967('coast',cx,cy),...settlementPopulation9171('st',t,visible));for(let o of actors.filter(o=>o.object!=='floorPlate'&&(o.powerWire967||visible(o.x,o.y))).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.settlement9171){settlementDraw9171(g,o,x,y,t);continue;}if(o.powerWire967||o.powerPylon967){stormPowerDraw967(g,o,t);continue;}if(o.prop){let [n,,,w,h]=o.prop;let night=stormNight8609.has(n)&&solarLamp830()>.45;if(!stormDraw8609(g,night?n+'_night':n,x-w/2,y-h,w,h)&&night)stormDraw8609(g,n,x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.object==='exit'){exitVisual8618(g,o,x,y);continue;}if(o.object==='floorPlate'){floorControlDraw8601(o,!!stState8608().earth,x,y);continue;}if(o.object==='stormRelay9141'){stormDraw8609(g,'beacon_repair_terminals_'+(stormWatchRelayOn9141(o)?'active':'inactive'),x-15,y-34,30,34);}else if(o.object==='console'){stormDraw8609(g,'storm_conductors'+(stState8608().signal?'_powered':''),x-32,y-100,64,100);stormDraw8609(g,'beacon_repair_terminals_'+(stState8608().signal?'active':'inactive'),x-15,y-34,30,34);}else{casualDraw8603(g,o,x,y,caveO843+stX8608,caveO843+stY8608);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+stX8608)*48,(o.y+caveO843+stY8608)*40-(casualRowan8618(o)?86:72),o.name,'#d9e8f2',12);}g.restore();g.save();g.fillStyle=stormWatchStorm9141()?'rgba(36,52,82,.18)':'rgba(42,60,88,.12)';g.fillRect(0,0,W,H);stormWeather966(g,"rain",t*(stormWatchStorm9141()?1.25:.9));g.restore();}
+function stRender8608(t,moving){nameplates=[];g.fillStyle='#344f65';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-stX8608,cy=cam.y-caveO843-stY8608;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;stormCoastGround9173(g,t,cx,cy);let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+4&&Math.abs(y-cy)<H/Z/80+4;stormNaturalEdge9163(g,cx,cy);coastFieldGround9175(g,t,cx,cy);stormPondDraw9144(g,t,visible);depthRegional9153(g,'st',cx,cy,stW8608,stH8608,stProps8608,(x,y)=>depthRowsLand9153(stRows8608,x,y));let actors=stProps8608.map(a=>({x:a[1],y:a[2],prop:a})).concat(stList8608());for(let o of stWild8608)if(o.respawn<=0&&stormWatchRareVisible9141(o))actors.push({...o,x:o.x-caveO843-stX8608,y:o.y-caveO843-stY8608,wild:true});actors.push({x:p.x-caveO843-stX8608,y:p.y-caveO843-stY8608,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-stX8608,y:pet.y-caveO843-stY8608,pet:true});for(let o of actors.filter(o=>o.object==='floorPlate'&&visible(o.x,o.y))){let x=o.x*48,y=o.y*40;if(!stormDraw8609(g,'floor_pressure_plates_'+(stState8608().earth?'active':'inactive'),x-21,y-15,42,30))floorControlDraw8601(o,!!stState8608().earth,x,y);}actors.push(...stormPowerActors967('coast',cx,cy),...settlementPopulation9171('st',t,visible));for(let o of actors.filter(o=>o.object!=='floorPlate'&&(o.powerWire967||visible(o.x,o.y))).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.settlement9171){settlementDraw9171(g,o,x,y,t);continue;}if(o.powerWire967||o.powerPylon967){stormPowerDraw967(g,o,t);continue;}if(o.prop){let [n,,,w,h]=o.prop;let night=stormNight8609.has(n)&&solarLamp830()>.45;if(!stormDraw8609(g,night?n+'_night':n,x-w/2,y-h,w,h)&&night)stormDraw8609(g,n,x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.object==='exit'){exitVisual8618(g,o,x,y);continue;}if(o.object==='floorPlate'){floorControlDraw8601(o,!!stState8608().earth,x,y);continue;}if(o.object==='stormRelay9141'){stormDraw8609(g,'beacon_repair_terminals_'+(stormWatchRelayOn9141(o)?'active':'inactive'),x-15,y-34,30,34);}else if(o.object==='console'){stormDraw8609(g,'storm_conductors'+(stState8608().signal?'_powered':''),x-32,y-100,64,100);stormDraw8609(g,'beacon_repair_terminals_'+(stState8608().signal?'active':'inactive'),x-15,y-34,30,34);}else{casualDraw8603(g,o,x,y,caveO843+stX8608,caveO843+stY8608);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+stX8608)*48,(o.y+caveO843+stY8608)*40-(casualRowan8618(o)?86:72),o.name,'#d9e8f2',12);}g.restore();g.save();g.fillStyle=stormWatchStorm9141()?'rgba(36,52,82,.18)':'rgba(42,60,88,.12)';g.fillRect(0,0,W,H);stormWeather966(g,"rain",t*(stormWatchStorm9141()?1.25:.9));g.restore();}
 skyRender8536=(t,moving)=>stActive8608()?stRender8608(t,moving):stBase8608.render(t,moving);
 function stMap8608(q,w,h){q.fillStyle='#344f65';q.fillRect(0,0,w,h);let k=Math.min((w-12)/stW8608,(h-22)/stH8608),ox=(w-stW8608*k)/2,oy=17;q.drawImage(stormCoastMapTerrain9173(),ox,oy,stW8608*k,stH8608*k);let a=stTarget8608();if(a)E(q,ox+(a.x+.5)*k,oy+(a.y+.5)*k,4,4,'#ffe185');stormWatchMap9141(q,w,k,ox,oy);E(q,ox+(p.x-caveO843-stX8608+.5)*k,oy+(p.y-caveO843-stY8608+.5)*k,4,4,'#ff9a66');q.fillStyle='#e4effb';q.font='bold 11px system-ui';q.textAlign='center';q.fillText('STORMWATCH COAST',w/2,12);}
 skyMap8536=(q,w,h)=>stActive8608()?stMap8608(q,w,h):stBase8608.map(q,w,h);
@@ -21390,7 +21390,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.74';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.75';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -30245,6 +30245,58 @@ $('close').onclick=function(e){
   if(pausePage811==='unstuck9174'){pauseSettings811();tvEnsure();return}
  }
  return unstuckHeaderBack9174?.call(this,e)
+};
+
+// Stormwatch Coast field survey meadow: low, flat scenic artwork only.
+// Ground texture was masked to the authored grass cells offline; the existing
+// paths, pond banks, actors, collision flags, pylons and quests are unchanged.
+const coastField9175={im:null,lastSeen:0,metrics:{ground:0,sensor:0,current:0},sensors:[[30.9,18.7],[28.3,23.0],[34.0,27.7],[30.7,24.0]]};
+function coastFieldGround9175(q,t,cx,cy){
+ const m=coastField9175.metrics;m.ground=m.sensor=m.current=0;
+ // Cached cropped raster. The survey field fits only the south-east meadow.
+ const left=1076,top=620,w=700,h=610,
+  l=cx*48-W/(2*Z),r=cx*48+W/(2*Z),u=cy*40-H*.55/Z,b=cy*40+H*.45/Z;
+ if(r<left||l>left+w||b<top||u>top+h)return;
+ coastField9175.lastSeen=performance.now();
+ if(!coastField9175.im){
+  const im=coastField9175.im=new Image();im.decoding='async';im.src='stormcoast9175/ground.png';
+  im.onload=()=>{if(stActive8608())lastPaint=-Infinity}
+ }
+ const im=coastField9175.im;
+ if(!im.complete||im.naturalWidth!==w||im.naturalHeight!==h)return;
+ visibleRaster919(q,im,left,top,w,h,cx*48,cy*40,4);m.ground=1;
+ // One sensor responds to a storm at a time. Restrained local, slowly
+ // changing status light; no screen flash, glow overlay, or interactive cue.
+ if(stormSeaLow9173()||!stormWatchStorm9141()||!Number.isFinite(t))return;
+ const cycle=Math.floor(t/11),at=t-cycle*11;
+ if(at<2||at>4.6)return;
+ // Current runs briefly along the original ground-art's inset copper line
+ // from the eastern pylon's grass verge toward the survey instrument. No
+ // full-screen lightning, no actor flashes, no new gameplay trigger.
+ const f=(at-2)/2.6,alpha=Math.sin(f*Math.PI)**2,
+  ax=34.2*48,ay=21.2*40,ex=31.75*48,ey=22.25*40,
+  px=ax+(ex-ax)*f,py=ay+(ey-ay)*f;
+ if(alpha>.02&&px+14>l&&px-14<r&&py+7>u&&py-7<b){
+  q.save();q.globalAlpha*=alpha*.66;q.strokeStyle='#839fff';q.lineWidth=2;
+  q.beginPath();q.moveTo(px+6,py-2);q.lineTo(px+1,py);q.lineTo(px-3,py-1);q.lineTo(px-8,py+3);q.stroke();
+  q.globalAlpha*=.85;q.strokeStyle='#d2e8f6';q.lineWidth=1;
+  q.beginPath();q.moveTo(px+5,py-2);q.lineTo(px,py);q.lineTo(px-3,py-1);q.lineTo(px-7,py+3);q.moveTo(px-3,py-1);q.lineTo(px-5,py-4);q.stroke();
+  q.restore();m.current=1;return
+ }
+ const s=coastField9175.sensors[((cycle%coastField9175.sensors.length)+coastField9175.sensors.length)%coastField9175.sensors.length];
+ if(!s)return;
+ const x=Math.round(s[0]*48),y=Math.round(s[1]*40);
+ if(x+16<l||x-16>r||y+8<u||y-8>b)return;
+ const a=Math.sin((at-2)/2.6*Math.PI)**2;if(a<.02)return;
+ q.save();q.globalAlpha*=a*.72;q.fillStyle='#a0ced9';q.fillRect(x-5,y-4,7,1);
+ q.fillStyle='#d8e4bb';q.fillRect(x+5,y+3,2,1);q.restore();m.sensor=1
+}
+const coastFieldDrawBase9175=drawWorld;
+drawWorld=function(t,moving){
+ if(coastField9175.im&&!stActive8608()&&performance.now()-coastField9175.lastSeen>15000){
+  coastField9175.im.onload=null;coastField9175.im=null
+ }
+ return coastFieldDrawBase9175(t,moving)
 };
 
 })();
