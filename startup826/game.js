@@ -8917,7 +8917,7 @@ const moSteps8613=[
  {id:'earth',name:'Eastern grounding seal',x:36,y:24,object:'floorPlate',goal:'Restore the eastern grounding seal',body:'The seal hums beneath your feet. Which connection must be restored first?',choices:['Earth / grounding','Sky / lightning','Rift amplifier'],answer:0},
  {id:'sky',name:'Northern sky seal',x:24,y:13,object:'floorPlate',goal:'Restore the northern sky seal',body:'The grounding seal is stable. The northern seal can now safely channel the storm away from the trail.',label:'Restore the sky seal'},
  {id:'scout',name:'Veiled Order Handler · Kellan',x:34,y:10,role:'handler',goal:'Defeat the Order handler guarding the abandoned camp',body:'Sable has already moved the Conductor. You will not reach it!',team:[['Volthog',68],['Auroraven',69],['Voltitan',70]]},
- {id:'plans',name:'Abandoned freight records',x:39,y:6,object:'records',goal:'Recover the Conductor transport records',body:'The records show that the Order has built a massive lightning collector beyond the northern ridge. Raikoryn is being drawn towards its signal. Return to Ishbel with the evidence.',label:'Collect the records'},
+ {id:'plans',name:'Abandoned freight records',x:33,y:7,object:'records',goal:'Recover the Conductor transport records',body:'The records show that the Order has built a massive lightning collector beyond the northern ridge. Raikoryn is being drawn towards its signal. Return to Ishbel with the evidence.',label:'Collect the records'},
  {id:'report',goal:'Return to Ishbel with the evidence',body:'This explains the storms. The Conductor is draining the ancient network and drawing Raikoryn out. I will mark the facility for the Guild. Rest while we prepare the next expedition.',label:'Complete Beyond the Thunder'}
 ];
 function moState8613(){return skyState8536().moor8613??={};}
@@ -9026,18 +9026,18 @@ skyTick8536=function(dt){if(!lcActive8615())return lcBase8615.tick(dt);encounter
 const lcImages8615={};function lcImg8615(n){if(!lcImages8615[n]){let im=new Image();im.onload=()=>{lastPaint=-Infinity;};im.src='conductor8615/'+n+'.png';lcImages8615[n]=im;}return lcImages8615[n];}
 function lcDraw8615(q,n,x,y,w,h){let im=lcImg8615(n);if(stormReady8609(im)){stormPropFrame966(q,"conductor8615",n,im,x,y,w,h);return true;}return false;}
 for(let n of ['terrain','research_consoles','research_consoles_powered','power_relay_towers','power_relay_towers_powered','energy_extraction_machines','energy_extraction_machines_powered','electrical_generators_powered','corrupted_crystals','crystal_containment_cages','crystal_containment_cages_powered','electrified_security_barriers_powered','floor_pressure_plates_active','floor_pressure_plates_inactive'])lcImg8615(n);
-function lcRender8615(t,moving){nameplates=[];g.fillStyle='#171b28';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-lcX8615,cy=cam.y-caveO843-lcY8615,s=lcState8615();g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let im=lcImg8615('terrain');if(stormReady8609(im))regionalRaster926(g,im,-24,-20,cx*48,cy*40);let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+4&&Math.abs(y-cy)<H/Z/80+4;
- depthRegional9153(g,'lc',cx,cy,lcW8615,lcH8615,lcDecor8615,(x,y)=>!lcWall8615(x,y));
+function lcRender8615(t,moving){nameplates=[];g.fillStyle='#171b28';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-lcX8615,cy=cam.y-caveO843-lcY8615,s=lcState8615();g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let im=conductorTerrain9174();visibleRaster919(g,im,-24,-20,lcW8615*48,lcH8615*40,cx*48,cy*40);let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+4&&Math.abs(y-cy)<H/Z/80+4;
+ depthRegional9153(g,'lc',cx,cy,lcW8615,lcH8615,lcDecor8615,(x,y)=>!lcWall8615(x,y));conductorPulse9174(g,t,cx,cy,s);
  let actors=lcDecor8615.map(a=>({x:a[1],y:a[2],prop:a})).concat(lcList8615());for(let y of [12,22])if(lcLocked8615(19,y))actors.push({x:19,y,barrier:true});actors.push({x:p.x-caveO843-lcX8615,y:p.y-caveO843-lcY8615,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-lcX8615,y:pet.y-caveO843-lcY8615,pet:true});
  for(let o of actors.filter(o=>o.object==='floorPlate'&&visible(o.x,o.y))){let x=o.x*48,y=o.y*40;if(!lcDraw8615(g,'floor_pressure_plates_'+(s[o.step.id]?'active':'inactive'),x-21,y-15,42,30))floorControlDraw8601(o,!!s[o.step.id],x,y);}
- for(let o of actors.filter(o=>o.object!=='floorPlate'&&visible(o.x,o.y)).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.prop){let [n,,,w,h]=o.prop;if(s.core&&n==='energy_extraction_machines_powered')n='energy_extraction_machines';lcDraw8615(g,n,x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.barrier){lcDraw8615(g,'electrified_security_barriers_powered',x-72,y-65,144,72);g.save();g.strokeStyle='rgba(177,126,250,'+(.55+.18*Math.sin(t*9))+')';g.lineWidth=2;g.beginPath();g.moveTo(x-65,y-25);g.lineTo(x-30,y-35);g.lineTo(x,y-20);g.lineTo(x+30,y-34);g.lineTo(x+65,y-25);g.stroke();g.restore();continue;}if(o.object==='exit'){exitVisual8618(g,o,x,y);continue;}
- if(o.object==='cage'){let free=['freed','done'].includes(lcSide8615());lcDraw8615(g,free?'crystal_containment_cages':'crystal_containment_cages_powered',x-48,y-110,96,110);if(!free){let id=all.find(a=>a.name==='Volthog')?.id;if(id){g.save();g.globalAlpha=.85;monster(g,id,x,y-13,.44,1,t*2,false,false,0);g.restore();}}}
- else if(o.step?.art){let n=o.step.art;if(o.step.id==='notes'&&s.notes)n+='_powered';if(o.step.id==='relay'&&!s.relay)n+='_powered';if(o.step.id==='core'&&!s.core)n+='_powered';let w=o.step.id==='core'?144:96,h=o.step.id==='relay'?120:o.step.id==='core'?92:48;lcDraw8615(g,n,x-w/2,y-h,w,h);}
+ for(let o of actors.filter(o=>o.object!=='floorPlate'&&visible(o.x,o.y)).sort(actorDepth8601)){let x=o.x*48,y=o.y*40;if(o.prop){let [n,,,w,h]=o.prop;if(s.core&&['energy_extraction_machines_powered','electrical_generators_powered','power_relay_towers_powered'].includes(n)||s.relay&&n==='power_relay_towers_powered')n=n.replace('_powered','');if(n.startsWith('research_consoles'))h=72;if(n.startsWith('energy_extraction_machines'))h=144;lcDraw8615(g,n,x-w/2,y-h,w,h);continue;}if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.barrier){lcDraw8615(g,'electrified_security_barriers_powered',x-72,y-91,144,96);continue;}if(o.object==='exit'){exitVisual8618(g,o,x,y);continue;}
+ if(o.object==='cage'){let free=['freed','done'].includes(lcSide8615());if(!free){let id=all.find(a=>a.name==='Volthog')?.id;if(id){g.save();g.globalAlpha=.92;monster(g,id,x,y-17,.44,1,t*2,false,false,0);g.restore();}}lcDraw8615(g,free?'crystal_containment_cages':'crystal_containment_cages_powered',x-48,y-110,96,110);}
+ else if(o.step?.art){let n=o.step.art;if(o.step.id==='notes'&&s.notes)n+='_powered';if(o.step.id==='relay'&&!s.relay)n+='_powered';if(o.step.id==='core'&&!s.core)n+='_powered';let w=o.step.id==='core'?144:96,h=o.step.id==='relay'?144:o.step.id==='core'?152:72;lcDraw8615(g,n,x-w/2,y-h,w,h);}
  else{casualDraw8603(g,o,x,y,caveO843+lcX8615,caveO843+lcY8615);}
- if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+lcX8615)*48,(o.y+caveO843+lcY8615)*40-(casualRowan8618(o)?86:72),o.name,'#e5dafa',12);
+ if(Math.hypot(o.x-cx,o.y-cy)<4.5){let label=o.object==='cage'?116:o.step?.id==='relay'?150:o.step?.id==='core'?158:o.step?.art?80:casualRowan8618(o)?86:72;nameplate((o.x+caveO843+lcX8615)*48,(o.y+caveO843+lcY8615)*40-label,o.name,'#e5dafa',12);}
  }g.restore();}
 skyRender8536=(t,moving)=>lcActive8615()?lcRender8615(t,moving):lcBase8615.render(t,moving);
-function lcMap8615(q,w,h){q.fillStyle='#171b28';q.fillRect(0,0,w,h);let k=Math.min((w-12)/lcW8615,(h-22)/lcH8615),ox=(w-lcW8615*k)/2,oy=17,im=lcImg8615('terrain');if(stormReady8609(im))q.drawImage(im,ox,oy,lcW8615*k,lcH8615*k);q.fillStyle='#bb82f5';for(let y of [12,22])if(lcLocked8615(19,y))q.fillRect(ox+18*k,oy+y*k,3*k,k);let a=lcTarget8615();if(a)E(q,ox+(a.x+.5)*k,oy+(a.y+.5)*k,4,4,'#ffe185');E(q,ox+(p.x-caveO843-lcX8615+.5)*k,oy+(p.y-caveO843-lcY8615+.5)*k,4,4,'#ff9a66');q.fillStyle='#e5dafa';q.font='bold 10px system-ui';q.textAlign='center';q.fillText('LIGHTNING CONDUCTOR',w/2,12);}
+function lcMap8615(q,w,h){q.fillStyle='#171b28';q.fillRect(0,0,w,h);let k=Math.min((w-12)/lcW8615,(h-22)/lcH8615),ox=(w-lcW8615*k)/2,oy=17,im=conductorTerrain9174();q.drawImage(im,ox,oy,lcW8615*k,lcH8615*k);q.fillStyle='#bb82f5';for(let y of [12,22])if(lcLocked8615(19,y))q.fillRect(ox+18*k,oy+y*k,3*k,k);let a=lcTarget8615();if(a)E(q,ox+(a.x+.5)*k,oy+(a.y+.5)*k,4,4,'#ffe185');E(q,ox+(p.x-caveO843-lcX8615+.5)*k,oy+(p.y-caveO843-lcY8615+.5)*k,4,4,'#ff9a66');q.fillStyle='#e5dafa';q.font='bold 10px system-ui';q.textAlign='center';q.fillText('LIGHTNING CONDUCTOR',w/2,12);}
 skyMap8536=(q,w,h)=>lcActive8615()?lcMap8615(q,w,h):lcBase8615.map(q,w,h);
 open=function(k){if(k==='map'&&lcActive8615()){let el=questPanel(lcTitle8615,'Maintenance · Containment · Extraction'),c=document.createElement('canvas');c.width=630;c.height=430;c.style.cssText='width:min(100%,630px);max-height:55vh;object-fit:contain;display:block;margin:auto';lcMap8615(c.getContext('2d'),630,430);el.append(c);qButton(el,'Close',close);tvEnsure();return;}return lcBase8615.open(k);};
 questNavTarget=function(){let n=lcStage8615();if(n<0)return lcBase8615.nav();let o=null;if(trackedQuestId===lcSideId8615){if(lcActive8615())o=lcSide8615()==='active'?lcCage8615:lcSide8615()==='freed'||lcSide8615()==='available'?lcRescuer8615:null;else if(moActive8613()&&lcSide8615()!=='done')o=lcGate8615;}else if(!trackedQuestId&&n<lcSteps8615.length)o=lcActive8615()?lcTarget8615():moActive8613()?lcGate8615:null;else return lcBase8615.nav();if(!o)return lcBase8615.nav();return {...o,x:o.x+caveO843+(lcActive8615()?lcX8615:moX8613),y:o.y+caveO843+(lcActive8615()?lcY8615:moY8613),quest:{title:trackedQuestId===lcSideId8615?'A Spark of Mercy':lcTitle8615,name:'Quest objective'},transfer:!lcActive8615()};};
@@ -21390,7 +21390,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.73';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.74';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -29865,6 +29865,386 @@ drawWorld=function(t,moving){
   stormSea9173.images=stormSea9173.base=stormSea9173.swell=stormSea9173.map=stormSea9173.ray=null
  }
  return stormSeaDrawBase9173(t,moving)
+};
+
+// 9.1.74 dedicated Lightning Conductor interior. Everything is attached to
+// existing wall/door/prop coordinates. No new solid cells, travel or quest state.
+const conductor9174={terrain:null,art:new Map(),dim:new Map(),glow:null,tracks:null,metrics:{bakes:0,pulses:0,lamps:0}};
+const conductorLow9174=()=>tvPerf||tvNative||worldQuality==='performance'||worldQuality==='auto'&&worldTier===0||uiMotion919.matches||weatherReduced829.matches;
+function conductorPalette9174(y){
+ if(y<=11)return ['#38424f','#303947','#465461','#29313e','#596475','#b4996a','#67adbf'];
+ if(y<=21)return ['#42535c','#384952','#51616a','#273840','#6b7b83','#927e9c','#70c5cc'];
+ return ['#4b5058','#3d424b','#59616a','#30343d','#697279','#bb9b66','#b7b895']
+}
+function conductorTerrain9174(){
+ conductor9174.lastSeen=performance.now();if(conductor9174.terrain)return conductor9174.terrain;
+ for(const id of Object.values(conductorImages9174))conductorArt9174(id);
+ const c=livingCanvas900(lcW8615*24,lcH8615*20),q=c.getContext('2d');
+ q.imageSmoothingEnabled=false;const Wd=c.width,Hd=c.height;
+ const fill=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+ fill(0,0,Wd,Hd,'#192330');
+ const floor=(x,y)=>x>=0&&x<lcW8615&&y>=0&&y<lcH8615&&!lcWall8615(x,y);
+ // Big staggered alloy plates. Half-resolution texture deliberately avoids
+ // repeated thin square grid, with tiny clusters cut into the actual metal.
+ for(let y=0;y<lcH8615;y++)for(let x=0;x<lcW8615;x++){
+  if(!floor(x,y))continue;
+  const [base,dark,light,seam,subtle,,]=conductorPalette9174(y),xx=x*24,yy=y*20,seed=livingHash900(x,y,9174);
+  fill(xx,yy,24,20,base);
+  if(seed<.22){q.globalAlpha=.13;fill(xx,yy,24,20,dark);q.globalAlpha=1}
+  for(let j=0;j<9;j++){
+   const a=livingHash900(x*13+j,y,9175),b=livingHash900(x,y*13+j,9176);
+   q.globalAlpha=.10+a*.13;fill(xx+Math.floor(a*22),yy+Math.floor(b*19),1+(j%3===0?2:0),1,j%2?seam:light)
+  }q.globalAlpha=1;
+  const seamX=(x+(Math.floor(y/2)%2))%2===0,seamY=y%2===0;
+  if(seamX){q.globalAlpha=.65;fill(xx,yy,1,20,seam);q.globalAlpha=.25;fill(xx+1,yy,1,20,light)}
+  if(seamY){q.globalAlpha=.68;fill(xx,yy,24,1,seam);q.globalAlpha=.32;fill(xx,yy+1,24,1,light)}
+  q.globalAlpha=1;
+  if(seamY&&seamX){fill(xx+3,yy+3,3,2,seam);fill(xx+3,yy+3,1,1,subtle)}
+  // Boundary steps, drain cover and wall contact all remain wholly inside
+  // the real floor geometry, with no painted false obstacles.
+  if(!floor(x,y-1)){fill(xx,yy,24,2,seam);q.globalAlpha=.25;fill(xx,yy+2,24,3,dark);q.globalAlpha=1}
+  if(!floor(x,y+1)){q.globalAlpha=.25;fill(xx,yy+17,24,3,seam);q.globalAlpha=1}
+  if(!floor(x-1,y)){q.globalAlpha=.45;fill(xx,yy,2,20,seam);q.globalAlpha=1}
+  if(!floor(x+1,y)){q.globalAlpha=.42;fill(xx+22,yy,2,20,seam);q.globalAlpha=1}
+ }
+ // Clip every architectural paint operation to the authoritative walking
+ // floor. Floor circuitry is flush, not a rail or new barrier.
+ q.save();q.beginPath();
+ for(let y=0;y<lcH8615;y++){let start=-1;for(let x=0;x<=lcW8615;x++){
+  let ok=x<lcW8615&&floor(x,y);if(ok&&start===-1)start=x;if(!ok&&start!==-1){q.rect(start*24,y*20,(x-start)*24,20);start=-1}
+ }}
+ q.clip();
+ const center=(x,y)=>[x*24+12,y*20+10],stripe=(x,y,w,h)=>{
+  q.save();q.beginPath();q.rect(x,y,w,h);q.clip();fill(x,y,w,h,'#333342');
+  q.globalAlpha=.82;q.fillStyle='#b99a52';for(let a=x-h;a<x+w;a+=10){q.beginPath();q.moveTo(a,y+h);q.lineTo(a+4,y+h);q.lineTo(a+h+4,y);q.lineTo(a+h,y);q.closePath();q.fill()}q.restore()
+ };
+ // Traversable central service walkway: matte, broad, brass guide lines;
+ // avoid grating so large openings cannot be mistaken for hazards.
+ for(let y=3;y<32;y++){
+  const yy=y*20,[base,dark,light,seam,subtle,brass]=conductorPalette9174(y);
+  q.globalAlpha=.20;fill(17*24,yy,5*24,20,dark);q.globalAlpha=1;
+  fill(17*24+5,yy,2,20,seam);fill(22*24-7,yy,2,20,seam);
+  q.globalAlpha=.64;fill(17*24+7,yy,1,20,brass);fill(22*24-8,yy,1,20,brass);q.globalAlpha=1;
+  if(y%3===0){q.globalAlpha=.50;fill(17*24+9,yy+9,7,1,subtle);fill(22*24-16,yy+9,7,1,subtle);q.globalAlpha=1}
+ }
+ // Distinct containment / extraction floor markings and unobstructed
+ // machine service bays, painted on the planar material rather than props.
+ function bay(x,y,w,h,color){
+  let x0=x*24,y0=y*20,ww=w*24,hh=h*20;
+  q.globalAlpha=.20;fill(x0,y0,ww,hh,'#20303a');q.globalAlpha=1;
+  fill(x0,y0,ww,1,'#1e2831');fill(x0,y0+hh-1,ww,1,'#1e2831');fill(x0,y0,1,hh,'#26313d');fill(x0+ww-1,y0,1,hh,'#26313d');
+  q.globalAlpha=.75;for(const [a,b,dx,dy] of [[x0+4,y0+4,1,1],[x0+ww-5,y0+4,-1,1],[x0+4,y0+hh-5,1,-1],[x0+ww-5,y0+hh-5,-1,-1]]){
+   fill(dx>0?a:a-11,b,12,2,color);fill(a,dy>0?b:b-8,2,9,color)
+  }q.globalAlpha=1
+ }
+ bay(3,23,8,7,'#ac965f');bay(27,23,8,7,'#78afae');bay(3,14,9,6,'#9a82be');bay(27,14,8,6,'#78afae');
+ bay(9,3,7,5,'#a79566');bay(22,3,7,5,'#a79566');bay(17,2,5,6,'#9984c6');
+ for(let y of [12,22]){for(let x of [16,21])stripe(x*24,y*20+20,24,5);stripe(18*24,y*20+1,3*24,3)}
+ // Built-in drains / vents, never an apparent opening: tiny metal grates
+ // in the outer service lanes, not along the center interaction route.
+ for(const [x,y] of [[3,6],[34,6],[3,16],[34,16],[3,27],[34,27],[10,10],[27,10]]){
+  const [a,b]=center(x,y);fill(a-8,b-6,16,12,'#293840');fill(a-7,b-5,14,10,'#4c5d64');
+  for(let i=0;i<5;i++)fill(a-6+i*3,b-4,1,8,'#24303a');
+  fill(a-8,b-6,16,1,'#7b8886')
+ }
+ // Conduits sunk into the floor. The center metal and copper rails retain
+ // contrast even when a circuit is isolated.
+ const tracks=conductorTracks9174();
+ for(const track of tracks){
+  q.beginPath();track.points.forEach(([x,y],i)=>{let [a,b]=center(x,y);if(i)q.lineTo(a,b);else q.moveTo(a,b)});
+  q.lineCap='butt';q.lineJoin='bevel';q.lineWidth=5;q.strokeStyle='#202b36';q.stroke();
+  q.lineWidth=3;q.strokeStyle='#665e58';q.stroke();q.lineWidth=1;q.strokeStyle=track.col+'a0';q.stroke();
+  for(let i=1;i<track.points.length-1;i++){const [a,b]=center(...track.points[i]);fill(a-3,b-3,6,6,'#323b48');fill(a-2,b-2,4,4,track.col);fill(a-1,b-1,2,2,'#ddc9af')}
+ }
+ q.restore();
+ // Thick architectural wall caps, reinforced ribs and beveled metal. Every
+ // pixel stays within the existing blocked cell, so no invisible walls.
+ for(let y=0;y<lcH8615;y++)for(let x=0;x<lcW8615;x++){
+  if(floor(x,y))continue;
+  const xx=x*24,yy=y*20,near=[[-1,0],[1,0],[0,-1],[0,1]].some(([a,b])=>floor(x+a,y+b));
+  if(!near)continue;
+  fill(xx,yy,24,20,'#263342');fill(xx+1,yy+1,22,5,'#485768');fill(xx+1,yy+6,22,12,'#303d4b');fill(xx+1,yy+18,22,2,'#1a2532');
+  fill(xx+1,yy+1,22,1,'#65717f');fill(xx,yy+6,24,1,'#1e2b39');
+  if(floor(x,y+1)){
+   // A recessed panel face with copper rivets and some vent inserts.
+   fill(xx+2,yy+8,20,9,'#1c2836');fill(xx+3,yy+9,18,7,'#344454');
+   fill(xx+3,yy+9,18,1,'#576575');
+   if(x%3===0){for(let k=0;k<3;k++)fill(xx+6,yy+11+k*2,12,1,'#17222d');fill(xx+3,yy+15,1,1,'#a08b60')}
+   else{fill(xx+5,yy+12,14,1,'#475564');fill(xx+3,yy+15,1,1,'#8b9da5');fill(xx+20,yy+15,1,1,'#8b9da5')}
+  }
+  if(floor(x-1,y))fill(xx,yy+2,2,15,'#62717b');
+  if(floor(x+1,y))fill(xx+22,yy+2,2,15,'#1a2531');
+  if(x%5===2&&floor(x,y+1)){fill(xx+9,yy+7,6,3,'#182631');fill(xx+10,yy+8,4,1,y<13?'#9e8bd1':'#63b4b7')}
+ }
+ conductor9174.metrics.bakes++;
+ return conductor9174.terrain=c
+}
+function conductorTracks9174(){
+ if(conductor9174.tracks)return conductor9174.tracks;
+ // Real fixture-to-fixture routes; all floor linework clipped to walking
+ // tiles during baking. Pulse state tracks the actual shutdown procedure.
+ const raw=[
+  {points:[[5,24],[5,25],[9,25],[9,24]],col:'#bc9c65',active:s=>!s.ground},
+  {points:[[9,25],[10,25],[10,27],[13,27],[13,25],[19,25]],col:'#bda272',active:s=>!s.ground},
+  {points:[[7,17],[7,20],[17,20],[17,17],[30,17]],col:'#967ac7',active:s=>!s.relay},
+  {points:[[30,17],[30,15],[33,15]],col:'#73b8cc',active:s=>!s.relay},
+  {points:[[12,5],[12,7],[19,7],[19,4]],col:'#958ad2',active:s=>!s.core},
+  {points:[[26,5],[26,7],[19,7]],col:'#7cbdd5',active:s=>!s.core}
+ ];
+ for(const v of raw){let len=0;v.segments=[];for(let i=1;i<v.points.length;i++){let [ax,ay]=v.points[i-1],[bx,by]=v.points[i],d=Math.hypot((bx-ax)*48,(by-ay)*40);v.segments.push({ax:ax*48,ay:ay*40,bx:bx*48,by:by*40,from:len,d});len+=d}v.len=len}
+ return conductor9174.tracks=raw
+}
+function conductorPulse9174(q,t,cx,cy,s){
+ conductor9174.metrics.pulses=conductor9174.metrics.lamps=0;
+ if(conductorLow9174()||!Number.isFinite(t))return;
+ const l=cx*48-W/(2*Z),r=cx*48+W/(2*Z),u=cy*40-H*.55/Z,b=cy*40+H*.45/Z;
+ let drawn=0;
+ for(const [i,v] of conductorTracks9174().entries()){
+  if(drawn>=4||!v.active(s)||!v.len)continue;const phase=(t*42+i*139)%v.len;
+  const seg=v.segments.find(a=>phase>=a.from&&phase<a.from+a.d);if(!seg)continue;const f=(phase-seg.from)/seg.d,x=seg.ax+(seg.bx-seg.ax)*f,y=seg.ay+(seg.by-seg.ay)*f;
+  if(x<l-8||x>r+8||y<u-8||y>b+8||lcWall8615(x/48,y/40))continue;
+  const horizontal=seg.ax!==seg.bx;q.save();q.globalAlpha=.42;q.fillStyle=v.col;
+  q.fillRect(Math.round(x)-(horizontal?11:3),Math.round(y)-(horizontal?3:11),horizontal?22:6,horizontal?6:22);
+  q.globalAlpha=.85;q.fillStyle='#d5f6f5';q.fillRect(Math.round(x)-(horizontal?6:1),Math.round(y)-(horizontal?1:6),horizontal?12:2,horizontal?2:12);q.restore();drawn++
+ }conductor9174.metrics.pulses=drawn
+}
+const conductorImages9174={research_consoles:'console',power_relay_towers:'relay',energy_extraction_machines:'extractor',electrical_generators:'generator',corrupted_crystals:'crystal',crystal_containment_cages:'cage',electrified_security_barriers:'barrier',floor_pressure_plates:'switch'};
+function conductorArt9174(name){
+ let im=conductor9174.art.get(name);if(im)return im;im=new Image();im.decoding='async';im.onload=()=>{if(lcActive8615())lastPaint=-Infinity};im.src='conductor9174/'+name+'.png';conductor9174.art.set(name,im);return im
+}
+function conductorDim9174(key,im){
+ let d=conductor9174.dim.get(key);if(d)return d;
+ d=livingCanvas900(im.naturalWidth,im.naturalHeight);let q=d.getContext('2d');q.imageSmoothingEnabled=false;q.drawImage(im,0,0);
+ // Baked powered-off tint; no live filter cost. Match metal proportions
+ // while muting only bright crystal/screen colours.
+ try{let a=q.getImageData(0,0,d.width,d.height);for(let i=0;i<a.data.length;i+=4){
+  const r=a.data[i],g=a.data[i+1],b=a.data[i+2],v=Math.max(r,g,b),mn=Math.min(r,g,b);if(a.data[i+3]>0&&v>115&&v-mn>36&&((b>r+12)||(g>r+10)||(r>g+10&&b>g+12))){const k=(r+g+b)/3;a.data[i]=Math.round(k*.49+r*.23);a.data[i+1]=Math.round(k*.50+g*.23);a.data[i+2]=Math.round(k*.55+b*.23)}
+ }q.putImageData(a,0,0)}catch(_){}
+ conductor9174.dim.set(key,d);return d
+}
+function conductorGlow9174(){
+ if(conductor9174.glow)return conductor9174.glow;
+ let c=livingCanvas900(32,24),q=c.getContext('2d');q.scale(1,.75);let p=q.createRadialGradient(16,16,1,16,16,15);p.addColorStop(0,'#a5e4ff75');p.addColorStop(.35,'#91bbf02c');p.addColorStop(1,'#85a3ef00');q.fillStyle=p;q.fillRect(0,0,32,32);return conductor9174.glow=c
+}
+function conductorDraw9174(q,n,x,y,w,h){
+ const key=n.replace(/_(?:powered|active|inactive)$/,''),id=conductorImages9174[key];if(!id)return false;
+ const im=conductorArt9174(id);if(!im.complete||!im.naturalWidth)return false;
+ const on=/_powered$|_active$/.test(n)||id==='crystal',img=on?im:conductorDim9174(id,im);
+ const scale=Math.min(w/im.naturalWidth,h/im.naturalHeight),dw=(id==='barrier'||id==='switch')?w:Math.round(im.naturalWidth*scale),dh=(id==='barrier'||id==='switch')?h:Math.round(im.naturalHeight*scale),xx=Math.round(x+(w-dw)/2),yy=Math.round(y+h-dh);
+ q.drawImage(img,xx,yy,dw,dh);
+ if(on&&!conductorLow9174()&&id!=='barrier'&&id!=='switch'&&id!=='cage'&&conductor9174.metrics.lamps<6){
+  q.save();q.globalAlpha=.16+.12*(.5+.5*Math.sin(clock*2.3+x*.033));q.drawImage(conductorGlow9174(),xx+dw*.23,yy+dh*.13,dw*.54,dh*.52);q.restore();conductor9174.metrics.lamps++
+ }
+ return true
+}
+const lcDrawOriginal9174=lcDraw8615;
+lcDraw8615=function(q,n,x,y,w,h){return conductorDraw9174(q,n,x,y,w,h)||lcDrawOriginal9174(q,n==='electrical_generators'?'electrical_generators_powered':n,x,y,w,h)};
+const conductorWorld9174=drawWorld;
+drawWorld=function(t,moving){
+ if(conductor9174.terrain&&!lcActive8615()&&performance.now()-conductor9174.lastSeen>15000){
+  conductor9174.terrain.width=1;conductor9174.terrain=null;
+  for(const im of conductor9174.art.values())im.onload=null;conductor9174.art.clear();
+  for(const im of conductor9174.dim.values())im.width=1;conductor9174.dim.clear();
+  if(conductor9174.glow)conductor9174.glow.width=1;conductor9174.glow=null;
+ }
+ return conductorWorld9174(t,moving)
+};
+
+
+// Emergency ground recovery: one local, verified relocation, never a journey
+// between maps/floors. Existing collision/progression/save protection remains authoritative.
+let unstuckRecent9174=[],unstuckRecentKey9174='',unstuckLastSample9174=0;
+function unstuckMap9174(){
+ return [activeSlot,questState.__clock994?.id||'',vfRegion806,rbFloor813||0,dungeonActive91?.def?.id||'',dungeonActive91?.floor||0,trailOn894()?.d?.id||'',guideHere972()?.id||''].join('|');
+}
+function unstuckBusy9174(){
+ return mode!=='world'||!!(area840||transport84||worldHandoff8519||flight8537||mount838||ewFerry8661||restoreSession984||restoring8558||guReplay814||tiActive809()||trainerApproach8533||rbRowan870||lewisScene8658||storyWalking811()||mpCinema8616||mpPending8615()||tvPaused)||!!(modal&&modal!=='pause811');
+}
+function unstuckFoot9174(x,y,r=waterRegion8534()){
+ return Number.isFinite(x)&&Number.isFinite(y)&&!blocked(x,y)&&land(x,y)&&!(r&&waterCell8534(x,y,r));
+}
+function unstuckSolid9174(x,y,r){
+ if(!unstuckFoot9174(x,y,r))return false;
+ // Some actor footprints live in the movement wrappers rather than blocked().
+ if(objectBodies8518().some(o=>objectHit8518(o,x,y)))return false;
+ if(trainerPeople8533().some(v=>Math.hypot(x-v.o.x-v.offset,y-v.o.y-v.offset)<.53))return false;
+ if(fieldActive832()&&fieldActors832().some(o=>Math.hypot(o.x-x,o.y-y)<.48))return false;
+ if(homeActive8567()&&homeRoam8567.some(v=>Math.hypot(v.x+homeO8567-x,v.y+homeO8567-y)<.44))return false;
+ return true
+}
+function unstuckContext9174(x=p.x,y=p.y){
+ const r=waterRegion8534(),locks=exitRoutes8618().filter(o=>!o.open&&Math.hypot(o.x-x,o.y-y)<5),nearWyrm=vfActive806()&&!wyrmGateCleared9136()&&x>47&&y>24&&y<34;
+ const gate=(u,v)=>{
+  if(nearWyrm&&v>26&&v<32&&((x<51.08&&u>=51.08)||(x>=51.08&&u>x+.001)))return false;
+  for(const o of locks){
+   if(Math.hypot(u-o.x,v-o.y)<.8)return false;
+   const d=o.dir;if(d&&Math.hypot(u-o.x,v-o.y)<2.8&&((x-o.x)*d[0]+(y-o.y)*d[1])*((u-o.x)*d[0]+(v-o.y)*d[1])<0)return false;
+  }
+  return true
+ };
+ const key=unstuckMap9174(),same=(u,v)=>{const ox=p.x,oy=p.y;p.x=u;p.y=v;try{return unstuckMap9174()===key}finally{p.x=ox;p.y=oy}};
+ return {x,y,r,key,gate,same,walk:(u,v)=>gate(u,v)&&unstuckFoot9174(u,v,r),solid:(u,v)=>gate(u,v)&&unstuckSolid9174(u,v,r)}
+}
+function unstuckOpen9174(c,x,y){
+ if(!c.solid(x,y))return 0;
+ if([[.14,0],[-.14,0],[0,.14],[0,-.14]].some(([dx,dy])=>!c.walk(x+dx,y+dy)))return 0;
+ let n=0;
+ for(const [dx,dy] of [[.55,0],[-.55,0],[0,.55],[0,-.55]])if(c.walk(x+dx,y+dy)&&c.walk(x+dx*.5,y+dy*.5)&&climbOK(x,y,x+dx*.5,y+dy*.5)&&climbOK(x+dx*.5,y+dy*.5,x+dx,y+dy))n++;
+ return n
+}
+function unstuckSample9174(){
+ const now=performance.now();if(now-unstuckLastSample9174<320)return;unstuckLastSample9174=now;
+ if(unstuckBusy9174()||modal)return;
+ const key=unstuckMap9174();if(key!==unstuckRecentKey9174){unstuckRecentKey9174=key;unstuckRecent9174=[]}
+ const last=unstuckRecent9174.at(-1);if(last&&Math.hypot(last.x-p.x,last.y-p.y)<.55)return;
+ // Breadcrumbs are actual visited ground, not prospective destinations.
+ const r=waterRegion8534(),c={walk:(x,y)=>unstuckFoot9174(x,y,r),solid:(x,y)=>unstuckSolid9174(x,y,r)};
+ if(unstuckOpen9174(c,p.x,p.y)>=2){unstuckRecent9174.push({x:p.x,y:p.y});if(unstuckRecent9174.length>28)unstuckRecent9174.shift()}
+}
+function unstuckResetTrail9174(){unstuckRecent9174=[];unstuckRecentKey9174='';unstuckLastSample9174=0}
+const unstuckResetBase9174=resetGame,unstuckLoadBase9174=load;
+resetGame=function(...args){unstuckResetTrail9174();return unstuckResetBase9174(...args)};
+load=function(...args){unstuckResetTrail9174();return unstuckLoadBase9174(...args)};
+
+// Legacy rail overlap at Skyreach: let a player retreat ONLY onto their
+// adjacent island. Keep all original bridge/railing/void collision closed.
+function skyRailRetreat9174(o,dx,dy){
+ if(o!==p||!skyActive8536()||mode!=='world'||modal||area840||flight8537||mount838||transport84||worldHandoff8519||!dx)return false;
+ const x=p.x-caveO843,y=p.y-caveO843,west=x>=19.38&&x<=20.28&&dx<0,east=x>=26.72&&x<=27.62&&dx>0;
+ if(!(west||east)||!skyBridgeWall979(x,y)||!blocked(p.x,p.y)||!skyCells8536.has(Math.round(x)+','+Math.round(y)))return false;
+ const target=caveO843+(west?19.20:27.82),step=Math.abs(target-p.x);
+ if(step>1.12||!unstuckSolid9174(target,p.y,null)||!skyCells8536.has(Math.round(target-caveO843)+','+Math.round(y)))return false;
+ // Shared movement only when already trapped against the end fascia; a
+ // walk from outside can never enter the solid rail.
+ p.x=target;p.face=west?-1:1;p.worldDir=west?1:2;encounterGrace=Math.max(encounterGrace,1);return true
+}
+const unstuckMoveBase9174=move;
+move=function(o,dx,dy){
+ if(o!==p)return unstuckMoveBase9174(o,dx,dy);
+ unstuckSample9174();const moved=skyRailRetreat9174(o,dx,dy)||unstuckMoveBase9174(o,dx,dy);
+ if(moved)unstuckSample9174();return moved
+};
+// Search a small four-neighbour lattice within the actual current walkable
+// component. Every edge is checked using the same collision and climbing rules
+// as ordinary movement; no crossing corners, closed gates, or water.
+function unstuckFind9174(){
+ if(unstuckBusy9174())return null;
+ const c=unstuckContext9174(),{x,y}=c;
+ if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+ const step=.25,bound=14,limit=3.5,dirs=[[1,0],[-1,0],[0,1],[0,-1]],code=(i,j)=>i+','+j,cache=new Map();
+ const point=(i,j)=>({i,j,x:x+i*step,y:y+j*step,d:Math.hypot(i,j)*step});
+ const valid=(i,j)=>{
+  if(Math.hypot(i,j)*step>limit)return false;
+  const key=code(i,j);if(!cache.has(key))cache.set(key,c.walk(x+i*step,y+j*step));return cache.get(key)
+ };
+ const edge=(a,b)=>c.walk((a.x+b.x)*.5,(a.y+b.y)*.5)&&climbOK(a.x,a.y,(a.x+b.x)*.5,(a.y+b.y)*.5)&&climbOK((a.x+b.x)*.5,(a.y+b.y)*.5,b.x,b.y);
+ const walk=c.walk(x,y),lasts=unstuckRecentKey9174===c.key?unstuckRecent9174.slice().reverse():[];
+ if(!walk){
+  // A just-visited last safe point on this map is the strongest evidence of
+  // which side of an obstruction the player came from. Only a short retreat.
+  for(const last of lasts){
+   const d=Math.hypot(last.x-x,last.y-y);
+   if(d>=.18&&d<=1.25&&unstuckOpen9174(c,last.x,last.y)>=2&&c.same(last.x,last.y))return {x:last.x,y:last.y,key:c.key,kind:'breadcrumb'};
+  }
+ }
+ const seeds=[];
+ if(walk)seeds.push(point(0,0));
+ else{
+  // No breadcrumb (e.g. an old saved position inside a prop/railing):
+  // consider ONLY nearby lips of the obstruction. Require all possible
+  // exits to belong to a single collision-connected component below.
+  for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+   const a=point(i,j);if(!a.d||a.d>1.05||!valid(i,j))continue;
+   let clear=false,ok=true,blockedLength=0;
+   const n=Math.max(2,Math.ceil(a.d/.10));
+   for(let k=1;k<=n;k++){
+    const f=k/n,av=c.walk(x+(a.x-x)*f,y+(a.y-y)*f);
+    if(av)clear=true;else{if(clear){ok=false;break}blockedLength=a.d*f}
+   }
+   if(ok&&clear&&blockedLength<=.85)seeds.push(a)
+  }
+  if(!seeds.length)return null;
+  seeds.sort((a,b)=>a.d-b.d); 
+ }
+ // Search at most the bounded 29x29 lattice. No world-wide route search.
+ const queue=[seeds[0]],seen=new Set([code(seeds[0].i,seeds[0].j)]);
+ for(let k=0;k<queue.length;k++){
+  const a=queue[k];
+  for(const [dx,dy] of dirs){const i=a.i+dx,j=a.j+dy,key=code(i,j);if(Math.abs(i)>bound||Math.abs(j)>bound||seen.has(key)||!valid(i,j))continue;
+   const b=point(i,j);if(!edge(a,b))continue;seen.add(key);queue.push(b)}
+ }
+ if(!walk&&seeds.some(a=>!seen.has(code(a.i,a.j))))return null; // ambiguous side of a gate/wall
+ let best=null;queue.sort((a,b)=>a.d-b.d);
+ for(const a of queue){
+  if(a.d<.65||a.d>limit)continue;if(best&&a.d-.3>best.score)break;
+  const open=unstuckOpen9174(c,a.x,a.y);if(open<2)continue;
+  const fav=lasts.some(l=>Math.hypot(l.x-a.x,l.y-a.y)<.30)?.3:0,score=a.d+(4-open)*.42-fav;
+  if((!best||score<best.score)&&c.same(a.x,a.y))best={...a,score};
+ }return best?{x:best.x,y:best.y,key:c.key,kind:walk?'connected':'unique-edge'}:null
+}
+function unstuckRestoreObject9174(owner,copy){
+ for(const key of Object.keys(owner))if(!Object.prototype.hasOwnProperty.call(copy,key))delete owner[key];
+ Object.assign(owner,copy);
+}
+function unstuckCommit9174(){
+ if(unstuckBusy9174()||modal!=='pause811'||pausePage811!=='unstuckConfirm9174')return false;
+ let next;try{next=unstuckFind9174()}catch(e){console.warn('Local recovery search',e)}
+ if(!next){unstuckPanel9174('No nearby ground could be verified on your current side of the obstacle. Your position and save have not changed.');return false}
+ const c=unstuckContext9174();if(next.key!==c.key||unstuckOpen9174(c,next.x,next.y)<2){unstuckPanel9174('The safe position changed. Nothing has been moved. Please try again.');return false}
+ // Use the existing protected save commit, which verifies the primary and
+ // refuses a conflicting tab/slot. Do not warp/camera-reset until it succeeds.
+ const old={x:p.x,y:p.y,quest:JSON.parse(JSON.stringify(questState)),party:party.map(v=>[v,JSON.parse(JSON.stringify(v))]),storage:storage.map(v=>[v,JSON.parse(JSON.stringify(v))]),timeOfDay,solarSeconds830};
+ p.x=next.x;p.y=next.y;let ok=false;
+ try{if(unstuckMap9174()===c.key)ok=save(true)===true}catch(e){console.warn('Local recovery save:',e)}
+ if(!ok){
+  p.x=old.x;p.y=old.y;unstuckRestoreObject9174(questState,old.quest);
+  for(const [v,c] of [...old.party,...old.storage])unstuckRestoreObject9174(v,c);
+  timeOfDay=old.timeOfDay;solarSeconds830=old.solarSeconds830;
+  unstuckPanel9174('Could not save the safe position. Your current position and previous save were kept. Resolve the save warning and try again.');return false
+ }
+ close();dungeonWarp91(next.x,next.y);trail827=[];encounterGrace=Math.max(encounterGrace,1.5);exitArrival8618={x:next.x,y:next.y};exitWait8618=performance.now()+800;resetJoystick();resetMobileRun998();
+ unstuckResetTrail9174();lastPaint=-Infinity;autosave=0;update();drawMap(mg,180,145);say('Returned to nearby safe ground. Your Taurelings, items and quest progress are unchanged.');return true
+}
+function unstuckNote9174(el,copy){
+ const p=document.createElement('p');p.className='card';p.style.cssText='margin:5px 0 10px;padding:10px 12px;line-height:1.45;text-align:left';p.textContent=copy;
+ el.insertBefore(p,el.querySelector('.pauseList811'));return p
+}
+function unstuckPanel9174(message=''){
+ if(typeof message!=='string')message='';
+ const busy=unstuckBusy9174(),el=pausePanel811('unstuck9174','Advanced / Recovery','Local recovery only · Your progress is kept',[
+  ['Unstuck / Return to safe ground',unstuckConfirm9174,'home'],['Back',pauseSettings811,'back']
+ ]);
+ if(el){unstuckNote9174(el,message||'If you become trapped by scenery or a movement issue, return to verified nearby ground on your current map. Does not heal, consume items, cross locked gates or reset quests.');
+  if(busy){const b=el.querySelector('.pauseList811 button');b.disabled=true;unstuckNote9174(el,'Finish the current journey, battle, trade or scripted scene first.');tvEnsure()}
+ }
+}
+function unstuckConfirm9174(){
+ if(unstuckBusy9174()){unstuckPanel9174('Recovery is not available during this activity.');return}
+ const el=pausePanel811('unstuckConfirm9174','Return to safe ground?','Confirm local relocation',[
+  ['Cancel',unstuckPanel9174,'back'],['Confirm return',unstuckCommit9174,'home']
+ ]);
+ if(el)unstuckNote9174(el,'You will be moved only to nearby verified ground and your position will be saved. Your party, health, items, gold and story progress are kept.');
+}
+const unstuckSettingsBase9174=pauseSettings811;
+pauseSettings811=function(){
+ const r=unstuckSettingsBase9174(),el=$('overlayBody'),list=el?.querySelector('.pauseList811');if(!list||list.querySelector('#unstuckEntry9174'))return r;
+ const b=document.createElement('button'),copy=document.createElement('span');b.type='button';b.id='unstuckEntry9174';b.className='pauseItem811';copy.className='pauseLabel8550';copy.textContent='Advanced / Recovery';b.append(pauseIcon8550('settings'),copy);b.onclick=()=>unstuckPanel9174();list.insertBefore(b,list.lastElementChild);return r
+};
+const unstuckBackBase9174=tvAction;
+tvAction=function(a){
+ if(mode==='world'&&modal==='pause811'&&['back','menu','options'].includes(a)){
+  if(pausePage811==='unstuckConfirm9174'){unstuckPanel9174();tvEnsure();return}
+  if(pausePage811==='unstuck9174'){pauseSettings811();tvEnsure();return}
+ }
+ return unstuckBackBase9174(a)
+};
+const unstuckHeaderBack9174=$('close').onclick;
+$('close').onclick=function(e){
+ if(mode==='world'&&modal==='pause811'){
+  if(pausePage811==='unstuckConfirm9174'){unstuckPanel9174();tvEnsure();return}
+  if(pausePage811==='unstuck9174'){pauseSettings811();tvEnsure();return}
+ }
+ return unstuckHeaderBack9174?.call(this,e)
 };
 
 })();
