@@ -1,0 +1,5 @@
+TAUREWILD 9.1.85 — Riverlands road status
+
+Two stale labels: the eastern Crossroads gate was permanently named "Riverlands Road · Closed", and the old Tides of Uncertainty quest fallback said "Road closed" even after opening.
+The east gate now reads live travel permission; entering Riverlands also guarantees the neutral open label. The fallback describes the road as open. No progression gates, map, collisions, encounters, saves, or native submissions changed.
+Full game.js syntax compilation passed. Exact new gate getter tested through 12 region / unlock combinations, including old save positions inside Riverlands and object-spread used by the quest compass; same-object lock, unlock and reset transitions passed. Existing closed text removed. Browser and physical device runtime not tested for this patch because the execution computer was unavailable.
