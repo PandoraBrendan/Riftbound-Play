@@ -1,0 +1,86 @@
+TAUREWILD 9.1.78 — 300 Taureling roster
+======================================
+
+Base 9.1.77 (275 records, 273 catchable). 25 additional original ordinary
+species, twelve two-stage families and one standalone. Exactly 300 Dex
+records, 298 catchable. Luna and Violet are still the only exclusives.
+All prior 275 IDs retain their exact relative order, including the rare
+regional encounters and guardian suffix. Each new family is adjacent
+near an existing related family, not a Dex reset.
+
+New family (types)                 Evolution   Direct capture
+Ringkip / Civetrace (Neutral/Shadow) Lv24      Whisperwood / Listening Orchard
+Marabit / Longstride (Neutral)       Lv18      Verdant / Riverlands
+Cappip / Capybaron (Neutral/Water)   Lv25      Willowbank / Reedglass (ground)
+Taplet / Tapirush (Neutral)          Lv20      Verdant / Listening Orchard
+Saigrove (Neutral/Nature)         Standalone  Cairnstone Ascent
+Glyphlet / Glyphameleon (Arcane)     Lv38      Whisperwood / Buried Kingdom
+Inksigil / Arcanuttle (Arcane/Water) Lv34      Saltwind / Blackwater fishing
+Murmurlet / Echoglyph (Arcane/Shadow)Lv34      Hollow Ridge / deeper cave
+Okapip / Solokapi (Celestial)     Lv46      Forgotten Isles (both sections)
+Velvetip / Astravelvet (Celestial/Bug)Lv44      Forgotten Isles / Silent Quarter
+Urchindle / Noxurchin (Venom/Water)  Lv33      Saltwind / Blackwater fishing
+Murkstripe / Miasmunk (Venom/Neutral)Lv27      Willowbank / Reedglass
+Thornwyrm / Noxalisk (Dragon/Venom)  Lv48      Wyrmfall Vale (both sections)
+
+Primary / catchable matched types (primary or secondary):
+Neutral 15 / 16; Arcane 12 / 20; Celestial 10 / 18; Venom 12 / 21;
+Dragon 12 / 14. Previous Metal and Frost counts unchanged (10 / 19 and
+11 / 17). Rift remains its existing special mechanic, not a new roster.
+
+Existing map slots, quest gates and terrain are unchanged. Low-level
+Marabit Lv6–8 and Taplet Lv10–12 in old Verdant wildlife pools.
+Longstride Lv18–22 in actual Riverlands Entrance Woodland/Overlook.
+All 25 independently available via existing authored slots/rotations,
+with stage-appropriate levels. North/south regional slots are verified
+against actual built maps. Aquatic-only Inksigil/Arcanuttle and
+Urchindle/Noxurchin use explicit real shore fishing rotations (not a
+generic primary-Water pool); they do not appear on land or leak into
+the automatic low-level Tidewake swimmer pool. Capybaras stay on land.
+Only bats and mature Noxalisk fly visually; tapirs, okapi,
+velvet worms and the juvenile drake stay grounded.
+
+Core QA (actual file-origin game entry, headless Chromium 932x430
+landscape and 390x844 portrait): exact old 275-order equality, 300
+unique IDs and 298 catchable; all 25 create successfully, valid stats,
+move IDs & type-effectiveness table, all 12 XP evolutions preserve a
+test Prismatic variant, Saigrove remains standalone, 13 unique signature
+moves, 8-direction row mapping, correct walk/swim/fly classification,
+actual habitat lookup and all 25 direct encounter rotations.
+No page errors. Neutral secondary legacy move-name migration guarded,
+as already done for Dragon in 9.1.77.
+
+User-approved replacement revision: Kiwink/Kiwarden, Solsnail/
+Heliolume and Lunamote/Asterphinx are not shipped. IDs 366-0/1
+are Taplet/Tapirush (Neutral tapir), 371-0/1 Okapip/Solokapi
+(Celestial okapi), 372-0/1 Velvetip/Astravelvet (Celestial/Bug
+velvet worm). All six are grounded, not winged. Their signature
+moves are Proboscis Feint, Solar Stride and Astral Threads.
+Both core runtime viewports explicitly assert correct names,
+grounded locomotion, no old draft names, exact 300/298 count,
+old 275 order, all 25 encounter pools and all 12 XP evolutions.
+
+Revised real encounter/capture regression: Marabit Lv6 (Verdant),
+Inksigil Lv12 (Saltwind Cove, actual valid shore fishing),
+Taplet Lv10 (Verdant), Noxurchin Lv33 (Blackwater Coast valid
+shore fishing). Actual capture UI with Ancient Crystal; fixture
+sets enemy HP to 1 and deterministic success roll to 0, then
+executes bounded 0.1-second actual updateBattle engine simulation
+ticks until complete capture and victory animations reach the
+normal exit transition (111 ticks each). Actual catch record and Prismatic party
+ID/level survived ordinary save/reload for all four captures,
+in landscape and portrait. No manual animation callbacks, no
+production changes for fixture, zero page errors. Physical
+device frame timing remains unverified.
+
+Final frozen artwork after replacement: exact 75 PNGs (25 full
+front/back/8-way walk sets) and all 800 pose crops validated against
+official artist metadata. New sharpened Velvetip/Astravelvet
+battle sprites decoded in actual game; full 75-image decode
+and core run passed each viewport, zero page errors. SHA-256
+comparison verified all 75 shipped root-checkout PNGs exact
+match to independently tested final QA clone.
+
+Visual distinctiveness and user-approved revision:
+Viewed actual front artwork for all prior 275 Dex records, sorted by animal kind, and compared new designs visually against related families and nearest normalized silhouette/palette matches. Rejected and regenerated ringtail, cuttlefish and venom dragon first drafts and revised the skunk palette for distinctiveness. Replaced draft kiwi, snail and moth families after user direction with tapir, okapi and velvet worm. No new birds, snails or butterfly/moth designs; no obsolete draft art or records shipped. User-approved six replacement species grounded. All 75 production PNGs are unique files, transparent, 25 noncolliding names and 800 distinct directional gait frames. Dedicated final velvet battle fronts/backs sharpened, native walk atlas and metadata unchanged.
+Root actual final version booted in both mobile viewport sizes, exactly 300 unique IDs/298 catchable; Guardians #294–300; all six replacement names and walking classification verified. No page errors. Final artwork validated against QA copy by SHA256, 75/75 engine textures decoded.
