@@ -9626,6 +9626,7 @@ renderLabels=function(world){
  if(world&&mode==='world'&&!modal&&!area840&&!flight8537){
   const signs=[];
   for(const r of exitRoutes8618()){
+   if(homeTown8567()&&r.kind==='door'&&r.name===homeName8658())continue;
    if(Math.hypot(r.x-cam.x,r.y-cam.y)>12)continue;
    const [x,y]=project(r.x,r.y),text=r.name+(!r.open?' · Locked':'');
    signs.push({x,y:y-(r.name==='Airship to Ashfall'?Math.max(78,146*Z+12):r.name==='Emberdeep Mines'&&ashActive8586()?Math.max(65,124*Z+12):r.kind==='transport'?78:r.kind==='guide'?65:r.name==='Rootbound Ruins'?148:['Thunderstep Moor','Lightning Conductor','Stormwatch Coast','Stormhold','Celestial Pilgrim Road','Celestial Sanctum','Inner Sanctum','Crimson Depths','Ember Ascendant','Ashen Wastes','Ashfall','Hollow Ridge','Crystalheart Caverns','Temple Basin','Tideway Hall','Submerged Archive','Tidal Sanctuary'].includes(r.name)?126:r.name==='Cairnstone Ascent'?112:85),text,accent:r.open?'#f0eaff':'#ffc5a4',size:12,priority:1});
@@ -16973,7 +16974,7 @@ function trailDraw894(t,moving){
   if(x+half<l||x-half>h||y+50<u||y-(fixed?o.tall:160)>b)continue;
   if(o.hero){hero(g,x,y,moving);continue}
   if(o.pet){paintCompanion84(g,pet,x,y);continue}
-  if(o.trail894){if(o.respawn<=0)monster(g,o.id,x,y,.69,o.face,o.phase,o.moving,false,o.dir||0);continue}
+  if(o.trail894){if(o.respawn<=0)monster(g,o.id,x,y,.69,o.face,o.phase,o.moving,false,reactLook9167(o,trailO894,trailO894,o.dir||0));continue}
   if(o.discovery911){discoveryPaint911(g,r,o,x,y,t);continue;}
   if(o.j===6&&s.cache||o.j===11&&s.stash919)continue;
   if(o.asset==='pine896'){g.drawImage(pine896(r),x-46,y-122,93,122);continue}
@@ -21372,7 +21373,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.66';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.67';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -27873,7 +27874,10 @@ function livingScenePaint9163(q,t,key,r=null){
  let drawn=0,leaves=0;
  for(const o of list){
   const wave=Math.sin(tt*2.0-o.x*.34+o.y*.12),wind=frozen?0:wave*(.7+gust*1.4)+gust*amplitude;
-  const frame=frozen?3:Math.max(0,Math.min(6,Math.round(3+wind))),w=Math.round((o.kind===1?42:34)*o.scale),h=Math.round((o.kind===1?38:28)*o.scale);
+  const brushX=o.x-(p.x-a.ox),brushY=o.y-(p.y-a.oy),brushD=brushX*brushX+brushY*brushY;
+  const brush=!frozen&&!reactReduced9167()&&brushD<1.25&&t-react9167.last<.48?(brushX<0?-1:1)*(1-Math.sqrt(brushD)/1.12)*5.8:0;
+  if(brush)react9167.metrics.bent++;
+  const frame=frozen?3:Math.max(0,Math.min(6,Math.round(3+wind+brush))),w=Math.round((o.kind===1?42:34)*o.scale),h=Math.round((o.kind===1?38:28)*o.scale);
   q.drawImage(atlas,frame*24,o.kind*22,24,22,Math.round(o.sx-w/2),Math.round(o.sy-h*.91),w,h);drawn++;
   // Short local gusts shake loose a few recognisable leaves, not another
   // full-screen particle or insect layer. Every arc stays inside its tile.
@@ -28312,5 +28316,198 @@ renderBattleMenu=function(which='main'){
  }
  return r;
 };
+
+
+// 9.1.67 — A living world: lightweight, non-persistent environmental feedback.
+// One cached 8-direction pixel atlas, short bounded trails, and visual-only
+// Taureling attention. No collision, encounter, quest, save or RNG changes.
+const react9167={steps:[],distance:0,side:1,key:'',last:-Infinity,door:0,doorAt:0,painted:false,atlas:null,metrics:{drawn:0,bent:0,look:0}};
+function reactLow9167(){return tvPerf||tvNative||worldQuality==='performance'||worldQuality==='auto'&&worldTier===0}
+function reactReduced9167(){return weatherReduced829.matches||uiMotion919.matches}
+function reactScene9167(){
+ if(mode!=='world'||area840||worldHandoff8519||transport84||flight8537||fp983.on||tiActive809()||rbFloor813)return null;
+ const r=trailOn894();if(r)return r.d.theme==='cave'?null:{key:'trail:'+r.d.i,name:'trail',ox:trailO894,oy:trailO894,r};
+ if(stActive8608())return {key:'st',name:'st',ox:caveO843+stX8608,oy:caveO843+stY8608};
+ if(moActive8613())return {key:'mo',name:'mo',ox:caveO843+moX8613,oy:caveO843+moY8613};
+ if(ashActive8586())return {key:'ash',name:'ash',ox:caveO843+ashX8586,oy:caveO843+ashY8586};
+ if(skyActive8536()&&p.x>=caveO843&&p.y>=caveO843&&p.x<caveO843+skyData8536.width&&p.y<caveO843+skyData8536.height)return {key:'sky',name:'sky',ox:caveO843,oy:caveO843};
+ if(dsOn())return {key:'dusk',name:'dusk',ox:dsO,oy:dsO};
+ if(ewOn8660())return {key:'east',name:'east',ox:ewO8660,oy:ewO8660};
+ if(dungeonActive91)return null;
+ if(fenHere885())return {key:'fen',name:'fen',ox:crOffset816,oy:crOffset816};
+ if(rlActive820())return {key:'river',name:'river',ox:rlO820,oy:rlO820};
+ if(crActive816())return {key:'crossroads',name:'crossroads',ox:crOffset816,oy:crOffset816};
+ if(vfActive806())return {key:'verdant',name:'verdant',ox:0,oy:0};
+ if(vfRegion806==='tidewake')return {key:'tide',name:'tide',ox:0,oy:0};
+ return null;
+}
+function reactReset9167(key=''){react9167.steps.length=0;react9167.distance=0;react9167.key=key;react9167.last=-Infinity}
+function reactPuddle9167(x,y){
+ if(tideWet993<.28||!tidePuddleSites993)return false;
+ for(let i=0;i<tidePuddleSites993.length;i++){
+  const [a,b,s]=tidePuddleSites993[i],amount=clamp((tideWet993-(i%4)*.075)/(.87-(i%4)*.075),0,1);
+  if(amount>.20&&Math.abs(x-a)<.37*s*(.38+.62*amount)&&Math.abs(y-b)<.20*s*(.4+.6*amount))return true;
+ }return false
+}
+function reactSurface9167(a,x,y){
+ if(!a)return null;
+ const k=a.name,lx=Math.round(x-a.ox),ly=Math.round(y-a.oy);
+ // Use the same authored traversal layers as the game, never a visual guess
+ // about the colour of the tile. Dock/bridge/floor and obstacles stay clean.
+ if(mount838){const r=waterRegion8534();return r&&waterCell8534(x,y,r)?'water':null}
+ if(k==='tide'){
+  const role=tideRole8(x,y);if(reactPuddle9167(x,y))return 'water';
+  if(role==='sand')return 'sand';
+  if(!['grass_light','grass_dark'].includes(role)||tideBlocked8(x,y)||paving902()(x,y,.12,.12))return null;
+  return 'grass'
+ }
+ if(k==='trail'){
+  const r=a.r,n=lx+40*ly;
+  if(!r.land.has(n)||r.deck.has(n)||r.solid.has(n)||r.court.has(n)||r.path.has(n)||r.roadCells9160?.has(n))return null;
+  if(r.d.theme==='snow')return 'snow';
+  if(r.d.theme==='sea')return 'sand';
+  if(r.d.theme==='ash')return 'ash';
+ }
+ const profile=livingSceneProfile9163(k,a.r);
+ if(profile?.valid(lx,ly))return k==='ash'?'ash':k==='dusk'?'dust':'grass';
+ return null
+}
+function reactRecord9167(oldX,oldY){
+ const s=reactScene9167(),dx=p.x-oldX,dy=p.y-oldY,d=Math.hypot(dx,dy);
+ if(!s||d>1.8){reactReset9167(s?.key||'');return}
+ if(s.key!==react9167.key)reactReset9167(s.key);
+ if(!Number.isFinite(d)||d<=.001)return;
+ react9167.distance+=d;react9167.last=clock;
+ if(react9167.distance<.34)return;react9167.distance%=.34;
+ const kind=reactSurface9167(s,p.x,p.y);if(!kind)return;
+ // Reduced motion retains stationary impressions only; no animated splash/leaf.
+ if(reactReduced9167()&&(kind==='grass'||kind==='water'))return;
+ react9167.side=-react9167.side;
+ const dir=(walkHeading930(dx*48,dy*40)-8+8)%8;
+ const side=react9167.side,mag=Math.hypot(dx*48,dy*40)||1;
+ const x=p.x*48+dy*40/mag*side*5,y=p.y*40-dx*48/mag*side*4;
+ const ttl={snow:3.9,sand:3.4,ash:2.1,dust:1.8,grass:.58,water:.52}[kind];
+ react9167.steps.push({x,y,kind,dir,t:clock,ttl,side});
+ while(react9167.steps.length>(reactLow9167()?12:24))react9167.steps.shift()
+}
+const reactRecordBase9167=recordStep;
+recordStep=function(x,y){reactRecordBase9167(x,y);reactRecord9167(x,y)};
+const reactFootKinds9167=['sand','snow','ash','dust','grass','water'];
+function reactAtlas9167(){
+ if(react9167.atlas)return react9167.atlas;
+ const c=document.createElement('canvas');c.width=8*32;c.height=6*32;const q=c.getContext('2d');q.imageSmoothingEnabled=false;
+ // Each direction is rasterized once; animation is only frame selection and
+ // alpha on an existing texture. Original tiny pixel clusters.
+ const palettes={sand:['#8d6848','#c5a16f','#eed2a0'],snow:['#627e94','#9eb6c4','#e7f2f2'],ash:['#4b3e46','#8d6e65','#ad9386'],dust:['#5b5353','#857770','#b1a291']};
+ for(let k=0;k<4;k++)for(let i=0;i<8;i++){
+  q.save();q.translate(i*32+16,k*32+16);q.rotate(-i*Math.PI/4);q.scale(1.28,1.28);const [a,b,h]=palettes[reactFootKinds9167[k]];
+  q.fillStyle=a;q.fillRect(-3,-6,6,7);q.fillRect(-2,2,4,3);
+  q.fillStyle=b;q.fillRect(-2,-5,4,4);q.fillRect(-1,2,2,2);
+  q.fillStyle=h;q.fillRect(-3,4,6,1);q.fillRect(-3,-1,1,2);q.restore()
+ }
+ for(let f=0;f<6;f++){
+  const x=f*32+16;
+  // Grass rustle: outward flicking two-tone leaves, no hovering circle.
+  q.save();q.translate(x,4*32+17);
+  for(const side of [-1,1]){
+   q.fillStyle='#264f36';q.fillRect(side*(4+f*2)-1,-2-f,3,2);
+   q.fillStyle='#78a854';q.fillRect(side*(5+f*2)-1,-4-f,3,2);
+   q.fillStyle='#b0ca72';q.fillRect(side*(5+f*2),-5-f,1,1)
+  }q.restore();
+  // Water: split little surface waves with a few white droplets. Never a
+  // ring under the actor; only triggered by movement on real wet cells.
+  q.save();q.translate(x,5*32+17);let r=5+f*2;
+  q.fillStyle='#61b7c4';q.fillRect(-r,-1,4,1);q.fillRect(r-4,-1,4,1);
+  q.fillStyle='#d9f5eb';q.fillRect(-r-1,0,3,1);q.fillRect(r-2,0,3,1);
+  if(f<4){q.fillRect(-4-f*2,-4-f*2,2,2);q.fillRect(5+f*2,-6-f,2,2);q.fillStyle='#9cdddf';q.fillRect(-1,-7-f,1,2)}
+  q.restore()
+ }
+ react9167.atlas=c;return c
+}
+function reactPaint9167(q,t,ox,oy){
+ if(q!==g||react9167.painted||mode!=='world'||fp983.on)return;
+ const s=reactScene9167();if(!s||s.key!==react9167.key){reactReset9167(s?.key||'');return}
+ react9167.painted=true;react9167.metrics.drawn=0;
+ const steps=react9167.steps;while(steps.length&&t-steps[0].t>4)steps.shift();
+ if(!steps.length)return;
+ const atlas=reactAtlas9167(),low=reactLow9167(),cap=low?8:18,start=Math.max(0,steps.length-cap);
+ q.save();q.imageSmoothingEnabled=false;
+ for(let i=start;i<steps.length;i++){
+  const e=steps[i],age=t-e.t;if(age<0||age>=e.ttl)continue;
+  const kind=reactFootKinds9167.indexOf(e.kind),motion=kind>=4;
+  if(reactReduced9167()&&motion)continue;
+  const frame=motion?Math.min(5,Math.floor(age/e.ttl*6)):e.dir,
+       x=e.x-ox*48,y=e.y-oy*40;
+  const fade=motion?1-age/e.ttl:Math.min(1,(e.ttl-age)/.8);
+  q.globalAlpha=(kind===1?.86:motion?.83:.77)*fade;
+  q.drawImage(atlas,frame*32,kind*32,32,32,Math.round(x-16),Math.round(y-16),32,32);react9167.metrics.drawn++
+ }q.restore()
+}
+// The existing ground-stage call provides correct local coordinates and
+// depth ordering for regional maps, before trees, NPCs and the hero.
+const reactGroundBase9167=wildlingsPaint909;
+wildlingsPaint909=function(q,t,key,r=null){
+ const v=reactGroundBase9167.apply(this,arguments),a=reactScene9167();
+ if(a?.name===key){const global=key==='crossroads'||key==='fen';reactPaint9167(q,t,global?0:a.ox,global?0:a.oy)}return v
+};
+const reactRegionalBase9167=depthRegional9153;
+depthRegional9153=function(q,key){
+ const r=reactRegionalBase9167.apply(this,arguments);
+ if(key==='st'||key==='mo'){
+  const s=reactScene9167();if(s?.name===key)reactPaint9167(q,clock,s.ox,s.oy)
+ }return r
+};
+// Suppress the old generic stamps on supported 2D areas. Retain them in
+// unsupported legacy renderers, rather than painting new marks over props.
+const reactOldFoot9167=drawFootprints;
+drawFootprints=function(q,t){if(reactScene9167()){reactPaint9167(q,t,0,0);return}return reactOldFoot9167(q,t)};
+const reactWorldBase9167=drawWorld;
+drawWorld=function(t,moving){
+ react9167.painted=false;react9167.metrics.drawn=0;react9167.metrics.bent=0;react9167.metrics.look=0;
+ const s=reactScene9167();if(!s||s.key!==react9167.key)reactReset9167(s?.key||'');
+ return reactWorldBase9167(t,moving)
+};
+// Head turns for idle nearby Taurelings, not altered actor positions,
+// wandering, pursuit distance, movement direction, or encounter timing.
+function reactLook9167(o,ox=0,oy=0,base=8){
+ if(clock-react9167.last>1.15||!o||o.moving||o.myth||o.reef||o.removed||o.respawn>0||o.aqua838||o.aqua8555||!byId[o.id]||owWing8653(o.id)||aquatic8555(byId[o.id])||wildAggro8623.has(o)||mode!=='world'||modal||area840||fp983.on||mount838||flight8537||reactReduced9167())return base;
+ const dx=p.x-(o.x+ox),dy=p.y-(o.y+oy),d=dx*dx+dy*dy;
+ if(d<.9*.9||d>2.6*2.6)return base;
+ react9167.metrics.look++;return walkHeading930(dx*48,dy*40,base)
+}
+const reactDirectionBase9167=testDirection;
+testDirection=function(o){return reactLook9167(o,0,0,reactDirectionBase9167(o))};
+// Real home entrance: keep the frame/threshold from its original sprite,
+// reveal a dark interior and hinge the original wood-leaf crop in place.
+// Other decorative doors remain closed rather than falsely implying entry.
+function reactHomeDoor9167(q,o){
+ if(q!==g||o.id!=='house_west'||!homeTown8567()||storyLocked810()||fp983.on||!tideImages8.sett_red?.naturalWidth)return false;
+ const im=tideImages8.sett_red,w=(o.w||1)*TX8,h=w*im.naturalHeight/im.naturalWidth,
+       x=(o.x+.5)*TX8-w/2,y=(o.y+1)*TY8-h;
+ const enabled=p.y>=o.y+.55&&Math.abs(p.x-o.x)<1.25&&Math.hypot(p.x-homeOutside8567.x,p.y-homeOutside8567.y)<1.9;
+ const dt=Math.max(0,Math.min(.10,clock-react9167.doorAt));react9167.doorAt=clock;
+ const target=enabled?1:0;react9167.door=reactReduced9167()?target:clamp(react9167.door+(target?1:-1)*dt*4,0,1);
+ if(react9167.door<=.01)return false;
+ const f=react9167.door,sx=w/144,sy=h/144;
+ q.save();q.imageSmoothingEnabled=false;
+ q.translate(x,y);q.scale(sx,sy);
+ // Restrict the paint to the wooden leaf only; stone arch and border unchanged.
+ q.beginPath();q.moveTo(59,101);q.lineTo(59,97);q.lineTo(63,94);q.lineTo(75,94);q.lineTo(79,98);q.lineTo(79,129);q.lineTo(59,129);q.closePath();q.clip();
+ q.fillStyle='#1b1820';q.fillRect(58,94,23,36);
+ q.fillStyle='#734a39';q.fillRect(74,99,5,28);
+ q.fillStyle='#cc9e75';q.fillRect(59,125,20,4);
+ let leaf=Math.max(3,Math.round(22*(1-f*.86)));
+ q.drawImage(im,58,94,22,35,58,94,leaf,35);
+ q.fillStyle='#f3c878';q.fillRect(58+Math.max(0,leaf-3),112,1,2);
+ q.restore();return true
+}
+const reactHomePropBase9167=tideProp8;
+tideProp8=function(q,o){const r=reactHomePropBase9167(q,o);reactHomeDoor9167(q,o);return r};
+const reactHomeStaticBase9167=tvStaticTide940;
+tvStaticTide940=function(o){return o.id==='house_west'?false:reactHomeStaticBase9167(o)};
+const reactResetBase9167=resetGame;
+resetGame=function(...args){reactReset9167();react9167.door=0;return reactResetBase9167(...args)};
+const reactLoadBase9167=load;
+load=function(...args){reactReset9167();react9167.door=0;return reactLoadBase9167(...args)};
 
 })();
