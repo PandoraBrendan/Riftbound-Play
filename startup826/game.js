@@ -2544,7 +2544,7 @@ function storyState810(){return questState.__begin810||null;}
 function storyLocked810(){let s=storyState810();return !!s&&s.stage!=='complete'&&!tiActive809();}
 function unbonded810(){return storyState810()?.stage==='unbonded'&&!tiActive809();}
 const storyRivalMap810={'0-0':'2-0','1-0':'0-0','2-0':'1-0'};
-const storyScenes810=[["opening9147/rift-harbour.webp","The night the sky changed","The old shrines have gone quiet. Above Tidewake, a Rift is opening. No one knows what stirred it, or what waits beyond.",8],["opening9147/verdant-bond.webp","A world worth protecting","New Taured is alive with Taurelings. They travel beside us, play beside us, and share the power of the elements.",7],["opening9147/verdant-bond.webp","Every bond begins with trust","A Binding Crystal can bring a wild Taureling into your team. Grow together, and even the smallest companion can become extraordinary.",8],["opening9147/research-lab.webp","Beyond the familiar","Some hatch from eggs. Others evolve or shine in rare Prismatic colours. Researchers are searching for answers to the Rift.",7],["opening9147/molten-sanctuary.webp","The Ancients have fallen silent","For generations, the Ancients held New Taured in balance. Now their shrines are stirring, and something is waking beneath the Molten Throne.",8],["Cinematic_Opening_02_Dawn_Harbor.png","Your story begins in Tidewake","Alison is waiting at the Village Hall. Choose your first companion, find your own path, and discover what lies beyond the Rift.",7]];
+const storyScenes810=[["opening9147/rift-harbour.webp","The night the sky changed","The old shrines have gone quiet. Above Tidewake, a Rift is opening. No one knows what stirred it, or what waits beyond.",7],["opening9147/verdant-bond.webp","A world worth protecting","New Taured is alive with Taurelings. They travel beside us, play beside us, and share the power of the elements.",6],["opening9147/verdant-bond.webp","Every bond begins with trust","A Binding Crystal can bring a wild Taureling into your team. Grow together, and even the smallest companion can become extraordinary.",7],["opening9147/research-lab.webp","Beyond the familiar","Some hatch from eggs. Others evolve or shine in rare Prismatic colours. Researchers are searching for answers to the Rift.",6],["opening9147/molten-sanctuary.webp","The Ancients have fallen silent","For generations, the Ancients held New Taured in balance. Now their shrines are stirring, and something is waking beneath the Molten Throne.",7],["Cinematic_Opening_02_Dawn_Harbor.png","Your story begins in Tidewake","Alison is waiting at the Village Hall. Choose your first companion, find your own path, and discover what lies beyond the Rift.",6]];
 let storySlide810=0,storyTimer810=null;
 let introTrack810=new Audio();introTrack810.src='story/Intro.mp3';introTrack810.preload='none';introTrack810.loop=false;introTrack810._pending=false;introTrack810._ticket=0;introTrack810.muted=true;introTrack810.volume=0;musicTracks.intro810=introTrack810;musicNames.intro810='The Beginning';introTrack810.addEventListener('playing',()=>{if(!wantedTrack(introTrack810))stopTrack(introTrack810);else stopOtherTracks(introTrack810)});
 function storyIdentity810(){clearTimeout(storyTimer810);window.TaureStory9100?.stop();titlePage('titleSelect');tvEnsure();}
@@ -2570,7 +2570,7 @@ function drawRowan8664(q,dir,frame,x,y,w,h){
 const storyDrawNPCBase810=drawNPC;drawNPC=function(q,o,x,y,t){if(o.id==='rowan810'){let alpha=o.walkAlpha811??1;if(alpha<=0)return;if(storyRowanSprite810.complete&&storyRowanSprite810.naturalWidth){let dir=o.walking?(o.walkDir8664??4):heading8664((p.x-o.x)*TX8,(p.y-o.y)*TY8,o.walkDir8664??0),frame=o.walking?Math.floor(o.walkPhase811??0)%4:0;q.save();q.globalAlpha*=alpha;drawRowan8664(q,dir,frame,Math.round(x-26),Math.round(y-74.5),52,78);q.restore();}else storyDrawNPCBase810(q,o,x,y,t);if(alpha>.65&&Math.hypot(p.x-o.x,p.y-o.y)<4)nameplate(x,y-83,'Rowan','#ffe3a1',13);return;}storyDrawNPCBase810(q,o,x,y,t);};
 function storyHallPanel810(title,person,copy){let el=questPanel(title,'Chapter I · A New Bond');$('overlay').classList.remove('pauseOverlay811','storyOverlay811');$('overlay').classList.add('hallOverlay827');let scene=document.createElement('div');scene.className='storyHall810';scene.style.backgroundImage='url("story/Village_Hall_Interior.png")';let im=document.createElement('img');im.src='story/'+(person==='Rowan'?'Rowan_Portrait.png':'Alison_9123_Portrait.png');im.alt=person;scene.append(im);let p=document.createElement('p');let b=document.createElement('b');b.textContent=person+' — ';p.append(b,document.createTextNode(copy));scene.append(p);el.append(scene);return el;}
 function storyHall810(){if(!storyLocked810())return;let s=storyState810();if(s.stage==='bonded'){let el=storyHallPanel810('Your first challenge','Rowan','I chose '+byId[s.rival].name+', so I have the elemental advantage! Come on, let’s see what our companions can do. Alison will heal us afterwards.');qButton(el,'Begin training battle',startRival810);qButton(el,'Not yet',close);tvEnsure();return;}let el=storyHallPanel810('Choose your first companion','Alison','These three have been raised here in Tidewake. Choose the one you feel a bond with. Rowan will choose next.');let row=document.createElement('div');row.className='storyStarters810';for(let id of Object.keys(storyRivalMap810)){let sp=byId[id],b=document.createElement('button'),im=document.createElement('img');im.src=testArtData[sp.name.toLowerCase()].front;im.alt=sp.name;let label=document.createElement('b');label.textContent=sp.name+' · '+sp.type;let detail=document.createElement('small');detail.textContent=starterCopy827[id].tag;let hint=document.createElement('span');hint.className='starterHint827';hint.textContent=starterCopy827[id].hint;b.style.setProperty('--starterColor',C[sp.type]);b.append(im,label,detail,hint,document.createTextNode('Level 5 · Inspect'));b.onclick=()=>storyConfirm810(id);row.append(b);}el.append(row);qButton(el,'Leave for now',close);tvEnsure();}
-function storyConfirm810(id){let el=storyHallPanel810('Confirm your bond','Alison','Would you like '+byId[id].name+' to be your first companion? '+starterCopy827[id].hint+' This choice is permanent.');let preview=document.createElement('div');preview.className='starterConfirm827';let art=document.createElement('img');art.src=testArtData[byId[id].name.toLowerCase()].front;art.alt=byId[id].name;preview.append(art);let info=document.createElement('p');info.textContent=byId[id].name+' · '+byId[id].type+' · Level 5 — '+starterCopy827[id].tag;preview.append(info);el.append(preview);qButton(el,'Choose '+byId[id].name,()=>{if(!unbonded810())return;let s=storyState810();s.stage='bonded';s.starter=id;s.rival=storyRivalMap810[id];party=[create(id,5)];lead=0;caught=new Set([id]);companionOn=true;recordCreature84(id,5,'Starter');pet.x=p.x-.5;pet.y=p.y+.5;save(true);update();bondWelcome827(id);});qButton(el,'Choose again',storyHall810);tvEnsure();}
+function storyConfirm810(id){let el=storyHallPanel810('Confirm your bond','Alison','Would you like '+byId[id].name+' to be your first companion? '+starterCopy827[id].hint+' This choice is permanent.');let preview=document.createElement('div');preview.className='starterConfirm827';let art=document.createElement('img');art.src=testArtData[byId[id].name.toLowerCase()].front;art.alt=byId[id].name;preview.append(art);let info=document.createElement('p');info.textContent=byId[id].name+' · '+byId[id].type+' · Level 5 — '+starterCopy827[id].tag;preview.append(info);el.append(preview);qButton(el,'Choose '+byId[id].name,()=>{if(!unbonded810())return;if(!openingChoose9166(id))return;update();bondWelcome827(id);});qButton(el,'Choose again',storyHall810);tvEnsure();}
 function startRival810(){let s=storyState810();if(!s||s.stage!=='bonded'||mode!=='world')return;close();unlock();keys.clear();touch=[0,0];let q={id:'rowan810',name:'Rowan',gender:'male'},e=create(s.rival,5),w={trainer:q,team:[[s.rival,5]],id:s.rival,lv:5,x:p.x,y:p.y,myth:false,storyRival810:true};battle={w,enemy:e,max:e.hp,phase:1,teamIndex:0,anim:null,boost:1,menu:'main',captureSuccess:false};mode='enter';transition=0;setMusicScene('battle');sfx('glitch');say('Your first battle! Choose Attack and select a move. Elemental strengths affect damage.');}
 const storyBarsBase810=bars;bars=function(){storyBarsBase810();if(battle?.w?.storyRival810)$('opponentPortrait').src='story/Rowan_Portrait.png';};
 function finishRival810(result){let s=storyState810();if(!s||s.stage!=='bonded')return;s.stage='complete';s.result=result;s.beyond811={step:'rowan',fresh:s.beyond811?.fresh===true,gift:false,reward:false};Object.assign(p,{x:24,y:13.5});Object.assign(pet,{x:23.5,y:14});Object.assign(cam,{x:24,y:13.5});trainerWins.add('rowan810');party.forEach(c=>{c.hp=statsFor(c).hp;c.pp=moveDefs(c).map(m=>m.max)});save(true);say(result==='win'?'Rowan: I had the advantage! Next time I’ll be ready. Alison healed your companion. Rowan is waiting outside the Village Hall.':'Rowan: Not bad for your first battle! Alison healed your companion. Rowan is waiting outside the Village Hall.');exitBattle();}
@@ -2611,7 +2611,7 @@ rowan811.walkAlpha811=Math.max(0,Math.min(1,(rowan811.y-.15)/1.25));if(a.i>=a.pa
 function storyWalking811(){return !!rbRowan870&&!modal||!!lewisScene8658||mode==='world'&&normalField811()&&!vfActive806()&&mainStory811()?.step==='depart'&&!!rowanWalk811;}
 const fieldClose811=close;close=function(){$('overlay').classList.remove('storyOverlay811');return fieldClose811();};$('close').onclick=close;
 function fieldPanel811(person,title,copy,action,label='Continue',reward=''){ $('overlay').classList.remove('hallOverlay827');let el=questPanel(title,'Main story · '+(['reported','chapter2end','riftsearch','riftseal','riftready'].includes(mainStory811()?.step)?'Chapter II · Echoes of the Rift':mainStory811()?.step==='stone'?'Chapter II · Whispers of the Wild':'Chapter I · Beyond the Gates'));$('overlay').classList.add('storyOverlay811');let panel=document.createElement('div');panel.className='storyField811';let im=document.createElement('img');im.src='story/'+(person==='Rowan'?'Rowan_Portrait.png':'Alison_9123_Portrait.png');im.alt=person;if(!['Ranger Lewis','Field notes'].includes(person))panel.append(im);let para=document.createElement('p'),b=document.createElement('b');b.textContent=person+' — ';para.append(b,document.createTextNode(copy));panel.append(para);el.append(panel);if(person==='Field notes')questDocument855(el,'Field_Journal','Field journal');else if(label==='Take the map and crystals')questDocument855(el,'Ancient_Map','Regional map');if(reward){let item=document.createElement('div');item.className='storyReward811';item.textContent=reward;el.append(item);}let button=qButton(el,label,action);tvFocus(button);return el;}
-function gift811(){let s=mainStory811();if(!s||s.step!=='rowan')return;if(!s.gift){bag.basic+=5;s.gift=true;}s.step='depart';save(true);update();if(!sfxSample828('reward'))sfx('success');close();say('Received the Regional Map and 5 Capture Crystals! Rowan is heading to the north gate.');rowanWalk811=null;}
+function gift811(){let s=mainStory811();if(!s||s.step!=='rowan')return;const oldGift=s.gift,oldBasic=bag.basic;if(!s.gift){bag.basic+=5;s.gift=true;}s.step='depart';if(!save(true)){bag.basic=oldBasic;s.gift=oldGift;s.step='rowan';say(openingT9166('save'));return;}update();if(!sfxSample828('reward'))sfx('success');close();say('Received the Regional Map and 5 Capture Crystals! Rowan is heading to the north gate.');rowanWalk811=null;}
 function rowanTalk811(){fieldPanel811('Rowan','A head start', (storyState810().result==='win'?'I still can’t believe you beat me! ':'Not bad for our first battle! ')+'I’m not hanging around here all day. There’s an entire island to explore, and I intend to see it before you do! Here, take my spare map and five capture crystals. Next time we battle, I expect you to have more than one Taureling. See you out there!',gift811,'Take the gifts','Regional Map  ·  Capture Crystals ×5');}
 function alisonTalk811(){fieldPanel811('Alison','Beyond the Gates','Always in a hurry, that one! The Taurelings in Verdant Fields have been behaving strangely, appearing outside their usual habitats. Speak to Lewis at the north gate, then venture into the fields and capture a wild Taureling. Weaken it first to give the crystal a better chance to bond. Return and show me what you’ve found. And if you see a strange light in the forest, let me know.',()=>{step811('gate');close();say('Main quest started: Beyond the Gates. Speak to Ranger Lewis.');},'Begin expedition');}
 function gateTalk811(){fieldPanel811('Ranger Lewis','The path ahead','So, you’ve found a companion! Good. The path beyond this gate leads to Verdant Fields. Stay on the trails until you find your feet. A Taureling isn’t just a weapon. Look after it, and it’ll look after you. Come with me — I’ll show you where to heal your companions before you set off.',beginLewis8658,'Follow Lewis');}
@@ -3330,9 +3330,9 @@ function captureChime827(){if(sfxSample828('capturewin'))return;[587.33,783.99,8
 const resultBase827=resultsDraw825;resultsDraw825=function(){let b=battle,a=b?.anim,c=b?.capture827;if(!c||a?.kind!=='victory'){$('battleHud').classList.remove('captureReveal827');return resultBase827();}if(a.elapsed>=2.7){$('battleHud').classList.remove('captureReveal827');let original=a.elapsed;a.elapsed-=2.7;try{return resultBase827();}finally{a.elapsed=original;}}if(a.elapsed<.18)return;$('battleHud').classList.add('captureReveal827');$('battleNotice').hidden=true;$('movePreview').hidden=true;let sp=byId[c.id],w=Math.min(560,W*.76),h=Math.min(240,H*.55),x=(W-w)/2,y=(H-h)/2;g.save();g.globalAlpha=clamp((a.elapsed-.18)/.25,0,1);g.fillStyle='#171125f5';g.fillRect(x,y,w,h);g.strokeStyle='#d9b86e';g.lineWidth=2;g.strokeRect(x+1,y+1,w-2,h-2);g.textAlign='center';g.fillStyle='#ffdfa1';g.font='bold '+Math.min(25,W*.035)+'px Georgia';g.fillText(c.first?'NEW CRITTERDEX ENTRY':'CAPTURE COMPLETE',W/2,y+32);let img=testArt(c.id,'front');if(img?.complete&&img.naturalWidth){let maxH=h-104,maxW=w*.34,sc=Math.min(maxH/img.naturalHeight,maxW/img.naturalWidth);g.drawImage(img,x+w*.23-img.naturalWidth*sc/2,y+49,img.naturalWidth*sc,img.naturalHeight*sc);}g.textAlign='left';g.fillStyle='#f2e3ff';g.font='bold 19px system-ui';g.fillText(dexNumber831(c.id)+' · '+sp.name,x+w*.43,y+73,w*.54);g.fillStyle=C[sp.type]||'#e4d8c4';g.font='bold 14px system-ui';g.fillText(typeText836(sp)+' · Level '+c.level,x+w*.43,y+98);g.fillStyle='#e6d7f5';g.font='13px system-ui';g.fillText(c.first?'Registered in your Critterdex':'Already registered',x+w*.43,y+123,w*.54);g.textAlign='center';g.fillStyle='#d7c399';g.fillText(c.storage?'Safely sent to Taureling storage':'A new companion joins your party!',W/2,y+h-22);g.restore();};
 const starterCopy827={'0-0':{tag:'The spirited Flame companion',hint:'A fiery partner with courage and powerful elemental attacks.'},'1-0':{tag:'The steadfast Nature companion',hint:'A loyal woodland partner with balanced strength and resilience.'},'2-0':{tag:'The adaptable Water companion',hint:'A calm aquatic partner with versatile water attacks.'}};
 function storyPages827(person,title,pages,onDone,label='Continue',outside=false,reward=''){let i=0;function show(){let next=()=>{if(i<pages.length-1){i++;show();}else onDone();},text=i===pages.length-1?label:'Continue ›';if(outside){fieldPanel811(person,title,pages[i],next,text,i===pages.length-1?reward:'');}else{let el=storyHallPanel810(title,person,pages[i]);qButton(el,text,next);qButton(el,'Leave for now',close);}tvEnsure();}show();}
-const hallBase827=storyHall810;storyHall810=function(){let s=storyState810();if(!s||!storyLocked810())return;if(s.stage==='unbonded'&&!s.welcome827){storyPages827('Alison','Welcome to Tidewake',['Ah, there you are, '+profile.name+'! I’m Alison, the village researcher. I have been expecting you. Before you leave Tidewake, there is someone I want you to meet.','Every adventurer begins with a bond. Taurelings are not just a means of winning battles; they have their own feelings and personalities. Treat your companion kindly and it will travel beside you.','There are three young Taurelings here who are ready to leave the village. Take your time and look at each one. Your choice will shape the beginning of your adventure.'],()=>{s.welcome827=true;save(true);hallBase827();},'Meet the Taurelings');return;}return hallBase827();};
+const hallBase827=storyHall810;storyHall810=function(){let s=storyState810();if(!s||!storyLocked810())return;if(s.stage==='unbonded'&&!s.welcome827){storyPages827('Alison','Welcome to Tidewake',['Ah, there you are, '+profile.name+'! I’m Alison, the village researcher. I have been expecting you. Before you leave Tidewake, there is someone I want you to meet.','There are three young Taurelings here who are ready to leave the village. Take your time and look at each one. Your choice will shape the beginning of your adventure.'],()=>{s.welcome827=true;save(true);hallBase827();},'Meet the Taurelings');return;}return hallBase827();};
 function bondWelcome827(id){storyPages827('Alison','A bond is formed',[byId[id].name+' has chosen to travel with you, too! You can speak to your companion by turning towards it and interacting. It may tell you how it feels.','Before you head into the wild, I want you to practise battling in a safe place. Rowan has been waiting all morning. Don’t worry about winning: I’ll heal both of your companions afterwards.'],()=>hallBase827(),'Meet Rowan');}
-rowanTalk811=function(){let opening=storyState810().result==='win'?'I still can’t believe you beat me!':'Not bad for our first battle!';storyPages827('Rowan','A head start',[opening+' We’ve finally got our own companions. I’ve been waiting for this day for ages.','I’m not hanging around here all day. There’s an entire island to explore, and I intend to see it before you do!','Here, take my spare map and five Capture Crystals. You’ll need them to find your way and make new bonds. Next time we battle, I expect you to have more than one Taureling.'],gift811,'Take the map and crystals',true,'Regional Map · Capture Crystals ×5');};
+rowanTalk811=function(){let opening=storyState810().result==='win'?'I still can’t believe you beat me!':'Not bad for our first battle!';storyPages827('Rowan','A head start',[opening+' We’ve finally got our own companions. I’ve been waiting for this day for ages.','Here, take my spare map and five Capture Crystals. You’ll need them to find your way and make new bonds. Next time we battle, I expect you to have more than one Taureling.'],gift811,'Take the map and crystals',true,'Regional Map · Capture Crystals ×5');};
 alisonTalk811=function(){storyPages827('Alison','Beyond the Gates',['Always in a hurry, that one! I hope he remembers to look after his companion. Now, there’s something I’d like your help with.','The Taurelings in Verdant Fields have been behaving strangely and appearing outside their usual habitats. Speak to Lewis at the north gate, then venture into the fields.','Try to capture a wild Taureling. Weaken it first so the crystal has a better chance to bond. Bring it back to me. If you see a strange light in the forest, please let me know.'],()=>{step811('gate');close();say('Main quest: speak to Ranger Lewis at the north gate.');},'Begin the adventure',true);};
 
 // V8.2.8: sample-based SFX mixer. Embedded compressed audio avoids file:// fetch restrictions.
@@ -19750,6 +19750,8 @@ $('overlay').addEventListener('click',e=>{
  const b=e.target.closest('button');
  if(!b&&!e.target.closest('.dialogueGroup915,.dialogueCopy915'))return;
  if(b&&(b.id==='close'||/^(leave|close|cancel|back|not yet|exit)\b/i.test(b.textContent.trim())))return;
+ // Inspecting a starter is reversible, so a first tap must open that exact card.
+ if(b?.closest('.storyStarters810')){endWriting916(true);return;}
  e.preventDefault();e.stopImmediatePropagation();endWriting916(true);
 },true);
 const ignoreTextTick916=records=>records.every(r=>r.target.parentElement?.closest('.typewriter916')||r.target.closest?.('.typewriter916'));
@@ -21370,7 +21372,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.65';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.66';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -28204,4 +28206,111 @@ tideGrade804=function(q,t){
  }
  q.restore();return out
 };
+
+// 9.1.66 — A stronger first expedition. No new map, combat rules, odds, or save keys.
+// One-shot in-battle guidance, starter transaction, and the existing optional egg.
+const openingCopy9166={
+ save:['The change could not be saved. Please free storage or retry.','Impossible d’enregistrer le changement. Libère de l’espace ou réessaie.','No se pudo guardar el cambio. Libera espacio o inténtalo de nuevo.','Die Änderung konnte nicht gespeichert werden. Schaffe Platz oder versuche es erneut.','Impossibile salvare. Libera spazio o riprova.'],
+ fight:['Rowan: Choose Fight. The speed indicator shows who acts first. Don’t worry about winning!','Rowan : Choisis Combat. La vitesse indique qui agit en premier. Peu importe le résultat !','Rowan: Elige Luchar. La velocidad indica quién actúa primero. ¡No importa ganar!','Rowan: Wähle Kämpfen. Das Tempo zeigt, wer zuerst handelt. Gewinnen ist nicht nötig!','Rowan: Scegli Lotta. La velocità indica chi agisce per primo. Non importa vincere!'],
+ moves:['Pick a move with charges left. Effective ×1 is normal; resisted attacks do less damage.','Choisis une capacité encore disponible. Efficace ×1 est normal ; une résistance réduit les dégâts.','Elige un movimiento con cargas. Eficaz ×1 es normal; los resistidos hacen menos daño.','Wähle eine Attacke mit Ladungen. Effektiv ×1 ist normal; Resistenz verringert den Schaden.','Scegli una mossa con cariche. Efficace ×1 è normale; le resistenze riducono i danni.'],
+ hp:['Watch the HP meter. Healing items restore HP; Alison will heal your companion after this battle.','Surveille les PV. Les objets de soin restaurent les PV ; Alison soignera ton compagnon après le combat.','Vigila los PS. Los objetos curan; Alison sanará a tu compañero después del combate.','Achte auf die KP. Heilitems stellen KP wieder her; Alison heilt deinen Gefährten nach dem Kampf.','Controlla i PS. Gli oggetti li ripristinano; Alison curerà il tuo compagno dopo la lotta.'],
+ wild:['Alison: Weaken the wild Taureling, then choose Items → Capture equipment. Low HP helps the crystal bond.','Alison : Affaiblis le Taureling, puis Objets → Équipement de capture. Peu de PV facilite le lien.','Alison: Debilita al Taureling y elige Objetos → Equipo de captura. Pocos PS facilitan el vínculo.','Alison: Schwäche das Taureling, dann Items → Fanggeräte. Wenige KP helfen beim Binden.','Alison: Indebolisci il Taureling, poi Oggetti → Attrezzatura di cattura. Pochi PS aiutano il legame.'],
+ ready:['This is a good moment to try a Capture Crystal. Choose Items → Capture equipment.','C’est le bon moment pour tenter un Cristal de capture. Choisis Objets → Équipement de capture.','Es un buen momento para probar un Cristal de Captura. Objetos → Equipo de captura.','Jetzt ist ein guter Moment für einen Fangkristall. Items → Fanggeräte.','È un buon momento per provare un Cristallo di cattura. Oggetti → Attrezzatura di cattura.'],
+ crystal:['Select an available Capture Crystal. A failed attempt uses one crystal; you can try again.','Choisis un Cristal disponible. Un échec consomme un cristal ; tu peux réessayer.','Elige un Cristal disponible. Un fallo consume un cristal; puedes reintentar.','Wähle einen verfügbaren Fangkristall. Ein Fehlschlag verbraucht einen Kristall; du kannst es erneut versuchen.','Scegli un Cristallo disponibile. Un tentativo fallito consuma un cristallo; puoi riprovare.'],
+ nest:['If you have time before the north gate, look near the eastern harbour. Someone spotted a sheltered Taureling egg there. Walking with it will help it hatch!','Si tu as le temps avant la porte nord, explore le port à l’est. On y a aperçu un œuf à l’abri. Marche avec lui pour l’aider à éclore !','Si tienes tiempo antes de la puerta norte, explora el puerto oriental. Hay un huevo protegido. ¡Camina con él para ayudarlo a eclosionar!','Wenn du vor dem Nordtor Zeit hast, suche am östlichen Hafen. Dort wurde ein geschütztes Ei entdeckt. Laufe damit, damit es schlüpft!','Prima del cancello nord, esplora il porto orientale. È stato visto un uovo al riparo. Cammina con lui per aiutarlo a schiudersi!'],
+ personality:['{1} has chosen to travel with you! Your companion is {0}. You can spend time together after the training battle.','{1} a choisi de voyager avec toi ! Ton compagnon est {0}. Vous pourrez passer du temps ensemble après l’entraînement.','¡{1} ha elegido viajar contigo! Tu compañero es {0}. Podréis pasar tiempo juntos después del entrenamiento.','{1} hat sich für dich entschieden! Dein Gefährte ist {0}. Nach dem Training könnt ihr Zeit miteinander verbringen.','{1} ha scelto di viaggiare con te! Il tuo compagno è {0}. Potrete trascorrere tempo insieme dopo l’allenamento.'],
+ hall:['Village Hall · Choose your companion','Salle du village · Choisis ton compagnon','Sala del pueblo · Elige tu compañero','Dorfhalle · Wähle deinen Gefährten','Sala del villaggio · Scegli il tuo compagno'],
+ rowan:['Village Hall · Train with Rowan','Salle du village · Entraîne-toi avec Rowan','Sala del pueblo · Entrena con Rowan','Dorfhalle · Trainiere mit Rowan','Sala del villaggio · Allenati con Rowan']
+};
+function openingT9166(k,v,name){const a=openingCopy9166[k],n=['en','fr','es','de','it'].indexOf(window.TWLang9128?.language?.()||'en');return (a?.[Math.max(0,n)]||a?.[0]||k).replace('{0}',()=>String(v??'')).replace('{1}',()=>String(name??''));}
+function openingChoose9166(id){
+ if(!unbonded810()||!Object.prototype.hasOwnProperty.call(storyRivalMap810,id))return false;
+ const s=storyState810(),prior={stage:s.stage,starter:s.starter,rival:s.rival,party,lead,caught,companionOn,notes:creatureNotes,petX:pet.x,petY:pet.y};
+ s.stage='bonded';s.starter=id;s.rival=storyRivalMap810[id];party=[create(id,5)];lead=0;caught=new Set([id]);companionOn=true;
+ creatureNotes={...creatureNotes};recordCreature84(id,5,'Starter');pet.x=p.x-.5;pet.y=p.y+.5;
+ // Warm only the two actual combat portraits during the following dialogue.
+ // No new world atlas or extra draw loop.
+ testArt(id,'back');testArt(s.rival,'front');bondInit9158(party[0]);
+ if(save(true))return true;
+ Object.assign(s,{stage:prior.stage,starter:prior.starter,rival:prior.rival});party=prior.party;lead=prior.lead;caught=prior.caught;companionOn=prior.companionOn;creatureNotes=prior.notes;pet.x=prior.petX;pet.y=prior.petY;
+ say(openingT9166('save'));
+ const el=$('overlayBody');if(el&&!el.querySelector('.openingSave9166')){let m=document.createElement('p');m.className='openingSave9166';m.setAttribute('role','alert');m.textContent=openingT9166('save');el.append(m)}
+ return false;
+}
+let openingFreshGreeting9166=false;
+const openingResetBase9166=resetGame;
+resetGame=function(...args){openingFreshGreeting9166=true;return openingResetBase9166(...args)};
+const openingSayBase9166=say;
+say=function(message,...args){
+ if(openingFreshGreeting9166&&storyLocked810()&&unbonded810()&&typeof message==='string'&&message.startsWith('Welcome back, ')){
+  openingFreshGreeting9166=false;message='Welcome to Tidewake, '+profile.name+'! Visit Alison at the Village Hall.'
+ }
+ return openingSayBase9166(message,...args)
+};
+const openingWelcomeBase9166=bondWelcome827;
+bondWelcome827=function(id){
+ const c=party[lead],b=c&&bondInit9158(c);
+ if(c?.id!==id||!b)return openingWelcomeBase9166(id);
+ const temperament=bondT9158(bondTraits9158[b.trait].name);
+ storyPages827('Alison','A bond is formed',[openingT9166('personality',temperament,byId[id].name),'Before you head into the wild, I want you to practise battling in a safe place. Rowan has been waiting all morning. Don’t worry about winning: I’ll heal both of your companions afterwards.'],()=>hallBase827(),'Meet Rowan');
+};
+const openingAlisonBase9166=alisonTalk811;
+alisonTalk811=function(){
+ const s=mainStory811(),nest=wildEggSites987.find(e=>e.uid==='wildEgg987_harbour');
+ if(!s?.fresh||s.step!=='alison'||!nest||eggClaimed987(nest))return openingAlisonBase9166();
+ storyPages827('Alison','Beyond the Gates',['The Taurelings in Verdant Fields have been behaving strangely and appearing outside their usual habitats. Speak to Lewis at the north gate, then venture into the fields.','Try to capture a wild Taureling. Weaken it first so the crystal has a better chance to bond. Bring it back to me. If you see a strange light in the forest, please let me know.',openingT9166('nest')],()=>{step811('gate');close();say('Main quest: speak to Ranger Lewis at the north gate.');},'Begin the adventure',true);
+};
+// The first location marker exists even before Rowan awards the regional map.
+// The normal quest compass continues to handle all later/side quests.
+const openingNavBase9166=questNavTarget;
+questNavTarget=function(...args){
+ if(trackedQuestId||tiActive809()||dungeonActive91||!normalField811())return openingNavBase9166(...args);
+ const nav=(x,y,name,title='Beyond the Gates',transfer=false)=>({x,y,name,quest:{name,title},transfer});
+ if(storyLocked810()&&homeTown8567())return nav(24,13.5,openingT9166(unbonded810()?'hall':'rowan'),'A New Bond');
+ const step=mainStory811()?.step;
+ if(!mainStory811()?.fresh)return openingNavBase9166(...args);
+ if(homeTown8567()){
+  if(step==='rowan')return nav(rowan811.x,rowan811.y,'Rowan');
+  if(step==='alison'||step==='return')return nav(alison811.x,alison811.y,'Researcher Alison');
+  if(step==='gate')return nav(24.9,5.4,'Ranger Lewis');
+  if(step==='enter'||step==='catch')return nav(24,.25,'Verdant Fields','Beyond the Gates',true)
+ }
+ if(vfActive806()){
+  if(step==='return')return nav(8,43,'Tidewake Village','Beyond the Gates',true);
+  if(step==='catch'){
+   let found=null,best=Infinity;for(const o of vfWild806){if(o.lv>10||o.myth||o.reef||!available(o))continue;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<best){best=d;found=o}}
+   if(found)return nav(found.x,found.y,'Wild Taureling')
+  }
+ }
+ return openingNavBase9166(...args)
+};
+// Tutorial tips stay in the existing battle narration box and are shown only
+// when a player is choosing an action, once per lesson. No forced moves,
+// extra buttons, altered damage, RNG, timing, or combat restrictions.
+const openingCoachBase9166=renderBattleMenu;
+renderBattleMenu=function(which='main'){
+ const r=openingCoachBase9166(which),b=battle;
+ if(!b||b.anim||b.results825||db833()||b.next8548)return r;
+ const training=!!b.w?.storyRival810,
+ firstWild=!b.w?.trainer&&!b.w?.myth&&!b.w?.reef&&mainStory811()?.step==='catch'&&vfActive806()&&normalField811();
+ if(!training&&!firstWild)return r;
+ const seen=b.openingCoach9166??=(new Set()); let k=null;
+ if(training){
+  if(which==='main')k=!seen.has('fight')?'fight':b.turn>1&&!seen.has('hp')?'hp':null;
+  else if(which==='moves')k='moves';
+ }else{
+  if(which==='main')k=b.enemy.hp<=Math.ceil(b.max*.45)?'ready':'wild';
+  else if(which==='catch')k='crystal';
+ }
+ if(k&&!seen.has(k)){
+  seen.add(k);say(openingT9166(k));
+  // Only a subtle border on the contextual action; normal keyboard and
+  // controller focus and all pointer targets continue working.
+  const buttons=$('battleMenu').querySelectorAll('button');
+  if(k==='fight')buttons[0]?.classList.add('openingHint9166');
+  if(k==='ready')buttons[2]?.classList.add('openingHint9166');
+ }
+ return r;
+};
+
 })();

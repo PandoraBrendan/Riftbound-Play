@@ -1,0 +1,48 @@
+TAUREWILD 9.1.66 — FIRST EXPEDITION
+Scope: improve the mobile-first opening; no new explorable land, battle RNG,
+damage, starter/family IDs, capture odds, save namespace or quest requirements.
+
+Fixes
+* First-launch language picker was rendered behind the loading overlay and
+  intercepted by its full-screen artwork. Reproduced on a fresh 390x844
+  Android-style viewport; now the language picker receives real pointer input.
+* Existing six-scene cinematic has slightly tighter timing and 44px touch
+  controls. Removed two repeated narrative beats; selecting a reversible
+  starter inspection now uses the exact card on the first tap.
+* Reveals the companion's actual stored temperament. Warms only the selected
+  starter and rival battle artwork. Failed starter save and Rowan's gift
+  cannot falsely advance their stage or grant repeat crystals.
+* First-story compass guides Hall, Rowan, Alison, Lewis, field entrance,
+  a low-level existing Verdant encounter and return route. Existing optional
+  Brinbell egg at Tidewake's eastern harbour is hinted after the tutorial,
+  without adding a mandatory quest or changing egg rarity.
+* In-battle coaching uses the existing message panel for Fight, speed,
+  elemental effectiveness, healing, and capture crystals; no forced moves,
+  blocked gameplay, extra rendering loops or changes to battle resolution.
+
+Verification
+Browser Chromium mobile-equivalent 390x844 and 932x430. Real title/menu
+clicks, first chapter advance/skip, name/gender selection, welcome, world
+handoff, keyboard movement, three starter cards, correct inspection,
+starter rollback via isolated injected failed-save test, two different
+starter choices; genuine tutorial win and loss allowed story continuation
+and restored HP. Rowan's grant rollback and single 5-crystal reward,
+real egg interaction (Brinbell, 240 steps, 5% existing roll). Separate
+isolated seeded gate scenario: actual Lewis path, Mira lesson, departure,
+north-gate transition, Verdant asset load, actual wild capture after setting
+low enemy HP in the test harness, party addition and crystal consumption,
+quest progress to return, save/reload preserved party, bag, story, area.
+Zero uncaught JS errors in passing runs. Test hook NOT in shipped source.
+Desktop browser animation-frame interval sample (mobile viewport, not a
+physical performance test): median 16.7 ms, p95 33.3 ms, 120 samples.
+
+Android: previous offline store wrapper recovered and updated only for
+the changed source markers; preserves package com.taurewild.mobile,
+versionCode 9016600, existing save origin, SDK 26–36, no multiplayer,
+live purchases, debug entitlements or cloud accounts. 8190 staged runtime
+assets byte-verified against bundle, bundletool validate passed.
+Actual staged appassets HTTPS URL simulated at both viewports, real fresh
+language choice/new-game/save creation, zero missing assets/external
+requests/uncaught JS errors. Unsigned candidate only; no Play rollout.
+Physical phones/Fire TV and a continuous human 30-minute playthrough
+remain needed. No platform FPS guarantee is made by desktop simulation.
