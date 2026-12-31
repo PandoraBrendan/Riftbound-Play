@@ -7882,9 +7882,10 @@ const ashAmbient8586=[ashActor8586('smith','Bram · Blacksmith',12,26,{copy:'The
 const ashProps8586=[['cottage',12,30,132,144,1.1],['cottage2',16,27,144,150,1.05],['cottage',33,30,138,145,1.15],['market',29,26,154,145,1.05],['cottage2',35,28,126,138,.9],['cottage',7,28,125,138,.9],['brazier',19,26,36,68,.3],['brazier',24,26,36,68,.3],['brazier',18,8,36,68,.3],['brazier',25,8,36,68,.3]];
 function ashActors8586(){let n=ashStage8586(),s=ashSteps8586[n];return [ashExit8586,ashMarket8586,...ashHealers8586,...ashAmbient8586,...ashStoryActors8586.filter(o=>(!o.step.team||o.step===s)&&(!(o.step.id==='miner')||!ashState8586().miner))];}
 function ashCell8586(x,y){return ashRows8586[Math.round(y)]?.[Math.round(x)]||'.';}
-function ashOpen8586(x,y){let k=ashCell8586(x,y);if(!'spvg'.includes(k)||k==='g'&&!ashState8586().gate)return false;if(ashProps8586.some(o=>Math.abs(x-o[1])<o[5]&&y<=o[2]+.45&&y>o[2]-(o[0]==='brazier'?.65:1.4)))return false;return !ashCollisionActors8600().some(o=>Math.hypot(x-o.x,y-o.y)<.48);}
+function ashMineRear9165(x,y){return Math.round(x)>=20&&Math.round(x)<=23&&Math.round(y)>=1&&Math.round(y)<=2;}
+function ashOpen8586(x,y){if(ashMineRear9165(x,y))return false;let k=ashCell8586(x,y);if(!'spvg'.includes(k)||k==='g'&&!ashState8586().gate)return false;if(ashProps8586.some(o=>Math.abs(x-o[1])<o[5]&&y<=o[2]+.45&&y>o[2]-(o[0]==='brazier'?.65:1.4)))return false;return !ashCollisionActors8600().some(o=>Math.hypot(x-o.x,y-o.y)<.48);}
 function ashNear8586(){let x=p.x-caveO843-ashX8586,y=p.y-caveO843-ashY8586;return ashActors8586().filter(o=>Math.hypot(x-o.x,y-o.y)<1.55).sort((a,b)=>Math.hypot(x-a.x,y-a.y)-Math.hypot(x-b.x,y-b.y))[0]||null;}
-const ashImages8586={};function ashImg8586(n){if(!ashImages8586[n]){let im=new Image();im.src=n==='terrain'?'ash949/terrain.png':'ashfall8586/'+n+'.png';ashImages8586[n]=im;}return ashImages8586[n];}
+const ashImages8586={};function ashImg8586(n){if(!ashImages8586[n]){let im=new Image();im.src=n==='terrain'?'ash9165/terrain.webp':'ashfall8586/'+n+'.png';ashImages8586[n]=im;}return ashImages8586[n];}
 function ashPreload8586(){ashRegionalPreload8597();for(let n of ['terrain','cottage','cottage2','market','mine','checkpoint_beacon','checkpoint_beacon_locked','mining_rest_shelter','flame_guardian_gate','flame_guardian_gate_locked'])ashImg8586(n);for(let i=1;i<=4;i++){emberImg8527('ember_pool_f0'+i+'.png');emberImg8527('lit_fire_brazier_f0'+i+'.png');}}
 function ashWarp8586(x,y){dungeonWarp91(caveO843+ashX8586+x,caveO843+ashY8586+y);trail827=[];encounterGrace=4;}
 function ashEnter8586(){if(ashStage8586()<1||!skyActive8536()||ashActive8586()||skyNear8536()?.id!=='cairn'||mode!=='world'||flight8537||area840)return false;ashState8586().arrival=true;ashPreload8586();close();flightClear8537();ashWarp8586(9,30);setMusicScene('world');roadSave843('Ashfall Village · A new expedition begins.');return true;}
@@ -7918,8 +7919,34 @@ healerWarp8547=function(c){if(c?.region!=='ashfall8586')return ashBase8586.heale
 const ashHealerRegionBase8586=healerRegion8547;healerRegion8547=()=>ashActive8586()?'ashfall8586':ashHealerRegionBase8586();
 const ashHealerSiteBase8586=healerSite8547;healerSite8547=function(region){if(region==='ashfall8586'){let o=ashHealers8586[0];return {region,name:o.name,x:caveO843+ashX8586+o.x,y:caveO843+ashY8586+o.y+1};}return ashHealerSiteBase8586(region);};
 function ashDrawImage8586(n,x,y,w,h){let im=ashImg8586(n);if(im.complete&&im.naturalWidth){g.drawImage(im,x,y,w,h);return true;}return false;}
-function ashRender8586(t,moving){nameplates=[];g.fillStyle='#4a4141';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-ashX8586,cy=cam.y-caveO843-ashY8586;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+5&&Math.abs(y-cy)<H/Z/80+5;let terrain=ashTerrainViewport8598(ashImg8586('terrain'),-24,-20,ashW8586*48,ashH8586*40+480,cx,cy);let gateOpen=!!ashState8586().gate;let cells=terrain?ashDynamicCells8600:ashAllCells8600;for(let [x,y,k] of cells){if(!visible(x,y))continue;if(!terrain&&k!=='.'){g.fillStyle=k==='r'?'#49373c':k==='p'||k==='g'?'#976c50':k==='v'?'#886c59':k==='l'?'#bd4b30':'#78544a';g.fillRect(x*48-24,y*40-20,48,40);}if(k==='l'&&typeof Path2D!=='function')ashLava8597(t,x*48-24,y*40-20);if(k==='g'&&!gateOpen){g.fillStyle='#372c36';g.fillRect(x*48-24,y*40-20,48,36);g.fillStyle='#d48e5a';for(let a=0;a<48;a+=12)g.fillRect(x*48-24+a,y*40-28,5,42);}}
-ashLandscape907(g,t,cx,cy);livingPaintGround900(g,'ash',ashW8586,ashH8586,48,40,'ash',(x,y)=>ashCell8586(x,y)==='s',cx*48,cy*40);wildlingsPaint909(g,t,'ash');depthRegional9153(g,'ash',cx,cy,ashW8586,ashH8586,ashProps8586,(x,y)=>depthRowsLand9153(ashRows8586,x,y));let actors=ashProps8586.map(o=>({x:o[1],y:o[2],prop:o}));actors.push(...ashActors8586());for(let o of ashWild8586)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-ashX8586,y:o.y-caveO843-ashY8586,wild:true});actors.push({x:p.x-caveO843-ashX8586,y:p.y-caveO843-ashY8586,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-ashX8586,y:pet.y-caveO843-ashY8586,pet:true});for(let o of actors.filter(o=>visible(o.x,o.y)).sort((a,b)=>a.y-b.y)){let x=o.x*48,y=o.y*40;if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.prop){let [n,,,w,h]=o.prop;if(n==='brazier')emberDraw8527(g,emberFrame8527('lit_fire_brazier_f01.png',t),x-w/2,y-h,w,h);else{let art=o.x===12&&o.y===30?'small_house':o.x===16&&o.y===27?'healing_house':o.x===33?'medium_house':o.x===29?'shop':o.x===35?'elder':'smith_house';if(!ashBuilding8597(art,x,y,w,h))ashDrawImage8586(n,x-w/2,y-h,w,h);}continue;}if(o.object==='mine')ashDrawImage8586('mine',x-72,y-124,144,124);else if(o.object==='regulator')ashRegionalBottom8597(ashState8586().regulator?'regulator_on':'regulator',x,y,64);else if(o.step?.id==='survey')ashRegionalBottom8597('monitor',x,y,64);else if(o.step?.id==='gate'){if(!ashDrawImage8586(ashState8586().gate?'checkpoint_beacon':'checkpoint_beacon_locked',x-22,y-92,44,92))labBottom8557('07_Security_Systems/access_terminal_powered',x,y,64);}else if(o.object==='console'||o.object==='archive')labBottom8557(o.object==='console'?'07_Security_Systems/access_terminal_powered':'04_Research_Equipment/multi_monitor_station_powered',x,y,64);else if(o.object==='exit')skyDraw8536(g,'balloon_dock',x-50,y-90,100,108);else if(o===ashHealers8586[1]){if(!ashDrawImage8586('mining_rest_shelter',x-24,y-58,64,58))labBottom8557('04_Research_Equipment/healing_station_powered',x,y,64);}else if(o.object==='heal'&&o!==ashHealers8586[0])labBottom8557('04_Research_Equipment/healing_station_powered',x,y,64);else{casualDraw8603(g,o,x,y,caveO843+ashX8586,caveO843+ashY8586);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+ashX8586)*48,(o.y+caveO843+ashY8586)*40-(o.step?.id==='gate'?104:o.object==='mine'?137:o===ashHealers8586[1]?74:casualRowan8618(o)?86:80),o.name,'#ffe1b0',12);}
+// The barrier reads as one forged gate spanning the real blocked row,
+// rather than a repeating square road overlay. Cached at world resolution.
+let ashGateRaster9165=null;
+function ashGate9165(q,cx,cy){
+ if(Math.abs(cy-9)>H/(Z*40)+2||Math.abs(cx-21.5)>W/(Z*48)+5)return;
+ if(!ashGateRaster9165){
+  const c=ashGateRaster9165=document.createElement('canvas');c.width=288;c.height=72;
+  const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  g.fillStyle='#29262d';g.fillRect(0,52,288,10);
+  for(let x=4;x<288;x+=24){g.fillStyle='#28242a';g.fillRect(x,9,8,48);g.fillStyle='#9d6747';g.fillRect(x+2,10,2,43);g.fillStyle='#c98b58';g.fillRect(x+2,8,4,3)}
+  g.fillStyle='#3c3232';g.fillRect(0,20,288,7);g.fillRect(0,44,288,8);
+  g.fillStyle='#a47754';g.fillRect(0,20,288,2);g.fillRect(0,44,288,2);
+  for(const x of [0,276]){g.fillStyle='#25232a';g.fillRect(x,1,12,60);g.fillStyle='#786055';g.fillRect(x+2,3,3,55)}
+ }
+ q.drawImage(ashGateRaster9165,19*48-24,9*40-54);
+}
+function ashFog9165(cx,cy,t){
+ // No unnecessary fog canvas or extra draw in central Cinder Flats.
+ if(cx-W/(2*Z)>76&&cx+W/(2*Z)<(ashW8586-.5)*48-96&&cy-H*.55/Z>60&&cy+H*.45/Z<(ashH8586-.5)*40-105)return;
+ const key='ash9165';let m=edgeFogCache926.get(key);
+ if(!m){if(edgeFogCache926.size>=4)edgeFogCache926.delete(edgeFogCache926.keys().next().value);
+  const inside=(x,y)=>!!ashRows8586[y]?.[x]&&(ashRows8586[y][x]!=='.'||y===0&&x>=3&&x<=40);
+  const protect=(x,y)=>!ashMineRear9165(x,y)&&'spvg'.includes(ashRows8586[y]?.[x]||'.');
+  m=edgeFogField926(ashW8586,ashH8586,48,40,'ash',inside,0,protect);edgeFogCache926.set(key,m)
+ }paintEdgeFog926(m,cx,cy,t)
+}
+function ashRender8586(t,moving){nameplates=[];g.fillStyle='#4a4141';g.fillRect(0,0,W,H);let cx=cam.x-caveO843-ashX8586,cy=cam.y-caveO843-ashY8586;g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let visible=(x,y)=>Math.abs(x-cx)<W/Z/96+5&&Math.abs(y-cy)<H/Z/80+5;let terrain=ashTerrainViewport8598(ashImg8586('terrain'),-24,-20,ashW8586*48,ashH8586*40+480,cx,cy);let gateOpen=!!ashState8586().gate;let cells=terrain?ashDynamicCells8600:ashAllCells8600;for(let [x,y,k] of cells){if(!visible(x,y))continue;if(!terrain&&k!=='.'){g.fillStyle=k==='r'?'#49373c':k==='p'||k==='g'?'#976c50':k==='v'?'#886c59':k==='l'?'#bd4b30':'#78544a';g.fillRect(x*48-24,y*40-20,48,40);}if(k==='l'&&typeof Path2D!=='function')ashLava8597(t,x*48-24,y*40-20);}
+ashLandscape907(g,t,cx,cy);if(!gateOpen)ashGate9165(g,cx,cy);livingPaintGround900(g,'ash',ashW8586,ashH8586,48,40,'ash',(x,y)=>ashCell8586(x,y)==='s',cx*48,cy*40);wildlingsPaint909(g,t,'ash');depthRegional9153(g,'ash',cx,cy,ashW8586,ashH8586,ashProps8586,(x,y)=>depthRowsLand9153(ashRows8586,x,y));g.restore();ashFog9165(cx*48,cy*40,t);g.save();g.translate(W/2-cx*48*Z,H*.55-cy*40*Z);g.scale(Z,Z);g.imageSmoothingEnabled=false;let actors=ashProps8586.map(o=>({x:o[1],y:o[2],prop:o}));actors.push(...ashActors8586());for(let o of ashWild8586)if(o.respawn<=0)actors.push({...o,x:o.x-caveO843-ashX8586,y:o.y-caveO843-ashY8586,wild:true});actors.push({x:p.x-caveO843-ashX8586,y:p.y-caveO843-ashY8586,hero:true});if(companionOn||companionFx)actors.push({x:pet.x-caveO843-ashX8586,y:pet.y-caveO843-ashY8586,pet:true});for(let o of actors.filter(o=>visible(o.x,o.y)).sort((a,b)=>a.y-b.y)){let x=o.x*48,y=o.y*40;if(o.hero){hero(g,x,y,moving);continue;}if(o.pet){paintCompanion84(g,pet,x,y);continue;}if(o.wild){monster(g,o.id,x,y,.75,1,o.roamPhase8528||t*2,!!o.roamMoving8528,false,o.roamDir8528||0);continue;}if(o.prop){let [n,,,w,h]=o.prop;if(n==='brazier')emberDraw8527(g,emberFrame8527('lit_fire_brazier_f01.png',t),x-w/2,y-h,w,h);else{let art=o.x===12&&o.y===30?'small_house':o.x===16&&o.y===27?'healing_house':o.x===33?'medium_house':o.x===29?'shop':o.x===35?'elder':'smith_house';if(!ashBuilding8597(art,x,y,w,h))ashDrawImage8586(n,x-w/2,y-h,w,h);}continue;}if(o.object==='mine')ashDrawImage8586('mine',x-24-84,y-145,168,145);else if(o.object==='regulator')ashRegionalBottom8597(ashState8586().regulator?'regulator_on':'regulator',x,y,64);else if(o.step?.id==='survey')ashRegionalBottom8597('monitor',x,y,64);else if(o.step?.id==='gate'){if(!ashDrawImage8586(ashState8586().gate?'checkpoint_beacon':'checkpoint_beacon_locked',x-22,y-92,44,92))labBottom8557('07_Security_Systems/access_terminal_powered',x,y,64);}else if(o.object==='console'||o.object==='archive')labBottom8557(o.object==='console'?'07_Security_Systems/access_terminal_powered':'04_Research_Equipment/multi_monitor_station_powered',x,y,64);else if(o.object==='exit')skyDraw8536(g,'balloon_dock',x-50,y-90,100,108);else if(o===ashHealers8586[1]){if(!ashDrawImage8586('mining_rest_shelter',x-24,y-58,64,58))labBottom8557('04_Research_Equipment/healing_station_powered',x,y,64);}else if(o.object==='heal'&&o!==ashHealers8586[0])labBottom8557('04_Research_Equipment/healing_station_powered',x,y,64);else{casualDraw8603(g,o,x,y,caveO843+ashX8586,caveO843+ashY8586);}if(Math.hypot(o.x-cx,o.y-cy)<4.5)nameplate((o.x+caveO843+ashX8586-(o.object==='mine'?.5:0))*48,(o.y+caveO843+ashY8586)*40-(o.step?.id==='gate'?104:o.object==='mine'?157:o===ashHealers8586[1]?74:casualRowan8618(o)?86:80),o.name,'#ffe1b0',12);}
 g.restore();g.save();g.fillStyle='rgba(120,48,25,.065)';g.fillRect(0,0,W,H);
  // A restrained atmospheric drift; keep the existing scene tint and no
  // particles at severe resource tier/reduced motion. TV uses eight tiny
@@ -16790,7 +16817,7 @@ function edgeFogField926(cols,rows,tx,ty,theme,inside=null,shift=0,protectedCell
  q.putImageData(img,0,0);
  // Sparse original faint silhouettes in wholly opaque fog, only near the
  // outer border. No new art assets, additional frame draws or scene objects.
- const spriteKeys=({wood:['tree_dark','tree_sett_green'],vale:['tree_dark','tree_sett_green'],mist:['tree_dark','boundary_pines804'],mountain:['boundary_pines804','boundary_rock_mid804'],cave:['boundary_rock_mid804'],ash:['boundary_rock_mid804'],snow:['boundary_pines804'],river:['tree_dark','tree_sett_green'],rain:['tree_dark']})[theme]||[];
+ const spriteKeys=({wood:['tree_dark','tree_sett_green'],vale:['tree_dark','tree_sett_green'],mist:['tree_dark','boundary_pines804'],mountain:['boundary_pines804','boundary_rock_mid804'],cave:['boundary_rock_mid804'],ash:[],snow:['boundary_pines804'],river:['tree_dark','tree_sett_green'],rain:['tree_dark']})[theme]||[];
  const sprites=spriteKeys.map(k=>tideImages8[k]).filter(im=>im?.complete&&im.naturalWidth);
  if(sprites.length){const max=tvPerf?22:40;let done=0;q.imageSmoothingEnabled=true;
   for(let iy=0;iy<Math.ceil(ny/25)&&done<max;iy++)for(let ix=0;ix<Math.ceil(nx/25)&&done<max;ix++){
@@ -16877,7 +16904,7 @@ function mainEdgeFog926(t,moving){
  // Existing outdoor maps render in differing local coordinate systems.
  // Apply the same world-boundary veil only where the dimensions are known.
  let key,cols,rows,tx=48,ty=40,cx,cy,theme,inside=null;
- if(ashActive8586()){key='ash';cols=ashW8586;rows=ashH8586;cx=(cam.x-caveO843-ashX8586)*48;cy=(cam.y-caveO843-ashY8586)*40;theme='ash'}
+ if(ashActive8586())return; // Ashfall's edge fog is placed behind its actor pass.
  else if(orderExterior8662()){key='sky';cols=skyData8536.width;rows=skyData8536.height;cx=(cam.x-caveO843)*48;cy=(cam.y-caveO843)*40;theme='sky'}
  else if(ascentActive8525()){key='ascent';cols=ascentW8525;rows=ascentH8525;cx=(cam.x-caveO843)*48;cy=(cam.y-caveO843)*40;theme='mountain'}
  else if(crystalActive8535()){key='crystal';cols=crystalW8535;rows=crystalH8535;cx=(cam.x-caveO843)*48;cy=(cam.y-caveO843)*40;theme='cave'}
@@ -21343,7 +21370,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.64';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.65';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -23300,13 +23327,13 @@ function fpLightIndex9148(x,y){let ix=Math.floor((x+.5)*4),iy=Math.floor((y+.5)*
 // Dedicated first-person wall/rock texture sheets. Each surface is drawn
 // from a stable world-aligned strip rather than stretching the overhead art.
 const fpMasonry9148=new Map();
-function fpWallMaterial9148(cliff){
- const id=cliff?'cliff':'wall';if(fpMasonry9148.has(id))return fpMasonry9148.get(id);
+function fpWallMaterial9148(cliff,theme=''){
+ const volcanic=theme==='ash'||theme==='lava',id=volcanic?'basalt':cliff?'cliff':'wall';if(fpMasonry9148.has(id))return fpMasonry9148.get(id);
  const c=document.createElement('canvas');c.width=c.height=96;const q=c.getContext('2d'),im=q.createImageData(96,96),d=im.data;
  for(let y=0;y<96;y++)for(let x=0;x<96;x++){
   const row=Math.floor(y/16),j=(x+y*96)*4,n=fpNoise913(x,y,13),m=fpNoise913(x>>2,y>>2,12),cx=(x+(row%2)*24)%48,cy=y%16;
-  let base=cliff?[120,130,121]:[153,153,134],v=(n-.5)*13+(m-.5)*13;
-  if(cliff){const stratum=y+.11*x+3*Math.sin(x*.15),band=Math.floor(stratum/13),u=stratum%13;v+=(fpNoise913(Math.floor(x/24),band,5)-.5)*23+(u<1.5?-27:u>11?11:0);if(y<13&&m>.43){base=[91,123,79];v-=8}}
+  let base=volcanic?[83,65,61]:cliff?[120,130,121]:[153,153,134],v=(n-.5)*13+(m-.5)*13;
+  if(cliff){const stratum=y+.11*x+3*Math.sin(x*.15),band=Math.floor(stratum/13),u=stratum%13;v+=(fpNoise913(Math.floor(x/24),band,5)-.5)*23+(u<1.5?-27:u>11?11:0);if(!volcanic&&y<13&&m>.43){base=[91,123,79];v-=8}}
   else{v+=(fpNoise913(Math.floor((x+(row%2)*24)/48),row,83)-.5)*19;if(cx<2||cy<2)v-=40;else if(cx<4||cy<4)v+=13;else if(cy>13)v-=12}
   d[j]=base[0]+v;d[j+1]=base[1]+v;d[j+2]=base[2]+v;d[j+3]=255;
  }
@@ -24084,7 +24111,7 @@ const fpTheme9149={
  snow:{base:[202,218,224],dark:[158,177,195],path:[168,179,185],stone:[132,154,176],sky:[108,161,206],fog:[221,231,237],far:20},
  sky:{base:[132,172,117],dark:[91,133,101],path:[187,177,145],stone:[156,174,179],sky:[86,159,214],fog:[197,227,237],far:24},
  mountain:{base:[129,132,108],dark:[89,106,88],path:[169,152,128],stone:[127,131,124],sky:[109,150,170],fog:[190,204,202],far:22},
- ash:{base:[127,88,67],dark:[90,56,50],path:[143,111,91],stone:[110,92,87],sky:[137,91,92],fog:[218,142,107],far:19},
+ ash:{base:[101,79,69],dark:[75,54,51],path:[115,92,76],stone:[97,81,76],sky:[137,91,92],fog:[195,135,106],far:19},
  storm:{base:[101,124,101],dark:[69,89,85],path:[154,153,131],stone:[116,136,145],sky:[66,92,124],fog:[139,164,173],far:20},
  shadow:{base:[69,82,77],dark:[41,53,59],path:[101,106,107],stone:[83,91,103],sky:[54,65,96],fog:[91,107,125],far:16},
  cave:{base:[96,100,97],dark:[54,63,73],path:[115,119,115],stone:[103,113,117],sky:[25,33,47],fog:[48,64,79],far:15,indoor:true},
@@ -24154,13 +24181,14 @@ function fpSkyContext9149(){
  // Interior events from the old sky lab use sky-local coords; translate
  // only that set, so actor locations remain aligned with gameplay.
  const room=(id,name,ox,oy,w,h,wall,gate,props,actors)=>C(id,name,'lab',a+ox,a+oy,w,h,(x,y)=>x<1||y<1||x>=w-1||y>=h-1||wall(x,y)?R.wall:gate(x,y)?R.gate:R.lab,props,()=>actors().map(o=>({...o,x:o.x-ox,y:o.y-oy})));
- if(labActive8556())return room('blackwind','Blackwind Laboratory',labX8556,labY8556,labW8556,labH8556,labWall8556,labGate8556,()=>labProps8556,labActors8556);
+ if(labActive8556()&&p.x<a+labX8556+labW8556&&p.y<a+labY8556+labH8556)return room('blackwind','Blackwind Laboratory',labX8556,labY8556,labW8556,labH8556,labWall8556,labGate8556,()=>labProps8556,labActors8556);
  if(hcActive8560())return room('holding','Holding Chambers',hcX8560,hcY8560,hcW8560,hcH8560,hcWall8560,hcGate8560,()=>hcProps8560,hcActors8560);
  if(fiActive8566())return room('facility','Facility Interior',fiX8566,fiY8566,fiW8566,fiH8566,fiWall8566,fiGate8566,()=>fiProps8566,fiActors8566);
  if(wsActive8572())return room('wind-station','Wind Station',wsX8572,wsY8572,wsW8572,wsH8572,wsWall8572,wsGate8572,()=>wsProps8572,wsActors8572);
  if(tpActive8574())return room('transport','Transport Passage',tpX8574,tpY8574,tpW8574,tpH8574,tpWall8574,tpGate8574,()=>tpProps8574,tpActors8574);
  const row=(id,name,theme,ox,oy,w,h,rows,open,props,actors,wilds,isInside=false)=>C(id,name,theme,a+ox,a+oy,w,h,(x,y)=>{
-  const k=rows[y]?.[x];if(k===undefined||k==='.')return isInside?R.wall:theme==='ash'?R.lava:theme==='sky'?R.void:R.rock;
+  const k=rows[y]?.[x];if(k===undefined||k==='.')return isInside?R.wall:theme==='sky'?R.void:R.rock;
+  if(id==='ash'&&(k==='r'||ashMineRear9165(x,y)))return R.rock;
   if((k==='a'||k==='b'||k==='g'&&id==='ash')&&!open(x,y))return R.gate;
   if(isInside&&k==='#')return R.wall;if(theme==='ash'&&['l','~','w'].includes(k))return R.lava;return fpRow9149(k,theme,true)
  },props,actors,wilds);
@@ -24190,7 +24218,7 @@ function fpThemePalette9149(ctx){
 }
 function fpMaterialSet9149(theme){
  if(fpRegionMats9149.has(theme))return fpRegionMats9149.get(theme);const m=fpTheme9149[theme]||fpTheme9149.wood;
- const ground=theme==='snow'?'snow9152':theme==='ash'||theme==='lava'?'ash9152':theme==='lab'?'metal9152':theme==='home'?'wood':theme==='cave'||theme==='guardian'||theme==='temple'?'stone':theme==='marsh'?'forestfloor':'grass';const cfg=[[ground,m.base],[ground,m.dark],['cobble9148',m.path],['stone',m.stone],['sand',theme==='shadow'?[92,96,97]:[216,187,130]],['water9152',theme==='shadow'?[35,59,75]:theme==='marsh'?[41,91,95]:[32,105,149]],['water9152',[70,145,165]],['water9152',[121,177,174]],['wood',[145,106,74]],['stone',m.stone],['mossstone',m.stone],['snow9152',[195,217,225]],['lava9152',[199,75,30]],['sand',m.fog],['metal9152',m.path],['ash9152',m.base],['ice9152',[141,192,208]],['stone',[105,102,132]]];
+ const ground=theme==='snow'?'snow9152':theme==='ash'||theme==='lava'?'ash9152':theme==='lab'?'metal9152':theme==='home'?'wood':theme==='cave'||theme==='guardian'||theme==='temple'?'stone':theme==='marsh'?'forestfloor':'grass';const cfg=[[ground,m.base],[ground,m.dark],[theme==='ash'?'ash9152':'cobble9148',m.path],['stone',m.stone],['sand',theme==='shadow'?[92,96,97]:[216,187,130]],['water9152',theme==='shadow'?[35,59,75]:theme==='marsh'?[41,91,95]:[32,105,149]],['water9152',[70,145,165]],['water9152',[121,177,174]],['wood',[145,106,74]],['stone',m.stone],['mossstone',m.stone],['snow9152',[195,217,225]],['lava9152',[199,75,30]],['sand',m.fog],['metal9152',m.path],['ash9152',m.base],['ice9152',[141,192,208]],['stone',[105,102,132]]];
  const tiles=cfg.map(([k,rgb])=>fpRGBA913(k,rgb));fpRegionMats9149.set(theme,tiles);if(fpRegionMats9149.size>6)fpRegionMats9149.delete(fpRegionMats9149.keys().next().value);return tiles
 }
 function fpNormalize9149(o,ctx,actor=false){
@@ -24250,6 +24278,25 @@ function fpGrid9149(f,ctx,now){
  cache={id:ctx.id,cx:px,cy:py,ox,oy,size,tiles,at:now};f.univGrid9149=cache;return cache
 }
 function fpGridRole9149(grid,x,y){const i=x-grid.ox,j=y-grid.oy;return i<0||i>=grid.size||j<0||j>=grid.size?fpR9149.void:grid.tiles[i+j*grid.size]}
+// Volcanic sky in the first-person Ashfall context. Avoid coastal blue
+// panoramas, floating sea rocks and mossy masonry in a volcanic biome.
+function fpAshSky9165(f,hor,proj,pal,t){
+ const q=f.q,w=f.c.width,h=hor+1; q.save();
+ const grad=q.createLinearGradient(0,0,0,h);
+ grad.addColorStop(0,'rgb('+pal.sky.join(',')+')');grad.addColorStop(1,'rgb('+pal.horizon.join(',')+')');
+ q.fillStyle=grad;q.fillRect(0,0,w,h);
+ // Heading-anchored distant cinder ridges, softly muted by native ash haze.
+ for(let band=0;band<2;band++){
+  const hz=pal.horizon,fac=band?.55:.73;
+  q.fillStyle='rgb('+hz.map((v,i)=>Math.round(v*fac+[9,2,5][i])).join(',')+')';
+  q.beginPath();q.moveTo(0,h);
+  for(let x=0;x<=w+8;x+=8){
+   const a=f.yaw+Math.atan((x-w/2)/proj),r=.54+.23*Math.sin(a*5.0+band*1.2)+.13*Math.sin(a*13+band)+.08*Math.sin(a*24);
+   q.lineTo(x,h-Math.round(h*(band?.25:.43)*Math.max(.1,r)))
+  }q.lineTo(w,h);q.closePath();q.fill();
+ }
+ q.restore();
+}
 function fpUniversalFloor9149(f,ctx,grid,cx,cy,rx,ry,proj,hor,eye,pal,t){
  const q=f.q,w=f.c.width,h=f.c.height,theme=fpTheme9149[ctx.theme]||fpTheme9149.wood,mats=fpMaterialSet9149(ctx.theme),sky=pal.sky,hz=pal.horizon,R=fpR9149,light=f.light9152,grade=pal.grade9152||[1,1,1];
  if(!f.buf){try{f.buf=q.createImageData(w,h)}catch(_){f.primitive=true}}
@@ -24269,7 +24316,7 @@ function fpUniversalFloor9149(f,ctx,grid,cx,cy,rx,ry,proj,hor,eye,pal,t){
   }try{q.putImageData(f.buf,0,0)}catch(_){f.primitive=true}
  }
  if(f.primitive){for(let y=hor+1;y<h;y+=3){const d=eye*proj/(y-hor),shade=pal.mul*(1-Math.min(.25,d/pal.far*.25)),fog=Math.min(.95,d/pal.far*.71);for(let x=0;x<w;x+=4){const lat=(x-w/2)*d/proj,wx=p.x+cx*d+rx*lat,wy=p.y+cy*d+ry*lat,role=fpGridRole9149(grid,Math.floor(wx+.5),Math.floor(wy+.5)),a=mats[role],n=((Math.floor(wx*64)&63)+(Math.floor(wy*64)&63)*64)*4;q.fillStyle='rgb('+[0,1,2].map(i=>Math.round(a[n+i]*shade*(1-fog)+hz[i]*fog)).join(',')+')';q.fillRect(x,y,4,3)}}}
- if(!theme.indoor)fpSky9148(f,hor,proj,pal,t);
+ if(!theme.indoor){if(ctx.theme==='ash')fpAshSky9165(f,hor,proj,pal,t);else fpSky9148(f,hor,proj,pal,t);}
  else{
   // Ceiling perspective in interior/cave scenes, no open blue sky.
   q.fillStyle='rgba(12,17,28,.20)';q.fillRect(0,0,w,Math.max(1,hor*.29));q.fillStyle='rgba(15,20,30,.12)';q.fillRect(0,0,w,Math.max(1,hor*.12));
@@ -24281,7 +24328,7 @@ function fpUniversalWalls9149(f,ctx,grid,cx,cy,rx,ry,proj,hor,eye,pal){
   let px=p.x+.5,py=p.y+.5,ix=Math.floor(px),iy=Math.floor(py),sx=dx<0?-1:1,sy=dy<0?-1:1,ax=Math.abs(1/(Math.abs(dx)<1e-7?1e-7:dx)),ay=Math.abs(1/(Math.abs(dy)<1e-7?1e-7:dy)),tx=(dx<0?px-ix:ix+1-px)*ax,ty=(dy<0?py-iy:iy+1-py)*ay;
   for(let j=0;j<62;j++){let d,side;if(tx<ty){d=tx;tx+=ax;ix+=sx;side=0}else{d=ty;ty+=ay;iy+=sy;side=1}if(d>pal.far)break;const r=fpGridRole9149(grid,ix,iy);if(r!==R.wall&&r!==R.rock&&r!==R.gate)continue;
    d=Math.max(.18,d);const wallH=r===R.gate?1.9:r===R.rock?1.5:theme.indoor?2.8:1.38,top=hor-(wallH-eye)*proj/d,bottom=hor+eye*proj/d,hh=bottom-top;if(top>=h||bottom<=0)break;
-   let u=side===0?py+dy*d:px+dx*d;u-=Math.floor(u);const tex=fpWallMaterial9148(r===R.rock||ctx.theme==='cave'||ctx.theme==='mountain'),k=Math.min(tex.width-1,Math.floor(u*tex.width));
+   let u=side===0?py+dy*d:px+dx*d;u-=Math.floor(u);const tex=fpWallMaterial9148(r===R.rock||ctx.theme==='cave'||ctx.theme==='mountain',ctx.theme),k=Math.min(tex.width-1,Math.floor(u*tex.width));
    q.fillStyle='rgb('+theme.stone.join(',')+')';q.fillRect(x,top,step,hh);q.drawImage(tex,k,0,1,tex.height,x,top,step,hh);
    // Regional tinted stone and translucent-looking runic gates. Gate
    // collidability comes only from the authored source state.
@@ -24315,7 +24362,9 @@ function fpUniversalPaint9149(t,moving,f){
  for(const o of f.props9149){const dx=o.x-p.x,dy=o.y-p.y,z=dx*cx+dy*cy,lat=dx*rx+dy*ry,rad=o.w*.7+1.2;if(z+rad<.19||z-rad>far||Math.abs(lat)>Math.max(0,z)*focal+rad*1.7)continue;const m=fpRegionalModel9149(o);if(m)models.push({model:m,z})}
  // Original active quest actors and creatures live in global or authored
  // local map coordinates, depending on each region.
- for(const raw of fpSafeList9149(ctx.actors)){const o=fpNormalize9149(raw,ctx,true);if(!o)continue;const k=String(o.kind||o.k||'');let speciesId=byId[o.id]?o.id:byId[o.species]?o.species:o.monster&&byId[o.monster]?o.monster:null;
+ for(const raw of fpSafeList9149(ctx.actors)){
+  if(ctx.id==='ash'){const art=raw.object==='mine'?'mine':raw.step?.id==='gate'?(ashState8586().gate?'checkpoint_beacon':'checkpoint_beacon_locked'):raw===ashHealers8586[1]?'mining_rest_shelter':null;if(art){const im=ashImg8586(art);if(im?.naturalWidth)add({...raw,x:raw.x+ctx.ox-(art==='mine'?.5:0),y:raw.y+ctx.oy},'sprite',art==='mine'?2.85:art==='mining_rest_shelter'?1.2:.68,im);continue}}
+  const o=fpNormalize9149(raw,ctx,true);if(!o)continue;const k=String(o.kind||o.k||'');let speciesId=byId[o.id]?o.id:byId[o.species]?o.species:o.monster&&byId[o.monster]?o.monster:null;
   if(!speciesId&&o.species)speciesId=all.find(v=>v.name===o.species)?.id;
   if(!speciesId&&k==='guardian'&&Number.isInteger(o.i))speciesId=pgGuardians[o.i]?.id;
   if(!speciesId&&ctx.id==='riftwater'&&o.id==='boss')speciesId=caveBossId843();

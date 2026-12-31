@@ -1,0 +1,25 @@
+Taurewild 9.1.65 — Ashfall volcanic landscape and 3D regional correction
+31 December 2026
+- Replaced Ashfall's old baked municipal-road terrain with a static original
+  volcanic ash/stone surface, irregular compacted footpaths, eroded ridge
+  ends, dark scree, a continuous closed checkpoint barrier and soft ash
+  boundaries. The existing animated lava and its hazard cells are unchanged.
+- Centered the mine mouth between the four original approach cells and
+  anchored it into a rocky rear face; only eight unused cells immediately
+  behind the portal now block movement. The interaction stays at (22,3).
+- Volcanic edge haze no longer draws coastal rock sprites with water fringe.
+  Boundary fog is composited below actors and the mine sprite.
+- Fixed 3D region selection: Blackwind's broad activation test now requires
+  its precise map bounds for first-person. Ashfall's own local origin,
+  lava, rock walls, dirt material, volcanic sky and original mine,
+  checkpoint and shelter art are used. No change to other areas' 2D routing.
+- Grid reachability before/after: 804/804 cells before gate release;
+  1018/1010 after release. Exactly eight dead-end cells behind the mine
+  changed; every other previously reachable tile remains reachable, including
+  the mine's interaction radius. Gate closed/open and entrance approach passed.
+- Native-style exact merged Fire TV engine ran in Chromium with 251 Dex
+  entries. Five overhead scenes and three first-person views rendered;
+  Ashfall, Blackwind, Ember Descent context selection verified separately.
+  Mine rear/rock role 10, lava 12, outside rock 10. Zero JS errors or failed
+  asset requests. 90 2D sample frames median 2.3ms, p95 4.6ms on this desktop
+  simulation. Physical Fire TV frame pacing remains unverified.
