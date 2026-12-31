@@ -1,0 +1,20 @@
+Taurewild 9.1.64 — Tidewake coastal town visual polish
+- Ten existing 2D building/stall placements receive distinct native-size
+  crops from the original 9.1.63 regional atlas; the village hall, healer,
+  player house, and original building identities remain in place.
+- The three stalls sit in a contiguous rounded stone market court with
+  shared paving mask (no new grass/detail on the paved surface).
+- Nighttime stalls use the existing cached lantern glow, with viewport
+  culling. New static architecture is eligible for existing bounded TV
+  scenery bands; exact depth anchors and width retained.
+- Exact original Tidewake authored data compared against 9.1.63: same 48x46
+  tile roles, collision grid, 82 placed objects and associated footprints.
+- Native-style Chromium startup and genuine controller language selection
+  passed; 251 Dex entries, all ten new assets decoded, cloud gate disabled,
+  synthetic local save successful, three market paving sample points true,
+  market NPC ID retained, all ten visual placements cache-eligible.
+- 90 isolated draw samples at 1280x720 native-style display: median 4 ms,
+  p95 5.9 ms, max 7.7 ms. This is a desktop renderer measurement only, not
+  a physical Fire TV or phone frame-rate benchmark.
+- Day and night town/market rendered and inspected with no JavaScript errors.
+  Physical Fire TV and phone verification remain necessary.
