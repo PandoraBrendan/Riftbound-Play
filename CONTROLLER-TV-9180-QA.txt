@@ -1,0 +1,52 @@
+TAUREWILD 9.1.80 — Controller Prompts & Fire TV Adaptive Render
+==============================================================
+Player requested actual control glyphs for Xbox and PlayStation; Nintendo
+standard-layout bottom button B, generic Confirm fallback, Fire TV remote
+Select/Back, keyboard E/Enter and touch support. Existing semantic actions
+and standard gamepad mapping preserved. Browser detects last active pad,
+uses known names/vendor IDs, switches on actual input, and reverts to
+keyboard/touch after disconnect. Player can override labels only under
+Options > Settings > Controller prompts (Auto by default), including for
+ambiguous controller IDs. Native wrapper sends only whitelisted family
+tokens from Android InputDevice metadata, not names or identifying IDs.
+Actual Xbox/PS Nintendo hardware labels require device testing; browser
+Gamepad API and Android bridge were simulated. Native Java syntax parsed by
+Java 21 compiler; 10 isolated classifier inputs passed. Android SDK build
+and installation run on owner's Windows PC with existing debug key.
+
+Actual browser entry tests at 1280x720 desktop, 1920x1080 TV-style bridge,
+390x844 portrait: 4 gamepad families display A/X/B/Confirm in visible
+interaction badge and each actual confirm opens Mira healer. Back returns
+to world; native Fire TV remote Select opens Mira and Back closes. Browser
+disconnect returns keyboard/touch labels and keyboard E opens Mira.
+Pause footer shows matched confirm/back; override Xbox displays A and cycles
+back to Auto/X; local atlas header matches. Actual Marabit
+encounter, correct selected Fight / move glyph; real confirm selects Moves.
+All three runs zero page errors; Dex 300 entries. New minimap label changes
+with controller, existing UI and map logic preserved. No production QA hooks.
+
+After physical Fire TV owner feedback, fixed 960x540 target is replaced
+with per-scene adaptive resolution. All artwork and native scenery retained
+at same authored resolution; auto framebuffer chooses 960,864,768,704,640
+wide (start 768x432). Adaptive battle 1280,1088,960,864,768 (start 960x540).
+30Hz target, with 20Hz for sustained severe pressure; recovers after eight
+comfortable windows. User's explicit HD/full/performance settings are
+honored. At 1920x1080 camera Z=1.245 matches composition of a 1280x720
+TV viewport, drawing fewer objects while making sprites larger. Window
+hardware acceleration explicitly enabled. Existing sharp HUD unaffected.
+Sustained severe synthetic frame gaps cause 768 -> 704 -> 640 and 30 -> 20;
+synthetic recovery restores 30Hz. Actual Chromium 3x CPU-throttle tests in
+Tidewake, Riverlands, Stormwatch and Duskshore confirmed adaptive changes,
+no page errors. These are NOT physical Fire TV FPS claims; render rates may
+still be below target on a very constrained device. Options > Settings > TV
+performance readout is local-only, opt-in, shows actual RAF, paint FPS,
+p95, internal resolution, target cadence and drawing CPU. Physical user
+retest is needed to choose further architectural performance work.
+
+Native TV package com.riftbound.tv v9.1.80-tv/versionCode 576.
+Incremental ZIP from 9.1.79 (~6 MB) and cumulative ZIP from 9.1.45 (~34 MB),
+1,429 manifest asset hashes verified; ZIP integrity + native wrapper hash
+checked. Installer rebuilds using existing Windows Gradle / Java / SDK and
+local debug signing, verifies package version and hashes, and uses ADB
+install -r, never uninstalls or clears saves. Physical build not executed
+in cloud. Old save data and all 300 Dex entries unchanged.

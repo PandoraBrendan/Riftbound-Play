@@ -1430,7 +1430,7 @@ function atlasCompass(q,x,y){q.save();q.translate(x,y);q.strokeStyle='#dfd1a1';q
 const atlasColors={Nature:'#a3d17b',Air:'#c5d8e4',Water:'#6bc6dd',Stone:'#c4b8a3',Flame:'#f3a475',Storm:'#efd17b',Shadow:'#b6a0da'};
 function atlasOpen(el,focus=null){
  const island=focus?islandOf(focus.x,focus.y):islandOf(p.x,p.y);
- const panel=document.createElement('div');panel.className='atlasPanel';panel.innerHTML='<div class="atlasTools"><button data-a="island">Switch island</button><button data-a="out">− Zoom</button><button data-a="in">+ Zoom</button><button data-a="home">Find me</button><button data-a="reset">Fit map</button></div><canvas id="atlasView" aria-label="Island atlas"></canvas><div class="atlasInfo"></div><div class="atlasLegend"><span>● You</span><span>✚ Heal / safe town</span><span>Named regions / catching areas</span><span>◆ Golden herb</span><span>⚓ Ferry / ↑ Skyship</span><span>◆ Elemental rock</span><span>↓ Submarine · pink ◆ Shell · numbered reef challenger</span><span>— Safe roads</span><span>▴ Guardian dungeon</span></div><div class="atlasControls">Controller: D-pad / stick pan · Cross zoom in · L1 zoom out · R1 switch island · Square find me · Circle close</div>';
+ const panel=document.createElement('div');panel.className='atlasPanel';panel.innerHTML='<div class="atlasTools"><button data-a="island">Switch island</button><button data-a="out">− Zoom</button><button data-a="in">+ Zoom</button><button data-a="home">Find me</button><button data-a="reset">Fit map</button></div><canvas id="atlasView" aria-label="Island atlas"></canvas><div class="atlasInfo"></div><div class="atlasLegend"><span>● You</span><span>✚ Heal / safe town</span><span>Named regions / catching areas</span><span>◆ Golden herb</span><span>⚓ Ferry / ↑ Skyship</span><span>◆ Elemental rock</span><span>↓ Submarine · pink ◆ Shell · numbered reef challenger</span><span>— Safe roads</span><span>▴ Guardian dungeon</span></div><div class="atlasControls">'+controllerAtlasHelp9180()+'</div>';
  el.append(panel);$('overlay').classList.add('atlasOverlay');
  const canvas=panel.querySelector('canvas');atlasState={island,zoom:1,dx:0,dy:0,canvas,panel};
  panel.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>atlasAction(b.dataset.a));
@@ -1678,6 +1678,94 @@ window.__riftTest={props,ponds,worldCleanupBefore,lampKeep90,ashArt88,ashPool88,
 // Console input, shared by the browser Gamepad API and the Fire OS native bridge.
 let tvMode=false,tvPaused=false,tvNative=false,tvSelected=null,tvAxes=[0,0],tvButtons={},tvDirections='',tvNextRepeat=0,tvKeyboard=null,tvConfirm=null;
 const tvDead=.23;
+// 9.1.80 — Semantic control prompts; existing input actions stay authoritative.
+// Standard mapping buttons 0..3 are south/east/west/north on all pads.
+// Native Android supplies only a whitelisted controller family via its bridge.
+const controlLabels9180={
+ xbox:{confirm:'A',back:'B',run:'X',menu:'Y',journal:'LB',map:'RB',sprint:'LT',quests:'RT',options:'Menu'},
+ playstation:{confirm:'X',back:'○',run:'□',menu:'△',journal:'L1',map:'R1',sprint:'L2',quests:'R2',options:'Options'},
+ nintendo:{confirm:'B',back:'A',run:'Y',menu:'X',journal:'L',map:'R',sprint:'ZL',quests:'ZR',options:'+'},
+ generic:{confirm:'Confirm',back:'Back',run:'West button',menu:'North button',journal:'Left bumper',map:'Right bumper',sprint:'Left trigger',quests:'Right trigger',options:'Menu'},
+ remote:{confirm:'Select',back:'Back',run:'',menu:'',journal:'',map:'',sprint:'',quests:'',options:'Menu'},
+ keyboardNative:{confirm:'Enter',back:'Esc',run:'',menu:'',journal:'',map:'',sprint:'',quests:'',options:'Menu'},
+ keyboard:{confirm:'Enter',back:'Esc',run:'R',menu:'Esc',journal:'J',map:'M',sprint:'Shift',quests:'Q',options:'Esc'},
+ touch:{confirm:'Tap',back:'Back',run:'',menu:'',journal:'',map:'',sprint:'',quests:'',options:''}
+};
+let controllerInput9180=matchMedia('(pointer: coarse)').matches?'touch':'keyboard',controllerBrowserId9180='';
+const controllerStyles9180=['auto','xbox','playstation','nintendo','generic'];
+let controllerStyle9180='auto';try{const v=localStorage.getItem('tw.controllerPromptStyle9180');if(controllerStyles9180.includes(v))controllerStyle9180=v}catch(_){}
+const controllerIsPad9180=()=>!['keyboard','touch','keyboardNative'].includes(controllerInput9180);
+function controllerFamily9180(id){
+ const n=String(id||'').toLowerCase();
+ if(/vendor[:_ -]*054c|\b054c[-:]/.test(n)||/playstation|dualshock|dualsense|sony interactive/.test(n))return 'playstation';
+ if(/vendor[:_ -]*045e|\b045e[-:]/.test(n)||/xbox|xinput|x-box|microsoft.*controller|steam deck/.test(n))return 'xbox';
+ if(/vendor[:_ -]*057e|\b057e[-:]/.test(n)||/nintendo|joy[- ]?con|switch pro|switch controller/.test(n))return 'nintendo';
+ // A generic "Wireless Controller" alone doesn't reliably identify Sony.
+ return 'generic'
+}
+function controllerEffective9180(){return controllerStyle9180!=='auto'&&controllerIsPad9180()&&controllerInput9180!=='remote'?controllerStyle9180:controllerInput9180}
+function controllerLabels9180(){return controlLabels9180[controllerEffective9180()]||controlLabels9180.generic}
+function controllerSetting9180(){return 'Controller prompts: '+({auto:'Auto',xbox:'Xbox',playstation:'PlayStation',nintendo:'Nintendo',generic:'Generic'}[controllerStyle9180]||'Auto')}
+function controllerCycle9180(){
+ controllerStyle9180=controllerStyles9180[(controllerStyles9180.indexOf(controllerStyle9180)+1)%controllerStyles9180.length];
+ try{localStorage.setItem('tw.controllerPromptStyle9180',controllerStyle9180)}catch(_){}
+ controllerRefresh9180();const t=$('controllerStyle9180');if(t)t.textContent=controllerSetting9180();
+ return controllerSetting9180()
+}
+function controllerHelp9180(){
+ const a=controllerLabels9180();
+ return controllerInput9180==='touch'?'Tap an option · Back to return':controllerInput9180==='keyboard'?'Arrows / WASD · Enter · Esc · PgUp/PgDn':'D-pad / stick · '+a.confirm+' confirm · '+a.back+' back'
+}
+function controllerAtlasHelp9180(){
+ const a=controllerLabels9180();
+ if(controllerInput9180==='touch')return 'Tap controls to pan, zoom or change region';
+ if(controllerInput9180==='keyboard')return 'Arrows: pan · Enter: zoom in · J: zoom out · M: switch island · R: find me · Esc: close';
+ if(controllerInput9180==='remote'||controllerInput9180==='keyboardNative')return 'D-pad: pan · '+a.confirm+': zoom in · '+a.back+': close';
+ return 'D-pad / stick: pan · '+a.confirm+': zoom in · '+a.journal+': zoom out · '+a.map+': switch island · '+a.run+': find me · '+a.back+': close'
+}
+function controllerFlyHelp9180(directory=false){
+ const a=controllerLabels9180(),suffix=directory?' · '+(controllerInput9180==='keyboard'?'M':controllerInput9180==='touch'?'Area directory':a.options||'Menu')+': area directory':'';
+ if(controllerInput9180==='touch')return 'Drag to move · Tap + / − to zoom · Tap Fly here'+(directory?' · Area directory':'');
+ if(controllerInput9180==='keyboard')return 'WASD / arrows: move · + / −: zoom · Enter: fly · Esc: close'+suffix;
+ if(controllerInput9180==='remote'||controllerInput9180==='keyboardNative')return 'D-pad: move · '+a.confirm+': fly · '+a.back+': close'+suffix;
+ return 'Stick / D-pad: move · '+a.journal+' / '+a.map+': zoom · '+a.confirm+': fly · '+a.back+': close'+suffix
+}
+function controllerFlyConfirm9180(){const a=controllerLabels9180();return controllerInput9180==='touch'?'Tap Fly here':a.confirm+' / click to fly'}
+function controllerRefresh9180(){
+ const a=controllerLabels9180(),pad=controllerIsPad9180(),kind=controllerEffective9180();
+ root.dataset.controllerDetected=controllerInput9180;root.dataset.controllerFamily=kind;
+ root.dataset.controllerActive=String(pad||kind==='keyboardNative');
+ root.dataset.interactBadge=kind==='touch'?'':kind==='keyboard'?'E':a.confirm;
+ root.style.setProperty('--tw-interact9180',JSON.stringify(kind==='touch'?'':kind==='keyboard'?'E':a.confirm));
+ root.style.setProperty('--tw-confirm9180',JSON.stringify(a.confirm));
+ root.style.setProperty('--tw-back9180',JSON.stringify(a.back));
+ root.style.setProperty('--tw-menuHelp9180',JSON.stringify(a.confirm+' Confirm  ·  '+a.back+' Back'));
+ root.style.setProperty('--tw-padColor9180',({xbox:'#93dcb3',playstation:'#a5bcff',nintendo:'#ffaeaa',remote:'#f3d79f'}[kind]||'#f3d79f'));
+ const mini=$('miniControl9180');if(mini)mini.textContent=a.map?a.map+' · Island map':'Island map';
+ const h=$('tvHints');if(h)h.textContent=controllerHelp9180()+(a.run?' · '+a.run+' flee':'')+(a.menu?' · '+a.menu+' menu':'')+(a.sprint?' · '+a.sprint+' sprint':'');
+ const bk=document.querySelector('.battleKeys');if(bk)bk.textContent=pad?'D-pad · '+a.confirm+' confirm · '+a.back+' back'+(a.run?' · '+a.run+' flee':''):'Arrows · Enter / Z confirm · Esc / X back';
+ for(const el of document.querySelectorAll('.atlasControls'))el.textContent=controllerAtlasHelp9180();
+ for(const el of document.querySelectorAll('.flyControls8654'))el.textContent=controllerFlyHelp9180(!!el.closest('.flyPanel8654')?.querySelector('.dirFlyOpen979')||!!$('overlay')?.querySelector('.dirFlyOpen979'));
+ for(const el of document.querySelectorAll('.pauseFoot811')){el.dataset.desktop8617='1';el.textContent=controllerHelp9180()}
+}
+function controllerSet9180(kind){
+ if(!Object.prototype.hasOwnProperty.call(controlLabels9180,kind))kind='generic';
+ if(controllerInput9180!==kind||root.dataset.controllerDetected!==kind){controllerInput9180=kind;controllerRefresh9180()}
+}
+function controllerPadActive9180(p){return !!p&&(Array.from(p.buttons||[]).some(b=>b&&(b.pressed||b.value>.55))||Array.from(p.axes||[]).some(v=>Math.abs(v)>.32))}
+function controllerBrowserPad9180(pads){
+ const connected=pads.filter(p=>p?.connected),old=connected.find(p=>p.index===tvPadIndex);
+ return (old&&controllerPadActive9180(old)?old:connected.find(controllerPadActive9180))||old||connected[0]||null
+}
+function controllerBrowserIdle9180(){
+ if(tvNative)return;
+ tvPadIndex=null;controllerBrowserId9180='';tvPrevious=[];fpRightMotion986(0,false);tvClear();
+ if(tvMode){tvMode=false;root.classList.remove('tvMode');$('tvHints').hidden=true;requestAnimationFrame(resize)}
+ if(controllerIsPad9180())controllerSet9180(matchMedia('(pointer: coarse)').matches?'touch':'keyboard')
+}
+window.addEventListener('keydown',e=>{if(!tvNative&&e.isTrusted&&!e.isComposing&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&/^(arrow(left|right|up|down)|enter|escape|[wasdzexrjmq ]|tab|pageup|pagedown)$/i.test(e.key))controllerSet9180('keyboard')},true);
+window.addEventListener('pointerdown',e=>{if(!tvNative&&e.isTrusted)controllerSet9180(e.pointerType==='touch'?'touch':'keyboard')},true);
+
 const tvActivate=()=>{if(tvMode&&(!tvNative||tvPerf))return;tvMode=true;tvPerf=tvNative;if(tvPerf&&worldQuality==='auto')worldTier=Math.min(1,worldTier);lastPaint=-Infinity;for(let c of chunkCache.values())c.width=c.height=1;chunkCache.clear();root.classList.add('tvMode');$('tvHints').hidden=false;requestAnimationFrame(resize)};
 function tvClear(){tvAxes=[0,0];tvButtons={};tvDirections='';tvTap878='';tvBattleEdge879='';['arrowup','arrowdown','arrowleft','arrowright','r'].forEach(k=>keys.delete(k));}
 function tvScreen(){if(window.TWLang9128?.isOpen())return 'modal';if(modal==='twin8666')return twWalking871()?'world':'modal';if(worldHandoff8519)return 'transition';return tvKeyboard?'name':tvConfirm?'confirm':mode==='title'?'title':mode==='battle'?'battle':mode==='world'?(modal?'modal':'world'):'transition'}
@@ -1702,7 +1790,7 @@ function tvNewConfirm(){
  b[0].onclick=()=>{box.remove();tvConfirm=null;tvFocus($('beginGame'))};
  b[1].onclick=()=>{box.remove();tvConfirm=null;welcomeBegin923(snapshot.raw)};tvFocus(b[0]);
 }
-function tvMenu(){if(mode!=='world'||modal)return;let el=questPanel('Expedition menu','Controller · Cross confirm · Circle back');for(let [name,fn] of [['Resume adventure',close],['Taureling journal',()=>{close();open('journal')}],['Guardian dungeons',dungeonDirectory91],['Taureling storage · '+storage.length,()=>openStorage86()],['Critterdex',()=>{close();openPedia84()}],[companionOn?'Return companion to crystal':'Summon active companion',toggleCompanion84],['Island map',()=>{close();open('map')}],['Quests',()=>{close();openQuests()}],['Expedition bag',()=>{close();open('supplies')}],['Save expedition',()=>{save();close()}],['Music on / off',()=>{$('musicToggle').click()}],['Sound effects on / off',()=>{$('sound').click()}],['Overworld quality: '+({auto:'Auto',performance:'Performance',hd:'HD 720p',full:'Full HD 1080p'}[worldQuality]),()=>{cycleWorldQuality();let b=Array.from(el.querySelectorAll('button')).find(b=>b.textContent.startsWith('Overworld quality:'));if(b)b.textContent=$('worldQualitySetting').textContent}],[battleQualityLabel86(),()=>{let b=Array.from(el.querySelectorAll('button')).find(b=>b.textContent.startsWith('Battle quality:'));let label=cycleBattleQuality86();if(b)b.textContent=label}],['Return to title',()=>{close();$('toTitle').click()}]]){let b=qButton(el,name,fn);b.classList.add('tvMenuItem')}tvEnsure()}
+function tvMenu(){if(mode!=='world'||modal)return;let el=questPanel('Expedition menu',''+controllerHelp9180()+'');for(let [name,fn] of [['Resume adventure',close],['Taureling journal',()=>{close();open('journal')}],['Guardian dungeons',dungeonDirectory91],['Taureling storage · '+storage.length,()=>openStorage86()],['Critterdex',()=>{close();openPedia84()}],[companionOn?'Return companion to crystal':'Summon active companion',toggleCompanion84],['Island map',()=>{close();open('map')}],['Quests',()=>{close();openQuests()}],['Expedition bag',()=>{close();open('supplies')}],['Save expedition',()=>{save();close()}],['Music on / off',()=>{$('musicToggle').click()}],['Sound effects on / off',()=>{$('sound').click()}],['Overworld quality: '+({auto:'Auto',performance:'Performance',hd:'HD 720p',full:'Full HD 1080p'}[worldQuality]),()=>{cycleWorldQuality();let b=Array.from(el.querySelectorAll('button')).find(b=>b.textContent.startsWith('Overworld quality:'));if(b)b.textContent=$('worldQualitySetting').textContent}],[battleQualityLabel86(),()=>{let b=Array.from(el.querySelectorAll('button')).find(b=>b.textContent.startsWith('Battle quality:'));let label=cycleBattleQuality86();if(b)b.textContent=label}],['Return to title',()=>{close();$('toTitle').click()}]]){let b=qButton(el,name,fn);b.classList.add('tvMenuItem')}tvEnsure()}
 function tvAction(a){if(tvPaused)return;if(window.TWLang9128?.input(a))return;if(modal==='twin8666'){twTVAction871(a);return;}if(mode==='title')finishTitleIntro();unlock();if(!musicStarted&&musicOn)startMusic();let screen=tvScreen();if(screen==='transition'){if(mode==='evolution'&&(a==='confirm'||a==='back'))skipEvolution85();return;}
  if(screen==='world'){if(a==='confirm')interact();else if(a==='menu'||a==='options'||a==='back')tvMenu();else if(a==='journal')open('journal');else if(a==='map')open('map');else if(a==='quests')openQuests();return;}
  if(screen==='battle'){if(a==='confirm')battleKey('z');else if(a==='back')battleKey('x');else if(a==='run')battleKey('r');else if(['up','down','left','right'].includes(a))battleKey('arrow'+a);return;}
@@ -1754,8 +1842,23 @@ function tvButton(a,down){
 }
 let tvEnsureAt=0;function tvTick(t){if(!tvMode||tvPaused)return;let {x,y,dir}=tvInput878();let screen=tvScreen();const tap=tvTap878,scene=tvTapScene878;tvTap878='';if(screen!=='battle')tvBattleEdge879='';if(tvNative&&tap&&scene&&screen==='world'&&scene===tvGesture878()&&Math.max(Math.abs(x),Math.abs(y))<=.35){x=tap==='left'?-1:tap==='right'?1:0;y=tap==='up'?-1:tap==='down'?1:0;}let dirs=[['left',x<-.35],['right',x>.35],['up',y<-.35],['down',y>.35]];if(screen==='world'){for(let [k,v] of dirs){if(v)keys.add('arrow'+k);else keys.delete('arrow'+k)}if(tvButtons.sprint)keys.add('r');else keys.delete('r');tvDirections='';}else{['arrowup','arrowdown','arrowleft','arrowright','r'].forEach(k=>keys.delete(k));if(dir&&(dir!==tvDirections||t>=tvNextRepeat)){tvAction(dir);tvNextRepeat=t+(dir===tvDirections?125:320);}tvDirections=dir;if(t>=tvEnsureAt){tvEnsureAt=t+100;tvEnsure();}}}
 const tvMap=['confirm','back','run','menu','journal','map','sprint','quests',null,'options',null,null,'up','down','left','right'];let tvPadIndex=null,tvPrevious=[];
-function tvPoll(now){if(tvNative)return;{let pads=[];try{pads=Array.from(navigator.getGamepads?navigator.getGamepads():[])}catch(e){}let pad=pads.find(p=>p&&p.connected);if(pad){if(tvPadIndex!==pad.index){tvClear();tvPrevious=[];tvPadIndex=pad.index;}tvActivate();tvMotion(pad.axes[0]||0,pad.axes[1]||0);fpRightMotion986(pad.axes[2]||0,pad.axes.length>=4,pad.axes[0]||0,pad.axes[1]||0);tvMap.forEach((a,i)=>{if(!a)return;let down=!!(pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>.55));if(down!==!!tvPrevious[i]){tvButton(a,down);tvPrevious[i]=down}});}else if(tvPadIndex!==null){tvPadIndex=null;tvPrevious=[];fpRightMotion986(0,false);tvClear();}}tvTick(now);requestAnimationFrame(tvPoll)}
-window.RiftTV={native:()=>{tvNative=true;tvActivate();if($('backupEntry929'))$('backupEntry929').hidden=true;tvEnsure();},axis:(x,y,rightX,rawX,rawY)=>{tvNative=true;tvActivate();tvMotion(x,y);fpRightMotion986(rightX,typeof rightX==='number',rawX,rawY)},button:(a,d)=>{tvNative=true;tvActivate();tvButton(a,!!d)},suspend:()=>{tvPaused=true;tvClear();stopOtherTracks(null);releaseCheckpoint888()},resume:()=>{tvPaused=false;if(musicStarted&&musicOn){let a=activeMusic85();if(a)playTrack(a)}}};
+function tvPoll(now){
+ if(tvNative)return;
+ let pads=[];try{pads=Array.from(navigator.getGamepads?navigator.getGamepads():[])}catch(e){}
+ const pad=controllerBrowserPad9180(pads);
+ if(pad){
+  const fresh=tvPadIndex!==pad.index||controllerBrowserId9180!==String(pad.id||'');
+  if(fresh){tvClear();tvPrevious=[];tvPadIndex=pad.index;controllerBrowserId9180=String(pad.id||'')}
+  const active=controllerPadActive9180(pad);
+  if(active){controllerSet9180(pad.mapping==='standard'?controllerFamily9180(pad.id):'generic');tvActivate()}
+  if(tvMode){
+   tvMotion(pad.axes[0]||0,pad.axes[1]||0);fpRightMotion986(pad.axes[2]||0,pad.axes.length>=4,pad.axes[0]||0,pad.axes[1]||0);
+   tvMap.forEach((a,i)=>{if(!a)return;const down=!!(pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>.55));if(down!==!!tvPrevious[i]){tvButton(a,down);tvPrevious[i]=down}})
+  }
+ }else if(tvPadIndex!==null)controllerBrowserIdle9180();
+ tvTick(now);requestAnimationFrame(tvPoll)
+}
+window.RiftTV={native:()=>{tvNative=true;controllerSet9180(window.RiftBoot826?.controllerFamily||'remote');tvActivate();if($('backupEntry929'))$('backupEntry929').hidden=true;tvEnsure();},controller:(family)=>{tvNative=true;controllerSet9180(family);tvActivate()},axis:(x,y,rightX,rawX,rawY)=>{tvNative=true;tvActivate();tvMotion(x,y);fpRightMotion986(rightX,typeof rightX==='number',rawX,rawY)},button:(a,d)=>{tvNative=true;tvActivate();tvButton(a,!!d)},suspend:()=>{tvPaused=true;tvClear();stopOtherTracks(null);releaseCheckpoint888()},resume:()=>{tvPaused=false;if(musicStarted&&musicOn){let a=activeMusic85();if(a)playTrack(a)}}};
 const tvUpdateMusic=updateMusic;updateMusic=function(dt){if(!tvPaused)tvUpdateMusic(dt)};
 window.addEventListener('resize',()=>{if(atlasState)requestAnimationFrame(atlasDraw)});window.addEventListener('blur',tvClear);document.addEventListener('visibilitychange',()=>{if(document.hidden)tvClear()});
 requestAnimationFrame(tvPoll);
@@ -2453,7 +2556,7 @@ function pausePanel811(page,title,sub,entries){
  el.append(head);
  let list=document.createElement('div');list.className='pauseList811';list.dataset.pausePage9135=page;el.append(list);
  for(let [label,action,icon] of entries){let b=document.createElement('button');b.type='button';b.className='pauseItem811';let copy=document.createElement('span');copy.className='pauseLabel8550';copy.textContent=label;b.append(pauseIcon8550(icon),copy);b.onclick=()=>action(b);list.append(b);}
- let foot=document.createElement('div');foot.className='pauseFoot811';foot.textContent=sub;el.append(foot);
+ let foot=document.createElement('div');foot.className='pauseFoot811';foot.textContent=controllerIsPad9180()||controllerInput9180==='keyboardNative'?controllerHelp9180():sub;el.append(foot);
  tvFocus(list.firstElementChild);return el;
 }
 function pauseRoute811(fn){close();fn();}
@@ -2497,6 +2600,8 @@ function pauseSettings811(){const el=pausePanel811('settings','Settings','Choose
  [$('worldQualitySetting').textContent,b=>{cycleWorldQuality();pauseSetLabel8550(b,$('worldQualitySetting').textContent);},'graphics'],
  [battleQualityLabel86(),b=>{pauseSetLabel8550(b,cycleBattleQuality86());},'battle'],
  ['Accessibility',pauseAccessibility919,'settings'],
+ [controllerSetting9180(),b=>{pauseSetLabel8550(b,controllerCycle9180())},'settings'],
+ ...(tvNative?[[handoffDiag926?'TV performance readout: On':'TV performance readout: Off',b=>{handoffDiagButton926.click();pauseSetLabel8550(b,handoffDiag926?'TV performance readout: On':'TV performance readout: Off')},'graphics']]:[]),
  ['Language',()=>window.TWLang9128?.choose(true),'language'],
  ['Back',pauseExit811,'back']
  ]);
@@ -8802,7 +8907,7 @@ const flySaveBase8607=save;save=function(quiet=false){if(!restoring8558)flyDisco
 const flyUpdateBase8607=update;update=function(){flyUpdateBase8607();flyDiscover8607();if(mode==='world'&&!modal&&fieldActive832()){const o=nestNear8607();if(o){$('prompt').hidden=false;$('prompt').textContent=o===eggKeeper8607?'Interact · Ranger Elspeth':'Interact · Abandoned nest';}}};
 function flyPosition8607(d){return {region:d.region,x:d.x,y:d.y,rootFloor:0,def:d.def||null,floor:d.def?1:0,returnPoint:d.def?{...ridgeReturn8523}:null};}
 function flyTravel8607(c,d){if(modal!=='flyMap8607'||flyReason8607(c)||!flyDefs8607.includes(d)||!flyKnown8607(d)||d.id===flyHere8607())return false;const origin=position8558();flyTransition8607=c;testArt(c.id,'front');let result=areaRun840('flight8607',()=>{if(!restorePosition8558(flyPosition8607(d))){say('The landing point is obstructed. Flight cancelled.');return false;}if(flyHere8607()!==d.id){restorePosition8558(origin);say('No safe landing at that destination.');return false;}if(!save(true)){restorePosition8558(origin);say('Could not save your arrival. Flight cancelled.');return false;}encounterGrace=4;sfx('success');say('Arrived at '+d.name+' with '+species(c).name+'.');return true;});if(!result)flyTransition8607=null;return result;}
-function flyMap8607(c,selected=null){const reason=flyReason8607(c);if(reason){say(reason);return;}flyDiscover8607();const here=flyHere8607();let el=questPanel('World Map · Fly','Travel with '+species(c).name+' · Move to a marker · Cross / click to fly','menu');modal='flyMap8607';$('overlay').classList.add('flyOverlay8607');let layout=document.createElement('div');layout.className='flyLayout8607';el.append(layout);let map=document.createElement('div');map.className='flyAtlas8607';layout.append(map);let art=document.createElement('canvas');art.width=800;art.height=500;art.setAttribute('aria-hidden','true');map.append(art);let q=art.getContext('2d');q.fillStyle='#253b55';q.fillRect(0,0,800,500);let gradient=q.createRadialGradient(320,280,50,360,240,470);gradient.addColorStop(0,'#51758a');gradient.addColorStop(1,'#253b55');q.fillStyle=gradient;q.fillRect(0,0,800,500);q.lineJoin='round';function island(points,fill){q.beginPath();points.forEach(([x,y],i)=>i?q.lineTo(x*8,y*5):q.moveTo(x*8,y*5));q.closePath();q.fillStyle=fill;q.fill();q.strokeStyle='#a7b9b34d';q.lineWidth=3;q.stroke();}island([[7,87],[10,74],[17,67],[14,55],[23,45],[31,39],[38,26],[53,29],[61,33],[63,45],[60,61],[53,70],[43,74],[31,91],[19,96]],'#4c795d');island([[19,13],[29,7],[45,6],[55,11],[61,21],[50,28],[36,26],[21,30],[13,22]],'#8e6358');for(const [x,y,r] of [[81,20,7],[94,35,5],[77,45,4],[92,60,4],[69,66,5],[84,81,5]])island([[x-r,y],[x-r*.5,y-r],[x+r*.7,y-r*.65],[x+r,y],[x+r*.5,y+r],[x-r*.5,y+r]],'#7e9e8a');q.strokeStyle='#dbe7bb66';q.lineWidth=2;q.setLineDash([4,8]);q.beginPath();for(const [i,d] of flyDefs8607.slice(0,6).entries()){i?q.lineTo(d.px*8,d.py*5):q.moveTo(d.px*8,d.py*5);}q.stroke();q.setLineDash([]);q.fillStyle='#bcd7dfaa';q.font='14px system-ui';q.fillText('NEW TAURED',28,238);q.fillText('SKYREACH',575,42);q.fillText('ASHFALL',110,37);island([[53,5],[62,2],[72,2],[80,6],[78,13],[70,15],[59,16],[53,11]],'#647c72');q.fillStyle='#d3dfe6';q.fillText('STORMLANDS',512,80);let side=document.createElement('section');side.className='flyInfo8607';layout.append(side);let pins=[];for(const d of flyDefs8607){let b=document.createElement('button');b.className='flyPin8607'+(d.id===here?' current':'')+(!flyKnown8607(d)?' locked':'');b.style.left=d.px+'%';b.style.top=d.py+'%';b.setAttribute('aria-label',d.name+(flyKnown8607(d)?' · discovered':' · undiscovered'));b.textContent=d.id===here?'◆':flyKnown8607(d)?'✦':'×';b.title=d.name;b.dataset.flyName=d.name;b.onmouseenter=()=>select(d);b.onfocus=()=>select(d);b.flySelect8613=()=>select(d);b.onclick=()=>{select(d);if(!flyKnown8607(d)||d.id===here)return;flyTravel8607(c,d);};map.append(b);pins.push([d,b]);}let title=document.createElement('h2'),desc=document.createElement('p'),count=document.createElement('small'),status=document.createElement('p');side.append(title,desc,status,count);let hint=document.createElement('small');hint.textContent='D-pad / stick to move · Cross to fly · Circle to close';side.append(hint);let back=qButton(side,'Back to party',()=>partyActions853(party.indexOf(c)));function select(d){selected=d;title.textContent=d.name;desc.textContent=flyKnown8607(d)?d.label:'Explore this area in person to unlock it.';status.textContent=d.id===here?'You are here':flyKnown8607(d)?'Discovered · Cross / click to fly':'Locked · Not yet visited';count.textContent=flyDefs8607.filter(flyKnown8607).length+' / '+flyDefs8607.length+' landing points discovered';for(const [v,b] of pins)b.classList.toggle('chosen',v===d);}
+function flyMap8607(c,selected=null){const reason=flyReason8607(c);if(reason){say(reason);return;}flyDiscover8607();const here=flyHere8607();let el=questPanel('World Map · Fly','Travel with '+species(c).name+' · Move to a marker · '+controllerFlyConfirm9180()+'','menu');modal='flyMap8607';$('overlay').classList.add('flyOverlay8607');let layout=document.createElement('div');layout.className='flyLayout8607';el.append(layout);let map=document.createElement('div');map.className='flyAtlas8607';layout.append(map);let art=document.createElement('canvas');art.width=800;art.height=500;art.setAttribute('aria-hidden','true');map.append(art);let q=art.getContext('2d');q.fillStyle='#253b55';q.fillRect(0,0,800,500);let gradient=q.createRadialGradient(320,280,50,360,240,470);gradient.addColorStop(0,'#51758a');gradient.addColorStop(1,'#253b55');q.fillStyle=gradient;q.fillRect(0,0,800,500);q.lineJoin='round';function island(points,fill){q.beginPath();points.forEach(([x,y],i)=>i?q.lineTo(x*8,y*5):q.moveTo(x*8,y*5));q.closePath();q.fillStyle=fill;q.fill();q.strokeStyle='#a7b9b34d';q.lineWidth=3;q.stroke();}island([[7,87],[10,74],[17,67],[14,55],[23,45],[31,39],[38,26],[53,29],[61,33],[63,45],[60,61],[53,70],[43,74],[31,91],[19,96]],'#4c795d');island([[19,13],[29,7],[45,6],[55,11],[61,21],[50,28],[36,26],[21,30],[13,22]],'#8e6358');for(const [x,y,r] of [[81,20,7],[94,35,5],[77,45,4],[92,60,4],[69,66,5],[84,81,5]])island([[x-r,y],[x-r*.5,y-r],[x+r*.7,y-r*.65],[x+r,y],[x+r*.5,y+r],[x-r*.5,y+r]],'#7e9e8a');q.strokeStyle='#dbe7bb66';q.lineWidth=2;q.setLineDash([4,8]);q.beginPath();for(const [i,d] of flyDefs8607.slice(0,6).entries()){i?q.lineTo(d.px*8,d.py*5):q.moveTo(d.px*8,d.py*5);}q.stroke();q.setLineDash([]);q.fillStyle='#bcd7dfaa';q.font='14px system-ui';q.fillText('NEW TAURED',28,238);q.fillText('SKYREACH',575,42);q.fillText('ASHFALL',110,37);island([[53,5],[62,2],[72,2],[80,6],[78,13],[70,15],[59,16],[53,11]],'#647c72');q.fillStyle='#d3dfe6';q.fillText('STORMLANDS',512,80);let side=document.createElement('section');side.className='flyInfo8607';layout.append(side);let pins=[];for(const d of flyDefs8607){let b=document.createElement('button');b.className='flyPin8607'+(d.id===here?' current':'')+(!flyKnown8607(d)?' locked':'');b.style.left=d.px+'%';b.style.top=d.py+'%';b.setAttribute('aria-label',d.name+(flyKnown8607(d)?' · discovered':' · undiscovered'));b.textContent=d.id===here?'◆':flyKnown8607(d)?'✦':'×';b.title=d.name;b.dataset.flyName=d.name;b.onmouseenter=()=>select(d);b.onfocus=()=>select(d);b.flySelect8613=()=>select(d);b.onclick=()=>{select(d);if(!flyKnown8607(d)||d.id===here)return;flyTravel8607(c,d);};map.append(b);pins.push([d,b]);}let title=document.createElement('h2'),desc=document.createElement('p'),count=document.createElement('small'),status=document.createElement('p');side.append(title,desc,status,count);let hint=document.createElement('small');hint.textContent=controllerFlyHelp9180();side.append(hint);let back=qButton(side,'Back to party',()=>partyActions853(party.indexOf(c)));function select(d){selected=d;title.textContent=d.name;desc.textContent=flyKnown8607(d)?d.label:'Explore this area in person to unlock it.';status.textContent=d.id===here?'You are here':flyKnown8607(d)?'Discovered · '+controllerFlyConfirm9180():'Locked · Not yet visited';count.textContent=flyDefs8607.filter(flyKnown8607).length+' / '+flyDefs8607.length+' landing points discovered';for(const [v,b] of pins)b.classList.toggle('chosen',v===d);}
  select(flyDefs8607.find(d=>d.id===selected)||flyDefs8607.find(d=>d.id===here)||flyDefs8607[0]);tvFocus(pins.find(([d])=>d===selected)?.[1]||pins[0][1]);}
 const flyPartyBase8607=partyActions853;partyActions853=function(i){flyPartyBase8607(i);const c=party[i];if(modal!=='journal'||!flyAir8607(c))return;const el=$('overlayBody'),reason=flyReason8607(c);let b=qButton(el,'✦ Fly',()=>flyMap8607(c));b.disabled=!!reason;if(reason){let p=document.createElement('p');p.className='flyHint8607';p.textContent=reason;el.append(p);}tvEnsure();};
 const flyPanelBase8607=questPanel;questPanel=function(...a){$('overlay').classList.remove('flyOverlay8607');return flyPanelBase8607(...a);};
@@ -9481,7 +9586,7 @@ function desktopKey8617(e){if(modal==='twin8666')return;if(!desktopActive8617()|
 window.addEventListener('keydown',desktopKey8617,true);
 // Existing specialist handlers intercept directional keys before this fallback. They share tvFocus.
 // Reapply focus after a panel is dynamically replaced, without taking DOM focus from text fields.
-let desktopRefresh8617=0;const desktopObserver8617=new MutationObserver(()=>{if(!desktopActive8617()||desktopRefresh8617)return;desktopRefresh8617=requestAnimationFrame(()=>{desktopRefresh8617=0;if((mode==='title'||mode==='world'&&modal)&&!document.activeElement?.matches?.('input,textarea'))tvEnsure();let f=$('overlay')?.querySelector('.pauseFoot811');if(f&&f.dataset.desktop8617!=='1'){f.dataset.desktop8617='1';f.textContent='Arrows / WASD · Enter · Esc · PgUp/PgDn';}});});for(let el of [$('titleScreen'),$('overlay')])desktopObserver8617.observe(el,{childList:true,subtree:true});
+let desktopRefresh8617=0;const desktopObserver8617=new MutationObserver(()=>{if(!desktopActive8617()||desktopRefresh8617)return;desktopRefresh8617=requestAnimationFrame(()=>{desktopRefresh8617=0;if((mode==='title'||mode==='world'&&modal)&&!document.activeElement?.matches?.('input,textarea'))tvEnsure();let f=$('overlay')?.querySelector('.pauseFoot811');if(f&&f.dataset.desktop8617!=='1'){f.dataset.desktop8617='1';f.textContent=controllerHelp9180();}});});for(let el of [$('titleScreen'),$('overlay')])desktopObserver8617.observe(el,{childList:true,subtree:true});
 window.__riftDesktop8617={desktopActive8617,desktopPage8617,desktopReveal8617,desktopKey8617};
 
 // V8.6.18: touch-first pause panel; retain controller and desktop focus behaviour.
@@ -12428,7 +12533,7 @@ function flyBuildExplorer8654(c){
  const el=questPanel('Regional Atlas · Fly','Travel with '+species(c).name+' · '+flyDefs8607.filter(flyKnown8607).length+' / '+flyDefs8607.length+' landing points discovered','menu');
  modal='flyMap8607';$('overlay').classList.add('flyOverlay8607');
  let panel=document.createElement('div');panel.className='flyExplorer8654';
- panel.innerHTML='<div class="flyViewport8654"><canvas aria-label="Interactive regional atlas. Move the cursor freely with your directional controls."></canvas><div class="flyLegend8654"><span class="flyLegendHome8654">◆ Current</span><span class="flyLegendOpen8654">● Discovered</span><span class="flyLegendLocked8654">× Locked</span></div><div class="flyZoom8654"><button type="button" data-fly="out" aria-label="Zoom out">−</button><span>100%</span><button type="button" data-fly="in" aria-label="Zoom in">+</button><button type="button" data-fly="home" aria-label="Find my position">◎</button></div></div><div class="flyDetails8654"><div class="flyStatus8654"><h2></h2><p></p></div><div class="flyActions8654"><button type="button" data-fly="confirm" class="primary">Fly here</button><button type="button" data-fly="back">Back</button></div></div><div class="flyControls8654">Stick / D-pad / WASD: move cursor · Drag: pan · L1 / R1 or + / −: zoom · Cross / Enter: fly · Circle / Esc: close</div>';
+ panel.innerHTML='<div class="flyViewport8654"><canvas aria-label="Interactive regional atlas. Move the cursor freely with your directional controls."></canvas><div class="flyLegend8654"><span class="flyLegendHome8654">◆ Current</span><span class="flyLegendOpen8654">● Discovered</span><span class="flyLegendLocked8654">× Locked</span></div><div class="flyZoom8654"><button type="button" data-fly="out" aria-label="Zoom out">−</button><span>100%</span><button type="button" data-fly="in" aria-label="Zoom in">+</button><button type="button" data-fly="home" aria-label="Find my position">◎</button></div></div><div class="flyDetails8654"><div class="flyStatus8654"><h2></h2><p></p></div><div class="flyActions8654"><button type="button" data-fly="confirm" class="primary">Fly here</button><button type="button" data-fly="back">Back</button></div></div><div class="flyControls8654">'+controllerFlyHelp9180()+'</div>';
  el.append(panel);
  const cvs=panel.querySelector('canvas'),a={c,canvas:cvs,panel,title:panel.querySelector('h2'),desc:panel.querySelector('.flyStatus8654 p'),fly:panel.querySelector('[data-fly="confirm"]'),zoomLabel:panel.querySelector('.flyZoom8654 span'),x:start.px*flyAtlasW8654/100,y:start.py*flyAtlasH8654/100,cx:flyAtlasW8654/2,cy:flyAtlasH8654/2,tx:flyAtlasW8654/2,ty:flyAtlasH8654/2,zoom:1,scale:1,width:0,height:0,dirty:true,point:undefined,lastT:null,pointers:new Map(),drag:null};
  flyExplorer8654=a;flyKeys8654.clear();tvFocus(null,false);
@@ -21038,7 +21143,7 @@ function handoffDiagTick926(now){
  if(now-handoffDiagAt926>=1000){
   const sec=(now-handoffDiagAt926)/1000,gaps=handoffDiagGaps926.slice().sort((a,b)=>a-b),p95=gaps[Math.min(gaps.length-1,Math.floor(gaps.length*.95))]||0;
   const region=mode==='title'?'Title':(trailOn894()?.d?.name||(dsOn()?'Duskshore':biome(p.x,p.y)));
-  handoffDiag926.textContent='RAF '+Math.round(handoffDiagRaf926/sec)+' Hz · Paint '+Math.round(handoffDiagCount926/sec)+' fps · p95 '+p95.toFixed(0)+'ms\nCSS '+Math.round(W)+'×'+Math.round(H)+' · DPR '+(devicePixelRatio||1)+' · Z '+Z.toFixed(2)+'\nScene '+cv.width+'×'+cv.height+' · Labels '+labelCanvas.width+'×'+labelCanvas.height+'\n'+region+' · '+mode+' · '+worldQuality+' · tier '+worldTier;
+  handoffDiag926.textContent='RAF '+Math.round(handoffDiagRaf926/sec)+' Hz · Paint '+Math.round(handoffDiagCount926/sec)+' fps · p95 '+p95.toFixed(0)+'ms\nCSS '+Math.round(W)+'×'+Math.round(H)+' · DPR '+(devicePixelRatio||1)+' · Z '+Z.toFixed(2)+'\nScene '+cv.width+'×'+cv.height+' · Labels '+labelCanvas.width+'×'+labelCanvas.height+'\n'+region+' · '+mode+' · '+worldQuality+' · tier '+worldTier+(tvNative?'\nTarget '+(mode==='battle'?tvAdaptive9180.battleRate:tvAdaptive9180.worldRate)+' fps · Draw CPU '+(Number(tvAdaptive9180[(mode==='battle'?'battle':'world')+'CPU'])||0).toFixed(1)+' ms · Step '+(mode==='battle'?tvAdaptive9180.battleStep:tvAdaptive9180.worldStep):'');
   handoffDiagAt926=now;handoffDiagRaf926=0;handoffDiagCount926=0;handoffDiagGaps926=[];
  }
  requestAnimationFrame(handoffDiagTick926)
@@ -21395,7 +21500,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.79';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.80';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -22880,7 +22985,7 @@ function dirFlyButton979(a){
  const bar=document.createElement('div');bar.className='dirFlyToolbar979';const viewport=a.panel.querySelector('.flyViewport8654');viewport.before(bar);bar.append(a.panel.querySelector('.flyLegend8654'),a.panel.querySelector('.flyZoom8654'));
  const b=document.createElement('button');b.type='button';b.textContent='Area directory';b.className='dirFlyOpen979';b.setAttribute('aria-label','Open all world areas and routes');b.onclick=dirFlyOpen979;
  a.panel.querySelector('.flyActions8654').prepend(b);a.dirButton979=b;
- a.panel.querySelector('.flyControls8654').textContent+=' · Options / M: area directory';
+ a.panel.querySelector('.flyControls8654').textContent=controllerFlyHelp9180(true);
 }
 function dirFlyChildren979(a){
  if(!a.dirItems979)a.dirItems979=[...guidePlaces972.values()].map(d=>({d,status:dirStatus979(d,guideHere972()),landing:trackLanding978(d)?.id}));
@@ -30881,6 +30986,7 @@ worldRenderScale=function(){
 const tvWorldPerfBase9179=worldPerfSample;
 worldPerfSample=function(now,cpu,moving){
  if(!tvNative)return tvWorldPerfBase9179(now,cpu,moving);
+ if(handoffDiag926)handoffDiagCount926++;
  worldMeasureReset();duskCap924=false;duskPrevPaint924=0;duskSlowSamples924.length=0
 };
 // Scene-local 30Hz/60Hz governor. Cold decode, handoffs and the immediate
@@ -30911,4 +31017,117 @@ tvWorldSample919=function(now,cpu,moving,gap){
  }else s.good=0;
  b.world=null
 };
+
+// 9.1.80 — Native hardware feedback. Keep every authored scene, texture,
+// atmospheric layer and gameplay tick. Unlike the previous fixed sharp
+// target, allow moderate framebuffer adaptation on older Fire OS hardware.
+// HUD remains its own crisp canvas/DOM. The camera framing is normalized
+// on wide 1080/4K TVs so they don't render almost an entire map at once.
+const tvAdaptive9180={
+ worldCaps:[[960,540],[864,486],[768,432],[704,396],[640,360]],
+ battleCaps:[[1280,720],[1088,612],[960,540],[864,486],[768,432]],
+ worldStep:2,battleStep:2,world:null,battle:null,worldRegion:'',lastRegion:0,
+ worldWarm:0,battleWarm:0,worldGood:0,battleGood:0,worldSlow:0,battleSlow:0,
+ worldRate:30,battleRate:30,changes:0
+};
+try{for(const k of ['world','battle']){const raw=localStorage.getItem('tw.native.render.'+k+'9180');if(raw!==null){const v=Number(raw);if(Number.isInteger(v)&&v>=0&&v<=4)tvAdaptive9180[k+'Step']=v}}}catch(_){}
+const adaptiveWorldScale9180=worldRenderScale,adaptiveBattleScale9180=battleScale86;
+function tvCapScale9180(cap){return Math.min(cap[0]/Math.max(1,W),cap[1]/Math.max(1,H),Math.max(1,devicePixelRatio||1))}
+worldRenderScale=function(){
+ if(tvNative&&worldQuality==='auto')return tvCapScale9180(tvAdaptive9180.worldCaps[tvAdaptive9180.worldStep]);
+ return adaptiveWorldScale9180()
+};
+battleScale86=function(){
+ if(tvNative&&battleQuality86==='auto')return tvCapScale9180(tvAdaptive9180.battleCaps[tvAdaptive9180.battleStep]);
+ return adaptiveBattleScale9180()
+};
+function tvCamera9180(){
+ if(tvNative&&W>=1400&&H>=720){
+  // Preserve proportions / same vertical composition as 1280-class TV.
+  // 1920x1080: Z ~1.245 rather than .83; fewer offscreen sprites and
+  // larger, sharper-looking native pixel art, not a separate map/zoom level.
+  Z=Math.max(Z,Math.min(W/1280,H/720)*.83)
+ }
+}
+const tvAdaptiveResizeBase9180=resize;
+resize=function(){const r=tvAdaptiveResizeBase9180();tvCamera9180();return r};
+window.addEventListener('resize',tvCamera9180);
+function tvAdaptRate9180(kind,rate,now){
+ const a=tvAdaptive9180,k=kind+'Rate';if(a[k]===rate)return;
+ a[k]=rate;kind==='world'?tvSetWorldRate9121(rate,now):tvSetBattleRate9121(rate,now);a.changes++
+}
+function tvAdaptStep9180(kind,step,now){
+ const a=tvAdaptive9180,k=kind+'Step',old=a[k];
+ a[k]=clamp(step,0,4);if(a[k]===old)return false;
+ try{localStorage.setItem('tw.native.render.'+kind+'9180',String(a[k]))}catch(_){}
+ a[kind+'Warm']=now+850;a[kind]=null;a[kind+'Good']=a[kind+'Slow']=0;a.changes++;
+ // The resize keeps the exact existing draw layers and the separate HUD.
+ resize();lastPaint=-Infinity;return true
+}
+function tvAdaptiveSample9180(kind,now,cpu,rafGap){
+ const a=tvAdaptive9180,rate=a[kind+'Rate'],period=1000/rate,good=kind+'Good',slow=kind+'Slow',warm=kind+'Warm',step=kind+'Step',
+  automatic=(kind==='world'?worldQuality:battleQuality86)==='auto';
+ if(now<a[warm]){a[kind]=null;return}
+ let w=a[kind];if(!w){a[kind]={start:now,last:now,n:0,cpu:0,missed:0,max:0};return}
+ // Unlike the old governor, a severely late frame is a measurement, not
+ // a discarded sample. Track actual presented-frame intervals as well as JS.
+ const interval=Math.min(1200,Math.max(0,now-w.last));w.last=now;w.n++;w.cpu+=cpu;w.max=Math.max(w.max,interval);if(interval>period*1.40)w.missed++;
+ if(now-w.start<1000&&w.n<5)return;
+ if(now-w.start<1000)return;
+ const avg=w.cpu/w.n,wall=(now-w.start)/w.n,missed=w.missed/w.n;
+ a[kind+'CPU']=avg;a[kind+'Wall']=wall;a[kind+'Missed']=missed;
+ const severe=w.max>220||avg>period*.95||wall>period*1.65;
+ const stressed=severe||avg>period*.68||wall>period*1.22||missed>.24;
+ if(stressed){
+  a[good]=0;++a[slow];
+  if(rate>30){tvAdaptRate9180(kind,30,now);a[warm]=now+650;a[slow]=0}
+  else if(severe||a[slow]>=2){
+   if(automatic&&a[step]<4)tvAdaptStep9180(kind,a[step]+1,now);
+   else if(rate===30){tvAdaptRate9180(kind,20,now);a[warm]=now+1200}
+   a[slow]=0
+  }
+ }else{
+  a[slow]=0;
+  // Only recover after sustained comfortable headroom, with strong
+  // hysteresis and a cooldown on resize. Stay at steady 30 Hz by default.
+  const comfortable=avg<period*.36&&wall<period*1.08&&missed<.055;
+  if(comfortable&&++a[good]>=8){
+   if(rate===20){tvAdaptRate9180(kind,30,now);a[warm]=now+2500}
+   else if(automatic&&a[step]>0)tvAdaptStep9180(kind,a[step]-1,now);
+   // No aggressive 60Hz promotion on Fire TV; consistent 30Hz and accurate
+   // controller movement are preferable to fast/slow oscillation.
+   a[good]=0
+  }else if(!comfortable)a[good]=0
+ }
+ a[kind]=null
+}
+const tvAdaptiveWorldBase9180=tvWorldSample919,tvAdaptiveBattleBase9180=battleAutoSample919;
+tvWorldSample919=function(now,cpu,moving,gap){
+ if(!tvNative)return tvAdaptiveWorldBase9180(now,cpu,moving,gap);
+ const a=tvAdaptive9180;tvCamera9180();
+ if(mode!=='world'||modal||area840||worldHandoff8519||transport84||document.hidden||tvPaused){
+  a.world=null;a.worldRegion='';a.worldSlow=a.worldGood=0;return
+ }
+ if(now-a.lastRegion>=240||!a.worldRegion){
+  a.lastRegion=now;const key=tvRegion9179();
+  if(key!==a.worldRegion){a.worldRegion=key;a.world=null;a.worldSlow=a.worldGood=0;a.worldWarm=now+650;
+   // Preserve measured hardware limit across regions; the new scene may
+   // recover by itself. Do not force the original heavy framebuffer.
+   tvSetWorldRate9121(a.worldRate,now)
+  }
+ }
+ if(worldQuality==='auto'&&worldTier!==1){worldTier=1;resize();lastPaint=-Infinity}
+ tvAdaptiveSample9180('world',now,cpu,gap)
+};
+battleAutoSample919=function(now,cpu){
+ if(!tvNative)return tvAdaptiveBattleBase9180(now,cpu);
+ const a=tvAdaptive9180;
+ if(mode!=='battle'||document.hidden||tvPaused){a.battle=null;a.battleSlow=a.battleGood=0;a.battleWarm=now+450;return}
+ tvSetBattleRate9121(a.battleRate,now);
+ tvAdaptiveSample9180('battle',now,cpu,0)
+};
+
+const controllerStyleButton9180=document.createElement('button');controllerStyleButton9180.id='controllerStyle9180';controllerStyleButton9180.type='button';controllerStyleButton9180.textContent=controllerSetting9180();controllerStyleButton9180.title='Choose button labels if your controller cannot identify itself. Button mapping is unchanged.';controllerStyleButton9180.onclick=()=>controllerCycle9180();
+$('titleOptions').insertBefore(controllerStyleButton9180,$('titleOptions').querySelector('.titleBack'));
+controllerRefresh9180();
 })();
