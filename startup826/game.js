@@ -2601,6 +2601,7 @@ function pauseSettings811(){const el=pausePanel811('settings','Settings','Choose
  [battleQualityLabel86(),b=>{pauseSetLabel8550(b,cycleBattleQuality86());},'battle'],
  ['Accessibility',pauseAccessibility919,'settings'],
  [controllerSetting9180(),b=>{pauseSetLabel8550(b,controllerCycle9180())},'settings'],
+ [tideGpuSetting9181(),b=>{pauseSetLabel8550(b,tideGpuToggle9181())},'graphics'],
  ...(tvNative?[[handoffDiag926?'TV performance readout: On':'TV performance readout: Off',b=>{handoffDiagButton926.click();pauseSetLabel8550(b,handoffDiag926?'TV performance readout: On':'TV performance readout: Off')},'graphics']]:[]),
  ['Language',()=>window.TWLang9128?.choose(true),'language'],
  ['Back',pauseExit811,'back']
@@ -21143,7 +21144,7 @@ function handoffDiagTick926(now){
  if(now-handoffDiagAt926>=1000){
   const sec=(now-handoffDiagAt926)/1000,gaps=handoffDiagGaps926.slice().sort((a,b)=>a-b),p95=gaps[Math.min(gaps.length-1,Math.floor(gaps.length*.95))]||0;
   const region=mode==='title'?'Title':(trailOn894()?.d?.name||(dsOn()?'Duskshore':biome(p.x,p.y)));
-  handoffDiag926.textContent='RAF '+Math.round(handoffDiagRaf926/sec)+' Hz · Paint '+Math.round(handoffDiagCount926/sec)+' fps · p95 '+p95.toFixed(0)+'ms\nCSS '+Math.round(W)+'×'+Math.round(H)+' · DPR '+(devicePixelRatio||1)+' · Z '+Z.toFixed(2)+'\nScene '+cv.width+'×'+cv.height+' · Labels '+labelCanvas.width+'×'+labelCanvas.height+'\n'+region+' · '+mode+' · '+worldQuality+' · tier '+worldTier+(tvNative?'\nTarget '+(mode==='battle'?tvAdaptive9180.battleRate:tvAdaptive9180.worldRate)+' fps · Draw CPU '+(Number(tvAdaptive9180[(mode==='battle'?'battle':'world')+'CPU'])||0).toFixed(1)+' ms · Step '+(mode==='battle'?tvAdaptive9180.battleStep:tvAdaptive9180.worldStep):'');
+  handoffDiag926.textContent='RAF '+Math.round(handoffDiagRaf926/sec)+' Hz · Paint '+Math.round(handoffDiagCount926/sec)+' fps · p95 '+p95.toFixed(0)+'ms\nCSS '+Math.round(W)+'×'+Math.round(H)+' · DPR '+(devicePixelRatio||1)+' · Z '+Z.toFixed(2)+'\nScene '+cv.width+'×'+cv.height+' · Labels '+labelCanvas.width+'×'+labelCanvas.height+'\n'+region+' · '+mode+' · '+worldQuality+' · tier '+worldTier+(tvNative?'\nTarget '+(mode==='battle'?tvAdaptive9180.battleRate:tvAdaptive9180.worldRate)+' fps · Draw CPU '+(Number(tvAdaptive9180[(mode==='battle'?'battle':'world')+'CPU'])||0).toFixed(1)+' ms · Step '+(mode==='battle'?tvAdaptive9180.battleStep:tvAdaptive9180.worldStep)+'\n'+tideGpuDiagnostic9181():'');
   handoffDiagAt926=now;handoffDiagRaf926=0;handoffDiagCount926=0;handoffDiagGaps926=[];
  }
  requestAnimationFrame(handoffDiagTick926)
@@ -21500,7 +21501,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.80';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.1.81';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -31130,4 +31131,92 @@ battleAutoSample919=function(now,cpu){
 const controllerStyleButton9180=document.createElement('button');controllerStyleButton9180.id='controllerStyle9180';controllerStyleButton9180.type='button';controllerStyleButton9180.textContent=controllerSetting9180();controllerStyleButton9180.title='Choose button labels if your controller cannot identify itself. Button mapping is unchanged.';controllerStyleButton9180.onclick=()=>controllerCycle9180();
 $('titleOptions').insertBefore(controllerStyleButton9180,$('titleOptions').querySelector('.titleBack'));
 controllerRefresh9180();
+// 9.1.81 — Optional GPU terrain trial in Tidewake. The actual art is
+// sampled in WebGL (not a full rendered CPU frame uploaded as a texture).
+// Exactly one shader draw per terrain frame, then one composition into
+// the existing Canvas 2D world so every sprite, fog and lighting layer
+// retains its current depth/order/blend. Other regions and battles unchanged.
+const tideGpu9181={enabled:false,renderer:null,status:'off',reason:'',mask:null,maskReady:false,last:0,releaseTimer:0,frames:0,cpuBase:0,cpuGpu:0};
+try{tideGpu9181.enabled=localStorage.getItem('tw.tideGpu9181')==='yes'}catch(_){}
+if(tideGpu9181.enabled)tideGpu9181.status='standby';
+function tideGpuEligible9181(){
+ return mode==='world'&&homeTown8567()&&!trailOn894()&&!fp983.on&&!transport84&&!flight8537&&!area840&&!worldHandoff8519&&!ewFerry8661&&!mount838
+}
+function tideGpuSetting9181(){
+ if(!tideGpu9181.enabled)return 'GPU terrain (Tidewake test): Off';
+ if(tideGpu9181.status==='unavailable')return 'GPU terrain (Tidewake test): Fallback';
+ return 'GPU terrain (Tidewake test): On'
+}
+function tideGpuRelease9181(){
+ const a=tideGpu9181;if(a.releaseTimer){clearTimeout(a.releaseTimer);a.releaseTimer=0}
+ if(a.renderer){a.renderer.dispose();a.renderer=null}
+ a.mask=null;a.maskReady=false;if(a.enabled&&a.status!=='unavailable')a.status='standby'
+}
+function tideGpuFailed9181(err){
+ const a=tideGpu9181;tideGpuRelease9181();a.status='unavailable';a.reason=String(err?.message||err||'GPU unavailable').slice(0,100)
+}
+function tideGpuReady9181(){
+ if(!tideReady8||!tideEdgeReady992()||!tideImages8.tideOcean9120?.naturalWidth||!tideImages8.cobblestone?.naturalWidth)return false;
+ const grass=tideImages8.tideOuterGrass993?.naturalWidth?tideImages8.tideOuterGrass993:tideImages8.grass_dark;
+ return !!grass?.naturalWidth
+}
+function tideGpuPrepare9181(){
+ const a=tideGpu9181;
+ if(!a.enabled||a.status==='unavailable'||!tideGpuReady9181())return false;
+ if(!window.TideGPU9181?.create){tideGpuFailed9181('GPU module unavailable');return false}
+ try{
+  if(!a.renderer)a.renderer=window.TideGPU9181.create();
+  if(a.renderer.lost)throw Error('GPU context lost');
+  if(!tideGround8)tideGround8=tideGroundBuild8();
+  const ready=tideEdgeReady992();
+  if(!a.mask||a.maskReady!==ready){
+   a.mask=new Uint8Array(48*46*4);for(let y=0;y<46;y++)for(let x=0;x<48;x++){
+    const i=(y*48+x)*4;a.mask[i]=tideVisualWater992(x,y)?255:0;a.mask[i+3]=255
+   }a.maskReady=ready
+  }
+  const grass=tideImages8.tideOuterGrass993?.naturalWidth?tideImages8.tideOuterGrass993:tideImages8.grass_dark;
+  a.renderer.prepare({ground:tideGround8,water:tideImages8.tideOcean9120,mask:a.mask,grass,cobbles:tideImages8.cobblestone});
+  a.status='ready';return true
+ }catch(err){tideGpuFailed9181(err);return false}
+}
+function tideGpuToggle9181(){
+ const a=tideGpu9181;
+ if(a.enabled){a.enabled=false;tideGpuRelease9181();a.status='off';a.reason=''}
+ else{a.enabled=true;a.status='standby';a.reason='';if(tideGpuEligible9181())tideGpuPrepare9181()}
+ try{localStorage.setItem('tw.tideGpu9181',a.enabled?'yes':'no')}catch(_){}
+ lastPaint=-Infinity;return tideGpuSetting9181()
+}
+function tideGpuIdle9181(){
+ const a=tideGpu9181;if(a.releaseTimer)return;
+ a.releaseTimer=setTimeout(()=>{a.releaseTimer=0;if(!a.renderer)return;if(performance.now()-a.last>10000&&!tideGpuEligible9181()){tideGpuRelease9181();return}tideGpuIdle9181()},10000)
+}
+const tideGpuOriginal9181=tideRenderBase8;
+tideRenderBase8=function(q,cx,cy,t){
+ const a=tideGpu9181,begin=performance.now();
+ if(a.enabled&&q===g&&tideGpuEligible9181()&&tideGpuPrepare9181()){
+  try{
+   const m=q.getTransform();if(m.b!==0||m.c!==0||q.globalAlpha!==1||q.globalCompositeOperation!=='source-over')throw Error('Unexpected terrain transform');
+   const canvas=a.renderer.draw({width:cv.width,height:cv.height,scaleX:m.a,scaleY:m.d,offsetX:m.e,offsetY:m.f,cellX:TX8,cellY:TY8,phase:Math.floor(t*1000/390)%4});
+   q.save();try{q.setTransform(1,0,0,1,0,0);q.imageSmoothingEnabled=false;q.drawImage(canvas,0,0)}finally{q.restore()}
+   // These are the original final terrain layers with their existing culling.
+   // The game still paints all living scenery, weather, actor and shadow passes
+   // afterwards, into the same compositing surface.
+   tideCoastDraw991(q,-TX8/2,-TY8/2,cx,cy);
+   if(!tvPerf||tvRectVisible940(9.5*TX8,37*TY8,11*TX8,7*TY8,cx,cy))tideDrawTile8(q,'dock847',9.5*TX8,37*TY8,11*TX8,7*TY8);
+   tideNorthForest807(q,cx,cy);
+   a.frames++;a.last=performance.now();a.cpuGpu=a.cpuGpu ? .9*a.cpuGpu+.1*(a.last-begin) : a.last-begin;a.status='active';tideGpuIdle9181();return
+  }catch(err){tideGpuFailed9181(err)}
+ }
+ const r=tideGpuOriginal9181(q,cx,cy,t),ms=performance.now()-begin;a.cpuBase=a.cpuBase ? .9*a.cpuBase+.1*ms : ms;return r
+};
+function tideGpuDiagnostic9181(){
+ const a=tideGpu9181;
+ if(!a.enabled)return 'GPU terrain: Off'+(a.cpuBase?' · Canvas '+a.cpuBase.toFixed(1)+' ms':'');
+ if(a.status==='unavailable')return 'GPU terrain: fallback · '+a.reason;
+ if(!a.renderer||!tideGpuEligible9181())return 'GPU terrain: standby (Tidewake only)';
+ return 'GPU terrain: '+a.status+' · WebGL '+a.renderer.metrics.webgl+' · '+a.cpuGpu.toFixed(1)+' ms · 1 draw'+(a.cpuBase?' · Canvas '+a.cpuBase.toFixed(1)+' ms':'')
+}
+
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&tideGpu9181.renderer)tideGpuRelease9181()});
 })();

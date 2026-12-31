@@ -1,0 +1,51 @@
+TAUREWILD 9.1.81 — Tidewake optional GPU terrain experiment
+==========================================================
+The player approved a Tidewake-first GPU migration test. The optional
+setting is OFF by default and limited to the navigable 2D Tidewake world.
+Options > Settings > GPU terrain (Tidewake test) toggles it. Existing
+TV performance readout shows GPU status, WebGL version and terrain pass
+CPU timing, previous Canvas timing, full frame FPS, resolution and draw CPU.
+If hardware WebGL is unavailable, software-only, loses context, cannot
+allocate texture/program, or encounters a transform incompatibility, the
+standard Canvas renderer remains immediately available. No per-frame
+hardware retries. GPU assets released after idle outside Tidewake or when
+the document hides. User can turn off/re-enable to retry. Preference
+stores separately on device; game save schema is unchanged.
+
+Implementation uses actual authored terrain and water textures, not a
+full software-rendered scene uploaded each frame. Two strips of the
+existing ground raster support 2048 texture-size limits; four-phase ocean
+atlas, authoritative 48x46 water mask, northern grass and cobblestone
+textures are cached. A full-viewport fragment shader chooses exact
+world-coordinate terrain and water samples in one GPU draw, no readback,
+six uploads on first activation, zero repeating texture uploads. One GPU
+canvas composition into existing Canvas 2D preserves ordered coastline,
+dock, forest, scenery, shadows, weather, characters, and interface.
+All 300 Dex entries, maps, quests, collision, music, battles and controls
+remain intact. This is the FIRST terrain stage, not a full GPU conversion;
+sprite/lighting passes are still the original renderer. Performance on real
+hardware is unverified; WebGL-to-Canvas composition can cost overhead,
+so actual Fire OS A/B benchmark is necessary.
+
+Actual game entry tests at 932x430 browser and 1920x1080 simulated native
+TV (768x432 internal). Hardware-only production probe correctly rejected
+the headless environment's SwiftShader software renderer and continued
+normally. Shader execution then tested with explicitly QA-only software
+override (no override shipped). WebGL2 and forced WebGL1 exercised all
+six textures, one draw per frame, no texture re-upload after initial
+preparation; five fixed camera positions, all four water phases matched
+visual output with original Canvas. Desktop two frames pixel-exact;
+other scenes per-channel mean absolute difference <=0.009/255. Native
+per-channel mean error <=1.005/255 (nearest sampling and fractional pixel
+edge rounding), no missing sprites/terrain or change in authored art.
+Screen captures inspected. Actual settings toggle, non-GPU Verdant and
+return to Tidewake, context-loss fallback, ordinary save+load preserved
+party, bag, captures, position. Dex 300, catchable 298, no page errors.
+Software timing is NOT hardware performance evidence. No physical TV GPU
+or FPS validated. Do not describe as a guaranteed performance improvement.
+
+Native Fire TV package com.riftbound.tv v9.1.81-tv/versionCode 577.
+Incremental from 9.1.80 and cumulative from 9.1.45, 1,430 asset hashes
+verified, ZIP integrity and wrapper hash verified. Original local debug
+signing and ADB install -r preserved, no data deletion. Actual Windows
+Gradle build/install runs on owner's machine. No QA fixtures in production.
