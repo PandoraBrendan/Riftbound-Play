@@ -148,3 +148,21 @@ footer{background:#090f18;border-top:1px solid #35404b;padding:30px max(4vw,22px
 .install-note strong{font-size:18px;color:var(--gold2)}
 .install-note p{margin:6px 0 0;color:#c6d0d9;line-height:1.65;font-size:15px}
 @media(max-width:650px){.topbar nav a:not(.install-nav){display:none}.install-hero-link{font-size:13px;margin-top:9px}.install-section{padding-top:50px}.install-intro{grid-template-columns:1fr;gap:20px;padding:22px;text-align:center}.install-preview{gap:6px}.install-device{width:130px;border-width:5px;border-radius:20px}.install-device-grid{gap:3px}.install-app,.install-app img{width:58px;height:58px}.install-device-grid span{font-size:11px}.install-device-other{margin-top:10px}.install-intro p{font-size:16px}.install-intro .button{width:100%}.install-grid{grid-template-columns:1fr;gap:14px}.install-card{padding:20px}.fire-tablet{grid-column:auto}.install-card h3{font-size:25px}.install-note{padding:17px 16px}}
+
+/* Optional creator support; free play remains the primary action. */
+.hero-utility{display:flex;gap:6px 18px;align-items:baseline;flex-wrap:wrap}
+.support-hero-link{display:inline-block;font-size:14px;font-weight:650;color:var(--gold2);text-decoration:underline;text-underline-offset:4px;margin-top:9px}
+.support-hero-link:hover{color:#fff2d2}
+.support-section{padding-top:36px;padding-bottom:50px}
+.support-panel{display:grid;grid-template-columns:180px minmax(0,1fr);align-items:center;gap:36px;border:1px solid #bd945b82;border-radius:14px;padding:36px;background:radial-gradient(ellipse at 8% 45%,#243943 0%,transparent 55%),linear-gradient(145deg,#162631,#101b26)}
+.support-emblem{display:grid;place-items:center}
+.support-emblem img{width:148px;height:auto;border-radius:27px;box-shadow:0 10px 30px #050b13a0}
+.support-copy h2{font-size:clamp(30px,4vw,46px);margin:8px 0 13px}
+.support-copy p{max-width:750px;font-size:17px;color:#d2dde4;margin:0 0 14px}
+.support-copy .support-reassurance{font-size:15px;color:#b9c7d0}
+.support-donate{margin:3px 0 8px}
+.support-copy .support-note{font-size:13px;color:#aebec9;margin:0}
+@media(max-width:650px){.hero-utility{justify-content:center;gap:0 15px}.support-hero-link{font-size:13px}.support-section{padding-top:20px;padding-bottom:34px}.support-panel{grid-template-columns:1fr;padding:24px 19px;gap:18px;text-align:center}.support-emblem img{width:96px;border-radius:19px}.support-copy h2{font-size:33px}.support-copy p{font-size:16px}.support-donate{width:100%}}
+
+/* Keep the closing wordmark inside narrow phone viewports. */
+.closing img{max-width:min(340px,100%)}
