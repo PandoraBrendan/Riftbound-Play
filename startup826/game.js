@@ -21601,7 +21601,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.2.2';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.2.3';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
