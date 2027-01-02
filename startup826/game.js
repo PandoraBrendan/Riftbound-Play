@@ -2686,7 +2686,7 @@ function pauseExit811(){
  ['Egg Nursery',()=>pauseRoute811(eggPanel8558),'egg'],
  ['Taureling storage',()=>pauseRoute811(()=>open('storage')),'storage'],
  ['Save expedition',()=>pauseRoute811(()=>save()),'save'],
- ...(!tvNative?[['Export save backup',()=>pauseRoute811(backupSaveNow921),'save']]:[]),
+ ...(!tvNative?[['Export save backup',()=>pauseRoute811(backupSaveNow921),'save'],['Copy save transfer code',()=>pauseRoute811(transferPause924),'save']]:[]),
  ['Save & exit to title',()=>pauseRoute811(()=>$('toTitle').click()),'exit'],
  ['Wardrobe',()=>pauseRoute811(wardrobe24),'wardrobe'],
  ['Supporter shop',shopPanel911,'bag'],['Rift Signs / Emotes',riftEmoteMenu9126,'crystal'],['Settings',pauseSettings811,'settings'],
@@ -21337,8 +21337,10 @@ function backupCheck929(raw){
  return v
 }
 function backupPack929(n,copyRaw=null){
- const raw=copyRaw===null?localStorage.getItem(slotKey(n)):copyRaw;if(raw===null)throw Error('This slot is empty.');
- backupCheck929(raw);
+ let raw=copyRaw===null?localStorage.getItem(slotKey(n)):copyRaw;if(raw===null)throw Error('This slot is empty.');
+ const checked=backupCheck929(raw);
+ // The separate local playtime ledger may have a newer total than the checkpoint.
+ if(copyRaw===null&&clockValid994(checked.questState.__clock994)){const c=clockSlot994(checked,n);if(c.played>checked.questState.__clock994.played){checked.questState.__clock994=c;raw=JSON.stringify(checked);backupCheck929(raw)}}
  return JSON.stringify({format:backupFormat929,engine:'9.1.25',sourceSlot:n,checksum:backupHash929(raw),save:raw})
 }
 function backupUnpack929(text){
@@ -21349,13 +21351,13 @@ function backupUnpack929(text){
 }
 const backupPage929=document.createElement('div');
 backupPage929.id='titleBackup929';backupPage929.className='titlePage';backupPage929.hidden=true;
-backupPage929.innerHTML='<h2>Local save backups</h2><p class="titleNote">Keep a separate copy of your own expedition before changing devices. No cloud upload. Purchases, device settings and online rights are not transferred. Close any other game tabs. Restore only into an unused slot, never over an existing save.</p><div id="backupSlot929" style="display:grid;gap:9px"></div><button id="backupPick929">Choose a backup file</button><input id="backupFile929" type="file" accept=".json,application/json" hidden style="display:none"><div id="backupRestore929" style="display:grid;gap:9px"></div><p id="backupStatus929" class="titleNote" role="status" aria-live="polite"></p><button id="backupBack929">BACK</button>';
+backupPage929.innerHTML='<h2>Save transfer &amp; backups</h2><p class="titleNote">Move your own expedition to a compatible version of Taurewild. Download a backup file or copy a transfer code. Both contain your progress; keep them private and safe. No cloud upload. Purchases, device settings and online rights are not transferred. Close other game tabs and restore only into an unused slot.</p><div id="backupSlot929" style="display:grid;gap:9px"></div><button id="backupPick929">Restore from backup file</button><input id="backupFile929" type="file" accept=".json,application/json" hidden style="display:none"><button id="backupCodeImport924">Restore from transfer code</button><div id="backupCodePanel924" class="transferPanel924" hidden></div><div id="backupRestore929" style="display:grid;gap:9px"></div><p id="backupStatus929" class="titleNote" role="status" aria-live="polite"></p><button id="backupBack929">BACK</button>';
 $('titleScreen').append(backupPage929);
-const backupEntry929=document.createElement('button');backupEntry929.id='backupEntry929';backupEntry929.textContent='Save backups';
+const backupEntry929=document.createElement('button');backupEntry929.id='backupEntry929';backupEntry929.textContent='Save transfer & backups';
 $('titleOptions').insertBefore(backupEntry929,$('titleOptions').querySelector('.titleBack'));
 let backupPending929=null,backupEpoch929=0;
 function backupStatus929(msg){$('backupStatus929').textContent=msg}
-function backupClear929(){backupPending929=null;backupEpoch929++;$('backupRestore929').replaceChildren();$('backupFile929').value=''}
+function backupClear929(){backupPending929=null;backupEpoch929++;$('backupRestore929').replaceChildren();$('backupFile929').value='';const h=$('backupCodePanel924');h.replaceChildren();h.hidden=true}
 const backupTitlePage929=titlePage;
 titlePage=function(id){
  const result=backupTitlePage929(id);backupPage929.hidden=id!=='titleBackup929';
@@ -21384,6 +21386,7 @@ function backupRefresh929(){
  try{for(let n=1;n<=3;n++){
   const raw=localStorage.getItem(slotKey(n)),b=document.createElement('button');b.textContent='Export slot '+n+(raw===null?' · empty':'');b.disabled=tvNative||raw===null;
   b.onclick=()=>backupDownload929(n);host.append(b);
+  if(raw!==null){const code=document.createElement('button');code.textContent='Copy transfer code · slot '+n;code.disabled=!!tvNative;code.onclick=()=>transferTitle924(n);host.append(code)}
   const copies=recoveryCopies921(slotKey(n));
   for(const [i,copy] of copies.entries()){const button=document.createElement('button');
    button.textContent='Export slot '+n+' · recovery '+(i+1)+' · '+recoveryDate921(copy.at);
@@ -21393,7 +21396,7 @@ function backupRefresh929(){
  catch(e){backupStatus929('Local storage is not available. No data changed.')}
 }
 function backupOpen929(){
- backupClear929();$('backupPick929').disabled=!!tvNative;backupStatus929(tvNative?'The Fire TV app does not yet support external backup files. Use this screen in the browser version to export or restore its own saves. Existing TV saves are unchanged.':'Export the primary save or a verified recovery copy. Recovery copies are local to this device.');
+ backupClear929();$('backupPick929').disabled=!!tvNative;$('backupCodeImport924').disabled=!!tvNative;backupStatus929(tvNative?'The Fire TV app does not yet support external backup files. Use this screen in the browser version to export or restore its own saves. Existing TV saves are unchanged.':'Choose a slot to export or copy. Use a file rather than typing a long transfer code. Recovery copies stay local until you export them.');
  backupRefresh929();titlePage('titleBackup929');tvEnsure()
 }
 function backupImport929(n){
@@ -21420,6 +21423,62 @@ function backupPrepare929(text){
  const cancel=document.createElement('button');cancel.textContent='Cancel restore';cancel.onclick=()=>{backupClear929();backupStatus929('Restore cancelled. No data changed.')};host.append(cancel);
  backupStatus929('Backup checked. Nothing has been written.');tvEnsure();
 }
+// Portable transfer codes use the existing validated file envelope. The prefix
+// identifies serialization v1, not the game build. No account/service required.
+const transferPrefix924='TW1.',transferMax924=4*Math.ceil((2*backupLimit929+1024)/3);
+function transferEncode924(text){
+ backupUnpack929(text);
+ const bytes=new TextEncoder().encode(text);let binary='';
+ for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+ return transferPrefix924+btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')
+}
+function transferDecode924(value){
+ if(typeof value!=='string'||value.length>transferMax924+4096)throw Error('Transfer code is too large.');
+ const code=value.trim().replace(/\s/g,'');
+ if(!code.startsWith(transferPrefix924)||code.length>transferMax924+transferPrefix924.length)throw Error('This is not a supported Taurewild transfer code.');
+ const body=code.slice(transferPrefix924.length);
+ if(!/^[A-Za-z0-9_-]+$/.test(body)||body.length%4===1)throw Error('Transfer code is incomplete or damaged.');
+ let text;try{const binary=atob(body.replace(/-/g,'+').replace(/_/g,'/'));const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));text=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch(_){throw Error('Transfer code is incomplete or damaged.')}
+ // Reject alternate encodings and check the exact envelope before offering a destination.
+ if(transferEncode924(text)!==code)throw Error('Transfer code is incomplete or damaged.');
+ return text
+}
+function transferButton924(host,label,action){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;host.append(b);return b}
+function transferText924(host,label,readOnly=false){
+ const field=document.createElement('textarea');field.className='transferField924';field.setAttribute('aria-label',label);field.placeholder=readOnly?'':'Paste your TW1. transfer code here';field.readOnly=readOnly;field.spellcheck=false;field.autocapitalize='off';field.autocomplete='off';field.maxLength=transferMax924+4096;host.append(field);return field
+}
+function transferShow924(host,code,status){
+ const p=document.createElement('p');p.className='titleNote';p.textContent='Copy the entire code to a private note or the receiving device. Codes can be long; do not type them by hand.';host.append(p);
+ const field=transferText924(host,'Your save transfer code',true);field.value=code;
+ transferButton924(host,'Copy entire code',async()=>{
+  try{if(!navigator.clipboard?.writeText)throw Error();await navigator.clipboard.writeText(code);if(field.isConnected)status('Transfer code copied. Keep it private.');}
+  catch(_){if(!field.isConnected)return;field.focus();field.select();field.setSelectionRange(0,field.value.length);status('Code selected. Use your device’s Copy command, or download the backup file instead.')}
+ });
+ transferButton924(host,'Select entire code',()=>{field.focus();field.select();field.setSelectionRange(0,field.value.length);status('Entire code selected for copying.')});
+}
+function transferTitle924(n){
+ if(tvNative||mode!=='title'||backupPage929.hidden)return;
+ backupClear929();try{const code=transferEncode924(backupPack929(n));const host=$('backupCodePanel924');host.hidden=false;transferShow924(host,code,backupStatus929);host.scrollIntoView({block:'nearest'});backupStatus929('Transfer code ready. No save data changed.');tvEnsure()}catch(e){backupStatus929(e.message||'Could not create a code. No save data changed.')}
+}
+function transferPaste924(){
+ if(tvNative||mode!=='title'||backupPage929.hidden)return;
+ backupClear929();const host=$('backupCodePanel924');host.hidden=false;
+ const field=transferText924(host,'Paste save transfer code');
+ transferButton924(host,'Check transfer code',()=>{try{const text=transferDecode924(field.value);backupPrepare929(text);$('backupRestore929').scrollIntoView({block:'nearest'});}
+ catch(e){backupStatus929(e.message||'Invalid transfer code. No data changed.')}});
+ transferButton924(host,'Cancel',()=>{backupClear929();backupStatus929('Transfer cancelled. No data changed.');tvEnsure()});
+ host.scrollIntoView({block:'nearest'});backupStatus929('Paste the whole code, then check it. Nothing is written until you select an empty slot.');tvEnsure()
+}
+function transferPause924(){
+ if(tvNative||mode!=='world'||modal||worldHandoff8519||area840||transport84||restoring8558||tiActive809()||guReplay814)return;
+ if(!save(false))return;
+ try{const code=transferEncode924(backupPack929(activeSlot));const host=questPanel('Save transfer code','Saved checkpoint · slot '+activeSlot,'menu');
+ const status=document.createElement('p');status.className='titleNote';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ transferShow924(host,code,msg=>status.textContent=msg);host.append(status);
+ transferButton924(host,'Back to game',close);tvEnsure()
+ }catch(e){say(e.message||'Could not create a code. Your local checkpoint is safe.')}
+}
+$('backupCodeImport924').onclick=transferPaste924;
 backupEntry929.onclick=backupOpen929;
 $('backupBack929').onclick=()=>{titlePage('titleOptions');tvEnsure()};
 $('backupPick929').onclick=()=>{if(tvNative)return;backupClear929();try{$('backupFile929').click()}catch(e){backupStatus929('This device did not open a file picker. No data changed.')}};
@@ -21601,7 +21660,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.2.3';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.2.4';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,

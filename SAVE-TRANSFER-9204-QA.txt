@@ -1,0 +1,35 @@
+TAUREWILD 9.2.4 — Portable save transfers
+Baseline 9.2.3 browser title/selection build + official install guide (ef067f59).
+
+Pause > Options > Export save backup or Copy save transfer code.
+Title > Options > Save transfer & backups > export from a selected slot,
+or Restore from backup file / Restore from transfer code.
+Codes are TW1. + canonical base64url of the existing Taurewild-local-expedition-v1
+JSON envelope. The existing file schema and legacy envelope compatibility
+marker are retained. UTF-8 round trip, exact canonical encoding, bounded
+input and existing structure/checksum checks are required before import.
+This is a portable full-save copy, not an account, online entitlement,
+authentication token, encryption or automatic cross-device synchronization.
+A code can be long: use copy/paste, or keep the JSON file instead.
+Only explicitly selected unused slots can be restored. No automatic
+overwrite; corrupt and existing recovery slots are protected. The original
+save stays untouched; backups contain private game data. Offline, no upload.
+Primary export incorporates any newer matching playtime ledger count without
+rewriting the source save; recovery export keeps the actual checkpoint.
+Native TV's pre-existing unsupported external-transfer guard is retained.
+Native store builds and review submissions have not been changed.
+
+QA: isolated Chromium browser profiles, actual game page and UI, 390x844
+portrait and 844x390 landscape. A synthetic fixture was seeded through the
+engine's actual save path using a test-only hook (never shipped). Verified
+Unicode character name, Lv45 Prismatic party, Lv60 Prismatic storage,
+4321 gold, 42 basic crystals, quest state, and 234567ms playtime ledger.
+Copy to clipboard and manual select matched full 2500-character code.
+JSON download matched decoded envelope byte-for-byte. Original primary
+was unchanged. Truncated code refused, no destination write before explicit
+confirmation, slot 2 import exact checkpoint, occupied slot 2 absent from
+next restore, cancel did not modify anything. Existing file picker restored
+slot 3. Continue loaded imported name, gold, Prismatic party and storage.
+Pause Options generated a fresh code and returned to the game.
+No uncaught browser errors; node syntax and git diff checks passed.
+Physical iPhone, Android native and Fire TV transfer UI not verified.
