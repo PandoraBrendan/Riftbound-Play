@@ -111,3 +111,40 @@ footer{background:#090f18;border-top:1px solid #35404b;padding:30px max(4vw,22px
 @media(max-width:650px){html{scroll-padding-top:65px}.topbar{height:60px;padding:0 12px;gap:10px}.navbrand img{width:137px}.navplay{padding:11px 14px;font-size:14px;min-height:40px}.topbar nav{gap:14px}.topbar nav a{font-size:13px}.topbar nav a:first-child,.topbar nav a:nth-child(2){display:none}.hero{min-height:760px;min-height:calc(100svh - 60px);align-items:flex-end}.hero-art img{object-position:center 48%}.hero-shade{background:linear-gradient(0deg,#0a111a 0%,#0a111af0 12%,#0a111ac9 38%,#0a111a44 65%,#0a111a03 90%)}.hero-inner{max-width:none;width:100%;margin:0;padding:240px 22px 50px;text-align:center}.hero h1{max-width:410px;margin:8px auto}.tagline{font-size:24px;margin-bottom:13px}.hero p:not(.quiet){font-size:16px;line-height:1.6;margin:0 auto 19px}.hero-actions{gap:10px;justify-content:center}.hero-actions .button{font-size:16px;padding:16px 16px;min-height:52px}.quiet{font-size:12px;line-height:1.6}.hero-credit{font-size:10px;bottom:8px;right:10px}.eyebrow{font-size:12px;letter-spacing:.13em}.feature-strip{grid-template-columns:repeat(2,1fr);padding:14px 8px;gap:14px 0}.feature-strip>div:nth-child(2){border:0}.feature-strip>div{padding:6px}.feature-strip strong{font-size:30px}.feature-strip span{font-size:12px}.section{padding:54px 18px}.section h2{font-size:38px;line-height:1.12}.section-head,.section-head.centred{margin-bottom:24px}.section-head p,.battle-copy>p{font-size:16px}.world-gallery{grid-template-columns:1fr;gap:16px}.world-card,.world-card.featured{grid-column:auto;display:block}.world-card.featured h3,.world-text h3{font-size:29px}.world-card.featured .world-text,.world-text{padding:18px}.video-frame{border-radius:8px}.image-caption{font-size:12px;align-items:center}.starter-grid{grid-template-columns:1fr;gap:15px}.starter{padding:23px 16px}.sprite-halo{height:185px}.sprite-halo img{height:148px}.starter p{min-height:0}.battle-section{grid-template-columns:1fr;gap:25px}.platform-grid{grid-template-columns:1fr;gap:15px}.platform{padding:22px}.platform p{font-size:16px}.platform .button{width:100%}.faq{margin-top:28px}.closing{padding:64px 20px}.footer-inner{align-items:flex-start;flex-direction:column;gap:18px}.footer-links{justify-content:flex-start;gap:12px 16px}.footer-inner p{font-size:13px}}
 @media(max-width:350px){.navbrand img{width:110px}.hero-inner{padding-left:14px;padding-right:14px}.hero-actions .button{font-size:14px;padding:14px 11px}.tagline{font-size:22px}.topbar nav a{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Home-screen install guide: same visual language as the official site. */
+.install-hero-link{display:inline-block;font-size:14px;font-weight:650;color:var(--gold2);text-decoration:underline;text-underline-offset:4px;margin-top:9px}
+.install-hero-link:hover,.platform-install-link:hover,.install-help:hover{color:#fff2d2}
+.platform-install-link{display:block;margin-top:14px;color:var(--gold2);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.install-section{border-top:1px solid #c7a36522;padding-top:70px}
+.install-intro{display:grid;grid-template-columns:minmax(230px,.65fr) minmax(0,1.35fr);align-items:center;gap:40px;margin-bottom:35px;background:linear-gradient(140deg,#1c2d38,#101b26);border:1px solid #9d875452;border-radius:14px;padding:38px}
+.install-intro h2{margin:10px 0 12px}
+.install-intro p{font-size:17px;color:#c0ccd6;margin:0 0 18px}
+.install-preview{display:grid;justify-items:center;gap:13px}
+.install-preview-caption{font-size:13px;color:#b7c3cd;text-align:center}
+.install-device{position:relative;display:grid;place-items:center;aspect-ratio:9/16;width:176px;max-width:100%;border:7px solid #0a0e14;border-radius:26px;background:linear-gradient(145deg,#3a5569,#151c34 80%);box-shadow:0 10px 24px #0007,inset 0 0 0 1px #9aada15c;overflow:hidden}
+.install-device-notch{position:absolute;width:58px;height:12px;border-radius:10px;background:#090f18;top:4px;left:50%;transform:translateX(-50%)}
+.install-device-grid{display:grid;justify-items:center;width:100%;gap:5px;align-content:center}
+.install-device-grid span{font-size:13px;font-weight:600;color:#fff}
+.install-app{width:76px;height:76px;display:grid;place-items:center;background:#0c1625;border-radius:16px;box-shadow:0 5px 10px #0007}
+.install-app img{width:76px;height:76px}
+.install-device-other{width:64px;height:4px;background:#bac7d138;margin-top:22px;border-radius:5px}
+.install-device-bar{position:absolute;bottom:7px;left:50%;width:58px;height:4px;background:#eee;border-radius:8px;transform:translateX(-50%)}
+.install-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.install-card{display:flex;flex-direction:column;min-width:0;background:#152431;border:1px solid #5b6c7966;border-radius:12px;padding:26px}
+.install-card-top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.device-pictogram{display:grid;place-items:center;width:47px;height:47px;flex:none;border-radius:9px;border:1px solid #bc9c677d;background:#1e303c;color:var(--gold2)}
+.device-pictogram svg{width:27px;height:27px}
+.install-card h3{font-family:var(--serif);font-size:27px;line-height:1.15;font-weight:500;margin:0}
+.install-card-top span:not(.device-pictogram){display:block;font-size:14px;color:#b8c6cf;line-height:1.35;margin-top:5px}
+.install-card ol{padding-left:24px;margin:0 0 19px;color:#d0dce4;line-height:1.6;flex:1}
+.install-card li{padding:0 0 10px 5px}
+.install-card li::marker{color:var(--gold2);font-weight:700}
+.install-card strong{color:#fff2d9}
+.install-help{font-size:14px;color:var(--gold2);text-decoration:underline;text-underline-offset:3px;margin-top:auto;align-self:flex-start}
+.install-card p{color:#c0ccd6;margin:0 0 18px;font-size:16px}
+.fire-tablet{grid-column:1/-1}
+.install-note{border-left:3px solid var(--gold);border-radius:0 8px 8px 0;background:#1a2833;margin-top:24px;padding:20px 22px}
+.install-note strong{font-size:18px;color:var(--gold2)}
+.install-note p{margin:6px 0 0;color:#c6d0d9;line-height:1.65;font-size:15px}
+@media(max-width:650px){.topbar nav a:not(.install-nav){display:none}.install-hero-link{font-size:13px;margin-top:9px}.install-section{padding-top:50px}.install-intro{grid-template-columns:1fr;gap:20px;padding:22px;text-align:center}.install-preview{gap:6px}.install-device{width:130px;border-width:5px;border-radius:20px}.install-device-grid{gap:3px}.install-app,.install-app img{width:58px;height:58px}.install-device-grid span{font-size:11px}.install-device-other{margin-top:10px}.install-intro p{font-size:16px}.install-intro .button{width:100%}.install-grid{grid-template-columns:1fr;gap:14px}.install-card{padding:20px}.fire-tablet{grid-column:auto}.install-card h3{font-size:25px}.install-note{padding:17px 16px}}

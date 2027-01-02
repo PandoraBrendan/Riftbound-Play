@@ -5,7 +5,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#080610",
   "theme_color": "#17112a",
   "icons": [
@@ -13,6 +13,18 @@
       "src": "./riftbound-mobile-icon.png",
       "sizes": "180x180",
       "type": "image/png"
+    },
+    {
+      "src": "./branding913/taurewild-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./branding913/taurewild-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
