@@ -21660,7 +21660,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.2.4';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.2.5';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,
@@ -31472,4 +31472,196 @@ say=function(message,...args){
  }
  return result;
 };
+// 9.2.5 — optional community support. Web only; no payments or save writes in game.
+const supportUrl925='https://pandorabrendan.github.io/Riftbound-Play/official/#support';
+function supportEnabled925(){
+ const ua=navigator.userAgent||'';
+ return location.origin==='https://pandorabrendan.github.io'&&String(location.pathname||'').startsWith('/Riftbound-Play/')&&!tvNative&&!boot826.native&&!/\bwv\b|Electron|Android.*Version\/4\.0/i.test(ua);
+}
+const supportReasons925={
+ tide:'More time to bring New Taured’s villages, stories and welcoming details to life.',
+ verdant:'Time to refine woodland habitats and their roaming Taurelings.',
+ root:'More care for the ruins, their puzzles and ancient atmosphere.',
+ crossroads:'Work on shops, residents and the little details that make settlements feel alive.',
+ briarfen:'Polish for marsh paths, wildlife and the quieter corners of the world.',
+ river:'Better bridges, water, scenery and smoother journeys along the river.',
+ temple:'More detail in the submerged temple and its exploration.',
+ archive:'Time for readable clues and carefully tested dungeon routes.',
+ tidal:'Polish for the guardian atmosphere and special encounters.',
+ ascent:'Clearer mountain paths, steps and cliff edges.',
+ ridge:'Atmospheric caverns, secrets and carefully tested exploration.',
+ crystal:'Improved crystal lighting and visual effects.',
+ ember:'More distinctive volcanic materials and environmental details.',
+ sky:'Smoother travel, flight controls and sky-island scenery.',
+ meadow:'More beautiful windswept scenery and lively wildlife.',
+ whisper:'Details for remote islands and their hidden discoveries.',
+ zephyr:'Refinement of peaceful places to pause and explore.',
+ gale:'Time to polish windy landscapes and their vistas.',
+ outpost:'More expressive characters and carefully crafted story moments.',
+ lab:'Time to test research quests, equipment and interactions.',
+ hc:'Clearer routes and satisfying puzzles in the facility.',
+ fallen:'More beautiful airborne ruins and natural scenery.',
+ windward:'Polish for wind effects and guardian challenges.',
+ skytemple:'More care for temple architecture and memorable moments.',
+ ash:'Time to refine volcanic buildings, stone trails and lava scenery.',
+ mines:'Smoother exploration through the mines and more atmospheric lighting.',
+ caldera:'More distinctive forge architecture and dramatic battles.',
+ flame:'Time for flame-themed visuals and finely balanced encounters.',
+ wastes:'More natural terrain and details in the rugged landscape.',
+ crimson:'Atmospheric underground scenes and better sound effects.',
+ ascendant:'Polish for the special late-game challenges.',
+ stormwatch:'Better rain, waves and electrical effects along the coast.',
+ moor:'More distinctive Storm Taurelings and their habitats.',
+ conductor:'Clearer electrical puzzles and machine animations.',
+ stormhold:'Further town polish, characters and weather details.',
+ pilgrim:'Better paths, scenery and atmosphere on longer journeys.',
+ celestial:'More dramatic skies and celestial scenery.',
+ inner:'Time to refine the greatest Stormlands challenges.',
+ eastwatch:'More care for coastal villages, crossings and their stories.',
+ dusk:'Atmosphere, sound and the shadowed corners of New Taured.',
+ final0:'More expressive storytelling for the final chapters.',
+ final1:'Time to polish the underground finale and its encounters.',
+ final2:'Careful testing of the ending so progress is never lost.'
+};
+const supportOddReasons925=[
+ 'more expressive Taureling animations','clearer directions and map details','more original sound effects','better environmental lighting','more varied natural scenery','smoother controls and accessibility','more carefully balanced encounters','more reliable saves and testing','distinctive character details','polished capture effects','more welcoming exploration','better battle presentation','more rewarding discoveries','more natural weather and shadows','clearer visual feedback','more detailed habitat artwork','smoother transitions between areas','careful fixes for unusual collision issues','more polished music transitions','better performance on smaller screens','more consistent Taureling artwork','clear and readable menus','refinement of path and bridge details','extra testing of late-game progress','more atmospheric night scenery','more detailed world interactions','better controller support','more expressive NPC dialogue','more detail in hidden corners','more satisfying evolution animations','cohesive regional colour and lighting','careful compatibility testing across devices'
+];
+const communityNames925=['a local artist','a field naturalist','an archivist','a village volunteer','a trail guide','a landscape researcher','a temple custodian','a collector','a cartographer','a mountain walker','a cave surveyor','a crystal researcher','a stoneworker','an airship enthusiast','a gardener','an island explorer','a travelling musician','a weather observer','a community helper','a research assistant'];
+const supportPlaces925=new Map();
+// Validated, stable resident positions across the principal authored regions.
+const supportAnchors925={
+ tide:[24,30],verdant:[6,35],crossroads:[324,331],briarfen:[291,321],river:[192,203],
+ temple:[414,420],ridge:[429,438],ascent:[424,440],sky:[416,416],ash:[795,488],
+ mines:[873,489],caldera:[936,486],flame:[993,492],wastes:[1059,490],crimson:[1127,488],
+ ascendant:[1193,485],stormwatch:[1244,487],moor:[1328,491],conductor:[1403,488],
+ stormhold:[1489,493],pilgrim:[1568,497],celestial:[1628,497],inner:[1686,496],
+ eastwatch:[9016,9017],dusk:[7227,7236]
+};
+function supportArea925(){
+ if(homeActive8567())return null;
+ if(pgOn()||rbFloor813){const ctx=fpRegionContext9149();return {id:pgOn()?ctx.id:'root:'+rbFloor813,name:ctx.label};}
+ const area=guideHere972();if(area)return {id:area.id,name:area.name};
+ const ctx=fpRegionContext9149();
+ if(ctx.id==='testing-island'||ctx.id.startsWith('world-'))return null;
+ return {id:ctx.id,name:ctx.label};
+}
+function supportReason925(area){
+ if(supportReasons925[area.id])return supportReasons925[area.id];
+ const i=[...guidePlaces972.keys()].indexOf(area.id);
+ // Named secondary areas each have their own, location-specific dialogue.
+ const n=i>=0?i:[...area.id].reduce((a,c)=>a+c.charCodeAt(0),0);
+ return 'Here in '+area.name+', the extra development time could go towards '+supportOddReasons925[n%supportOddReasons925.length]+'.';
+}
+function supportWorld925(){
+ return supportEnabled925()&&eggCanExplore987()&&!tvPaused&&!restoring8558&&!ewFerry8661&&!mpCinema8616;
+}
+function supportSite925(area){
+ if(!area)return null;
+ const key=area.id;
+ if(supportPlaces925.has(key))return supportPlaces925.get(key);
+ const ox=p.x,oy=p.y,ctx=fpRegionContext9149(),r=waterRegion8534();
+ const same=(x,y)=>{p.x=x;p.y=y;try{return supportArea925()?.id===key}finally{p.x=ox;p.y=oy}};
+ const walk=(x,y)=>unstuckFoot9174(x,y,r)&&same(x,y);
+ const routes=exitRoutes8618();
+ const actors=fpSafeList9149(ctx.actors).map(a=>fpNormalize9149(a,ctx,true)).filter(Boolean);
+ if(area.id==='tide'||area.id==='verdant')actors.push(...quests.filter(tideQuestVisible872),...services);
+ const props=fpSafeList9149(ctx.props).map(a=>fpNormalize9149(a,ctx)).filter(Boolean);
+ // Use the actual map's reachable ground near arrival. No new collision or
+ // quest state, no tile changes, and no scan every frame.
+ const seedX=Math.round(ox),seedY=Math.round(oy);
+ const q=[[seedX,seedY]],seen=new Set([seedX+','+seedY]);
+ let selected=null,best=-Infinity;
+ const eligible=(x,y)=>walk(x,y)&&unstuckSolid9174(x,y,r)&&
+  routes.every(o=>Math.hypot(x-o.x,y-o.y)>2.7)&&
+  actors.every(o=>Math.hypot(x-o.x,y-o.y)>2.2)&&
+  props.every(o=>Math.abs(x-o.x)>Math.min(2.5,o.w*.5+.65)||Math.abs(y-o.y)>1.1);
+ const fixed=supportAnchors925[key];
+ if(fixed&&eligible(...fixed))selected={x:fixed[0],y:fixed[1]};
+ if(!selected)for(let j=0;j<q.length&&j<150;j++){
+  const [x,y]=q[j],d=Math.hypot(x-ox,y-oy);
+  if(d>7)continue;
+  if(d>=2.9&&d<=6&&eligible(x,y)){
+   const open=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>walk(x+a*.65,y+b*.65)).length;
+   if(open>=3){
+    const score=open*3-Math.abs(d-4.6);
+    if(score>best){selected={x,y};best=score}
+   }
+  }
+  for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const u=x+a,v=y+b,k=u+','+v;
+   if(seen.has(k)||Math.hypot(u-ox,v-oy)>7)continue;seen.add(k);
+   if(walk(u,v)&&walk(x+a*.5,y+b*.5)&&climbOK(x,y,u,v))q.push([u,v]);
+  }
+ }
+ if(!selected)return null; // retry only after moving into a more open spot
+ const hash=[...key].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,0), gender=hash%2?'female':'male';
+ const result={...selected,id:'extra_'+(hash%100)+'_'+(hash%12),name:'Community supporter',role:communityNames925[hash%communityNames925.length],region:area.name,reason:supportReason925(area),gender,dir:0,walking:false};
+ supportPlaces925.set(key,result);return result;
+}
+let supportLast925=null,supportRetry925=0,supportTriedX925=NaN,supportTriedY925=NaN;
+function supportCurrent925(){
+ if(!supportWorld925())return null;
+ const area=supportArea925();if(!area)return null;
+ const found=supportPlaces925.get(area.id);if(found)return found;
+ const now=performance.now();
+ if(supportLast925===area.id&&(now<supportRetry925||Math.hypot(p.x-supportTriedX925,p.y-supportTriedY925)<1.5))return null;
+ supportLast925=area.id;supportRetry925=now+1500;supportTriedX925=p.x;supportTriedY925=p.y;
+ return supportSite925(area);
+}
+function supportNearby925(){
+ if(modal||!exitWorld8618())return null;
+ const s=supportCurrent925();return s&&Math.hypot(p.x-s.x,p.y-s.y)<=1.55?s:null;
+}
+function supportCanTalk925(s){
+ if(!s||nearest()||eggNearby987()||rareNear9176()||exitRoutes8618().some(o=>Math.hypot(o.x-p.x,o.y-p.y)<1.8))return false;
+ const prompt=$('prompt');
+ return prompt.hidden||!String(prompt.textContent||'').trim()||prompt.textContent==='Interact · Community supporter';
+}
+function supportPanel925(s){
+ const el=questPanel('Support Taurewild',s.role+' · '+s.region,'menu');
+ const line=document.createElement('p');line.textContent=s.reason;el.append(line);
+ const note=document.createElement('p');note.textContent='Taurewild is free to play. If you are an adult and would like to make an optional contribution to its development, the official support page has the details. No payment, reward or advantage is required to enjoy the game.';el.append(note);
+ const link=qButton(el,'Visit official support page',()=>{if(supportEnabled925())window.open(supportUrl925,'_blank','noopener,noreferrer')});
+ qButton(el,'Back to game',close);tvEnsure();return true;
+}
+const supportInteractBase925=interact;
+interact=function(...args){
+ const s=supportNearby925();
+ // Preserve the existing NPC, encounter, quest, exit, and egg priorities.
+ if(supportCanTalk925(s))return supportPanel925(s);
+ return supportInteractBase925(...args);
+};
+$('interact').onclick=$('mobileInteract').onclick=interact;
+const supportUpdateBase925=update;
+update=function(...args){
+ const result=supportUpdateBase925(...args),s=supportNearby925();
+ if(supportCanTalk925(s)){
+  const prompt=$('prompt');prompt.hidden=false;prompt.textContent='Interact · Community supporter';
+ }
+ return result;
+};
+const supportDrawBase925=drawWorld;
+drawWorld=function(...args){
+ const result=supportDrawBase925(...args),s=supportCurrent925();
+ if(!s||fp983.on||Math.hypot(s.x-p.x,s.y-p.y)<.45)return result;
+ const delta=dungeonActive91&&dungeonBy91[dungeonActive91.def?.id]?project(s.x,s.y).map((v,i)=>v-project(cam.x,cam.y)[i]):[(s.x-cam.x)*FX94,(s.y-cam.y)*FY94];
+ const x=W/2+delta[0]*Z,y=H*.55+delta[1]*Z;
+ if(x<-60||x>W+60||y<-60||y>H+100)return result;
+ g.save();try{
+  g.setTransform(D,0,0,D,0,0);g.translate(x,y);g.scale(Z,Z);
+  g.imageSmoothingEnabled=false;E(g,0,-2,16,5,'#23312d55');
+  drawNPCArt(g,s,-25,-59,50,60,heading8664(p.x-s.x,p.y-s.y,0),0);
+  if(Math.hypot(s.x-p.x,s.y-p.y)<3.2){g.font='bold 11px system-ui';g.textAlign='center';g.strokeStyle='#182330';g.lineWidth=3;g.strokeText(s.name,0,-66);g.fillStyle='#f5dfa3';g.fillText(s.name,0,-66)}
+ }finally{g.restore()}
+ return result;
+};
+const supportFPBase925=fpAddTravelObjects9149;
+fpAddTravelObjects9149=function(add){
+ supportFPBase925(add);const s=supportCurrent925();if(s)add(s,'npc',.72,null);
+};
+const supportTitle925=$('titleSupport925');
+if(supportTitle925){
+ supportTitle925.hidden=!supportEnabled925();
+ supportTitle925.addEventListener('click',()=>{if(supportEnabled925())window.open(supportUrl925,'_blank','noopener,noreferrer')});
+}
 })();
