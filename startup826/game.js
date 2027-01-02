@@ -4770,7 +4770,7 @@ function questMarkerRender8513(labels){let nav=questNavTarget(),[cx,cy]=project(
 
 // V8.5.18: object bases, corrected light alignment, and Stone expedition prologue.
 // Keep footprints at the ground contact point. Tall artwork may overhang, but the base is solid.
-function objectBodies8518(){let out=[];const add=(o,rx=.43,ry=.34,off=0,dy=-.12)=>{if(o)out.push({x:o.x+off,y:o.y+off+dy,rx,ry,id:o.id||o.asset||o.kind});};
+function objectBodies8518(){let out=[];const add=(o,rx=.43,ry=.34,off=0,dy=-.12,shape='rect')=>{if(o)out.push({x:o.x+off,y:o.y+off+dy,rx,ry,id:o.id||o.asset||o.kind,shape});};
  if(tiActive809())return out;
  if(rbFloor813){let f=rbLayout813();if(f){for(let o of f.events)if(['lore','seal'].includes(o.kind))add(o,o.kind==='seal'?.81:.46,o.kind==='seal'?.46:.34,rbOffset813);if(rbFloor813===1)add({x:28,y:14,id:'rootbound_loot'},.44,.32,rbOffset813);}return out;}
  if(sanctuaryActive854()){for(let o of sanctuaryEvents854)if(o.id!=='leave'&&o.id!=='guardian')add(o,o.id==='seal'?.81:.44,o.id==='seal'?.46:.34,caveO843);return out;}
@@ -4780,18 +4780,34 @@ function objectBodies8518(){let out=[];const add=(o,rx=.43,ry=.34,off=0,dy=-.12)
  if(dungeonActive91){add(dungeonActive91.layout?.treasure,.44,.34,dungeonO91);return out;}
  if(rlActive820()){
   for(let o of roadPoints843){if(o.kind==='sign'||o.kind==='crate'&&roadPointVisible843(o)||o.kind==='stoneSurvey8518'&&stoneStage8518()>=3)add(o,.43,.33);}
-  for(let o of rlData820.props)if(o.asset==='chest')add(o,.44,.33,rlO820,0);else if(o.asset==='stall'&&Math.abs(o.x-41)<.01&&Math.abs(o.y-20)<.01)add(o,.76,.40,rlO820,.22);
- }else if(crActive816()){for(let o of crData816.props){
-  if(o.asset==='noticeboard')add(o,.51,.34,crOffset816);
-  // Centre collision on the visible stone basin, not the top-down sprite's bottom edge.
-  else if(o.asset==='cr18_fountain')add(o,1.08,.64,crOffset816,-1.2);
-  // Block the timber seat/legs at their actual new contact area; leave the circular paths free.
-  else if(o.asset==='cr18_bench')add(o,.59,.18,crOffset816,-.18);
- }}
+  for(let o of rlData820.props){
+   if(o.asset==='chest')add(o,.44,.33,rlO820,0);
+   else if(o.asset==='stall'&&Math.abs(o.x-41)<.01&&Math.abs(o.y-20)<.01)add(o,.76,.40,rlO820,.22);
+   // World footing 9201: physical barrels and off-path lamp posts match the
+   // bottom-centred sprite. Keep deliberately traversable moss, flowers and
+   // road/deck/stair cells clear; do not introduce new route blockers.
+   else if(o.asset==='barrels'&&!riverProtected903(Math.round(o.x),Math.round(o.y),0))add(o,o.w*.31,.23,rlO820,.13);
+   else if(o.asset==='lantern'&&!riverProtected903(Math.round(o.x),Math.round(o.y),0))add(o,.13,.13,rlO820,.20,'ellipse');
+  }
+ }else if(crActive816()){
+  for(let o of crData816.props){
+   if(o.asset==='noticeboard')add(o,.51,.34,crOffset816);
+   // The new round stone basin occupies almost the whole 2.5-tile sprite
+   // width and reaches the visible lower rim. The former rectangular body
+   // ended 0.44 tiles above that rim, letting players enter from the south.
+   else if(o.asset==='cr18_fountain')add(o,o.w*.444,.93,crOffset816,-.95,'ellipse');
+   // Seat and legs, rather than transparent canopy/shadow: reserve the real
+   // depth and let players still walk behind the bench.
+   else if(o.asset==='cr18_bench')add(o,o.w*.42,.28,crOffset816,-.32);
+  }
+  // Briarfen's three benches were drawn by the same renderer but omitted
+  // from the shared collision list. Use the identical scaled footing.
+  for(let o of fenData885.props)if(o.asset==='cr18_bench')add(o,o.w*.42,.28,crOffset816,-.32);
+ }
  else if(vfActive806()){for(let o of questForestActors856())add(o,.44,.34);let r=riftState812();if(r&&!r.trace)add({x:31,y:5,id:'forest_rune'},.44,.34);}
  let area=treasureArea848();if(area)for(let o of treasureActors848(area))add(o);
  return out;}
-function objectHit8518(o,x,y){return Math.abs(x-o.x)<o.rx+.12&&Math.abs(y-o.y)<o.ry+.12;}
+function objectHit8518(o,x,y){const rx=o.rx+.12,ry=o.ry+.12,dx=x-o.x,dy=y-o.y;if(o.shape==='ellipse'){const a=dx/rx,b=dy/ry;return a*a+b*b<1;}return Math.abs(dx)<rx&&Math.abs(dy)<ry;}
 const oldBlocked8518=blocked;blocked=function(x,y){if(oldBlocked8518(x,y))return true;return objectBodies8518().some(o=>objectHit8518(o,x,y));};
 // A save made inside a previously non-solid object must be able to leave its footprint.
 const oldMove8518=move;move=function(o,dx,dy){if(o!==p||!objectBodies8518().some(b=>objectHit8518(b,o.x,o.y)))return oldMove8518(o,dx,dy);let from=objectBodies8518().filter(b=>objectHit8518(b,o.x,o.y)),normal=blocked;blocked=(x,y)=>oldBlocked8518(x,y)||objectBodies8518().some(b=>objectHit8518(b,x,y)&&!from.some(a=>a.x===b.x&&a.y===b.y&&Math.hypot((x-b.x)/b.rx,(y-b.y)/b.ry)>Math.hypot((o.x-b.x)/b.rx,(o.y-b.y)/b.ry)+.00001));try{return oldMove8518(o,dx,dy);}finally{blocked=normal;}};
@@ -21585,7 +21601,7 @@ walkFeet930.walk['evo9115/vulcaris/walk.png']=[44,44,44,44,44,44,44,44,44,44,44,
 // Retain its existing speed on evolution rather than silently penalising the player.
 const statsBeforeEvolution9115=statsFor;
 statsFor=function(c){const result=statsBeforeEvolution9115(c);if(c.id==='232-2'){const prior=statsBeforeEvolution9115({...c,id:'232-1'});result.spd=Math.max(result.spd,prior.spd)}return result};
-boot826.engineVersion='9.1.93';boot826.coreReady=true;boot826.step();
+boot826.engineVersion='9.2.2';boot826.coreReady=true;boot826.step();
 
 
 // V9.0.31 — A landscape-anchored lighting pass. Reuses the existing solar clock,

@@ -1,0 +1,5 @@
+TAUREWILD 9.2.2 | Living Title
+Approved concept integrated into actual title screen.
+36-second repeating day, dusk, night and dawn cycle; sun and moon movements, window lighting, crystal sparkle, shooting stars and glowing tail. Separate portrait and landscape art using four compressed WebP assets (about 1.5 MiB total); transform/opacity CSS animations, no embedded video and no new music. Off-menu animation pause and reduced-motion preference. Existing menus and save schema maintained, including TV-only Exit Game.
+Automated Chromium checks: desktop, landscape phone, portrait phone, small portrait, 1080p TV, 720p TV, 640x360 TV and reduced motion. Actual title loads correct orientation art, checks animation timeline day/night/loop, main menu bounds, Options/back and TV native exit confirmation/back. No page errors or missing title assets. Android unsigned candidate separately built and validated; native wrapper simulated portrait/landscape and upgrade from 9.1.82 retained save data. Physical device performance/install still requires validation.
+Amazon candidate 598, Google Play candidate unsigned 9020200. Do not replace submitted releases during review.
